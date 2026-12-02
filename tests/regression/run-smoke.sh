@@ -57,10 +57,10 @@ if ! grep -q 'youtube-player' video.html || ! grep -q 'data-youtube' video.html;
   echo "Missing Xronos video contract"
   status=1
 fi
-if command -v python3 >/dev/null && command -v pdftotext >/dev/null; then
+if command -v python3 >/dev/null && { command -v pdftotext >/dev/null || command -v mutool >/dev/null; }; then
   python3 "$root/tests/regression/check-authors.py" "$out" || status=1
 else
-  echo "Author assertions not run: python3 and pdftotext are required"
+  echo "Author assertions not run: python3 and either pdftotext or mutool are required"
   status=1
 fi
 echo "Inspect logs and output under $out; exit status $status"

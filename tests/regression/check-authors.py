@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check focused author and ordinary footnote contracts in smoke artifacts."""
 import re
+import shutil
 import subprocess
 import sys
 from html.parser import HTMLParser
@@ -15,9 +16,13 @@ def check(condition, message):
 
 def pdf_text(path):
     try:
-        return subprocess.check_output(
-            ["pdftotext", "-layout", str(path), "-"], text=True
-        )
+        if shutil.which("pdftotext"):
+            command = ["pdftotext", "-layout", str(path), "-"]
+        elif shutil.which("mutool"):
+            command = ["mutool", "draw", "-F", "txt", "-o", "-", str(path)]
+        else:
+            raise OSError("Neither pdftotext nor mutool is available")
+        return subprocess.check_output(command, text=True, encoding="utf-8")
     except (OSError, subprocess.CalledProcessError) as exc:
         failures.append(f"{path}: {exc}")
         return ""
