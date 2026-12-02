@@ -112,6 +112,16 @@
 \xmShowFeedbacktrue
 \newif\ifxmShowInstructorNotes
 \xmShowInstructorNotestrue
+\newif\ifxmShowPrompts
+\xmShowPromptstrue
+\newif\ifxmShowFreeResponses
+\xmShowFreeResponsestrue
+\newif\ifxmDecorateGivenFreeResponses
+\xmDecorateGivenFreeResponsestrue
+\newif\ifxmShowOnlyCorrectWordChoice
+\xmShowOnlyCorrectWordChoicefalse
+\newif\ifxmShowActivityNumbers
+\xmShowActivityNumbersfalse
 \newif\ifnumberedProblems
 \numberedProblemsfalse% Default to no numbers, as that was previous behavior.
 \let\xm@legacyNumberedProblemsTrue\numberedProblemstrue
@@ -130,6 +140,9 @@
   \xmDecorateGivenAnswersfalse
   \xmShowSolutionsfalse
   \xmShowFeedbackfalse
+  \xmShowPromptsfalse
+  \xmShowFreeResponsesfalse
+  \xmDecorateGivenFreeResponsesfalse
   \xm@syncHintPreset
   \xm@syncInstructorPreset
   \xm@syncProblemBreakPreset
@@ -141,6 +154,9 @@
   \xmDecorateGivenAnswerstrue
   \xmShowSolutionstrue
   \xmShowFeedbacktrue
+  \xmShowPromptstrue
+  \xmShowFreeResponsestrue
+  \xmDecorateGivenFreeResponsestrue
   \xm@syncHintPreset
   \xm@syncInstructorPreset
   \xm@syncProblemBreakPreset
@@ -217,9 +233,17 @@
 \DeclareOption{newpage}{\newpagetrue}
 \newif\ifnumbers
 \numbersfalse
+\let\xm@legacyNumbersTrue\numberstrue
+\let\xm@legacyNumbersFalse\numbersfalse
+\def\numberstrue{\xm@legacyNumbersTrue\xmShowActivityNumberstrue}
+\def\numbersfalse{\xm@legacyNumbersFalse\xmShowActivityNumbersfalse}
 \DeclareOption{numbers}{\numberstrue}
 \newif\ifwordchoicegiven
 \wordchoicegivenfalse
+\let\xm@legacyWordChoiceGivenTrue\wordchoicegiventrue
+\let\xm@legacyWordChoiceGivenFalse\wordchoicegivenfalse
+\def\wordchoicegiventrue{\xm@legacyWordChoiceGivenTrue\xmShowOnlyCorrectWordChoicetrue}
+\def\wordchoicegivenfalse{\xm@legacyWordChoiceGivenFalse\xmShowOnlyCorrectWordChoicefalse}
 \DeclareOption{wordchoicegiven}{\wordchoicegiventrue}
 \newif\iffirstinlinechoice% Support for other wordchoice command contents.
 \firstinlinechoicetrue
@@ -447,16 +471,24 @@
 {\qed\end{trivlist}}
 
 
+\newcommand{\xmPromptBodyFormat}{\color{gray!50!black}}
 \ifxake
         \newenvironment{prompt}{}{}
 \else
-\ifhandout
-\NewEnviron{prompt}{}
-    % Breaks when put in mathmode ?
-    % \newenvironment{prompt}{\suppress}{\endsuppress}
-\else
-\newenvironment{prompt}{\bgroup\color{gray!50!black}}{\egroup}
-\fi
+\newcommand{\xm@promptVisibleBegin}{\bgroup\xmPromptBodyFormat}
+\newcommand{\xm@promptVisibleEnd}{\egroup}
+\newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
+\newcommand{\xm@promptHiddenEnd}{\ignorespacesafterend}
+\newenvironment{prompt}{%
+  \ifxmShowPrompts
+    \let\xm@promptBegin\xm@promptVisibleBegin
+    \let\xm@promptEnd\xm@promptVisibleEnd
+  \else
+    \let\xm@promptBegin\xm@promptHiddenBegin
+    \let\xm@promptEnd\xm@promptHiddenEnd
+  \fi
+  \xm@promptBegin
+}{\xm@promptEnd}
 \fi
 \ifdefined\HCode
 \newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
@@ -741,8 +773,8 @@
 \setcounter{titlenumber}{0}
 
 \newpagestyle{main}{
-\sethead[\textsl{\ifnumbers\thetitlenumber\hspace{1em}\fi\@title}][][] % even
-{}{}{\textsl{\ifnumbers\thetitlenumber\hspace{1em}\fi\@title}} % odd
+\sethead[\textsl{\ifxmShowActivityNumbers\thetitlenumber\hspace{1em}\fi\@title}][][] % even
+{}{}{\textsl{\ifxmShowActivityNumbers\thetitlenumber\hspace{1em}\fi\@title}} % odd
 \setfoot[\thepage][][] % even
 {}{}{\thepage} % odd
 }
@@ -750,9 +782,9 @@
 \renewcommand\maketitle{%
   \addtocounter{titlenumber}{1}%
   {\flushleft\large\bfseries \@pretitle\par\vspace{-1em}}
-  {\flushleft\LARGE\bfseries {\ifnumbers\thetitlenumber\fi}{\ifnumbers\hspace{1em}\else\hspace{0em}\fi}\@title \par }
+  {\flushleft\LARGE\bfseries {\ifxmShowActivityNumbers\thetitlenumber\fi}{\ifxmShowActivityNumbers\hspace{1em}\else\hspace{0em}\fi}\@title \par }
   \phantomsection%
-  \ifnumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
+  \ifxmShowActivityNumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
   \vskip .6em\noindent\textit\theabstract\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\par\vspace{2em}
   %\ifnooutcomes\else\let\thefootnote\relax\footnote{Learning outcomes: \theoutcomes}\fi% Depreciated with new outcome mechanism.
   \xm@printAuthorAttribution
@@ -1016,9 +1048,14 @@ Interactive
 \newenvironment{multipleChoice@}[1][]{}{)}
 
 
+\ifdefined\HCode
+  \def\xm@ifShowOnlyCorrectWordChoice{\ifwordchoicegiven}
+\else
+  \def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}
+\fi
 \newcommand{\wordChoice}[1]{%
 \let\choicetemp\choice% Assign a "choicetemp" command to duplicate choice.
-\ifwordchoicegiven% If wordchoice option is on, we need to juggle around some definitions.
+\xm@ifShowOnlyCorrectWordChoice% Select the legacy or independent presentation.
 \let\choice\otherchoice%
 #1
 \else% If it isn't the regular "choice" command should work.
@@ -1089,45 +1126,33 @@ Interactive
 \newboolean{given} %% required for freeResponse
 \setboolean{given}{true} %% could be replaced by a key=value pair later if needed
 
-\ifhandout
-\newenvironment{freeResponse}[1][false]%
-{%
-\def\givenatend{\boolean{#1}}
-\ifthenelse{\boolean{#1}}
-{% Begin then result
-\begin{trivlist}
-\item
-}% End then result
-{% Begin else result
-\setbox0\vbox\bgroup
-}% End else result
-}
-{%
-\ifthenelse{\givenatend}
-{% Begin then result
-\end{trivlist}
-}% End then result
-{% Begin else result
-\egroup
-}% End else result
-}
-\else
-\newenvironment{freeResponse}[1][false]%
-{% Environment Beginning Code
-  \ifthenelse{\boolean{#1}}%% Could probably change this with just putting the (given) in the boolean?-- Jason
-   {% Begin then result
-   \begin{trivlist}
-   \item[\hskip \labelsep\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}]
-   }% End then result
-{% Begin else result
-\begin{trivlist}
-\item[\hskip \labelsep\bfseries \GetTranslation{Free Response}:\hspace{2ex}]
-}% End else result
-}
-{% Environment Ending Code
-\end{trivlist}
-}
-\fi
+\newcommand{\xmFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response}:\hspace{2ex}}
+\newcommand{\xmGivenFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}}
+\newcommand{\xmFreeResponseBodyFormat}{}
+\newcommand{\xm@freeResponseVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@freeResponseHiddenEnd}{\egroup}
+\newenvironment{freeResponse}[1][false]{%
+  \ifthenelse{\boolean{#1}}{%
+    \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
+    \begin{trivlist}
+    \ifxmDecorateGivenFreeResponses
+      \item[\hskip \labelsep\xmGivenFreeResponseLabelFormat]
+    \else
+      \item
+    \fi
+    \xmFreeResponseBodyFormat
+  }{%
+    \ifxmShowFreeResponses
+      \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
+      \begin{trivlist}
+      \item[\hskip \labelsep\xmFreeResponseLabelFormat]
+      \xmFreeResponseBodyFormat
+    \else
+      \let\xm@freeResponseEnd\xm@freeResponseHiddenEnd
+      \setbox0\vbox\bgroup
+    \fi
+  }%
+}{\xm@freeResponseEnd}
 
 
 \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}

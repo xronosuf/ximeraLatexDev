@@ -67,8 +67,8 @@
 \setcounter{titlenumber}{0}
 
 \newpagestyle{main}{
-\sethead[\textsl{\ifnumbers\thetitlenumber\hspace{1em}\fi\@title}][][] % even
-{}{}{\textsl{\ifnumbers\thetitlenumber\hspace{1em}\fi\@title}} % odd
+\sethead[\textsl{\ifxmShowActivityNumbers\thetitlenumber\hspace{1em}\fi\@title}][][] % even
+{}{}{\textsl{\ifxmShowActivityNumbers\thetitlenumber\hspace{1em}\fi\@title}} % odd
 \setfoot[\thepage][][] % even
 {}{}{\thepage} % odd
 }
@@ -81,9 +81,9 @@
 \renewcommand\maketitle{%
   \addtocounter{titlenumber}{1}%
   {\flushleft\large\bfseries \@pretitle\par\vspace{-1em}}
-  {\flushleft\LARGE\bfseries {\ifnumbers\thetitlenumber\fi}{\ifnumbers\hspace{1em}\else\hspace{0em}\fi}\@title \par }
+  {\flushleft\LARGE\bfseries {\ifxmShowActivityNumbers\thetitlenumber\fi}{\ifxmShowActivityNumbers\hspace{1em}\else\hspace{0em}\fi}\@title \par }
   \phantomsection%
-  \ifnumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
+  \ifxmShowActivityNumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
   \vskip .6em\noindent\textit\theabstract\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\par\vspace{2em}
   %\ifnooutcomes\else\let\thefootnote\relax\footnote{Learning outcomes: \theoutcomes}\fi% Depreciated with new outcome mechanism.
   \xm@printAuthorAttribution

@@ -32,6 +32,9 @@
   \xmDecorateGivenAnswersfalse
   \xmShowSolutionsfalse
   \xmShowFeedbackfalse
+  \xmShowPromptsfalse
+  \xmShowFreeResponsesfalse
+  \xmDecorateGivenFreeResponsesfalse
   \xm@syncHintPreset
   \xm@syncInstructorPreset
   \xm@syncProblemBreakPreset
@@ -43,6 +46,9 @@
   \xmDecorateGivenAnswerstrue
   \xmShowSolutionstrue
   \xmShowFeedbacktrue
+  \xmShowPromptstrue
+  \xmShowFreeResponsestrue
+  \xmDecorateGivenFreeResponsestrue
   \xm@syncHintPreset
   \xm@syncInstructorPreset
   \xm@syncProblemBreakPreset
@@ -155,6 +161,10 @@
 %    \begin{macrocode}
 \newif\ifnumbers
 \numbersfalse
+\let\xm@legacyNumbersTrue\numberstrue
+\let\xm@legacyNumbersFalse\numbersfalse
+\def\numberstrue{\xm@legacyNumbersTrue\xmShowActivityNumberstrue}
+\def\numbersfalse{\xm@legacyNumbersFalse\xmShowActivityNumbersfalse}
 \DeclareOption{numbers}{\numberstrue}
 %    \end{macrocode}
 % \end{macro}
@@ -164,6 +174,10 @@
 %    \begin{macrocode}
 \newif\ifwordchoicegiven
 \wordchoicegivenfalse
+\let\xm@legacyWordChoiceGivenTrue\wordchoicegiventrue
+\let\xm@legacyWordChoiceGivenFalse\wordchoicegivenfalse
+\def\wordchoicegiventrue{\xm@legacyWordChoiceGivenTrue\xmShowOnlyCorrectWordChoicetrue}
+\def\wordchoicegivenfalse{\xm@legacyWordChoiceGivenFalse\xmShowOnlyCorrectWordChoicefalse}
 \DeclareOption{wordchoicegiven}{\wordchoicegiventrue}
 \newif\iffirstinlinechoice% Support for other wordchoice command contents.
 \firstinlinechoicetrue

@@ -161,9 +161,14 @@
 % unwanted spaces in ``given'' mode.}
 %    \begin{macrocode}
 %<*classXimera>
+\ifdefined\HCode
+  \def\xm@ifShowOnlyCorrectWordChoice{\ifwordchoicegiven}
+\else
+  \def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}
+\fi
 \newcommand{\wordChoice}[1]{%
 \let\choicetemp\choice% Assign a "choicetemp" command to duplicate choice.
-\ifwordchoicegiven% If wordchoice option is on, we need to juggle around some definitions.
+\xm@ifShowOnlyCorrectWordChoice% Select the legacy or independent presentation.
 \let\choice\otherchoice%
 %\begin{multipleChoice@}% -unnecessary (REMOVE THIS LINE IF THE YEAR IS 2019 or Beyond)
 #1
