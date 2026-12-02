@@ -38,3 +38,5 @@ User's second Codespace docstrip check on a3b4796 returned MATCH for all five ge
 
 ## Option matrix and recovered-feature baseline
 Run `bash tests/regression/run-option-matrix.sh` in the same course toolchain. This captures 27 cases with separate workspaces and a TSV manifest, including legacy option combinations and recovered feature fixtures. Record current behavior (including known bugs) rather than treating every legacy outcome as desirable. This matrix is compile-and-capture, not a finished visual/DOM equivalence comparator. Actual course checks: [COURSE_CHECKS.md](COURSE_CHECKS.md). Neither new runner nor course checks have been executed yet.
+
+The first option-matrix execution failed for the common options.tex fixture in both backends with an unexpected unclosed abstract error, despite explicit matching environment tokens. Cause not yet established; no functional package code changed. The runner now prints failure logs, skips dependent HTML after a failed PDF, and stops if the default case fails. To execute only selected cases, use `XM_MATRIX_CASES='default recovered book-default' bash tests/regression/run-option-matrix.sh`.
