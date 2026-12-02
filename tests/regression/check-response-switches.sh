@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+out="$(mktemp -d "${TMPDIR:-/tmp}/ximera-response-switches.XXXXXXXX")"
+echo "Response-switch test outputs: $out"
+export TEXINPUTS="$root:$root/src/localization//:${TEXINPUTS:-}"
+for file in ximera.cls ximera.4ht ximera.cfg; do
+  test "$(realpath "$(kpsewhich "$file")")" = "$root/$file"
+done
+for case in default handout; do
+  mkdir "$out/$case"
+  (
+    cd "$out/$case"
+    cp "$root/tests/regression/feature-fixtures/response-switches.tex" .
+    if [ "$case" = handout ]; then
+      sed -i 's/\\documentclass{ximera}/\\documentclass[handout,wordchoicegiven,numbers]{ximera}/' response-switches.tex
+    fi
+    if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error response-switches.tex > pdf.txt 2>&1; then
+      tail -n 60 pdf.txt
+      exit 1
+    fi
+    grep -q RESPONSE-FIXTURE-COMPLETE pdf.txt
+    python3 - "$case" <<'PY'
+import shutil, subprocess, sys
+case = sys.argv[1]
+if shutil.which("pdftotext"):
+    cmd = ["pdftotext", "response-switches.pdf", "-"]
+elif shutil.which("mutool"):
+    cmd = ["mutool", "draw", "-F", "txt", "-o", "-", "response-switches.pdf"]
+else:
+    raise SystemExit("PDF text extractor not available")
+s = "".join(subprocess.check_output(cmd, text=True, encoding="utf-8").split())
+visible = ["PresetGivenMarker", "PresetCorrectMarker", "VisiblePromptMarker",
+           "DecoratedGivenMarker", "PlainGivenMarker", "GivenLabelMarker",
+           "OrdinaryLabelMarker", "VisibleResponseMarker", "OnlyCorrectMarker",
+           "AllCorrectMarker", "AllIncorrectMarker", "2NumberedTitleMarker",
+           "UnnumberedTitleMarker", "OnlineCorrectMarker", "EndMarker"]
+hidden = ["HiddenPromptMarker", "HiddenNestedPromptMarker", "HiddenResponseMarker",
+          "HiddenNestedResponseMarker", "OnlyIncorrectMarker", "3UnnumberedTitleMarker",
+          "OnlinePromptMarker", "OnlineResponseMarker", "OnlineIncorrectMarker"]
+for marker in ("PresetPromptMarker","PresetResponseMarker","PresetIncorrectMarker","1InitialTitleMarker"):
+    # Initial title is numbered only for the numbers preset.
+    show = (case == "handout") if marker == "1InitialTitleMarker" else (case == "default")
+    (visible if show else hidden).append(marker)
+for marker in visible:
+    if marker not in s:
+        raise SystemExit(f"Missing PDF marker: {marker}")
+for marker in hidden:
+    if marker in s:
+        raise SystemExit(f"Unexpected PDF marker: {marker}")
+print("PASS: PDF prompt collection, response formatting, word choices and normal title numbering")
+PY
+    # Only default HTML is needed: old wordchoicegiven HTML behavior is retained,
+    # and the legacy option combinations will be compared at the full matrix gate.
+    if [ "$case" = default ]; then
+      mkdir html
+      cp response-switches.tex response-switches.ids html/
+      cd html
+      if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s response-switches.tex 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > html.txt 2>&1; then
+        tail -n 60 html.txt
+        exit 1
+      fi
+      python3 - <<'PY'
+from html.parser import HTMLParser
+from pathlib import Path
+class Contents(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.data = []
+        self.choice = []
+        self.free = 0
+    def handle_data(self, data):
+        self.data.append(data)
+    def handle_starttag(self, tag, attrs):
+        classes = dict(attrs).get("class", "").split()
+        if tag == "span" and "choice" in classes:
+            self.choice.append("correct" in classes)
+        if tag == "div" and "free-response" in classes:
+            self.free += 1
+p = Contents()
+p.feed(Path("response-switches.html").read_text(encoding="utf-8"))
+s = "".join("".join(p.data).split())
+for marker in ("OnlinePromptMarker","OnlineResponseMarker","OnlineCorrectMarker","OnlineIncorrectMarker"):
+    if marker not in s:
+        raise SystemExit(f"Missing HTML marker: {marker}")
+if p.choice != [True, False, True, False] or p.free != 3:
+    raise SystemExit(f"Unexpected HTML choice/free-response markup: {p.choice}, {p.free}")
+print("PASS: HTML prompt, free-response and choice behavior independent of print switches")
+PY
+    fi
+  )
+  echo "PASS: $case"
+done
+echo "Response-switch fixture passed: $out"

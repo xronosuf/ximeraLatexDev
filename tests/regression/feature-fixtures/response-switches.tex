@@ -1,0 +1,66 @@
+\documentclass{ximera}
+\title{InitialTitleMarker}
+\newcounter{fixtureExecution}
+\begin{document}
+\begin{abstract}
+Check prompt collection, free response presentation and independent numbering.
+\end{abstract}
+\maketitle
+\begin{prompt}PresetPromptMarker.\end{prompt}
+\begin{freeResponse}PresetResponseMarker.\end{freeResponse}
+\begin{freeResponse}[true]PresetGivenMarker.\end{freeResponse}
+PresetWord: \wordChoice{\choice[correct]{PresetCorrectMarker}\choice{PresetIncorrectMarker}}.
+
+\pdfOnly{%
+  \xmShowPromptstrue
+  \renewcommand{\xmPromptBodyFormat}{\color{blue}}%
+  \begin{prompt}
+  VisiblePromptMarker.
+  \xmShowPromptsfalse
+  \begin{prompt}HiddenNestedPromptMarker.\stepcounter{fixtureExecution}\end{prompt}
+  \end{prompt}
+  \xmShowPromptsfalse
+  \begin{prompt}HiddenPromptMarker.\stepcounter{fixtureExecution}\end{prompt}
+  $1+\begin{prompt}2+\stepcounter{fixtureExecution}\end{prompt}3$.
+  \ifnum\value{fixtureExecution}=0\relax\else
+    \PackageError{response-fixture}{Hidden prompt executed}{}%
+  \fi
+  \xmShowFreeResponsesfalse
+  \begin{freeResponse}
+  HiddenResponseMarker.\stepcounter{fixtureExecution}\xmShowFreeResponsestrue
+  \end{freeResponse}
+  \ifnum\value{fixtureExecution}=1\relax\else
+    \PackageError{response-fixture}{Hidden response did not execute exactly once}{}%
+  \fi
+  \renewcommand{\xmGivenFreeResponseLabelFormat}{\bfseries GivenLabelMarker:\hspace{2ex}}%
+  \renewcommand{\xmFreeResponseLabelFormat}{\bfseries OrdinaryLabelMarker:\hspace{2ex}}%
+  \xmDecorateGivenFreeResponsestrue
+  \begin{freeResponse}[true]DecoratedGivenMarker.\end{freeResponse}
+  \xmDecorateGivenFreeResponsesfalse
+  \begin{freeResponse}[true]PlainGivenMarker.\end{freeResponse}
+  \xmShowFreeResponsestrue
+  \begin{freeResponse}
+  VisibleResponseMarker.
+  \xmShowFreeResponsesfalse
+  \begin{freeResponse}HiddenNestedResponseMarker.\end{freeResponse}
+  \end{freeResponse}
+  \xmShowOnlyCorrectWordChoicetrue
+  Only: \wordChoice{\choice[correct]{OnlyCorrectMarker}\choice{OnlyIncorrectMarker}}.
+  \xmShowOnlyCorrectWordChoicefalse
+  All: \wordChoice{\choice[correct]{AllCorrectMarker}\choice{AllIncorrectMarker}}.
+  \xmShowActivityNumberstrue
+  \title{NumberedTitleMarker}
+  \maketitle
+  \xmShowActivityNumbersfalse
+  \title{UnnumberedTitleMarker}
+  \maketitle
+}
+\xmShowPromptsfalse
+\xmShowFreeResponsesfalse
+\xmShowOnlyCorrectWordChoicetrue
+\begin{prompt}OnlinePromptMarker.\end{prompt}
+\begin{freeResponse}OnlineResponseMarker.\end{freeResponse}
+Online: \wordChoice{\choice[correct]{OnlineCorrectMarker}\choice{OnlineIncorrectMarker}}.
+EndMarker.
+\typeout{RESPONSE-FIXTURE-COMPLETE}
+\end{document}
