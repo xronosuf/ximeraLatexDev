@@ -1,0 +1,50 @@
+# Feature reference — initial source inventory
+Baseline: consolidated commit 3d65f81cca3e28c546633da4804278f679cbf974. Names with xm prefix below are proposals, not implemented API. Source inspection only; validate in tests.
+
+## Declared options
+All legacy option booleans default false; firstinlinechoice is internal and defaults true. xourse forwards unknown options to ximera, which forwards to article.
+| Option | Legacy flag | Effect / source |
+|---|---|---|
+| onlineProblemNumbers | numberedProblems | HTML hierarchical problem numbering in problem.dtx / ximera.4ht; not reset by HCode |
+| handout | handout | Answer marks, answer/given formats, feedback, solutions, prompts, hints, instructor notes, free response, practice paths, problem breaks |
+| noauthor | noauthor | Author footnotes in title.dtx; HTML metadata separately handled |
+| nooutcomes | nooutcomes | Legacy title-footnote path commented; modern displayOutcomes independent |
+| instructornotes | instructornotes | Instructor intro/notes, combined with handout |
+| noinstructornotes | instructornotes | Currently sets true, same as instructornotes; known issue |
+| hints | hints | Override handout hint hiding |
+| newpage | newpage | Break after problem only with handout |
+| numbers | numbers | Ordinary title/ToC/header numbering; section format |
+| wordchoicegiven | wordchoicegiven | Render correct word choice only; separate from handout |
+| xake | xake | Prompt pass-through; skip class-side activity/practice inclusion |
+| tikzexport | tikzexport | Resets several flags, changes title role and loader behavior; historical externalization largely disabled |
+| notoc (xourse) | notoc | Omit book ToC |
+| nonewpage (xourse) | nonewpage | Define activity without clearpage |
+
+HCode forces xake/tikzexport true, resets handout/numbers/newpage/hints/nooutcomes false. tikzexport option resets same five flags. Not every online option is dropped: numberedProblems has an active consumer in the consolidated HTML implementation. Audit all remaining options end-to-end. luaxake/luaxake passes original filename to make4ht, inputs original source for PDF, and adds PassOptionsToClass for handout; xmScripts/xmlatex has separate routes including injected options for preparatory PDF. This does not establish historical behavior or runtime equivalence. Verify direct and baked HTML, installed wrapper version, and explicit option combinations.
+
+## Initial proposed switches
+| Proposed ifxm name suffix | Legacy PDF default | Mapping |
+|---|---|---|
+| ShowCorrectChoiceMarks | true | handout false; choice, choiceEXP, inlinechoice |
+| ShowAnswers | true | handout false; given answers remain |
+| DecorateGivenAnswers | true | handout false |
+| ShowFeedback | true | handout false |
+| ShowSolutions | true | handout false |
+| ShowHints | true | handout false unless hints |
+| ShowPrompts | true | handout false unless xake |
+| StylePrompts | true | xake pass-through |
+| ShowInstructorNotes | true | legacy handout XOR instructornotes |
+| ShowPracticePaths | true | handout false |
+| BreakAfterProblem | false | handout AND newpage |
+| BreakAfterActivity | true | nonewpage false |
+| ShowBookTOC | true | notoc false |
+| ShowAuthorFootnote | true | noauthor false |
+| NumberActivityTitles | false | numbers true |
+| ShowOnlyCorrectWordChoice | false | wordchoicegiven true |
+| ShowOnlineProblemNumbers | false | onlineProblemNumbers true |
+| CollectAnswers | false | new opt-in |
+
+Other existing gates to inventory: dispNest (false, opt-in frames), dispNestColors (false), noNumberedProblems (HTML helper), online (backend), firstinlinechoice (state), presence-based xmPrintHtmlOnlyAlsoInPdf, xmNotHintAsExpandable, xmLinkHasFootnote, graphics/preamble defaults. Review all remaining feature-like definitions and secondary free-response behavior. Separate backend policy and state from public features. Do not activate nooutcomes for modern outcomes by accident.
+
+## First migration
+Consolidate checkmark renderer across choice, choiceEXP and inlinechoice. Keep legacy spacing, reset correctness independently of rendering; test omitted keys after correct choice, select-all, inline choice, default, handout, post-class setters, xake/tikzexport and HTML. Preserve correctness markup and value attributes. Document any state leak as a deliberate bug fix. No wholesale option rewrite before baseline.

@@ -1,0 +1,28 @@
+# Refactoring roadmap and progress
+2026-12-02 — documentation and branch initialization only.
+
+## Baseline correction / synchronization finding
+New branch work/feature-and-styling-refactor initially created from development 820d6539f229b1174a0ab82ed5fc1955a3232ed9 (2025-07-03). Investigation found this is not the intended consolidated development state. Fast-forwarded new branch to work/ximera-consolidation-20261116 head 3d65f81cca3e28c546633da4804278f679cbf974 (2026-12-01), descendant 69 commits ahead of development, zero behind. No existing branch or course changed.
+- 33c0c019c0c73149f5503dd44dc999a503050e9b: combined recovered HaLLMos, inert SagePlot, expandable footnotes, hierarchical numbering and PDF nesting features.
+- 6a0187435a025a8917200d3173e57317a663a342: frames opt-in, default false, breakable outer frames.
+- 3d65f81cca3e28c546633da4804278f679cbf974: MathJax RGB export.
+- MAC1140 test commits c3fc108fb172833e42ffb6b1fea08102fab88497 and 6f1bf9e9c72a3eabc0711f6d529ace9df69b3e40 were never integrated into rewrite head 93c50ea175286562482946680435c2560e0b67e7 (compare diverged, test branch 2 commits not in rewrite). Current MAC1140 shares 101 package files, 68 identical to consolidated baseline; 94 identical to older development. Later local generated-file changes include chapter outcomes experiments (a3c240570164f64e599d624dc8af2a51cac10477, 375da992ad3eccf808c81f1d39f89877717f0d81) and RGB export. Reconcile all local-only changes; don't replace blindly.
+- MAC2233 rewrite 7b1df9ffef5385bcb42abdcea6ed9e2dca188c55 matches all 106 shared package blobs at consolidated head. Its main has no .ximera_local tree. Other courses not yet checked.
+- Original consolidation landed on work/test branches; central development promotion and MAC1140 rewrite integration did not happen. Exact reason not established. Consider promotion separately after verification and approval; avoid force pushes.
+- Initial audit on older development is provisional for modules that differ; re-audit against consolidated baseline before implementation.
+
+## Phases
+| Phase | Work | Status |
+|---|---|---|
+| 0 | Record decisions, source inventory and baseline provenance | Initial docs written |
+| 1 | Reconcile course snapshots; audit consolidated source, all options, public commands, booleans, generated guards, build paths | Partial source audit; no sync yet |
+| 2 | Build omnibus + nested fixtures; capture baseline PDF/HTML and option behavior; verify generation | Planned |
+| 3 | Feature declarations/preset mapping; checkmark proof of concept; incrementally migrate other features | Planned |
+| 4 | Title/part/chapter/activity/practice semantic dispatch and style hooks; preserve refs, ToC, nesting | Planned |
+| 5 | Problem/theorem/answer/hint/feedback/solution hooks; preserve recovered features | Planned |
+| 6 | Remaining module hooks and backend review, API documentation | Planned |
+| 7 | MAC1140 author-facing printstyle, static Sage and QR, optional answer appendix; exercise API gaps | Planned |
+| 8 | MAC2233 and other course compatibility, production validation, eventual promotion | Planned |
+
+Known issues: noinstructornotes sets same flag as instructornotes; legacy nooutcomes not modern outcomes; handout-dependent definitions fixed at class load; choice correctness reset entangled with marking; title redefinitions and counter references; onlyPdf grouping; dummy qrlink prevents later providecommand; raw code/paths in print; Sage cache and indexing; nested box limitations. Verify consolidated implementation before fixing; separate bug fixes from mechanical refactors.
+No compilation/tests or functional edits performed in initial documentation pass. No guide claims public proposed hooks are implemented.

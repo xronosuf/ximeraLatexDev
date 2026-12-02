@@ -1,0 +1,31 @@
+# Styling reference — initial module inventory
+Existing mechanisms and proposed direction; not an implemented hook API. Each module gets deeper review with signatures, scope, defaults, backend, generated targets and regression tests. No decorative hooks required for internal computation.
+
+| Modules under src/ | Initial review |
+|---|---|
+| options, optionsxourse | Presets, load order; features.dtx proposed |
+| packages, pagesetup | Standard geometry/font/page-style/list integration; titlesec, titletoc, enumitem |
+| title, sectioning, activity, abstract | Separate role selection and structural processing from rendering; ToC, header marks, counters, references, inclusion |
+| problem, makeCounter | Shared createProblemEnv, problemEnvironmentStart/End, problemNumber; separate increment/retrieval, preserve nested numbering |
+| theorems | amsthm; preserve environment identity, optional title, numbering and HTML |
+| answer, choice | Existing answer formats; marker/choice layout, visibility, collection, given semantics |
+| hints, feedback, solution, freeresponse | Visibility and paired begin/end presentation; optional args, verbatim |
+| outcomes | preOutcomeLine, postOutcomeLine, preOutcomeBlock, postOutcomeBlock, outcomeHeader; verify .oc lifecycle in nested documents |
+| image | Width, alignment, default size, alt text and graph layout |
+| only, suppress, clearEnv, hideEnv | Backend conditionals, prompt and suppression; distinguish executing from skipping |
+| link, labels, hyperref, footnotes | Links, footnotes, reference anchors; preserve expandable footnotes |
+| interactives/video, desmos, geogebra, google, graph, include, doenet | PDF fallback/resource renderer separate from embed semantics; include recovered HaLLMos support |
+| interactives/javascript, sagemath, verbatim, jax | Computational vs displayed code, inert SagePlot HTML, validators, MathJax export |
+| dialogue, foldable, accordion, xkcd | Presentation and disclosure/embed behavior |
+| instructornotes, graded, ungraded, leash | Visibility and grading structure |
+| enumerate, proof, macros, textcolor, css if present | Standard LaTeX integration, spacing, numbering, math style, colors |
+| metadata, localization, logo, banner | Metadata/translation vs presentation |
+| preamble, tikzexport, html, ending, utilitymacros | Loading/export boundaries and helpers |
+| validators/* | Registration/extraction, online correctness; several entries historically inactive |
+
+Existing answerFormatDots, answerFormatLine, answerFormatFlexibleLine, answerFormatFlexibleBox, answerFormatPlain, answerFormatBlue, answerFormatBoxed, answerFormatBoxedGiven, handoutAnswerFormat, defaultAnswerFormat, givenAnswerFormat, answerFormatLength provide a good starting point.
+xmDefaultPreamble, xmDefaultPrintstyle, xmDefaultGraphicsPath have timing constraints. Automatic printstyle loads inside ximera before xourse finishes. pdfOnly skips argument execution in HTML, while onlyPdf groups in PDF and executes in a discarded box in HTML. Use explicit PDF-only style load after class for fullText.
+Proposed title hooks: xmPrintBookTitle, xmPrintPartTitle, xmPrintChapterTitle, xmPrintActivityTitle, xmPrintPracticeTitle, xmActivityTitleFont, xmBeforeActivityTitle, xmAfterActivityTitle, xmAbstractFormat. Signatures TBD; role selection must not blindly redefine headings.
+
+## MAC1140 acceptance
+Physical A4 portrait color perfect-bound paperback; mirrored margins (30 mm inside, 20 outside/top, 22 bottom provisional); balance readability and price. Print-only printStyle.sty from fullText.tex, with online accessibility intact. Treat prior book as replacement/revision in spirit; separate ISBN if required. Old preamble style and manual are historical inspiration. Use QR codes with compact captions More practice / Watch lecture / Interactive graph, front-matter explanation and stable public URLs; scan-test. Instantiate randomized exercises via separate SageTeX run and cached .sout, plus QR for unlimited practice. Suppress inline answers/marks/automated feedback but preserve given answers and intentional worked examples. Optional generated answer appendix, section/practice/problem/subanswer IDs; start four columns, compare three/five; preserve math on one line where feasible, wrap/span exceptions. Hybrid sectionReference(label, online fallback) with automatic PDF references and standalone fallback. Standardize underlying heading semantics when helpful in both modes. Cover separately. Use public API only; add general hooks for genuine gaps.
