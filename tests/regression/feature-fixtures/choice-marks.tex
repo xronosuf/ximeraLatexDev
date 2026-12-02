@@ -34,6 +34,8 @@ Independent print visibility, grouping, legacy setters and choice state.
 \choice{Visible incorrect}
 \end{multipleChoice}
 \assertMarks{1}
+% The previous enable was scoped to multipleChoice; enable in outer scope.
+\xmShowCorrectChoiceMarkstrue
 % Scope must restore the explicit setting.
 {\xmShowCorrectChoiceMarksfalse
 \begin{selectAll}
