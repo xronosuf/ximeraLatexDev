@@ -144,6 +144,8 @@
 \xmShowAccordionHeadingstrue
 \newif\ifxmLoadPrintstyle
 \xmLoadPrintstyletrue
+\newif\ifxmShowHtmlOnlyInPdf
+\xmShowHtmlOnlyInPdffalse
 \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
 \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 \newif\ifnumberedProblems
@@ -524,13 +526,22 @@
 \newenvironment{onlineOnly}{\bgroup}{\egroup}
 \else
 \newenvironment{onlyPdf}{\bgroup}{\egroup}
-\ifdefined\xmPrintHtmlOnlyAlsoInPdf
-\newenvironment{onlyHtml}{\bgroup\color{red!50!black}}{\egroup}
-\newenvironment{onlineOnly}{\bgroup\color{red!50!black}}{\egroup}
-\else
-\newenvironment{onlyHtml}{\setbox0\vbox\bgroup}{\egroup}
-\newenvironment{onlineOnly}{\setbox0\vbox\bgroup}{\egroup}
-\fi
+  \ifdefined\xmPrintHtmlOnlyAlsoInPdf
+    \xmShowHtmlOnlyInPdftrue
+  \fi
+  \newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}
+  \newcommand{\xm@htmlOnlyVisibleBegin}{\bgroup\xmHtmlOnlyBodyFormat}
+  \newcommand{\xm@htmlOnlyHiddenBegin}{\setbox0\vbox\bgroup}
+  \newcommand{\xm@htmlOnlyEnvBegin}{%
+    \ifxmShowHtmlOnlyInPdf
+      \let\xm@htmlOnlyBegin\xm@htmlOnlyVisibleBegin
+    \else
+      \let\xm@htmlOnlyBegin\xm@htmlOnlyHiddenBegin
+    \fi
+    \xm@htmlOnlyBegin
+  }
+  \newenvironment{onlyHtml}{\xm@htmlOnlyEnvBegin}{\egroup}
+  \newenvironment{onlineOnly}{\xm@htmlOnlyEnvBegin}{\egroup}
 \fi
 
 
@@ -538,13 +549,15 @@
 \newcommand{\pdfOnly}[1]{}
 \newcommand{\htmlOnly}[1]{#1}
 \else
-\ifdefined\xmPrintHtmlOnlyAlsoInPdf
-\newcommand{\pdfOnly}[1]{#1}
-\newcommand{\htmlOnly}[1]{\bgroup\color{red!50!black}#1\egroup}
-\else
-\newcommand{\pdfOnly}[1]{#1}
-\newcommand{\htmlOnly}[1]{}
-\fi
+  \newcommand{\pdfOnly}[1]{#1}
+  \newcommand{\htmlOnly}[1]{%
+    \ifxmShowHtmlOnlyInPdf
+      \expandafter\@firstofone
+    \else
+      \expandafter\@gobble
+    \fi
+    {\bgroup\xmHtmlOnlyBodyFormat#1\egroup}%
+  }
 \fi
 
 \providecommand{\ifonlineTF}[2]{\htmlOnly{#1}\pdfOnly{#2}}
@@ -560,7 +573,12 @@
 \newcommand{\postOutcomeBlock}{\end{itemize} So go forth and learn!}
 
 \newcommand{\outcomeHeader}{Goals for this Section}
-\htmlOnly{
+\ifdefined\HCode
+  \let\xm@outcomeHtmlOnly\@firstofone
+\else
+  \let\xm@outcomeHtmlOnly\@gobble
+\fi
+\xm@outcomeHtmlOnly{
   \newcommand{\outcomeBlock}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
 }
 
@@ -574,24 +592,24 @@
   \immediate\closeout\outcomefile
   \ifxmShowLearningOutcomes
   \IfFileExists{\currfiledir\currfilebase.oc}{
-    \htmlOnly{\outcomeBlock}
+    \xm@outcomeHtmlOnly{\outcomeBlock}
       \expandafter\preOutcomeBlock
       \input{\currfiledir\currfilebase.oc}
       \postOutcomeBlock
-      \htmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
+      \xm@outcomeHtmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
     }
     {
     \IfFileExists{\currfilebase.oc}{
-      \htmlOnly{\outcomeBlock}
+      \xm@outcomeHtmlOnly{\outcomeBlock}
         \expandafter\preOutcomeBlock
         \input{\currfilebase.oc}
         \postOutcomeBlock
-        \htmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
+        \xm@outcomeHtmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
       }
       {
         No outcome file found.
       }
-    }%
+    }
   \fi
   }
 

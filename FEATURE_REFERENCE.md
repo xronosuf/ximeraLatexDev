@@ -86,3 +86,6 @@ User's actual Codespace run at 5cc0182 reported 5/5 exact docstrip matches and a
 
 ## Automatic printstyle load (candidate)
 \ifxmLoadPrintstyle defaults true, and can be set false in the shared xmPreamble.tex before the printstyle lookup runs. The existing tikzexport/HTML guard remains mandatory regardless of the setting. This is initialization-only, not a runtime styling switch. xmDefaultPrintstyle remains the filename configuration; disabling a printstyle after it loaded cannot undo its effects.
+
+## PDF review of HTML-only material (candidate)
+\ifxmShowHtmlOnlyInPdf defaults false; the old presence marker xmPrintHtmlOnlyAlsoInPdf enables it at its original class-loading decision point. The new runtime setter works after class loading. htmlOnly discards its unexecuted argument when hidden; onlyHtml and onlineOnly still execute in a discarded vbox when hidden. Both environment implementations close the same group; a switch change inside the body cannot mismatch the close. Review mode is for content that is safe to typeset in PDF, not raw HCode. Preserve ifonlineTF's historical two-branch review behavior. Internal outcome HTML wrapper emission now uses an actual backend test so it cannot accidentally execute HCode during review. HTML definitions and visibility are unaffected.

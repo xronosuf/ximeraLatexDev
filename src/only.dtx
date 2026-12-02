@@ -52,13 +52,22 @@
 	\newenvironment{onlineOnly}{\bgroup}{\egroup}
 \else
 	\newenvironment{onlyPdf}{\bgroup}{\egroup}
-	\ifdefined\xmPrintHtmlOnlyAlsoInPdf
-		\newenvironment{onlyHtml}{\bgroup\color{red!50!black}}{\egroup}
-		\newenvironment{onlineOnly}{\bgroup\color{red!50!black}}{\egroup}
-	\else
-		\newenvironment{onlyHtml}{\setbox0\vbox\bgroup}{\egroup}
-		\newenvironment{onlineOnly}{\setbox0\vbox\bgroup}{\egroup}
-	\fi
+  \ifdefined\xmPrintHtmlOnlyAlsoInPdf
+    \xmShowHtmlOnlyInPdftrue
+  \fi
+  \newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}
+  \newcommand{\xm@htmlOnlyVisibleBegin}{\bgroup\xmHtmlOnlyBodyFormat}
+  \newcommand{\xm@htmlOnlyHiddenBegin}{\setbox0\vbox\bgroup}
+  \newcommand{\xm@htmlOnlyEnvBegin}{%
+    \ifxmShowHtmlOnlyInPdf
+      \let\xm@htmlOnlyBegin\xm@htmlOnlyVisibleBegin
+    \else
+      \let\xm@htmlOnlyBegin\xm@htmlOnlyHiddenBegin
+    \fi
+    \xm@htmlOnlyBegin
+  }
+  \newenvironment{onlyHtml}{\xm@htmlOnlyEnvBegin}{\egroup}
+  \newenvironment{onlineOnly}{\xm@htmlOnlyEnvBegin}{\egroup}
 \fi
 
 %    \end{macrocode}
@@ -71,13 +80,15 @@
 	\newcommand{\pdfOnly}[1]{}
 	\newcommand{\htmlOnly}[1]{#1}
 \else
-	\ifdefined\xmPrintHtmlOnlyAlsoInPdf
-		\newcommand{\pdfOnly}[1]{#1}
-		\newcommand{\htmlOnly}[1]{\bgroup\color{red!50!black}#1\egroup}
-	\else
-		\newcommand{\pdfOnly}[1]{#1}
-		\newcommand{\htmlOnly}[1]{}
-	\fi
+  \newcommand{\pdfOnly}[1]{#1}
+  \newcommand{\htmlOnly}[1]{%
+    \ifxmShowHtmlOnlyInPdf
+      \expandafter\@firstofone
+    \else
+      \expandafter\@gobble
+    \fi
+    {\bgroup\xmHtmlOnlyBodyFormat#1\egroup}%
+  }
 \fi
 
 %    \end{macrocode}

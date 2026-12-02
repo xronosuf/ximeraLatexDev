@@ -46,3 +46,5 @@ Existing xmNestingFrameColor and named palette remain the frame styling interfac
 \xmLinkFootnoteText{link text}{url} controls named-link footnote content, not link or footnote creation. \xmPrintedAltTextFormat{description} controls the visible printed alternative text (including default font and color).
 
 \xmAccordionItemHeadingFormat{title} defaults to paragraph; it is a PDF heading renderer, not the HTML accordion header.
+
+\xmHtmlOnlyBodyFormat is the zero-argument PDF review formatter, default red!50!black; defined for PDF compilation.

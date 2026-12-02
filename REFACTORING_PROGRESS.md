@@ -88,3 +88,6 @@ Separate two small presentation decisions; preserve backend prompt transparency 
 
 ## Candidate: automatic printstyle load policy
 Introduce independent opt-out for normal PDF compilation; keep backend guard and original loading order. Source/generated pair updated, target compile pending.
+
+## Candidate: HTML-only content PDF review
+Independent review flag, preserve macro skipping vs environment execution, original legacy marker timing, and review color. Separate internal outcome HCode from author-facing review controls (necessary to support runtime review); restore trailing outcome-list whitespace token. No default output change intended; target tests pending.
