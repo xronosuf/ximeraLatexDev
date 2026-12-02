@@ -71,3 +71,6 @@ User's actual Codespace run at 5cc0182 reported 5/5 exact docstrip matches and a
 
 ## Practice path display (candidate)
 \ifxmShowPracticePaths defaults true; handout true/false selects false/true, including existing backend resets. Scoped setters control only the printed filename; inclusion, options, xake suppression and HTML practice cards are unchanged. The hidden branch retains the old leading space token. \xmPracticePathFormat{path} defaults to the original monospaced detokenized filename.
+
+## Modern outcome list visibility (candidate)
+\ifxmShowLearningOutcomes defaults true. The gate wraps only the explicit displayOutcomes renderer (including the missing-file message), in PDF and HTML. The output stream is closed even when the display is suppressed; declarations, .oc writes and HTML outcome declaration markup remain unchanged. Hidden lists are not input or executed. Legacy nooutcomes is deliberately still accepted without effect on the modern list. No changes to nested outcome-file lifecycle or legacy bugs.

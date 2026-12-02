@@ -20,6 +20,7 @@
 
 \newcommand{\displayOutcomes}[1][]{%
   \immediate\closeout\outcomefile
+  \ifxmShowLearningOutcomes
   \IfFileExists{\currfiledir\currfilebase.oc}{
     \htmlOnly{\outcomeBlock}
       \expandafter\preOutcomeBlock
@@ -38,7 +39,8 @@
       {
         No outcome file found.
       }
-    }
+    }%
+  \fi
   }
 %
 %</classXimera>

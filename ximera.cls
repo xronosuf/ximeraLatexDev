@@ -128,6 +128,8 @@
 \xmBreakAfterActivitytrue
 \newif\ifxmShowPracticePaths
 \xmShowPracticePathstrue
+\newif\ifxmShowLearningOutcomes
+\xmShowLearningOutcomestrue
 \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
 \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 \newif\ifnumberedProblems
@@ -554,6 +556,7 @@
 
 \newcommand{\displayOutcomes}[1][]{%
   \immediate\closeout\outcomefile
+  \ifxmShowLearningOutcomes
   \IfFileExists{\currfiledir\currfilebase.oc}{
     \htmlOnly{\outcomeBlock}
       \expandafter\preOutcomeBlock
@@ -572,7 +575,8 @@
       {
         No outcome file found.
       }
-    }
+    }%
+  \fi
   }
 
 \newcommand{\hang}{% top theorem decoration

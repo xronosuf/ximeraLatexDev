@@ -70,3 +70,6 @@ Central defaults and early xourse option mapping, legacy setters, runtime activi
 
 ## Candidate: practice paths
 Central visibility switch and path formatter; common inclusion retained. Also suppress the newly introduced source newline immediately before the activity pagination gate to retain the previous token adjacency. Guarded source/generated replacements performed, target compilation pending.
+
+## Candidate: modern outcome list display
+Separate outcome collection and renderer gate; retain obsolete nooutcomes option behavior. Source/generated pair updated; target PDF and HTML tests pending.
