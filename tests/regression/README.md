@@ -53,3 +53,5 @@ Uses existing Python and mutool; compares same fixture inputs, PNG page renders 
 Comparator self-check reported 27/27 MATCH, 0 require review (2026-12-02). First feature refactor candidate on work/feature-and-styling-refactor; compare its matrix against the saved baseline, not against itself. Keep all original fixtures unchanged for comparable inputs. Separate focused feature fixture outside the matrix fixture directory.
 
 For the first feature migration run `bash tests/regression/check-choice-marks.sh`. It compiles a separate focused fixture with default and handout options, tests print mark counts, style hook, local scoping, stale correctness and the legacy setters, and checks correct/incorrect HTML spans independently of the print switch. Original matrix fixtures remain untouched. Pending actual target-toolchain execution.
+
+Local isolated macro tests passed mark-count assertions for both default and handout settings and old/new representative choice PDF raster comparison at 144 dpi. Not a full Ximera or HTML test; use Codespace for exact source regeneration and actual candidate comparison.

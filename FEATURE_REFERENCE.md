@@ -1,5 +1,5 @@
 # Feature reference — initial source inventory
-Baseline: consolidated commit 3d65f81cca3e28c546633da4804278f679cbf974. Names with xm prefix below are proposals, not implemented API. Source inspection only; validate in tests.
+Baseline: consolidated commit 3d65f81cca3e28c546633da4804278f679cbf974. Names with xm prefix in the initial proposal table are not implemented unless identified in the implemented-feature notes below. Source inspection only; validate in tests.
 
 ## Declared options
 All legacy option booleans default false; firstinlinechoice is internal and defaults true. xourse forwards unknown options to ximera, which forwards to article.
