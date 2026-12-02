@@ -44,3 +44,5 @@ Fourth migration hooks: `\xmPromptBodyFormat` (default gray!50!black), `\xmFreeR
 Existing xmNestingFrameColor and named palette remain the frame styling interface. The new independent frame/color booleans are initialization-time controls.
 
 \xmLinkFootnoteText{link text}{url} controls named-link footnote content, not link or footnote creation. \xmPrintedAltTextFormat{description} controls the visible printed alternative text (including default font and color).
+
+\xmAccordionItemHeadingFormat{title} defaults to paragraph; it is a PDF heading renderer, not the HTML accordion header.

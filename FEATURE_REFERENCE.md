@@ -80,3 +80,6 @@ User's actual Codespace run at 5cc0182 reported 5/5 exact docstrip matches and a
 
 ## Printed supplemental information (candidate)
 \ifxmShowLinkFootnotes and \ifxmShowPrintedAltText default true. Scoped setters independently gate PDF link footnotes for named links and the printed xmalt description. Existing presence-based opt-outs (undefining xmLinkHasFootnote or xmaltprint) remain effective at each invocation; both the new gate and legacy marker must permit display. Re-enable the marker as well if it was previously undefined. Link destinations, ordinary footnotes, and HTML accessible alt text/details remain unchanged.
+
+## Prompt decoration and accordion item headings (candidate)
+\ifxmStylePrompts defaults true and gates the existing body formatter, independently of prompt visibility. xake/HTML pass-through remains a backend requirement and is not decorated. \ifxmShowAccordionHeadings defaults true, with tikzexport and HTML presets false; the ordinary PDF accordion item heading is runtime-configurable, while the HTML adapter keeps its original markup and IDs. The heading formatter takes the optional title as its single argument.

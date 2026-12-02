@@ -19,16 +19,11 @@
 }{%
 }
 %% pretty-accordion
-\iftikzexport
-  \newenvironment{accordion-item}[1][]{%
-  }{%
-  }
-\else
-  \newenvironment{accordion-item}[1][]{%
-	  \paragraph{#1}
-  }{%
-  }
-\fi
+\def\xmAccordionItemHeadingFormat#1{\paragraph{#1}}
+\newenvironment{accordion-item}[1][]{%
+  \ifxmShowAccordionHeadings\xmAccordionItemHeadingFormat{#1}\fi
+}{%
+}
 
 %</classXimera>
 %    \end{macrocode}

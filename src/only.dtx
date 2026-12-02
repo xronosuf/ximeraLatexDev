@@ -24,7 +24,7 @@
 \ifxake
         \newenvironment{prompt}{}{}
 \else
-\newcommand{\xm@promptVisibleBegin}{\bgroup\xmPromptBodyFormat}
+\newcommand{\xm@promptVisibleBegin}{\bgroup\ifxmStylePrompts\xmPromptBodyFormat\fi}
 \newcommand{\xm@promptVisibleEnd}{\egroup}
 \newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
 \newcommand{\xm@promptHiddenEnd}{\ignorespacesafterend}

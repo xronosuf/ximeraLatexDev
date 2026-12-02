@@ -138,6 +138,10 @@
 \xmShowLinkFootnotestrue
 \newif\ifxmShowPrintedAltText
 \xmShowPrintedAltTexttrue
+\newif\ifxmStylePrompts
+\xmStylePromptstrue
+\newif\ifxmShowAccordionHeadings
+\xmShowAccordionHeadingstrue
 \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
 \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 \newif\ifnumberedProblems
@@ -276,6 +280,7 @@
 \tikzexportfalse
 \DeclareOption{tikzexport}{%
   \tikzexporttrue%
+  \xmShowAccordionHeadingsfalse%
   \handoutfalse%
   \numbersfalse%
   \newpagefalse%
@@ -292,6 +297,7 @@
 \ifdefined\HCode
   \xaketrue%
   \tikzexporttrue%
+  \xmShowAccordionHeadingsfalse%
   \handoutfalse%
   \numbersfalse%
   \newpagefalse%
@@ -495,7 +501,7 @@
 \ifxake
         \newenvironment{prompt}{}{}
 \else
-\newcommand{\xm@promptVisibleBegin}{\bgroup\xmPromptBodyFormat}
+\newcommand{\xm@promptVisibleBegin}{\bgroup\ifxmStylePrompts\xmPromptBodyFormat\fi}
 \newcommand{\xm@promptVisibleEnd}{\egroup}
 \newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
 \newcommand{\xm@promptHiddenEnd}{\ignorespacesafterend}
@@ -1312,16 +1318,11 @@ Interactive
 }{%
 }
 %% pretty-accordion
-\iftikzexport
-  \newenvironment{accordion-item}[1][]{%
-  }{%
-  }
-\else
-  \newenvironment{accordion-item}[1][]{%
-  \paragraph{#1}
-  }{%
-  }
-\fi
+\def\xmAccordionItemHeadingFormat#1{\paragraph{#1}}
+\newenvironment{accordion-item}[1][]{%
+  \ifxmShowAccordionHeadings\xmAccordionItemHeadingFormat{#1}\fi
+}{%
+}
 
 \newenvironment{ungraded}{}{}
 \newcommand{\clearEnv}[1]{

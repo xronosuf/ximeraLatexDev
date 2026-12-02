@@ -91,7 +91,7 @@
 \renewcommand\activity[2][]{}
 \fi
 
-\newcommand{\xmPracticePathFormat}[1]{\texttt{\detokenize{#1}}}
+\def\xmPracticePathFormat#1{\texttt{\detokenize{#1}}}
 \newcommand{\practice}[2][]{\ifxmShowPracticePaths\xmPracticePathFormat{#2}\else\space\fi%
   \setkeys{practice}{#1}%!!!!!
   \renewcommand{\input}[1]{}

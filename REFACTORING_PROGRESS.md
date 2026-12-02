@@ -82,3 +82,6 @@ New scoped print switches and small text renderers. Legacy presence-based opt-ou
 
 ## Source audit correction: xourse legacy setters
 A literal template placeholder in the 77262dd legacy setter definitions was detected by inspection before the consolidated checkpoint. Replace all eight affected control-sequence names in source and generated class with the intended notoc/nonewpage setter names. No behavioral design change; the earlier commit alone is not a usable compile checkpoint. Subsequent bisection of the ToC/pagination feature must account for this repair. No full target compile yet.
+
+## Candidate: prompt decoration and accordion headings
+Separate two small presentation decisions; preserve backend prompt transparency and HTML accordion adapter. Define new hooks after jax initialization with def instead of newcommand, and adjust the practice filename hook likewise to avoid adding presentation-only macros to exported MathJax assets. No target compile yet.
