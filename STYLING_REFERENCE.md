@@ -42,3 +42,5 @@ Fourth migration hooks: `\xmPromptBodyFormat` (default gray!50!black), `\xmFreeR
 \xmPracticePathFormat{path} (one argument) prints the practice filename by default using texttt/detokenize; visibility is independent.
 
 Existing xmNestingFrameColor and named palette remain the frame styling interface. The new independent frame/color booleans are initialization-time controls.
+
+\xmLinkFootnoteText{link text}{url} controls named-link footnote content, not link or footnote creation. \xmPrintedAltTextFormat{description} controls the visible printed alternative text (including default font and color).

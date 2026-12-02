@@ -77,3 +77,6 @@ User's actual Codespace run at 5cc0182 reported 5/5 exact docstrip matches and a
 
 ## PDF nesting frames (candidate)
 \ifxmShowNestingFrames and \ifxmUseColoredNestingFrames both default false. Legacy dispNest and dispNestColors setters update their corresponding public feature. Both are initialization-time settings consumed at begin document, not runtime switches; the existing tcolorbox installation and palette assignment are unchanged. HTML remains unaffected; nested unbreakable box overflow limitation remains.
+
+## Printed supplemental information (candidate)
+\ifxmShowLinkFootnotes and \ifxmShowPrintedAltText default true. Scoped setters independently gate PDF link footnotes for named links and the printed xmalt description. Existing presence-based opt-outs (undefining xmLinkHasFootnote or xmaltprint) remain effective at each invocation; both the new gate and legacy marker must permit display. Re-enable the marker as well if it was previously undefined. Link destinations, ordinary footnotes, and HTML accessible alt text/details remain unchanged.

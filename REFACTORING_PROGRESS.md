@@ -76,3 +76,6 @@ Separate outcome collection and renderer gate; retain obsolete nooutcomes option
 
 ## Candidate: nesting frame controls
 Retain original tcolorbox setup, default-off behavior and grayscale/color selection; legacy setters mapped centrally declared switches. No changes to frame geometry or nested page breaking. Target frame fixture and docstrip pending.
+
+## Candidate: link footnotes and print alt text
+New scoped print switches and small text renderers. Legacy presence-based opt-outs remain live for compatibility. Target PDF and HTML tests pending.

@@ -134,6 +134,10 @@
 \xmShowNestingFramesfalse
 \newif\ifxmUseColoredNestingFrames
 \xmUseColoredNestingFramesfalse
+\newif\ifxmShowLinkFootnotes
+\xmShowLinkFootnotestrue
+\newif\ifxmShowPrintedAltText
+\xmShowPrintedAltTexttrue
 \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
 \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 \newif\ifnumberedProblems
@@ -883,9 +887,12 @@
 
 \providecommand\xmaltprint{}
 %% use \undef\xmaltprint to NOT have \xmalt output in the PDF
+\newcommand{\xmPrintedAltTextFormat}[1]{{\footnotesize\color{gray}Alt text: #1}}
 \newcommand{\xmalt}[1]{%     %% see infra for HTML implementation;  2026, J. Kuan
-  \ifdefined\xmaltprint%
-     {\footnotesize\color{gray}Alt text: #1}%
+  \ifxmShowPrintedAltText
+    \ifdefined\xmaltprint%
+      \xmPrintedAltTextFormat{#1}%
+    \fi%
   \fi%
 }
 
@@ -923,6 +930,7 @@ Interactive
 %%  In PDF  \link[name]{url} uses \href but adds a Footnote with the url
 %%  The footnote is not added after  \let\xmLinkHasFootnote\undefined
 \def\xmLinkHasFootnote{1}
+\newcommand{\xmLinkFootnoteText}[2]{See #1 at \url{#2}}
 \NewDocumentCommand{\link}{s o m}%
  {%
 \ifdefined\HCode%
@@ -940,7 +948,7 @@ Interactive
 \else   % PDF %
       \IfNoValueTF{#2}%
         {\url{#3}}%
-        {\href{#3}{#2}\ifdefined\xmLinkHasFootnote\footnote{See #2 at \url{#3}}\fi}% SWITCH ARGS ... !%
+        {\href{#3}{#2}\ifxmShowLinkFootnotes\ifdefined\xmLinkHasFootnote\footnote{\xmLinkFootnoteText{#2}{#3}}\fi\fi}% SWITCH ARGS ... !%
  \fi%
  }%
 
