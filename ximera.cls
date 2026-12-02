@@ -682,7 +682,7 @@
 \newif\ifxm@trackHintDepth
 \xm@trackHintDepthtrue
 \ifhints\xm@trackHintDepthfalse\fi
-\newenvironment{hint}{%
+\newenvironment{hint}{
   \ifxmShowHints
     \let\xm@hintEnd\xm@hintVisibleEnd
     \begin{trivlist}\item[\hskip \labelsep\xmHintLabelFormat]
@@ -691,10 +691,10 @@
     \let\xm@hintEnd\xm@hintHiddenEnd
     \setbox0\vbox\bgroup
   \fi
-  \ifxm@trackHintDepth\stepcounter{hintLevel}\fi
-}{%
+  \ifxm@trackHintDepth\stepcounter{hintLevel} \fi
+}{
   \xm@hintEnd
-  \ifxm@trackHintDepth\addtocounter{hintLevel}{-1}\fi
+  \ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi
 }
 
 \let\abstract\relax

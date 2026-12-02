@@ -20,8 +20,9 @@
 	\mbox{\texttt{\detokenize\expandafter{\PH@Command}}}% Now expand PH@Command once and then detokenize. 
 	}{}
 %    \end{macrocode}
-% First, if it's a handout, we want feedback to eat everything and
-% then disappear entirely. So we do this:
+% When the independent feedback switch is off, execute its body in a
+% discarded box as before. Select the paired end at environment entry.
+% The optional argument is now parsed even when the feedback is hidden.
 %    \begin{macrocode}
 \newcommand{\xmFeedbackLabelFormat}[1]{%
   \small\slshape\bfseries \GetTranslation{Feedback}%
