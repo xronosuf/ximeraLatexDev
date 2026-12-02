@@ -96,7 +96,8 @@ elif shutil.which("mutool"):
     cmd = ["mutool", "draw", "-F", "txt", "-o", "-", "remaining-activity.pdf"]
 else:
     raise SystemExit("PDF text extractor not available")
-s = "".join(subprocess.check_output(cmd, text=True, encoding="utf-8").split())
+raw = subprocess.check_output(cmd, text=True, encoding="utf-8")
+s = "".join(raw.split())
 visible = ("VisibleOutcomeBlockMarker", "StoredOutcomeMarker", "VisibleCommandMarker",
            "VisibleEnvironmentMarker", "LinkNoteMarker", "VisibleLinkMarker",
            "HiddenNoteLinkMarker", "LegacyHiddenNoteMarker", "VisibleAltMarker",
@@ -108,12 +109,11 @@ hidden = ("HiddenOutcomeBlockMarker", "HiddenCommandMarker", "HiddenEnvironmentM
           "LegacyHiddenAltMarker", "HiddenAltMarker", "HiddenHeadingMarker",
           "OnlineAltMarker", "OnlineCommandMarker", "OnlineEnvironmentMarker",
           "OnlineAccordionHeading")
-for m in visible:
-    if m not in s:
-        raise SystemExit(f"Missing PDF marker: {m}")
-for m in hidden:
-    if m in s:
-        raise SystemExit(f"Unexpected PDF marker: {m}")
+missing = [m for m in visible if m not in s]
+unexpected = [m for m in hidden if m in s]
+if missing or unexpected:
+    print("Extracted PDF text:\n" + raw)
+    raise SystemExit(f"Missing PDF markers: {missing}; unexpected PDF markers: {unexpected}")
 print("PASS: PDF outcome display, review mode, link/alt, decoration, numbering and frames")
 PY
     html remaining-activity

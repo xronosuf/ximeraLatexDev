@@ -5,6 +5,7 @@
 \newcounter{fixtureExecution}
 \newcounter{fixtureDecorations}
 \newcounter{fixtureNotes}
+\newcounter{fixtureAltFormats}
 \newcommand{\fixtureError}[1]{\PackageError{remaining-activity}{#1}{}}
 \pdfOnly{%
   \let\fixtureOriginalFrame\tcolorboxenvironment
@@ -59,12 +60,14 @@
   \xmShowLinkFootnotestrue
   {\let\xmLinkHasFootnote\undefined\link[LegacyHiddenNoteMarker]{https://example.invalid/legacy}.}
   \ifnum\value{footnote}=\numexpr\value{fixtureNotes}+1\relax\else\fixtureError{Link footnote count changed}\fi
-  \renewcommand{\xmPrintedAltTextFormat}[1]{AltFormatMarker: #1}
+  \par
+  \renewcommand{\xmPrintedAltTextFormat}[1]{\stepcounter{fixtureAltFormats}\mbox{AltFormatMarker: #1}\par}
   \xmShowPrintedAltTexttrue
   \xmalt{VisibleAltMarker}
   {\let\xmaltprint\undefined\xmalt{LegacyHiddenAltMarker}}
   \xmShowPrintedAltTextfalse
   \xmalt{HiddenAltMarker}
+  \ifnum\value{fixtureAltFormats}=1\relax\else\fixtureError{Printed alt formatter must run exactly once}\fi
   \xmShowPromptstrue
   \xmStylePromptstrue
   \renewcommand{\xmPromptBodyFormat}{\stepcounter{fixtureDecorations}}
