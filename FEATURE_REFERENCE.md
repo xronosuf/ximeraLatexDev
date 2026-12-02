@@ -83,3 +83,6 @@ User's actual Codespace run at 5cc0182 reported 5/5 exact docstrip matches and a
 
 ## Prompt decoration and accordion item headings (candidate)
 \ifxmStylePrompts defaults true and gates the existing body formatter, independently of prompt visibility. xake/HTML pass-through remains a backend requirement and is not decorated. \ifxmShowAccordionHeadings defaults true, with tikzexport and HTML presets false; the ordinary PDF accordion item heading is runtime-configurable, while the HTML adapter keeps its original markup and IDs. The heading formatter takes the optional title as its single argument.
+
+## Automatic printstyle load (candidate)
+\ifxmLoadPrintstyle defaults true, and can be set false in the shared xmPreamble.tex before the printstyle lookup runs. The existing tikzexport/HTML guard remains mandatory regardless of the setting. This is initialization-only, not a runtime styling switch. xmDefaultPrintstyle remains the filename configuration; disabling a printstyle after it loaded cannot undo its effects.

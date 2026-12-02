@@ -85,3 +85,6 @@ A literal template placeholder in the 77262dd legacy setter definitions was dete
 
 ## Candidate: prompt decoration and accordion headings
 Separate two small presentation decisions; preserve backend prompt transparency and HTML accordion adapter. Define new hooks after jax initialization with def instead of newcommand, and adjust the practice filename hook likewise to avoid adding presentation-only macros to exported MathJax assets. No target compile yet.
+
+## Candidate: automatic printstyle load policy
+Introduce independent opt-out for normal PDF compilation; keep backend guard and original loading order. Source/generated pair updated, target compile pending.

@@ -142,6 +142,8 @@
 \xmStylePromptstrue
 \newif\ifxmShowAccordionHeadings
 \xmShowAccordionHeadingstrue
+\newif\ifxmLoadPrintstyle
+\xmLoadPrintstyletrue
 \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
 \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 \newif\ifnumberedProblems
@@ -1402,6 +1404,7 @@ Interactive
     }
 \providecommand{\xmDefaultPrintstyle}{xmPrintstyle.sty}
 \iftikzexport\else   % only in PDF
+  \ifxmLoadPrintstyle
     \IfFileExists{\xmDefaultPrintstyle}
     {
         \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
@@ -1409,6 +1412,7 @@ Interactive
     }{
         \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
     }
+  \fi
 \fi
 
 \let\xm@defaultAuthor\@author

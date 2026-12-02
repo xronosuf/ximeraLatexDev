@@ -17,6 +17,7 @@
     }
 \providecommand{\xmDefaultPrintstyle}{xmPrintstyle.sty}
 \iftikzexport\else   % only in PDF        
+  \ifxmLoadPrintstyle
     \IfFileExists{\xmDefaultPrintstyle}
     {
         \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
@@ -24,6 +25,7 @@
     }{
         \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
     }    
+  \fi
 \fi
 
 % Record only the shared preamble/printstyle author, not the outer xourse's title author.
