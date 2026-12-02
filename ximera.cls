@@ -104,6 +104,14 @@
 \xmBreakAfterProblemfalse
 \newif\ifxmShowOnlineProblemNumbers
 \xmShowOnlineProblemNumbersfalse
+\newif\ifxmShowHints
+\xmShowHintstrue
+\newif\ifxmShowSolutions
+\xmShowSolutionstrue
+\newif\ifxmShowFeedback
+\xmShowFeedbacktrue
+\newif\ifxmShowInstructorNotes
+\xmShowInstructorNotestrue
 \newif\ifnumberedProblems
 \numberedProblemsfalse% Default to no numbers, as that was previous behavior.
 \let\xm@legacyNumberedProblemsTrue\numberedProblemstrue
@@ -120,6 +128,10 @@
   \xmShowCorrectChoiceMarksfalse
   \xmShowAnswersfalse
   \xmDecorateGivenAnswersfalse
+  \xmShowSolutionsfalse
+  \xmShowFeedbackfalse
+  \xm@syncHintPreset
+  \xm@syncInstructorPreset
   \xm@syncProblemBreakPreset
 }
 \def\handoutfalse{%
@@ -127,6 +139,10 @@
   \xmShowCorrectChoiceMarkstrue
   \xmShowAnswerstrue
   \xmDecorateGivenAnswerstrue
+  \xmShowSolutionstrue
+  \xmShowFeedbacktrue
+  \xm@syncHintPreset
+  \xm@syncInstructorPreset
   \xm@syncProblemBreakPreset
 }
 \DeclareOption{handout}{\handouttrue}
@@ -142,10 +158,44 @@
 \DeclareOption{nooutcomes}{\nooutcomestrue}
 \newif\ifinstructornotes
 \instructornotesfalse
+\def\xm@syncInstructorPreset{%
+  \ifhandout
+    \ifinstructornotes
+      \xmShowInstructorNotestrue
+    \else
+      \xmShowInstructorNotesfalse
+    \fi
+  \else
+    \ifinstructornotes
+      \xmShowInstructorNotesfalse
+    \else
+      \xmShowInstructorNotestrue
+    \fi
+  \fi
+}
+\let\xm@legacyInstructorNotesTrue\instructornotestrue
+\let\xm@legacyInstructorNotesFalse\instructornotesfalse
+\def\instructornotestrue{\xm@legacyInstructorNotesTrue\xm@syncInstructorPreset}
+\def\instructornotesfalse{\xm@legacyInstructorNotesFalse\xm@syncInstructorPreset}
 \DeclareOption{instructornotes}{\instructornotestrue}
 \DeclareOption{noinstructornotes}{\instructornotestrue}
 \newif\ifhints
 \hintsfalse
+\def\xm@syncHintPreset{%
+  \ifhandout
+    \ifhints
+      \xmShowHintstrue
+    \else
+      \xmShowHintsfalse
+    \fi
+  \else
+    \xmShowHintstrue
+  \fi
+}
+\let\xm@legacyHintsTrue\hintstrue
+\let\xm@legacyHintsFalse\hintsfalse
+\def\hintstrue{\xm@legacyHintsTrue\xm@syncHintPreset}
+\def\hintsfalse{\xm@legacyHintsFalse\xm@syncHintPreset}
 \DeclareOption{hints}{\hintstrue}
 \newif\ifnewpage
 \newpagefalse
@@ -625,35 +675,27 @@
 }
 \newcounter{hintLevel}
 \setcounter{hintLevel}{0}
-\newenvironment{hint}{}{}
-\renewenvironment{hint}
-{
-\ifhandout
-\setbox0\vbox\bgroup
-\else
-\begin{trivlist}\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Hint}:\hspace{2ex}]
-\small\slshape
-\fi
-\stepcounter{hintLevel}
+\newcommand{\xmHintLabelFormat}{\small\slshape\bfseries \GetTranslation{Hint}:\hspace{2ex}}
+\newcommand{\xmHintBodyFormat}{\small\slshape}
+\newcommand{\xm@hintVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@hintHiddenEnd}{\egroup\ignorespacesafterend}
+\newif\ifxm@trackHintDepth
+\xm@trackHintDepthtrue
+\ifhints\xm@trackHintDepthfalse\fi
+\newenvironment{hint}{%
+  \ifxmShowHints
+    \let\xm@hintEnd\xm@hintVisibleEnd
+    \begin{trivlist}\item[\hskip \labelsep\xmHintLabelFormat]
+    \xmHintBodyFormat
+  \else
+    \let\xm@hintEnd\xm@hintHiddenEnd
+    \setbox0\vbox\bgroup
+  \fi
+  \ifxm@trackHintDepth\stepcounter{hintLevel}\fi
+}{%
+  \xm@hintEnd
+  \ifxm@trackHintDepth\addtocounter{hintLevel}{-1}\fi
 }
-{
-\ifhandout
-\egroup\ignorespacesafterend
-\else
-\end{trivlist}
-\fi
-\addtocounter{hintLevel}{-1}
-}
-
-\ifhints
-\renewenvironment{hint}{
-\begin{trivlist}\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Hint}:\hspace{2ex}]
-\small\slshape
-}
-{
-\end{trivlist}
-}
-\fi
 
 \let\abstract\relax
 \let\endabstract\relax
@@ -995,57 +1037,55 @@ Interactive
 
 
 
-%% solution environment
-\ifhandout % what follows is handout behavior
-\newenvironment{solution}%
-       {%
- \setbox0\vbox\bgroup
-       }
-               {%
- \egroup
-       }
+\newcommand{\xmSolutionLabelFormat}{\bfseries \GetTranslation{Solution}:\hspace{2ex}}
+\newcommand{\xmSolutionBodyFormat}{}
+\newcommand{\xm@solutionVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@solutionHiddenEnd}{\egroup}
+\ifdefined\HCode
+  \expandafter\@firstoftwo
 \else
-\newenvironment{solution}%
-       {%
- \begin{trivlist}
- \item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]
-       }
-       % %% line at the bottom}
-       {
-\end{trivlist}
- % (202410: no longer \par\addvspace{.5ex}\nobreak\noindent\hung
-       }
+  \expandafter\@secondoftwo
 \fi
+{\let\xm@ifShowSolutions\ifxmShowSolutions}
+{\def\xm@ifShowSolutions{\ifxmShowSolutions}}
+\newenvironment{solution}{%
+  \xm@ifShowSolutions
+    \let\xm@solutionEnd\xm@solutionVisibleEnd
+    \begin{trivlist}
+    \item[\hskip \labelsep\xmSolutionLabelFormat]
+    \xmSolutionBodyFormat
+  \else
+    \let\xm@solutionEnd\xm@solutionHiddenEnd
+    \setbox0\vbox\bgroup
+  \fi
+}{\xm@solutionEnd}
 
 \newcommand{\PH@Command}{}
 \newenvironment{validator}[1][]{
 \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
 \mbox{\texttt{\detokenize\expandafter{\PH@Command}}}% Now expand PH@Command once and then detokenize.
 }{}
-\ifhandout%
-\newenvironment{feedback}
-               {%
- \setbox0\vbox\bgroup
-       }
-               {%
- \egroup
-       }
-\else
-\newenvironment{feedback}[1][attempt]{
-
-\edef\PH@Command{\GetTranslation{#1}}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
-
-\begin{trivlist}% Begin the trivlist to use formating of the "Feedback" label.
-\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Feedback}% Format the "Feedback" label. Don't forget the space.
-\ifonlineTF{% If the feedback is on a pdf, we don't need to detokenize - which messes with the \MakeUppercase command anyway.
-(\texttt{\expandafter\detokenize\expandafter{\PH@Command}})}% Keep the online version the same as before.
-{(\expandafter\texttt{\PH@Command})}:% No need for detokenize in the pdf version
-\hspace{2ex}]\small\slshape% Insert some space before the actual feedback given.
-}{
-\end{trivlist}
+\newcommand{\xmFeedbackLabelFormat}[1]{%
+  \small\slshape\bfseries \GetTranslation{Feedback}%
+  \ifonlineTF{(\texttt{\expandafter\detokenize\expandafter{#1}})}%
+             {(\expandafter\texttt{#1})}:%
+  \hspace{2ex}%
 }
+\newcommand{\xmFeedbackBodyFormat}{\small\slshape}
+\newcommand{\xm@feedbackVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@feedbackHiddenEnd}{\egroup}
+\newenvironment{feedback}[1][attempt]{%
+  \ifxmShowFeedback
+    \let\xm@feedbackEnd\xm@feedbackVisibleEnd
+    \edef\PH@Command{\GetTranslation{#1}}%
+    \begin{trivlist}
+    \item[\hskip \labelsep\xmFeedbackLabelFormat{\PH@Command}]\xmFeedbackBodyFormat
+  \else
+    \let\xm@feedbackEnd\xm@feedbackHiddenEnd
+    \setbox0\vbox\bgroup
+  \fi
+}{\xm@feedbackEnd}
 
-\fi
 \newboolean{given} %% required for freeResponse
 \setboolean{given}{true} %% could be replaced by a key=value pair later if needed
 
@@ -1108,96 +1148,42 @@ Interactive
    \end{description}%
 }
 
-%% instructor intro/instructor notes
-%%
-\ifhandout % what follows is handout behavior
-\ifinstructornotes
-\newenvironment{instructorIntro}%
-       {%
- \begin{trivlist}
- \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}]
-}
-       % %% line at the bottom}
-       {
- \end{trivlist}
- \par\addvspace{.5ex}\nobreak\noindent\hung
-       }
+\newcommand{\xmInstructorIntroLabelFormat}{\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}}
+\newcommand{\xmInstructorNotesLabelFormat}{\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}}
+\newcommand{\xmInstructorBodyFormat}{}
+\newcommand{\xmAfterInstructorBlock}{\par\addvspace{.5ex}\nobreak\noindent\hung}
+\newcommand{\xm@instructorVisibleEnd}{\end{trivlist}\xmAfterInstructorBlock}
+\newcommand{\xm@instructorHiddenEnd}{\egroup}
+\newcommand{\xm@instructorHiddenIntroEnd}{\egroup\ignorespacesafterend}
+\ifdefined\HCode
+  \expandafter\@firstoftwo
 \else
-\newenvironment{instructorIntro}%
-       {%
- \setbox0\vbox\bgroup
-       }
-       {%If this mysteriously starts breaking
-                        % remove \ignorespacesafterend
- \egroup\ignorespacesafterend
-       }
-               \fi
-\else% for handout, so what follows is default
-\ifinstructornotes
-\newenvironment{instructorIntro}%
-       {%
-         \setbox0\vbox\bgroup
-       }
-{%
-  \egroup
-}
-                \else
-        \newenvironment{instructorIntro}%
-{%
-  \begin{trivlist}
-  \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}]
-}
-{
-  \end{trivlist}
-  \par\addvspace{.5ex}\nobreak\noindent\hung
-}
-                \fi
+  \expandafter\@secondoftwo
 \fi
-
-%% instructorNotes environment
-\ifhandout % what follows is handout behavior
-\ifinstructornotes
-\newenvironment{instructorNotes}%
-       {%
- \begin{trivlist}
- \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}]
-       }
-       % %% line at the bottom}
-       {
-\end{trivlist}
- \par\addvspace{.5ex}\nobreak\noindent\hung
-       }
-       \else
-\newenvironment{instructorNotes}%
-       {%
-         \setbox0\vbox\bgroup
-       }
-{%
-  \egroup
+{\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
+{\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
+\newcommand{\xm@instructorBegin}[2]{%
+  \xm@ifShowInstructorNotes
+    \let\xm@instructorEnd\xm@instructorVisibleEnd
+    \begin{trivlist}
+    \item[\hskip \labelsep#1]
+    \xmInstructorBodyFormat
+  \else
+    \let\xm@instructorEnd#2%
+    \setbox0\vbox\bgroup
+  \fi
 }
-                \fi
-\else% for handout, so what follows is default
-\ifinstructornotes
-\newenvironment{instructorNotes}%
-       {%
- \setbox0\vbox\bgroup
-       }
-       {%
- \egroup
-       }
-       \else
-       \newenvironment{instructorNotes}%
-              {%
-        \begin{trivlist}
-        \item[\hskip \labelsep\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}]
-              }
-              % %% line at the bottom}
-              {
-        \end{trivlist}
-        \par\addvspace{.5ex}\nobreak\noindent\hung
-              }
-                      \fi
-                              \fi
+\newenvironment{instructorIntro}{%
+  \ifhandout
+    \let\xm@introHiddenEnd\xm@instructorHiddenIntroEnd
+  \else
+    \let\xm@introHiddenEnd\xm@instructorHiddenEnd
+  \fi
+  \xm@instructorBegin{\xmInstructorIntroLabelFormat}{\xm@introHiddenEnd}%
+}{\xm@instructorEnd}
+\newenvironment{instructorNotes}{%
+  \xm@instructorBegin{\xmInstructorNotesLabelFormat}{\xm@instructorHiddenEnd}%
+}{\xm@instructorEnd}
 
 \newcommand{\xkcd}[1]{#1}
 

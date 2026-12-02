@@ -30,6 +30,10 @@
   \xmShowCorrectChoiceMarksfalse
   \xmShowAnswersfalse
   \xmDecorateGivenAnswersfalse
+  \xmShowSolutionsfalse
+  \xmShowFeedbackfalse
+  \xm@syncHintPreset
+  \xm@syncInstructorPreset
   \xm@syncProblemBreakPreset
 }
 \def\handoutfalse{%
@@ -37,6 +41,10 @@
   \xmShowCorrectChoiceMarkstrue
   \xmShowAnswerstrue
   \xmDecorateGivenAnswerstrue
+  \xmShowSolutionstrue
+  \xmShowFeedbacktrue
+  \xm@syncHintPreset
+  \xm@syncInstructorPreset
   \xm@syncProblemBreakPreset
 }
 \DeclareOption{handout}{\handouttrue}
@@ -65,6 +73,25 @@
 %    \begin{macrocode}
 \newif\ifinstructornotes
 \instructornotesfalse
+\def\xm@syncInstructorPreset{%
+  \ifhandout
+    \ifinstructornotes
+      \xmShowInstructorNotestrue
+    \else
+      \xmShowInstructorNotesfalse
+    \fi
+  \else
+    \ifinstructornotes
+      \xmShowInstructorNotesfalse
+    \else
+      \xmShowInstructorNotestrue
+    \fi
+  \fi
+}
+\let\xm@legacyInstructorNotesTrue\instructornotestrue
+\let\xm@legacyInstructorNotesFalse\instructornotesfalse
+\def\instructornotestrue{\xm@legacyInstructorNotesTrue\xm@syncInstructorPreset}
+\def\instructornotesfalse{\xm@legacyInstructorNotesFalse\xm@syncInstructorPreset}
 \DeclareOption{instructornotes}{\instructornotestrue}
 %    \end{macrocode}
 % \end{macro}
@@ -80,6 +107,21 @@
 %    \begin{macrocode}
 \newif\ifhints
 \hintsfalse
+\def\xm@syncHintPreset{%
+  \ifhandout
+    \ifhints
+      \xmShowHintstrue
+    \else
+      \xmShowHintsfalse
+    \fi
+  \else
+    \xmShowHintstrue
+  \fi
+}
+\let\xm@legacyHintsTrue\hintstrue
+\let\xm@legacyHintsFalse\hintsfalse
+\def\hintstrue{\xm@legacyHintsTrue\xm@syncHintPreset}
+\def\hintsfalse{\xm@legacyHintsFalse\xm@syncHintPreset}
 \DeclareOption{hints}{\hintstrue}
 %    \end{macrocode}
 % \end{macro}
