@@ -122,6 +122,12 @@
 \xmShowOnlyCorrectWordChoicefalse
 \newif\ifxmShowActivityNumbers
 \xmShowActivityNumbersfalse
+\newif\ifxmShowBookTOC
+\xmShowBookTOCtrue
+\newif\ifxmBreakAfterActivity
+\xmBreakAfterActivitytrue
+\@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
+\@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 \newif\ifnumberedProblems
 \numberedProblemsfalse% Default to no numbers, as that was previous behavior.
 \let\xm@legacyNumberedProblemsTrue\numberedProblemstrue

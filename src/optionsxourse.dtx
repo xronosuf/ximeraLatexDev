@@ -6,6 +6,10 @@
 %    \begin{macrocode}
 \newif\ifnotoc
 \notocfalse
+\let\xm@legacyNoTocTrue\${flag}true
+\let\xm@legacyNoTocFalse\${flag}false
+\def\${flag}true{\xm@legacyNoTocTrue\ifdefined\xmShowBookTOCfalse\xmShowBookTOCfalse\fi}
+\def\${flag}false{\xm@legacyNoTocFalse\ifdefined\xmShowBookTOCtrue\xmShowBookTOCtrue\fi}
 \DeclareOption{notoc}{\notoctrue}
 %    \end{macrocode}
 % \end{macro}
@@ -14,6 +18,10 @@
 %    \begin{macrocode}
 \newif\ifnonewpage
 \nonewpagefalse
+\let\xm@legacyNoNewPageTrue\${flag}true
+\let\xm@legacyNoNewPageFalse\${flag}false
+\def\${flag}true{\xm@legacyNoNewPageTrue\ifdefined\xmBreakAfterActivityfalse\xmBreakAfterActivityfalse\fi}
+\def\${flag}false{\xm@legacyNoNewPageFalse\ifdefined\xmBreakAfterActivitytrue\xmBreakAfterActivitytrue\fi}
 \DeclareOption{nonewpage}{\nonewpagetrue}
 %    \end{macrocode}
 % \end{macro}

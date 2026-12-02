@@ -44,8 +44,7 @@
 % When |notoc| option is used, we do not include a table of contents.
 % Otherwise we include a table of contents in every course packet.
 %    \begin{macrocode}
-\ifnotoc
-\else
+\ifxmShowBookTOC
   \tableofcontents\clearpage
   \clearpage
 \fi
@@ -78,19 +77,12 @@
 % preamble of the included file.
 %    \begin{macrocode}
 %<*classXourse>
-\ifnonewpage
 \newcommand{\activity}[2][]{%
-	\setkeys{activity}{#1}
+  \setkeys{activity}{#1}
   \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup\par\vspace{\topsep}
+  \begingroup\skip@preamble\otherinput{#2}\endgroup
+  \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
   \let\input\otherinput}
-\else
-\newcommand{\activity}[2][]{%
-	\setkeys{activity}{#1}
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup\clearpage
-  \let\input\otherinput}
-\fi
 \relax
 %</classXourse>
 %    \end{macrocode}

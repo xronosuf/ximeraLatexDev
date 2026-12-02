@@ -31,9 +31,17 @@
 
 \newif\ifnotoc
 \notocfalse
+\let\xm@legacyNoTocTrue\${flag}true
+\let\xm@legacyNoTocFalse\${flag}false
+\def\${flag}true{\xm@legacyNoTocTrue\ifdefined\xmShowBookTOCfalse\xmShowBookTOCfalse\fi}
+\def\${flag}false{\xm@legacyNoTocFalse\ifdefined\xmShowBookTOCtrue\xmShowBookTOCtrue\fi}
 \DeclareOption{notoc}{\notoctrue}
 \newif\ifnonewpage
 \nonewpagefalse
+\let\xm@legacyNoNewPageTrue\${flag}true
+\let\xm@legacyNoNewPageFalse\${flag}false
+\def\${flag}true{\xm@legacyNoNewPageTrue\ifdefined\xmBreakAfterActivityfalse\xmBreakAfterActivityfalse\fi}
+\def\${flag}false{\xm@legacyNoNewPageFalse\ifdefined\xmBreakAfterActivitytrue\xmBreakAfterActivitytrue\fi}
 \DeclareOption{nonewpage}{\nonewpagetrue}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ximera}}
 \ProcessOptions\relax
@@ -61,8 +69,7 @@
 {\large \@date}
 \end{center}
 \clearpage
-\ifnotoc
-\else
+\ifxmShowBookTOC
   \tableofcontents\clearpage
   \clearpage
 \fi
@@ -71,19 +78,12 @@
 }
 \relax
 
-\ifnonewpage
 \newcommand{\activity}[2][]{%
-\setkeys{activity}{#1}
+  \setkeys{activity}{#1}
   \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup\par\vspace{\topsep}
+  \begingroup\skip@preamble\otherinput{#2}\endgroup
+  \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
   \let\input\otherinput}
-\else
-\newcommand{\activity}[2][]{%
-\setkeys{activity}{#1}
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup\clearpage
-  \let\input\otherinput}
-\fi
 \relax
 
 
