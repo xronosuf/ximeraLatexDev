@@ -18,3 +18,5 @@ Aim for identical rendered pages under unchanged defaults. Raw PDF binary equali
 - Real course smoke tests: MAC2233 synchronized baseline and MAC1140 after reconciliation; compare online and PDF; user compiles full book as needed.
 
 Record command, commit, environment, result, artifacts, approved deviations and unresolved blockers in REFACTORING_PROGRESS.md. No claim of passing tests without actual execution.
+
+Initial smoke and docstrip verification complete in Codespace. Expanded compile-and-capture matrix and course bake instructions under tests/regression/; new cases not executed. Capture baseline outputs and compare using same toolchain/fixtures before changing package behavior. No full visual/DOM comparator implemented yet.

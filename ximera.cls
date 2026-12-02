@@ -608,10 +608,35 @@
 \let\abstract\relax
 \let\endabstract\relax
 \NewEnviron{abstract}{\protected@xdef\theabstract{\BODY}}
+\let\@author\@empty
 \let\@emptyauthor\@author
-\def\@authorfootnote{\gdef\@thefnmark{}\@footnotetext}
 \def\author#1{\gdef\@author{#1}}
-\def\@author{\@latex@warning@no@line{No \noexpand\author given}}
+\let\xm@defaultAuthor\@author
+\newcommand{\xm@setLocalAuthor}[1]{\def\@author{#1}}
+\newcommand{\xm@beginActivityAuthor}{%
+  \let\@author\xm@defaultAuthor
+  \let\author\xm@setLocalAuthor
+}
+\newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}
+\newcommand{\xm@printAuthorAttribution}{%
+  \pdfOnly{%
+    \ifnoauthor\else
+      \ifx\@author\@empty\else
+        \insert\footins{%
+          \reset@font\footnotesize
+          \interlinepenalty\interfootnotelinepenalty
+          \splittopskip\footnotesep
+          \splitmaxdepth\dp\strutbox\floatingpenalty\@MM
+          \hsize\columnwidth\@parboxrestore
+          \color@begingroup
+          \noindent\rule\z@\footnotesep\xmAuthorAttributionFormat{\@author}%
+          \@finalstrut\strutbox\par
+          \color@endgroup
+        }%
+      \fi
+    \fi
+  }%
+}
 \def\and{and }
 
 \let\title\relax
@@ -638,7 +663,7 @@
   \ifnumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
   \vskip .6em\noindent\textit\theabstract\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\par\vspace{2em}
   %\ifnooutcomes\else\let\thefootnote\relax\footnote{Learning outcomes: \theoutcomes}\fi% Depreciated with new outcome mechanism.
-  \ifnoauthor\else\@authorfootnote{Author(s):~\@author}\fi
+  \xm@printAuthorAttribution
   \aftergroup\@afterindentfalse
   \aftergroup\@afterheading}
 
@@ -740,10 +765,9 @@ Interactive
 
 \newcommand{\graph}[2][]{\text{Graph of $#2$}}
 
+
 \newcommand{\hallmos}[2][]{\par\noindent #2\par}
 \newenvironment{hallmosEnv}[1][]{\par\noindent}{\par}
-
-
 %% \link[name]{url}   (opens in new tab)
 %% \link*[name]{url}   (opens in *same* tab)  (this was default behaviour for \link till 2025/06))
 %%  In PDF  \link[name]{url} uses \href but adds a Footnote with the url
@@ -1167,6 +1191,7 @@ Interactive
 \DefineVerbatimEnvironment{sageOutput}{Verbatim}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
 
 
+
 %% Pre-202412: .jax file written in non-\HCode, and in a next run inserted by ximera.cfg in .html file
 %% Post-202501: .mjax file written only in \HCode, and in luaxake post-processing inserted in .html file
 %%   ( used luaxake rather than sed ...)
@@ -1297,6 +1322,7 @@ Interactive
     }
 \fi
 
+\let\xm@defaultAuthor\@author
 
 %% 
 %% Copyright (C) 2024 by Bart Snapp <bart.snapp@gmail.com> and Jim Fowler <kisonecat@gmail.com>

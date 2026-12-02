@@ -1,0 +1,40 @@
+# Initial baseline reconciliation fixtures
+These are initial targeted/structural regression cases, not the finished omnibus suite. They are intentionally on the isolated baseline-reconciliation branch. No production publishing is needed.
+
+Run from the repository root in the normal Ximera Codespace or a compatible TeX installation:
+```sh
+bash tests/regression/run-smoke.sh
+```
+The runner uses a new temporary working directory, explicitly selects the checked-out classes via TEXINPUTS, records the engine and paths, runs two PDF passes per fixture and then direct HTML compilation using make4ht. It leaves logs, PDFs, HTML and auxiliary outputs for inspection. It does not install packages, change course content, serve, frost, or publish. This is a direct compile smoke test, not a substitute for xmlatex bake or server-side video credit checks. The current course container tag is v2.7.2-full; record the actual image digest for definitive baseline snapshots.
+
+Expected:
+- video.tex: HTML includes the authored .youtube-player and data-youtube attribute. Confirm actual initialization, persistent viewing fraction and credit on a staging Xronos server.
+- outcomes.tex: PDF and HTML compile without an orphaned item; two declared outcomes visible in the intended list. Test with an existing .oc from the PDF pass. Compare actual metadata separately; the obsolete preamble replay has been disabled.
+- author-none.tex and author-present.tex: verify authorless title and explicitly supplied author; check whether there is an unwanted footnote or numbering change. Noauthor variant included.
+- activity.tex, practice.tex, segment.tex, book.tex: sample title modes, chapter/section inclusion, nested problems, checkmarks, answer/given values, hint, feedback, solution, theorem, ordinary footnote, PDF/HTML conditionals, image, references and practice paths. Check default and handout, nooutcomes, numbers, nonewpage and onlineProblemNumbers variants before refactoring.
+
+Expand coverage to other public environments, recovered HaLLMos/SagePlot and opt-in breakable frames, seeded Sage, xake/tikzexport, validators, option precedence, actual bake, and normalized PDF/HTML comparisons per the refactor branch regression plan. No baseline PDFs are committed yet; capture them only after the baseline is accepted.
+
+
+## Author-attribution cases
+- author-empty: explicit empty author, no attribution, first ordinary footnote is 1.
+- author-noauthor: explicit name but no print attribution; first ordinary footnote is 1.
+- author-book: book owner remains distinct from an explicitly named activity and two authorless activities; inspect PDF pages and ordinary footnote numbering. No local activity author's name should leak to the next activity. The explicit book author appears on the cover only.
+- Shared preamble default: in a separate fresh working directory, create xmPreamble.tex with \author{Shared Course Author}, compile author-book, and check that author-none inherits the shared default, author-empty opts out, and the explicitly named activity overrides it without changing the shared default. Do not put a global default in the main fixture directory, as that would mask absent-author cases.
+- HTML metadata for explicitly named and empty/missing authors; ordinary expandable footnote IDs and labels must remain unchanged. noauthor suppresses the print activity attribution only, not the author metadata.
+- The attribution uses the page-bottom insertion area without calling footnote, footnotemark, or the hyperref footnote-text machinery. Format hook: \xmAuthorAttributionFormat{author data}. Local author state resets at activity/practice inclusion. Existing chapterstyle/sectionstyle and xourse cover renderers are unchanged for now.
+
+## Generated output check
+Run `bash tests/regression/check-generated.sh` from the repository root. This runs docstrip in an isolated temporary directory and diffs ximera.cls, xourse.cls, ximera.4ht, xourse.4ht and ximera.cfg against the tracked versions. It does not edit the checkout. Report mismatches instead of silently regenerating and committing them.
+
+The smoke runner now compiles the shared-preamble author case and automatically checks author notes/ordinary footnote numbering in PDFs, HTML author metadata and expandable footnote identity (requires Python 3 and either pdftotext or mutool). Inspect other expected visual/semantic behavior manually until the full regression suite is in place. A pass of these focused assertions does not establish server-side video credit or full textbook compatibility.
+
+The HTML working directory receives both PDF-generated .oc and .ids files. The first Codespace run reported a FancyVerb missing video.ids error across fixtures; copying these sidecars is a targeted test-harness correction, not a verified fix until the rerun succeeds. The course container already has python3 and mutool, so the author assertions support either PDF text extractor without an apt installation. A manual video rerun succeeded after copying .ids into the HTML workspace. Existing test outputs can be checked without recompilation using python3 tests/regression/check-authors.py /tmp/ximera-smoke.XXXXXXXX (substitute actual output directory).
+
+## Codespace results, 2026-12-02
+User ran candidate 275e618 in actual v2.7.2-full course environment: 12/12 PDF and 12/12 HTML fixtures completed without reported compile failures; shared-default extra PDF case also completed. Video markup checks did not report failure. The old runner exited 1 solely for missing pdftotext. Reusing those exact outputs with 24a999e check-authors.py and mutool returned PASS for all author/footnote PDF and HTML assertions. MuPDF ICC support warnings were nonfatal. Initial docstrip output matched executable commands and reported only the recorded blank-line/comment differences. These differences are now reconciled from the pasted diff; exact-match rerun still needed. This is a direct compile smoke result, not proof of full bake, course-wide compatibility, actual server-side video credit, or all-option regressions.
+
+User's second Codespace docstrip check on a3b4796 returned MATCH for all five generated files, exit 0.
+
+## Option matrix and recovered-feature baseline
+Run `bash tests/regression/run-option-matrix.sh` in the same course toolchain. This captures 27 cases with separate workspaces and a TSV manifest, including legacy option combinations and recovered feature fixtures. Record current behavior (including known bugs) rather than treating every legacy outcome as desirable. This matrix is compile-and-capture, not a finished visual/DOM equivalence comparator. Actual course checks: [COURSE_CHECKS.md](COURSE_CHECKS.md). Neither new runner nor course checks have been executed yet.

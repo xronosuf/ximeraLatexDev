@@ -52,8 +52,8 @@
 \renewcommand{\outcome}[1]{
   \Configure{@HEAD}{\HCode{<meta name="learning-outcome" content="#1"/>\Hnewline}}
 }
-% Sometimes there are no outcomes at all
-\IfFileExists{\jobname.oc}{\input{\jobname.oc}}{}
+% .oc contains list items, not metadata declarations; never input it outside the outcome list.
+% \IfFileExists{\jobname.oc}{\input{\jobname.oc}}{}
 
 \renewcommand{\outcome}[1]{%
   \HCode{<span class="learning-outcome">#1</span>}

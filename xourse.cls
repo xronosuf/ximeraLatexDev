@@ -40,6 +40,7 @@
 \LoadClass{ximera}
 
 \newcommand{\skip@preamble}{%
+    \xm@beginActivityAuthor%
     \let\document\relax\let\enddocument\relax%
     \newenvironment{document}{\let\input\otherinput}{}%
     \renewcommand{\documentclass}[2][subfiles]{}}

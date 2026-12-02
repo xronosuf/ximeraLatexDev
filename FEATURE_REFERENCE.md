@@ -7,7 +7,7 @@ All legacy option booleans default false; firstinlinechoice is internal and defa
 |---|---|---|
 | onlineProblemNumbers | numberedProblems | HTML hierarchical problem numbering in problem.dtx / ximera.4ht; not reset by HCode |
 | handout | handout | Answer marks, answer/given formats, feedback, solutions, prompts, hints, instructor notes, free response, practice paths, problem breaks |
-| noauthor | noauthor | Author footnotes in title.dtx; HTML metadata separately handled |
+| noauthor | noauthor | Print author attribution in title.dtx; HTML metadata separately handled |
 | nooutcomes | nooutcomes | Legacy title-footnote path commented; modern displayOutcomes independent |
 | instructornotes | instructornotes | Instructor intro/notes, combined with handout |
 | noinstructornotes | instructornotes | Currently sets true, same as instructornotes; known issue |
@@ -33,12 +33,12 @@ HCode forces xake/tikzexport true, resets handout/numbers/newpage/hints/nooutcom
 | ShowHints | true | handout false unless hints |
 | ShowPrompts | true | handout false unless xake |
 | StylePrompts | true | xake pass-through |
-| ShowInstructorNotes | true | legacy handout XOR instructornotes |
+| ShowInstructorNotes | true | legacy handout == instructornotes (XNOR) |
 | ShowPracticePaths | true | handout false |
 | BreakAfterProblem | false | handout AND newpage |
 | BreakAfterActivity | true | nonewpage false |
 | ShowBookTOC | true | notoc false |
-| ShowAuthorFootnote | true | noauthor false |
+| ShowAuthorAttribution | true | noauthor false |
 | NumberActivityTitles | false | numbers true |
 | ShowOnlyCorrectWordChoice | false | wordchoicegiven true |
 | ShowOnlineProblemNumbers | false | onlineProblemNumbers true |
@@ -48,3 +48,5 @@ Other existing gates to inventory: dispNest (false, opt-in frames), dispNestColo
 
 ## First migration
 Consolidate checkmark renderer across choice, choiceEXP and inlinechoice. Keep legacy spacing, reset correctness independently of rendering; test omitted keys after correct choice, select-all, inline choice, default, handout, post-class setters, xake/tikzexport and HTML. Preserve correctness markup and value attributes. Document any state leak as a deliberate bug fix. No wholesale option rewrite before baseline.
+
+The current compatibility baseline has a dedicated author attribution renderer and a public formatting hook; it no longer consumes ordinary footnote numbers. First migration still checkmark-only; defer behavior changes for legacy instructor-note aliases and choice value inheritance until separately tested and approved.
