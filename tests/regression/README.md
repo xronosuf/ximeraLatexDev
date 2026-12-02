@@ -33,3 +33,8 @@ The HTML working directory receives both PDF-generated .oc and .ids files. The f
 
 ## Codespace results, 2026-12-02
 User ran candidate 275e618 in actual v2.7.2-full course environment: 12/12 PDF and 12/12 HTML fixtures completed without reported compile failures; shared-default extra PDF case also completed. Video markup checks did not report failure. The old runner exited 1 solely for missing pdftotext. Reusing those exact outputs with 24a999e check-authors.py and mutool returned PASS for all author/footnote PDF and HTML assertions. MuPDF ICC support warnings were nonfatal. Initial docstrip output matched executable commands and reported only the recorded blank-line/comment differences. These differences are now reconciled from the pasted diff; exact-match rerun still needed. This is a direct compile smoke result, not proof of full bake, course-wide compatibility, actual server-side video credit, or all-option regressions.
+
+User's second Codespace docstrip check on a3b4796 returned MATCH for all five generated files, exit 0.
+
+## Option matrix and recovered-feature baseline
+Run `bash tests/regression/run-option-matrix.sh` in the same course toolchain. This captures 27 cases with separate workspaces and a TSV manifest, including legacy option combinations and recovered feature fixtures. Record current behavior (including known bugs) rather than treating every legacy outcome as desirable. This matrix is compile-and-capture, not a finished visual/DOM equivalence comparator. Actual course checks: [COURSE_CHECKS.md](COURSE_CHECKS.md). Neither new runner nor course checks have been executed yet.
