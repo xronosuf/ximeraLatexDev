@@ -1049,10 +1049,12 @@ Interactive
 
 
 \ifdefined\HCode
-  \def\xm@ifShowOnlyCorrectWordChoice{\ifwordchoicegiven}
+  \expandafter\@firstoftwo
 \else
-  \def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}
+  \expandafter\@secondoftwo
 \fi
+{\def\xm@ifShowOnlyCorrectWordChoice{\ifwordchoicegiven}}
+{\def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}}
 \newcommand{\wordChoice}[1]{%
 \let\choicetemp\choice% Assign a "choicetemp" command to duplicate choice.
 \xm@ifShowOnlyCorrectWordChoice% Select the legacy or independent presentation.
