@@ -765,10 +765,9 @@ Interactive
 
 \newcommand{\graph}[2][]{\text{Graph of $#2$}}
 
+
 \newcommand{\hallmos}[2][]{\par\noindent #2\par}
 \newenvironment{hallmosEnv}[1][]{\par\noindent}{\par}
-
-
 %% \link[name]{url}   (opens in new tab)
 %% \link*[name]{url}   (opens in *same* tab)  (this was default behaviour for \link till 2025/06))
 %%  In PDF  \link[name]{url} uses \href but adds a Footnote with the url
@@ -1192,6 +1191,7 @@ Interactive
 \DefineVerbatimEnvironment{sageOutput}{Verbatim}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
 
 
+
 %% Pre-202412: .jax file written in non-\HCode, and in a next run inserted by ximera.cfg in .html file
 %% Post-202501: .mjax file written only in \HCode, and in luaxake post-processing inserted in .html file
 %%   ( used luaxake rather than sed ...)
@@ -1321,8 +1321,8 @@ Interactive
         \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
     }
 \fi
-\let\xm@defaultAuthor\@author
 
+\let\xm@defaultAuthor\@author
 
 %% 
 %% Copyright (C) 2024 by Bart Snapp <bart.snapp@gmail.com> and Jim Fowler <kisonecat@gmail.com>
