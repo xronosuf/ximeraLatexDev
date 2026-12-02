@@ -29,3 +29,6 @@ No compilation/tests or functional edits performed in initial documentation pass
 
 ## Follow-up synchronization audit
 See [SYNC_AUDIT.md](SYNC_AUDIT.md). Candidate baseline fixes and initial regression fixtures are isolated on `work/ximera-baseline-reconciliation-20261202`. User approved restoring Xronos DIV video markup. Compilation, author behavior reconciliation, course sync and promotion still pending. No functional refactoring started.
+
+## Author attribution and staged sync
+See updated SYNC_AUDIT.md. Candidate author fix 4abd4a6, test-only follow-up 990c7619. Local PDF targeted tests passed; full candidate docstrip and PDF/HTML regression pending. Both course test branches have 106/106 matching package blobs and modes, active branches untouched. Phase 1 staged sync complete for MAC1140/MAC2233, acceptance and phase 2 blocked on candidate toolchain checks. No functional feature refactor begun.
