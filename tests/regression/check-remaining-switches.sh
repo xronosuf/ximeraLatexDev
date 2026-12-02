@@ -89,7 +89,7 @@ for case in default frames legacy-frames; do
       echo "Unexpected printstyle load"; exit 1
     fi
     python3 - <<'PY'
-import shutil, subprocess
+import re, shutil, subprocess
 if shutil.which("pdftotext"):
     cmd = ["pdftotext", "remaining-activity.pdf", "-"]
 elif shutil.which("mutool"):
@@ -97,7 +97,11 @@ elif shutil.which("mutool"):
 else:
     raise SystemExit("PDF text extractor not available")
 raw = subprocess.check_output(cmd, text=True, encoding="utf-8")
-s = "".join(raw.split())
+# These synthetic marker words contain no intentional hyphens. TeX may
+# hyphenate them at a line break, especially inside narrower nested frames.
+# Normalize only alphabetic line-break hyphenation in this marker probe;
+# leave the raw extraction available in diagnostics and the matrix untouched.
+s = "".join(re.sub(r"(?<=[A-Za-z])[-\u00ad\u2010][ \t]*\r?\n\s*(?=[A-Za-z])", "", raw).split())
 visible = ("VisibleOutcomeBlockMarker", "StoredOutcomeMarker", "VisibleCommandMarker",
            "VisibleEnvironmentMarker", "LinkNoteMarker", "VisibleLinkMarker",
            "HiddenNoteLinkMarker", "LegacyHiddenNoteMarker", "VisibleAltMarker",
