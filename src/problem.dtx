@@ -179,6 +179,9 @@
 \ConfigureQuestionEnv{question}{Question}
 \ConfigureQuestionEnv{exploration}{Exploration}
 \ifdefined\xmNotHintAsExpandable
+  \xmUseExpandableHintsfalse
+\fi
+\ifxmUseExpandableHints\else
   \ConfigureQuestionEnv{hint}{hint} % 2024: hint is no longer a 'question-environment'. 
 \fi
 %    \end{macrocode}

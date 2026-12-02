@@ -94,3 +94,6 @@ Independent review flag, preserve macro skipping vs environment execution, origi
 
 ## Candidate: ordinary section-number prefixes
 Remaining numbers-option presentation split into its own scoped representation switch, preserving the base article numbering and the former activity-prefixed representations. No role/counter restructuring. Reference output and HTML compilation require the consolidated checkpoint.
+
+## Candidate: HTML hint adapter selection
+One positive initialization-time switch for the existing two hint renderers; legacy marker honored. The expandable argument-dialect switch remains unchanged. Target HTML tests pending.

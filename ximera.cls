@@ -148,6 +148,8 @@
 \xmShowHtmlOnlyInPdffalse
 \newif\ifxmUseActivitySectionNumbers
 \xmUseActivitySectionNumbersfalse
+\newif\ifxmUseExpandableHints
+\xmUseExpandableHintstrue
 \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
 \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 \newif\ifnumberedProblems
