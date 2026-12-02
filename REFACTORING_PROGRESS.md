@@ -91,3 +91,6 @@ Introduce independent opt-out for normal PDF compilation; keep backend guard and
 
 ## Candidate: HTML-only content PDF review
 Independent review flag, preserve macro skipping vs environment execution, original legacy marker timing, and review color. Separate internal outcome HCode from author-facing review controls (necessary to support runtime review); restore trailing outcome-list whitespace token. No default output change intended; target tests pending.
+
+## Candidate: ordinary section-number prefixes
+Remaining numbers-option presentation split into its own scoped representation switch, preserving the base article numbering and the former activity-prefixed representations. No role/counter restructuring. Reference output and HTML compilation require the consolidated checkpoint.

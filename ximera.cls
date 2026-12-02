@@ -146,6 +146,8 @@
 \xmLoadPrintstyletrue
 \newif\ifxmShowHtmlOnlyInPdf
 \xmShowHtmlOnlyInPdffalse
+\newif\ifxmUseActivitySectionNumbers
+\xmUseActivitySectionNumbersfalse
 \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
 \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 \newif\ifnumberedProblems
@@ -263,8 +265,8 @@
 \numbersfalse
 \let\xm@legacyNumbersTrue\numberstrue
 \let\xm@legacyNumbersFalse\numbersfalse
-\def\numberstrue{\xm@legacyNumbersTrue\xmShowActivityNumberstrue}
-\def\numbersfalse{\xm@legacyNumbersFalse\xmShowActivityNumbersfalse}
+\def\numberstrue{\xm@legacyNumbersTrue\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}
+\def\numbersfalse{\xm@legacyNumbersFalse\xmShowActivityNumbersfalse\xmUseActivitySectionNumbersfalse}
 \DeclareOption{numbers}{\numberstrue}
 \newif\ifwordchoicegiven
 \wordchoicegivenfalse
@@ -847,13 +849,15 @@
   \aftergroup\@afterindentfalse
   \aftergroup\@afterheading}
 
-\ifnumbers
+\ifxmUseActivitySectionNumbers
 \setcounter{secnumdepth}{2}
-\renewcommand{\thesection}{\arabic{titlenumber}.\arabic{section}}
-\renewcommand{\thesubsection}{\arabic{titlenumber}.\arabic{section}.\arabic{subsection}}
 \else
 \setcounter{secnumdepth}{-2}
 \fi
+\let\xm@baseThesection\thesection
+\let\xm@baseThesubsection\thesubsection
+\renewcommand{\thesection}{\ifxmUseActivitySectionNumbers\arabic{titlenumber}.\arabic{section}\else\xm@baseThesection\fi}
+\renewcommand{\thesubsection}{\ifxmUseActivitySectionNumbers\arabic{titlenumber}.\arabic{section}.\arabic{subsection}\else\xm@baseThesubsection\fi}
 
 \def\activitystyle{}
 \newcounter{sectiontitlenumber}
