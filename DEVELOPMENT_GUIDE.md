@@ -30,3 +30,5 @@ Distinguish discarding input from executing without visible output. Test suppres
 
 ## Workflow
 Baseline tests before functional refactoring. One reviewable module or feature per commit; regenerate derived outputs from authoritative .dtx sources and ximera.dtx extraction driver; review extraction guards and documentation inclusion. Do not edit only generated .cls/.4ht/.cfg/.ins. Use pinned toolchain and isolated builds. Record actual tests and known failures. Reconcile local course differences before integration; don't overwrite local fixes blindly. Historical MAC1140 preamble styling and Ximera Manual are inspiration, not authoritative designs.
+
+Testing cadence: use narrowly focused checks when batches are ready, and reserve the full 27-case matrix and output comparison for architectural milestones and before promotion. Keep prior baseline directory intact; do not treat a successful focused test as full compatibility. User explicitly requested minimizing expensive full runs after the first feature passed.

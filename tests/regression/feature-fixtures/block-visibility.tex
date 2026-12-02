@@ -1,0 +1,73 @@
+\documentclass{ximera}
+\title{Independent block visibility}
+\begin{document}
+\begin{abstract}
+Check block visibility, legacy presets and balanced nested environments.
+\end{abstract}
+\maketitle
+
+\begin{instructorIntro}PresetIntroMarker.\end{instructorIntro}
+\begin{problem}
+Preset problem.
+\begin{hint}PresetHintMarker.\end{hint}
+\begin{solution}PresetSolutionMarker.\end{solution}
+\begin{feedback}[correct]PresetFeedbackMarker.\end{feedback}
+\begin{instructorNotes}PresetNotesMarker.\end{instructorNotes}
+\end{problem}
+
+\pdfOnly{%
+  \xmShowHintstrue
+  \xmShowSolutionstrue
+  \xmShowFeedbacktrue
+  \xmShowInstructorNotestrue
+  \renewcommand{\xmHintLabelFormat}{\small\bfseries CustomHintLabel:\hspace{2ex}}%
+  \renewcommand{\xmSolutionLabelFormat}{\bfseries CustomSolutionLabel:\hspace{2ex}}%
+  \renewcommand{\xmFeedbackLabelFormat}[1]{\small\bfseries CustomFeedbackLabel:\hspace{2ex}}%
+  \renewcommand{\xmInstructorIntroLabelFormat}{\bfseries CustomIntroLabel:\hspace{2ex}}%
+  \renewcommand{\xmInstructorNotesLabelFormat}{\bfseries CustomNotesLabel:\hspace{2ex}}%
+  \begin{hint}
+  VisibleHintMarker.
+  \xmShowHintsfalse
+  \begin{hint}HiddenNestedHintMarker.\xmShowHintstrue\end{hint}
+  \end{hint}
+  \begin{solution}
+  VisibleSolutionMarker.
+  \xmShowSolutionsfalse
+  \begin{solution}HiddenNestedSolutionMarker.\xmShowSolutionstrue\end{solution}
+  \end{solution}
+  \begin{feedback}[correct]
+  VisibleFeedbackMarker.
+  \xmShowFeedbackfalse
+  \begin{feedback}[attempt]HiddenNestedFeedbackMarker.\xmShowFeedbacktrue\end{feedback}
+  \end{feedback}
+  \begin{instructorIntro}
+  VisibleIntroMarker.
+  \xmShowInstructorNotesfalse
+  \begin{instructorNotes}HiddenNestedNotesMarker.\xmShowInstructorNotestrue\end{instructorNotes}
+  \end{instructorIntro}
+  \begin{instructorNotes}VisibleNotesMarker.\xmShowInstructorNotesfalse\end{instructorNotes}
+  \ifnum\value{hintLevel}=0\relax\else
+    \PackageError{visibility-fixture}{Hint depth did not return to zero}{}%
+  \fi
+}
+
+% The independent print switches must not remove interactive HTML content.
+\xmShowHintsfalse
+\xmShowSolutionsfalse
+\xmShowFeedbackfalse
+\xmShowInstructorNotesfalse
+\begin{problem}
+Second problem.
+\begin{hint}OnlineHintMarker.\xmShowHintstrue\end{hint}
+\begin{solution}OnlineSolutionMarker.\xmShowSolutionstrue\end{solution}
+\begin{feedback}[correct]OnlineFeedbackMarker.\xmShowFeedbacktrue\end{feedback}
+\begin{instructorNotes}OnlineNotesMarker.\xmShowInstructorNotestrue\end{instructorNotes}
+\end{problem}
+\pdfOnly{%
+  \ifnum\value{hintLevel}=0\relax\else
+    \PackageError{visibility-fixture}{Hidden hint depth did not return to zero}{}%
+  \fi
+}
+EndMarker.
+\typeout{VISIBILITY-FIXTURE-COMPLETE}
+\end{document}
