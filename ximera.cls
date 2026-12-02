@@ -94,18 +94,48 @@
 \let\m\undefined
 \newif\ifxmShowCorrectChoiceMarks
 \xmShowCorrectChoiceMarkstrue
+\newif\ifxmShowAnswers
+\xmShowAnswerstrue
+\newif\ifxmDecorateGivenAnswers
+\xmDecorateGivenAnswerstrue
+\newif\ifxmShowAuthorAttribution
+\xmShowAuthorAttributiontrue
+\newif\ifxmBreakAfterProblem
+\xmBreakAfterProblemfalse
+\newif\ifxmShowOnlineProblemNumbers
+\xmShowOnlineProblemNumbersfalse
 \newif\ifnumberedProblems
 \numberedProblemsfalse% Default to no numbers, as that was previous behavior.
+\let\xm@legacyNumberedProblemsTrue\numberedProblemstrue
+\let\xm@legacyNumberedProblemsFalse\numberedProblemsfalse
+\def\numberedProblemstrue{\xm@legacyNumberedProblemsTrue\xmShowOnlineProblemNumberstrue}
+\def\numberedProblemsfalse{\xm@legacyNumberedProblemsFalse\xmShowOnlineProblemNumbersfalse}
 \DeclareOption{onlineProblemNumbers}{\numberedProblemstrue}
 \newif\ifhandout
 \handoutfalse
 \let\xm@legacyHandoutTrue\handouttrue
 \let\xm@legacyHandoutFalse\handoutfalse
-\def\handouttrue{\xm@legacyHandoutTrue\xmShowCorrectChoiceMarksfalse}
-\def\handoutfalse{\xm@legacyHandoutFalse\xmShowCorrectChoiceMarkstrue}
+\def\handouttrue{%
+  \xm@legacyHandoutTrue
+  \xmShowCorrectChoiceMarksfalse
+  \xmShowAnswersfalse
+  \xmDecorateGivenAnswersfalse
+  \xm@syncProblemBreakPreset
+}
+\def\handoutfalse{%
+  \xm@legacyHandoutFalse
+  \xmShowCorrectChoiceMarkstrue
+  \xmShowAnswerstrue
+  \xmDecorateGivenAnswerstrue
+  \xm@syncProblemBreakPreset
+}
 \DeclareOption{handout}{\handouttrue}
 \newif\ifnoauthor
 \noauthorfalse
+\let\xm@legacyNoAuthorTrue\noauthortrue
+\let\xm@legacyNoAuthorFalse\noauthorfalse
+\def\noauthortrue{\xm@legacyNoAuthorTrue\xmShowAuthorAttributionfalse}
+\def\noauthorfalse{\xm@legacyNoAuthorFalse\xmShowAuthorAttributiontrue}
 \DeclareOption{noauthor}{\noauthortrue}
 \newif\ifnooutcomes
 \nooutcomesfalse
@@ -119,6 +149,21 @@
 \DeclareOption{hints}{\hintstrue}
 \newif\ifnewpage
 \newpagefalse
+\def\xm@syncProblemBreakPreset{%
+  \ifhandout
+    \ifnewpage
+      \xmBreakAfterProblemtrue
+    \else
+      \xmBreakAfterProblemfalse
+    \fi
+  \else
+    \xmBreakAfterProblemfalse
+  \fi
+}
+\let\xm@legacyNewPageTrue\newpagetrue
+\let\xm@legacyNewPageFalse\newpagefalse
+\def\newpagetrue{\xm@legacyNewPageTrue\xm@syncProblemBreakPreset}
+\def\newpagefalse{\xm@legacyNewPageFalse\xm@syncProblemBreakPreset}
 \DeclareOption{newpage}{\newpagetrue}
 \newif\ifnumbers
 \numbersfalse
@@ -502,10 +547,8 @@
 \fi
 \fi
 \addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
-\ifhandout
-\ifnewpage
+\ifxmBreakAfterProblem
 \newpage
-\fi
 \fi
 \end{trivlist}
 }
@@ -627,7 +670,7 @@
 \newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}
 \newcommand{\xm@printAuthorAttribution}{%
   \pdfOnly{%
-    \ifnoauthor\else
+    \ifxmShowAuthorAttribution
       \ifx\@author\@empty\else
         \insert\footins{%
           \reset@font\footnotesize
@@ -842,17 +885,17 @@ Interactive
 \recordvariable{\ans@id}
 \ifthenelse{\boolean{\ans@given}}
 {% Start then statement
-\ifhandout
-#2
-\else
+\ifxmDecorateGivenAnswers
 \givenAnswerFormat{#2} %% in case the argument helps formatting
+\else
+#2
 \fi
 }% End then statement
 {% Start else statement
-\ifhandout
-\handoutAnswerFormat{#2} %% in case the argument helps formatting
-\else% show answer in box outside handout mode
+\ifxmShowAnswers
 \defaultAnswerFormat{#2} %% in case the argument helps formatting
+\else
+\handoutAnswerFormat{#2} %% in case the argument helps formatting
 \fi
 }% End else statement
 \else%

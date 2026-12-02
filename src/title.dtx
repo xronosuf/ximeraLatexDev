@@ -21,7 +21,7 @@
 \newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}
 \newcommand{\xm@printAuthorAttribution}{%
   \pdfOnly{%
-    \ifnoauthor\else
+    \ifxmShowAuthorAttribution
       \ifx\@author\@empty\else
         \insert\footins{%
           \reset@font\footnotesize

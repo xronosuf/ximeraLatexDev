@@ -76,17 +76,17 @@
 		\recordvariable{\ans@id}
 		\ifthenelse{\boolean{\ans@given}}
 			{% Start then statement
-			\ifhandout 
-				#2
-			\else
+			\ifxmDecorateGivenAnswers
 				\givenAnswerFormat{#2} %% in case the argument helps formatting
+			\else
+				#2
 			\fi
 			}% End then statement
 			{% Start else statement
-			\ifhandout
-				\handoutAnswerFormat{#2} %% in case the argument helps formatting
-			\else% show answer in box outside handout mode
+			\ifxmShowAnswers
 				\defaultAnswerFormat{#2} %% in case the argument helps formatting
+			\else
+				\handoutAnswerFormat{#2} %% in case the argument helps formatting
 			\fi
 			}% End else statement
 	\else%

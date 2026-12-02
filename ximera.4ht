@@ -76,7 +76,7 @@
       \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
     \fi
     \expandafter\stepcounter{depth\Roman{problem@Depth}Count}
-    \ifnumberedProblems% Because of how conditional syntax works, we need to make sure that the problem numbers are in the else branch so we do this goofy nonsense.
+    \ifxmShowOnlineProblemNumbers% Preserve the legacy HTML numbering selection.
       \noNumberedProblemsfalse
     \else
       \noNumberedProblemstrue

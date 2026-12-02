@@ -4,6 +4,10 @@
 %    \begin{macrocode}
 \newif\ifnumberedProblems
 \numberedProblemsfalse% Default to no numbers, as that was previous behavior.
+\let\xm@legacyNumberedProblemsTrue\numberedProblemstrue
+\let\xm@legacyNumberedProblemsFalse\numberedProblemsfalse
+\def\numberedProblemstrue{\xm@legacyNumberedProblemsTrue\xmShowOnlineProblemNumberstrue}
+\def\numberedProblemsfalse{\xm@legacyNumberedProblemsFalse\xmShowOnlineProblemNumbersfalse}
 \DeclareOption{onlineProblemNumbers}{\numberedProblemstrue}
 %    \end{macrocode}
 %    \begin{macrocode}
@@ -21,8 +25,20 @@
 \handoutfalse
 \let\xm@legacyHandoutTrue\handouttrue
 \let\xm@legacyHandoutFalse\handoutfalse
-\def\handouttrue{\xm@legacyHandoutTrue\xmShowCorrectChoiceMarksfalse}
-\def\handoutfalse{\xm@legacyHandoutFalse\xmShowCorrectChoiceMarkstrue}
+\def\handouttrue{%
+  \xm@legacyHandoutTrue
+  \xmShowCorrectChoiceMarksfalse
+  \xmShowAnswersfalse
+  \xmDecorateGivenAnswersfalse
+  \xm@syncProblemBreakPreset
+}
+\def\handoutfalse{%
+  \xm@legacyHandoutFalse
+  \xmShowCorrectChoiceMarkstrue
+  \xmShowAnswerstrue
+  \xmDecorateGivenAnswerstrue
+  \xm@syncProblemBreakPreset
+}
 \DeclareOption{handout}{\handouttrue}
 %    \end{macrocode}
 %
@@ -30,6 +46,10 @@
 %    \begin{macrocode}
 \newif\ifnoauthor
 \noauthorfalse
+\let\xm@legacyNoAuthorTrue\noauthortrue
+\let\xm@legacyNoAuthorFalse\noauthorfalse
+\def\noauthortrue{\xm@legacyNoAuthorTrue\xmShowAuthorAttributionfalse}
+\def\noauthorfalse{\xm@legacyNoAuthorFalse\xmShowAuthorAttributiontrue}
 \DeclareOption{noauthor}{\noauthortrue}
 %    \end{macrocode}
 %
@@ -69,6 +89,21 @@
 %    \begin{macrocode}
 \newif\ifnewpage
 \newpagefalse
+\def\xm@syncProblemBreakPreset{%
+  \ifhandout
+    \ifnewpage
+      \xmBreakAfterProblemtrue
+    \else
+      \xmBreakAfterProblemfalse
+    \fi
+  \else
+    \xmBreakAfterProblemfalse
+  \fi
+}
+\let\xm@legacyNewPageTrue\newpagetrue
+\let\xm@legacyNewPageFalse\newpagefalse
+\def\newpagetrue{\xm@legacyNewPageTrue\xm@syncProblemBreakPreset}
+\def\newpagefalse{\xm@legacyNewPageFalse\xm@syncProblemBreakPreset}
 \DeclareOption{newpage}{\newpagetrue}
 %    \end{macrocode}
 % \end{macro}

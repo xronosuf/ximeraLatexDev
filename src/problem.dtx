@@ -83,10 +83,8 @@
 \fi
 \fi
 \addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
-\ifhandout
-\ifnewpage
+\ifxmBreakAfterProblem
 \newpage
-\fi
 \fi
 \end{trivlist}
 }
@@ -135,7 +133,7 @@
       \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
     \fi
     \expandafter\stepcounter{depth\Roman{problem@Depth}Count}
-    \ifnumberedProblems% Because of how conditional syntax works, we need to make sure that the problem numbers are in the else branch so we do this goofy nonsense.
+    \ifxmShowOnlineProblemNumbers% Preserve the legacy HTML numbering selection.
       \noNumberedProblemsfalse
     \else
       \noNumberedProblemstrue
