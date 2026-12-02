@@ -20,3 +20,6 @@ Aim for identical rendered pages under unchanged defaults. Raw PDF binary equali
 Record command, commit, environment, result, artifacts, approved deviations and unresolved blockers in REFACTORING_PROGRESS.md. No claim of passing tests without actual execution.
 
 Initial smoke and docstrip verification complete in Codespace. Expanded compile-and-capture matrix and course bake instructions under tests/regression/; new cases not executed. Capture baseline outputs and compare using same toolchain/fixtures before changing package behavior. No full visual/DOM comparator implemented yet.
+
+## Successful option matrix
+2026-12-02: all 27 PDF and 27 direct HTML matrix cases passed in the Codespace after correcting the malformed abstract end tokens in both new fixtures (2fb0420). No package code changed. Baseline outputs /tmp/ximera-matrix.G1Y3JBOM retained in user's container; manifest and toolchain.txt are the run provenance. Conservative comparator added at 25fd46052e3bb1440938402e50b512b3443f57e5; it compares identical fixture inputs, rasterized PDF pages/text, HTML tokens and sidecars/assets, but still needs execution in the target environment. Compile success is not semantic verification of every option. Actual course bake, runtime video credit, visual baseline review and promotion remain pending. No functional feature refactoring yet.

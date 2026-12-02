@@ -24,6 +24,7 @@ printf 'case\tfixture\toptions\tpdf\thtml\n' > "$out/manifest.tsv"
 status=0
 run_case() {
   local name="$1" doc="$2" options="$3" extra="${4:-}" pdf=PASS html=PASS
+  if [[ -n "${XM_MATRIX_CASES:-}" && " ${XM_MATRIX_CASES} " != *" $name "* ]]; then return 0; fi
   local dir="$out/$name"
   mkdir -p "$dir"
   cp "$root/tests/regression/fixtures/"*.tex "$dir/"
@@ -53,6 +54,17 @@ PY
       pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "$doc.tex" > "$doc.pdf-pass-$pass.txt" 2>&1 || exit 1
     done
   ) || pdf=FAIL
+  if [ "$pdf" = FAIL ]; then
+    echo "PDF failure in $name; compiler output follows:"
+    for log in "$dir/"*.prep.txt "$dir/"*.pdf-pass-*.txt; do
+      if [ -f "$log" ]; then echo "--- $log"; tail -n 35 "$log"; fi
+    done
+    printf '%s\t%s\t%s\tFAIL\tSKIP\n' "$name" "$doc" "$options" >> "$out/manifest.tsv"
+    status=1
+    # Do not attempt HTML when the prerequisite PDF sidecars may be incomplete.
+    if [ "$name" = default ]; then echo "Default control failed; stopping matrix."; exit 1; fi
+    return 0
+  fi
   mkdir "$dir/html"
   cp "$dir/"*.tex "$dir/html/"
   for aux in "$dir/"*.oc "$dir/"*.ids; do
@@ -62,9 +74,13 @@ PY
     cd "$dir/html"
     make4ht -l -c ximera -f html5+dvisvgm_hashes -s "$doc.tex" 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > "$doc.html-build.txt" 2>&1
   ) || html=FAIL
+  if [ "$html" = FAIL ]; then echo "--- $dir/html/$doc.html-build.txt"; tail -n 60 "$dir/html/$doc.html-build.txt"; fi
   printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$doc" "$options" "$pdf" "$html" >> "$out/manifest.tsv"
   echo "$name: PDF $pdf / HTML $html"
-  if [ "$pdf" = FAIL ] || [ "$html" = FAIL ]; then status=1; fi
+  if [ "$pdf" = FAIL ] || [ "$html" = FAIL ]; then
+    status=1
+    if [ "$name" = default ]; then echo "Default control failed; stopping matrix."; exit 1; fi
+  fi
 }
 run_case default options ""
 for option in handout hints newpage numbers noauthor nooutcomes instructornotes noinstructornotes wordchoicegiven onlineProblemNumbers xake tikzexport; do

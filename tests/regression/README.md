@@ -38,3 +38,14 @@ User's second Codespace docstrip check on a3b4796 returned MATCH for all five ge
 
 ## Option matrix and recovered-feature baseline
 Run `bash tests/regression/run-option-matrix.sh` in the same course toolchain. This captures 27 cases with separate workspaces and a TSV manifest, including legacy option combinations and recovered feature fixtures. Record current behavior (including known bugs) rather than treating every legacy outcome as desirable. This matrix is compile-and-capture, not a finished visual/DOM equivalence comparator. Actual course checks: [COURSE_CHECKS.md](COURSE_CHECKS.md). Neither new runner nor course checks have been executed yet.
+
+The first option-matrix execution failed for the common options.tex fixture in both backends with an unexpected unclosed abstract error, despite explicit matching environment tokens. Cause not yet established; no functional package code changed. The runner now prints failure logs, skips dependent HTML after a failed PDF, and stops if the default case fails. To execute only selected cases, use `XM_MATRIX_CASES='default recovered book-default' bash tests/regression/run-option-matrix.sh`.
+
+## Successful option-matrix run
+2026-12-02: fixed malformed `</end{abstract}` endings in options.tex and recovered.tex (2fb0420); the earlier matrix failures were fixture typos, not class failures. User reports all 27 PDF and 27 HTML cases PASS at /tmp/ximera-matrix.G1Y3JBOM. Preserve that directory and its manifest/toolchain records. No package implementation changed. These are compile results, not verified visual or DOM equivalence or every expected option semantic assertion.
+
+Compare a later complete matrix to the saved baseline in the same environment:
+```sh
+python3 tests/regression/compare-matrix.py /tmp/ximera-matrix.G1Y3JBOM /tmp/ximera-matrix.NEW
+```
+Uses existing Python and mutool; compares same fixture inputs, PNG page renders at 144 dpi, extracted text, HTML token streams (attribute order ignored, data preserved) and generated HTML assets/sidecars. No PDF binary equality claim or link destination/metadata verification. A difference requires review, not automatic acceptance or proof of a bug. Self-comparison should match; separate candidate execution and full comparator validation pending. Use --cases to limit comparison.
