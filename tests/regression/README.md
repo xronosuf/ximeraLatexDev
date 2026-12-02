@@ -55,3 +55,5 @@ Comparator self-check reported 27/27 MATCH, 0 require review (2026-12-02). First
 For the first feature migration run `bash tests/regression/check-choice-marks.sh`. It compiles a separate focused fixture with default and handout options, tests print mark counts, style hook, local scoping, stale correctness and the legacy setters, and checks correct/incorrect HTML spans independently of the print switch. Original matrix fixtures remain untouched. Pending actual target-toolchain execution.
 
 Local isolated macro tests passed mark-count assertions for both default and handout settings and old/new representative choice PDF raster comparison at 144 dpi. Not a full Ximera or HTML test; use Codespace for exact source regeneration and actual candidate comparison.
+
+Second migration: `bash tests/regression/check-presentation-switches.sh` checks answer format dispatch, local visibility, author preset/metadata, and break/numbering feature behavior in default and combined legacy option modes. New fixture remains separate from the 27 saved baseline inputs. Not yet executed in the target environment; batch focused checks instead of full matrix after each small feature.
