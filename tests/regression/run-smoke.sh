@@ -40,9 +40,10 @@ cp author-*.tex shared-default/
 ) || { echo "Shared-default author test failed"; status=1; }
 mkdir html
 cp ./*.tex html/
-# Include existing outcome buffers to exercise the regression deliberately.
-for oc in ./*.oc; do
-  if [ -f "$oc" ]; then cp "$oc" html/; fi
+# Preserve PDF-generated outcome buffers and JavaScript variable declarations.
+# IfFileExists may resolve a parent-directory file that FancyVerb cannot open.
+for aux in ./*.oc ./*.ids; do
+  if [ -f "$aux" ]; then cp "$aux" html/; fi
 done
 cd html
 for doc in video outcomes author-none author-present author-empty author-noauthor author-book chapter activity practice segment book; do
