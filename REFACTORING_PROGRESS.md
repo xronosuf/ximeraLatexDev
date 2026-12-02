@@ -73,3 +73,6 @@ Central visibility switch and path formatter; common inclusion retained. Also su
 
 ## Candidate: modern outcome list display
 Separate outcome collection and renderer gate; retain obsolete nooutcomes option behavior. Source/generated pair updated; target PDF and HTML tests pending.
+
+## Candidate: nesting frame controls
+Retain original tcolorbox setup, default-off behavior and grayscale/color selection; legacy setters mapped centrally declared switches. No changes to frame geometry or nested page breaking. Target frame fixture and docstrip pending.

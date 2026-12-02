@@ -74,3 +74,6 @@ User's actual Codespace run at 5cc0182 reported 5/5 exact docstrip matches and a
 
 ## Modern outcome list visibility (candidate)
 \ifxmShowLearningOutcomes defaults true. The gate wraps only the explicit displayOutcomes renderer (including the missing-file message), in PDF and HTML. The output stream is closed even when the display is suppressed; declarations, .oc writes and HTML outcome declaration markup remain unchanged. Hidden lists are not input or executed. Legacy nooutcomes is deliberately still accepted without effect on the modern list. No changes to nested outcome-file lifecycle or legacy bugs.
+
+## PDF nesting frames (candidate)
+\ifxmShowNestingFrames and \ifxmUseColoredNestingFrames both default false. Legacy dispNest and dispNestColors setters update their corresponding public feature. Both are initialization-time settings consumed at begin document, not runtime switches; the existing tcolorbox installation and palette assignment are unchanged. HTML remains unaffected; nested unbreakable box overflow limitation remains.

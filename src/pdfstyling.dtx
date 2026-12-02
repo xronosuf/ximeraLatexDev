@@ -3,8 +3,9 @@
 % The PDF side can mark nested theorem- and problem-like environments using
 % tcolorbox frames. This is presentation-only and does not affect HTML.
 %
-% Frames are OFF by default. Set \dispNesttrue before \begin{document} to enable them.
-% Set \dispNestColorstrue to enable colored outlines (default: grayscale).
+% Frames are OFF by default. Set \xmShowNestingFramestrue before \begin{document} to enable them.
+% Set \xmUseColoredNestingFramestrue to enable colored outlines (default: grayscale).
+% The legacy dispNest and dispNestColors setters remain supported.
 % Color names may be adjusted with \definecolor in the document preamble.
 % The first four frame levels have distinct colors; deeper levels reuse level IV.
 % Breakable frames allow normal page breaks for outermost environments, but
@@ -19,15 +20,23 @@
 \definecolor{xmBackground}{RGB}{255,255,255}
 \newif\ifdispNest
 \dispNestfalse
+\let\xm@legacyDispNestTrue\dispNesttrue
+\let\xm@legacyDispNestFalse\dispNestfalse
+\def\dispNesttrue{\xm@legacyDispNestTrue\xmShowNestingFramestrue}
+\def\dispNestfalse{\xm@legacyDispNestFalse\xmShowNestingFramesfalse}
 \newif\ifdispNestColors
 \dispNestColorsfalse
+\let\xm@legacyDispNestColorsTrue\dispNestColorstrue
+\let\xm@legacyDispNestColorsFalse\dispNestColorsfalse
+\def\dispNestColorstrue{\xm@legacyDispNestColorsTrue\xmUseColoredNestingFramestrue}
+\def\dispNestColorsfalse{\xm@legacyDispNestColorsFalse\xmUseColoredNestingFramesfalse}
 \newcommand{\xmNestingFrameColor}{%
   \ifnum\value{tcblayer}>4 xmNestingColorLevelIV%
   \else xmNestingColorLevel\Roman{tcblayer}\fi}
 \AtBeginDocument{%
   \pdfOnly{%
-    \ifdispNest
-      \ifdispNestColors\else
+    \ifxmShowNestingFrames
+      \ifxmUseColoredNestingFrames\else
         \definecolor{xmNestingColorLevelI}{RGB}{0,0,0}
         \definecolor{xmNestingColorLevelII}{RGB}{35,35,35}
         \definecolor{xmNestingColorLevelIII}{RGB}{70,70,70}

@@ -130,6 +130,10 @@
 \xmShowPracticePathstrue
 \newif\ifxmShowLearningOutcomes
 \xmShowLearningOutcomestrue
+\newif\ifxmShowNestingFrames
+\xmShowNestingFramesfalse
+\newif\ifxmUseColoredNestingFrames
+\xmUseColoredNestingFramesfalse
 \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
 \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 \newif\ifnumberedProblems
@@ -672,15 +676,23 @@
 \definecolor{xmBackground}{RGB}{255,255,255}
 \newif\ifdispNest
 \dispNestfalse
+\let\xm@legacyDispNestTrue\dispNesttrue
+\let\xm@legacyDispNestFalse\dispNestfalse
+\def\dispNesttrue{\xm@legacyDispNestTrue\xmShowNestingFramestrue}
+\def\dispNestfalse{\xm@legacyDispNestFalse\xmShowNestingFramesfalse}
 \newif\ifdispNestColors
 \dispNestColorsfalse
+\let\xm@legacyDispNestColorsTrue\dispNestColorstrue
+\let\xm@legacyDispNestColorsFalse\dispNestColorsfalse
+\def\dispNestColorstrue{\xm@legacyDispNestColorsTrue\xmUseColoredNestingFramestrue}
+\def\dispNestColorsfalse{\xm@legacyDispNestColorsFalse\xmUseColoredNestingFramesfalse}
 \newcommand{\xmNestingFrameColor}{%
   \ifnum\value{tcblayer}>4 xmNestingColorLevelIV%
   \else xmNestingColorLevel\Roman{tcblayer}\fi}
 \AtBeginDocument{%
   \pdfOnly{%
-    \ifdispNest
-      \ifdispNestColors\else
+    \ifxmShowNestingFrames
+      \ifxmUseColoredNestingFrames\else
         \definecolor{xmNestingColorLevelI}{RGB}{0,0,0}
         \definecolor{xmNestingColorLevelII}{RGB}{35,35,35}
         \definecolor{xmNestingColorLevelIII}{RGB}{70,70,70}

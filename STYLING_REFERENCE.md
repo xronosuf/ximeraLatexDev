@@ -40,3 +40,5 @@ Third migration: label hooks `\xmHintLabelFormat`, `\xmSolutionLabelFormat`, `\x
 Fourth migration hooks: `\xmPromptBodyFormat` (default gray!50!black), `\xmFreeResponseLabelFormat`, `\xmGivenFreeResponseLabelFormat` (existing translated bold labels with spacing), `\xmFreeResponseBodyFormat` (empty). The new feature switches are separate from these hooks. Prompt transparency in xake/HTML and freeResponse HTML adapter are unchanged. Activity numbering remains normal-title presentation only until the title/sectioning refactor.
 
 \xmPracticePathFormat{path} (one argument) prints the practice filename by default using texttt/detokenize; visibility is independent.
+
+Existing xmNestingFrameColor and named palette remain the frame styling interface. The new independent frame/color booleans are initialization-time controls.
