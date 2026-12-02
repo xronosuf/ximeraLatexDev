@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+out="$(mktemp -d "${TMPDIR:-/tmp}/ximera-smoke.XXXXXXXX")"
+echo "Smoke-test outputs: $out"
+export TEXINPUTS="$root:$root/src/localization//:${TEXINPUTS:-}"
+cd "$out"
+cp "$root/tests/regression/fixtures/"*.tex .
+{
+  pdflatex --version
+  make4ht --version
+  for file in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg sagetex.sty; do
+    kpsewhich "$file"
+  done
+} > toolchain.txt
+for file in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg; do
+  resolved="$(kpsewhich "$file")"
+  test "$(realpath "$resolved")" = "$root/$file" || { echo "Unexpected source of $file: $resolved"; exit 1; }
+done
+status=0
+for doc in video outcomes author-none author-present chapter activity practice segment book; do
+  echo "PDF: $doc"
+  for pass in 1 2; do
+    if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "$doc.tex" > "$doc.pdf-pass-$pass.txt" 2>&1; then
+      echo "PDF failure: $doc pass $pass"
+      status=1
+      break
+    fi
+  done
+done
+mkdir html
+cp ./*.tex html/
+# Include existing outcome buffers to exercise the regression deliberately.
+for oc in ./*.oc; do
+  if [ -f "$oc" ]; then cp "$oc" html/; fi
+done
+cd html
+for doc in video outcomes author-none author-present chapter activity practice segment book; do
+  echo "HTML: $doc"
+  if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s "$doc.tex" 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > "$doc.html-build.txt" 2>&1; then
+    echo "HTML failure: $doc"
+    status=1
+  fi
+done
+if ! grep -q 'youtube-player' video.html || ! grep -q 'data-youtube' video.html; then
+  echo "Missing Xronos video contract"
+  status=1
+fi
+echo "Inspect logs and output under $out; exit status $status"
+exit "$status"
