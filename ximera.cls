@@ -126,6 +126,8 @@
 \xmShowBookTOCtrue
 \newif\ifxmBreakAfterActivity
 \xmBreakAfterActivitytrue
+\newif\ifxmShowPracticePaths
+\xmShowPracticePathstrue
 \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
 \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 \newif\ifnumberedProblems
@@ -148,6 +150,7 @@
   \xmShowFeedbackfalse
   \xmShowPromptsfalse
   \xmShowFreeResponsesfalse
+  \xmShowPracticePathsfalse
   \xmDecorateGivenFreeResponsesfalse
   \xm@syncHintPreset
   \xm@syncInstructorPreset
@@ -162,6 +165,7 @@
   \xmShowFeedbacktrue
   \xmShowPromptstrue
   \xmShowFreeResponsestrue
+  \xmShowPracticePathstrue
   \xmDecorateGivenFreeResponsestrue
   \xm@syncHintPreset
   \xm@syncInstructorPreset

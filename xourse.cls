@@ -81,7 +81,7 @@
 \newcommand{\activity}[2][]{%
   \setkeys{activity}{#1}
   \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup
+  \begingroup\skip@preamble\otherinput{#2}\endgroup%
   \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
   \let\input\otherinput}
 \relax
@@ -91,19 +91,12 @@
 \renewcommand\activity[2][]{}
 \fi
 
-\ifhandout
-\newcommand{\practice}[2][]{
-\setkeys{practice}{#1}%!!!!!
+\newcommand{\xmPracticePathFormat}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\practice}[2][]{\ifxmShowPracticePaths\xmPracticePathFormat{#2}\else\space\fi%
+  \setkeys{practice}{#1}%!!!!!
   \renewcommand{\input}[1]{}
   \begingroup\skip@preamble\otherinput{#2}\endgroup
   \let\input\otherinput}
-\else
-\newcommand{\practice}[2][]{\texttt{\detokenize{#2}}%% gives file name for practice
-\setkeys{practice}{#1}%!!!!!
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup
-  \let\input\otherinput}
-\fi
 \relax
 
 \ifxake

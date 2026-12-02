@@ -67,3 +67,6 @@ User's actual Codespace run at 5cc0182 reported 5/5 exact docstrip matches and a
 
 ## Candidate: xourse ToC and activity break controls
 Central defaults and early xourse option mapping, legacy setters, runtime activity break and ToC gates. No structural title rewrite; original page-break and spacing branches retained. Source and generated counterparts updated together by exact guarded replacements. Full docstrip and target compilation not yet executed. This is the first small post-3bba01c feature batch; retain it as an independent bisection boundary.
+
+## Candidate: practice paths
+Central visibility switch and path formatter; common inclusion retained. Also suppress the newly introduced source newline immediately before the activity pagination gate to retain the previous token adjacency. Guarded source/generated replacements performed, target compilation pending.

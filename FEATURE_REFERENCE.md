@@ -68,3 +68,6 @@ User's actual Codespace run at 5cc0182 reported 5/5 exact docstrip matches and a
 
 ## Xourse ToC and activity pagination (candidate)
 \ifxmShowBookTOC and \ifxmBreakAfterActivity default true in features.dtx. xourse's legacy options are read before loading ximera; options.dtx maps their initial values before the shared preamble/printstyle loads. The legacy setters also map subsequent changes once the feature exists. The ToC gate controls only rendering on the book title page, not entry collection. The activity break gate is evaluated after each included activity (the no-break branch retains the original paragraph/topsep spacing); this deliberately permits scoped runtime changes where the old nonewpage option selected a fixed definition. HTML card adapters and xake inclusion suppression are unchanged. Standalone ximera accepts the setters but has no xourse inclusion consumer.
+
+## Practice path display (candidate)
+\ifxmShowPracticePaths defaults true; handout true/false selects false/true, including existing backend resets. Scoped setters control only the printed filename; inclusion, options, xake suppression and HTML practice cards are unchanged. The hidden branch retains the old leading space token. \xmPracticePathFormat{path} defaults to the original monospaced detokenized filename.
