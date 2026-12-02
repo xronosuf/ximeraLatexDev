@@ -14,3 +14,12 @@ Expected:
 - activity.tex, practice.tex, segment.tex, book.tex: sample title modes, chapter/section inclusion, nested problems, checkmarks, answer/given values, hint, feedback, solution, theorem, ordinary footnote, PDF/HTML conditionals, image, references and practice paths. Check default and handout, nooutcomes, numbers, nonewpage and onlineProblemNumbers variants before refactoring.
 
 Expand coverage to other public environments, recovered HaLLMos/SagePlot and opt-in breakable frames, seeded Sage, xake/tikzexport, validators, option precedence, actual bake, and normalized PDF/HTML comparisons per the refactor branch regression plan. No baseline PDFs are committed yet; capture them only after the baseline is accepted.
+
+
+## Author-attribution cases
+- author-empty: explicit empty author, no attribution, first ordinary footnote is 1.
+- author-noauthor: explicit name but no print attribution; first ordinary footnote is 1.
+- author-book: book owner remains distinct from an explicitly named activity and two authorless activities; inspect PDF pages and ordinary footnote numbering. No local activity author's name should leak to the next activity. The explicit book author appears on the cover only.
+- Shared preamble default: in a separate fresh working directory, create xmPreamble.tex with \author{Shared Course Author}, compile author-book, and check that author-none inherits the shared default, author-empty opts out, and the explicitly named activity overrides it without changing the shared default. Do not put a global default in the main fixture directory, as that would mask absent-author cases.
+- HTML metadata for explicitly named and empty/missing authors; ordinary expandable footnote IDs and labels must remain unchanged. noauthor suppresses the print activity attribution only, not the author metadata.
+- The attribution uses the page-bottom insertion area without calling footnote, footnotemark, or the hyperref footnote-text machinery. Format hook: \xmAuthorAttributionFormat{author data}. Local author state resets at activity/practice inclusion. Existing chapterstyle/sectionstyle and xourse cover renderers are unchanged for now.

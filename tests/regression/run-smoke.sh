@@ -18,7 +18,7 @@ for file in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg; do
   test "$(realpath "$resolved")" = "$root/$file" || { echo "Unexpected source of $file: $resolved"; exit 1; }
 done
 status=0
-for doc in video outcomes author-none author-present chapter activity practice segment book; do
+for doc in video outcomes author-none author-present author-empty author-noauthor author-book chapter activity practice segment book; do
   echo "PDF: $doc"
   for pass in 1 2; do
     if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "$doc.tex" > "$doc.pdf-pass-$pass.txt" 2>&1; then
@@ -35,7 +35,7 @@ for oc in ./*.oc; do
   if [ -f "$oc" ]; then cp "$oc" html/; fi
 done
 cd html
-for doc in video outcomes author-none author-present chapter activity practice segment book; do
+for doc in video outcomes author-none author-present author-empty author-noauthor author-book chapter activity practice segment book; do
   echo "HTML: $doc"
   if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s "$doc.tex" 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > "$doc.html-build.txt" 2>&1; then
     echo "HTML failure: $doc"

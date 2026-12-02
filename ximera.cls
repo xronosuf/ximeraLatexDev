@@ -608,10 +608,35 @@
 \let\abstract\relax
 \let\endabstract\relax
 \NewEnviron{abstract}{\protected@xdef\theabstract{\BODY}}
+\let\@author\@empty
 \let\@emptyauthor\@author
-\def\@authorfootnote{\gdef\@thefnmark{}\@footnotetext}
 \def\author#1{\gdef\@author{#1}}
-\def\@author{\@latex@warning@no@line{No \noexpand\author given}}
+\let\xm@defaultAuthor\@author
+\newcommand{\xm@setLocalAuthor}[1]{\def\@author{#1}}
+\newcommand{\xm@beginActivityAuthor}{%
+  \let\@author\xm@defaultAuthor
+  \let\author\xm@setLocalAuthor
+}
+\newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}
+\newcommand{\xm@printAuthorAttribution}{%
+  \pdfOnly{%
+    \ifnoauthor\else
+      \ifx\@author\@empty\else
+        \insert\footins{%
+          \reset@font\footnotesize
+          \interlinepenalty\interfootnotelinepenalty
+          \splittopskip\footnotesep
+          \splitmaxdepth\dp\strutbox\floatingpenalty\@MM
+          \hsize\columnwidth\@parboxrestore
+          \color@begingroup
+          \noindent\rule\z@\footnotesep\xmAuthorAttributionFormat{\@author}%
+          \@finalstrut\strutbox\par
+          \color@endgroup
+        }%
+      \fi
+    \fi
+  }%
+}
 \def\and{and }
 
 \let\title\relax
@@ -638,7 +663,7 @@
   \ifnumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
   \vskip .6em\noindent\textit\theabstract\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\par\vspace{2em}
   %\ifnooutcomes\else\let\thefootnote\relax\footnote{Learning outcomes: \theoutcomes}\fi% Depreciated with new outcome mechanism.
-  \ifnoauthor\else\@authorfootnote{Author(s):~\@author}\fi
+  \xm@printAuthorAttribution
   \aftergroup\@afterindentfalse
   \aftergroup\@afterheading}
 
@@ -1296,6 +1321,7 @@ Interactive
         \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
     }
 \fi
+\let\xm@defaultAuthor\@author
 
 
 %% 
