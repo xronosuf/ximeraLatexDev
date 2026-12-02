@@ -19,6 +19,10 @@
 %    \begin{macrocode}
 \newif\ifhandout
 \handoutfalse
+\let\xm@legacyHandoutTrue\handouttrue
+\let\xm@legacyHandoutFalse\handoutfalse
+\def\handouttrue{\xm@legacyHandoutTrue\xmShowCorrectChoiceMarksfalse}
+\def\handoutfalse{\xm@legacyHandoutFalse\xmShowCorrectChoiceMarkstrue}
 \DeclareOption{handout}{\handouttrue}
 %    \end{macrocode}
 %

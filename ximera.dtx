@@ -85,6 +85,7 @@ Running "make install" installs the files in the local TeX tree.
   \file{ximera.cls}{
     \from{ximera.dtx}{classXimera}
     \from{src/banner.dtx}{classXimera}    
+    \from{src/features.dtx}{classXimera}
     \from{src/options.dtx}{classXimera}
     \from{src/packages.dtx}{classXimera}
     \from{src/tikzexport.dtx}{classXimera}
@@ -263,6 +264,7 @@ Running "make install" installs the files in the local TeX tree.
 \begin{document}
 \DocInput{\jobname.dtx}
 \section{ximera.cls}
+\DocInput{src/features.dtx}
 \DocInput{src/options.dtx}
 \DocInput{src/packages.dtx}
 \DocInput{src/pagesetup.dtx}

@@ -49,3 +49,5 @@ Compare a later complete matrix to the saved baseline in the same environment:
 python3 tests/regression/compare-matrix.py /tmp/ximera-matrix.G1Y3JBOM /tmp/ximera-matrix.NEW
 ```
 Uses existing Python and mutool; compares same fixture inputs, PNG page renders at 144 dpi, extracted text, HTML token streams (attribute order ignored, data preserved) and generated HTML assets/sidecars. No PDF binary equality claim or link destination/metadata verification. A difference requires review, not automatic acceptance or proof of a bug. Self-comparison should match; separate candidate execution and full comparator validation pending. Use --cases to limit comparison.
+
+Comparator self-check reported 27/27 MATCH, 0 require review (2026-12-02). First feature refactor candidate on work/feature-and-styling-refactor; compare its matrix against the saved baseline, not against itself. Keep all original fixtures unchanged for comparable inputs. Separate focused feature fixture outside the matrix fixture directory.

@@ -32,3 +32,5 @@ Physical A4 portrait color perfect-bound paperback; mirrored margins (30 mm insi
 
 ## Candidate author attribution hook
 The baseline reconciliation branch introduces `\xmAuthorAttributionFormat{author data}` for ordinary activity PDF title attribution; its default prints `Author(s):` followed by the data in the bottom insertion area, independent of footnote marks. Not yet promoted to development; full candidate PDF/HTML regression pending. Book cover and chapter/section title presentation remain unchanged until title refactor.
+
+First implemented choice style hook: `\xmCorrectChoiceMark` (zero arguments; default `\checkmark`), called only for a correct visible PDF mark. Override with `\renewcommand{\xmCorrectChoiceMark}{...}`; keep math/text compatibility. The visibility switch `\xmShowCorrectChoiceMarksfalse` is independent of the symbol and handout presentation. List and inline spacing are maintained by the owning renderers.

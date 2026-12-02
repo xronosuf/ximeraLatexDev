@@ -6,6 +6,7 @@
 %%
 %% ximera.dtx  (with options: `classXimera')
 %% src/banner.dtx  (with options: `classXimera')
+%% src/features.dtx  (with options: `classXimera')
 %% src/options.dtx  (with options: `classXimera')
 %% src/packages.dtx  (with options: `classXimera')
 %% src/tikzexport.dtx  (with options: `classXimera')
@@ -91,11 +92,17 @@
 \let\d\undefined
 \let\v\undefined
 \let\m\undefined
+\newif\ifxmShowCorrectChoiceMarks
+\xmShowCorrectChoiceMarkstrue
 \newif\ifnumberedProblems
 \numberedProblemsfalse% Default to no numbers, as that was previous behavior.
 \DeclareOption{onlineProblemNumbers}{\numberedProblemstrue}
 \newif\ifhandout
 \handoutfalse
+\let\xm@legacyHandoutTrue\handouttrue
+\let\xm@legacyHandoutFalse\handoutfalse
+\def\handouttrue{\xm@legacyHandoutTrue\xmShowCorrectChoiceMarksfalse}
+\def\handoutfalse{\xm@legacyHandoutFalse\xmShowCorrectChoiceMarkstrue}
 \DeclareOption{handout}{\handouttrue}
 \newif\ifnoauthor
 \noauthorfalse
@@ -863,31 +870,26 @@ Interactive
 \setkeys{choice}{correct=false,value=}
 \setkeys{multipleChoice}{id=}
 \setkeys{otherchoice}{correct=false,value=}
+\newcommand{\xmCorrectChoiceMark}{\checkmark}
+\newcommand{\xm@finishChoice}[1]{%
+  \ifthenelse{\boolean{\choice@correct}}{%
+    \ifxmShowCorrectChoiceMarks
+      #1%
+    \fi
+    \setkeys{choice}{correct=false}%
+  }{}%
+}
 \newcommand{\choice}[2][]{%
 \setkeys{choice}{#1}%
 \item{#2}
-\ifthenelse{\boolean{\choice@correct}}
-    {% Begin then result
-    \ifhandout% if it's a handout do nothing.
-    \else% otherwise place a checkmark when you select the "correct choice"... maybe? -- Jason
-        \,\checkmark\,\setkeys{choice}{correct=false}
-    \fi
-    }% End then result
-    {}% Begin/End else result.
+\xm@finishChoice{\,\xmCorrectChoiceMark\,}%
 }
 
 \newcommand{\choiceEXP}[2][]{%
 \expandafter\setkeys\expandafter{choice}{#1}%
 \item{#2}
-\ifthenelse{\boolean{\choice@correct}}
-{% Begin then result
-\ifhandout
-\else
-\,\checkmark\,\setkeys{choice}{correct=false}
-\fi
-}% End then result
-{}% Begin/End else result.
-} %% note all the {} are needed in case the choice has [] in it.
+\xm@finishChoice{\,\xmCorrectChoiceMark\,}%
+}
 
 \newcommand{\otherchoice}[2][]{%
 \ignorespaces%
@@ -908,11 +910,7 @@ Interactive
 /
 \fi
 #2
-\ifthenelse{\boolean{\choice@correct}}%
-{% Start then result
-\ifhandout\else\checkmark\ignorespaces\setkeys{choice}{correct=false}\ignorespaces\fi%
-}% End then result
-{}% Start/End else result
+\xm@finishChoice{\xmCorrectChoiceMark\ignorespaces}%
 \hspace{-.25em}\ignorespaces%
 }
 

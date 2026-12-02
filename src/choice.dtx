@@ -46,33 +46,28 @@
 % choice command denotes a possible answer choice for the multiple choice question.
 %    \begin{macrocode}
 %<*classXimera>
+% Public symbol hook; owning renderers retain legacy list/inline spacing.
+% Reset correctness whether or not a mark was displayed.
+\newcommand{\xmCorrectChoiceMark}{\checkmark}
+\newcommand{\xm@finishChoice}[1]{%
+  \ifthenelse{\boolean{\choice@correct}}{%
+    \ifxmShowCorrectChoiceMarks
+      #1%
+    \fi
+    \setkeys{choice}{correct=false}%
+  }{}%
+}
 \newcommand{\choice}[2][]{%
 \setkeys{choice}{#1}%
 \item{#2}
-\ifthenelse{\boolean{\choice@correct}}
-    {% Begin then result
-    \ifhandout% if it's a handout do nothing.
-    \else% otherwise place a checkmark when you select the "correct choice"... maybe? -- Jason
-        \,\checkmark\,\setkeys{choice}{correct=false}
-    \fi
-    }% End then result
-    {}% Begin/End else result.
+\xm@finishChoice{\,\xmCorrectChoiceMark\,}%
 }
 
-%Define an expandable version of choice Not really meant to be used outside this package (used in wordChoice)
-% Is there a reason we can't just always use this as default? -- Jason
 \newcommand{\choiceEXP}[2][]{%
-	\expandafter\setkeys\expandafter{choice}{#1}%
-	\item{#2}
-	\ifthenelse{\boolean{\choice@correct}}
-		{% Begin then result
-		\ifhandout 
-		\else 
-			\,\checkmark\,\setkeys{choice}{correct=false}
-		\fi
-		}% End then result
-		{}% Begin/End else result.
-	} %% note all the {} are needed in case the choice has [] in it.
+\expandafter\setkeys\expandafter{choice}{#1}%
+\item{#2}
+\xm@finishChoice{\,\xmCorrectChoiceMark\,}%
+}
 
 % \otherchoice is the \choice used in wordChoice command.
 \newcommand{\otherchoice}[2][]{%
@@ -94,11 +89,7 @@
 /
 \fi
 #2
-\ifthenelse{\boolean{\choice@correct}}%
-{% Start then result
-\ifhandout\else\checkmark\ignorespaces\setkeys{choice}{correct=false}\ignorespaces\fi%
-}% End then result
-{}% Start/End else result
+\xm@finishChoice{\xmCorrectChoiceMark\ignorespaces}%
 \hspace{-.25em}\ignorespaces%
 }
 
