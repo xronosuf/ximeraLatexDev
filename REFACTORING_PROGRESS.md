@@ -79,3 +79,6 @@ Retain original tcolorbox setup, default-off behavior and grayscale/color select
 
 ## Candidate: link footnotes and print alt text
 New scoped print switches and small text renderers. Legacy presence-based opt-outs remain live for compatibility. Target PDF and HTML tests pending.
+
+## Source audit correction: xourse legacy setters
+A literal template placeholder in the 77262dd legacy setter definitions was detected by inspection before the consolidated checkpoint. Replace all eight affected control-sequence names in source and generated class with the intended notoc/nonewpage setter names. No behavioral design change; the earlier commit alone is not a usable compile checkpoint. Subsequent bisection of the ToC/pagination feature must account for this repair. No full target compile yet.
