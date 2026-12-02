@@ -47,4 +47,4 @@ Existing xmNestingFrameColor and named palette remain the frame styling interfac
 
 \xmAccordionItemHeadingFormat{title} defaults to paragraph; it is a PDF heading renderer, not the HTML accordion header.
 
-\xmHtmlOnlyBodyFormat is the zero-argument PDF review formatter, default red!50!black; defined for PDF compilation.
+\xmHtmlOnlyBodyFormat is the zero-argument PDF review formatter, default red!50!black; defined in both backends for shared-preamble customization, called only by the PDF review renderer.

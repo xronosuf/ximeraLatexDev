@@ -524,6 +524,7 @@
   \xm@promptBegin
 }{\xm@promptEnd}
 \fi
+\newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}
 \ifdefined\HCode
 \newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
 \newenvironment{onlyHtml}{\bgroup}{\egroup}
@@ -533,7 +534,6 @@
   \ifdefined\xmPrintHtmlOnlyAlsoInPdf
     \xmShowHtmlOnlyInPdftrue
   \fi
-  \newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}
   \newcommand{\xm@htmlOnlyVisibleBegin}{\bgroup\xmHtmlOnlyBodyFormat}
   \newcommand{\xm@htmlOnlyHiddenBegin}{\setbox0\vbox\bgroup}
   \newcommand{\xm@htmlOnlyEnvBegin}{%

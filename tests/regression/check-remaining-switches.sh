@@ -77,7 +77,8 @@ for case in default frames legacy-frames; do
       printf '%s\n' '\def\fixtureFramesExpected{1}\xmShowNestingFramestrue\xmUseColoredNestingFramestrue\xmLoadPrintstylefalse\xmUseExpandableHintsfalse' > xmPreamble.tex
     elif [ "$case" = legacy-frames ]; then
       printf '%s\n' '\def\fixtureFramesExpected{1}\dispNesttrue\dispNestColorstrue\xmLoadPrintstylefalse' > xmPreamble.tex
-      sed -i '1i\\def\\xmPrintHtmlOnlyAlsoInPdf{1}\\def\\fixtureLegacyReview{1}\\def\\xmNotHintAsExpandable{1}' remaining-activity.tex
+      { printf '%s\n' '\def\xmPrintHtmlOnlyAlsoInPdf{1}\def\fixtureLegacyReview{1}\def\xmNotHintAsExpandable{1}'; cat remaining-activity.tex; } > remaining-activity.tmp
+      mv remaining-activity.tmp remaining-activity.tex
     fi
     pdf remaining-activity
     grep -q REMAINING-ACTIVITY-COMPLETE pdf.txt

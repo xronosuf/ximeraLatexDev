@@ -14,6 +14,7 @@
 \begin{abstract}Probe remaining presentation and initialization controls.\end{abstract}
 \maketitle
 \pdfOnly{%
+  \ifxmShowLearningOutcomes\else\fixtureError{Obsolete nooutcomes changed modern list default}\fi
   \ifdefined\fixtureFramesExpected
     \ifnum\value{fixtureFrames}>0\else\fixtureError{Frame wrappers not installed}\fi
     \ifxmUseColoredNestingFrames\else\fixtureError{Color frame preset failed}\fi
