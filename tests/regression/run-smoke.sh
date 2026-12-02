@@ -28,6 +28,16 @@ for doc in video outcomes author-none author-present author-empty author-noautho
     fi
   done
 done
+# Exercise deliberate common-preamble author inheritance in isolation.
+mkdir shared-default
+cp author-*.tex shared-default/
+(
+  cd shared-default
+  printf '%s\n' '\author{Shared Course Author}' > xmPreamble.tex
+  for pass in 1 2; do
+    pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder author-book.tex > "author-book.pdf-pass-$pass.txt" 2>&1 || exit 1
+  done
+) || { echo "Shared-default author test failed"; status=1; }
 mkdir html
 cp ./*.tex html/
 # Include existing outcome buffers to exercise the regression deliberately.
@@ -44,6 +54,12 @@ for doc in video outcomes author-none author-present author-empty author-noautho
 done
 if ! grep -q 'youtube-player' video.html || ! grep -q 'data-youtube' video.html; then
   echo "Missing Xronos video contract"
+  status=1
+fi
+if command -v python3 >/dev/null && command -v pdftotext >/dev/null; then
+  python3 "$root/tests/regression/check-authors.py" "$out" || status=1
+else
+  echo "Author assertions not run: python3 and pdftotext are required"
   status=1
 fi
 echo "Inspect logs and output under $out; exit status $status"
