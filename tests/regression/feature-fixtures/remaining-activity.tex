@@ -1,0 +1,106 @@
+\documentclass[nooutcomes]{ximera}
+\title{Remaining Activity Switches}
+\outcome{StoredOutcomeMarker}
+\newcounter{fixtureFrames}
+\newcounter{fixtureExecution}
+\newcounter{fixtureDecorations}
+\newcounter{fixtureNotes}
+\newcommand{\fixtureError}[1]{\PackageError{remaining-activity}{#1}{}}
+\pdfOnly{%
+  \let\fixtureOriginalFrame\tcolorboxenvironment
+  \renewcommand{\tcolorboxenvironment}[2]{\stepcounter{fixtureFrames}\fixtureOriginalFrame{#1}{#2}}
+}
+\begin{document}
+\begin{abstract}Probe remaining presentation and initialization controls.\end{abstract}
+\maketitle
+\pdfOnly{%
+  \ifdefined\fixtureFramesExpected
+    \ifnum\value{fixtureFrames}>0\else\fixtureError{Frame wrappers not installed}\fi
+    \ifxmUseColoredNestingFrames\else\fixtureError{Color frame preset failed}\fi
+  \else
+    \ifnum\value{fixtureFrames}=0\else\fixtureError{Frames installed by default}\fi
+  \fi
+  \ifdefined\fixtureLegacyReview
+    \ifxmShowHtmlOnlyInPdf\else\fixtureError{Legacy PDF review marker failed}\fi
+  \else
+    \ifxmShowHtmlOnlyInPdf\fixtureError{Review unexpectedly enabled}\fi
+  \fi
+  \xmShowHtmlOnlyInPdffalse
+}
+\xmShowLearningOutcomesfalse
+\renewcommand{\preOutcomeBlock}{HiddenOutcomeBlockMarker\begin{itemize}}
+\displayOutcomes
+\xmShowLearningOutcomestrue
+\renewcommand{\preOutcomeBlock}{VisibleOutcomeBlockMarker\begin{itemize}}
+\pdfOnly{\xmShowHtmlOnlyInPdftrue}
+\displayOutcomes
+\pdfOnly{%
+  \xmShowHtmlOnlyInPdffalse
+  \htmlOnly{HiddenCommandMarker\stepcounter{fixtureExecution}}
+  \begin{onlyHtml}HiddenEnvironmentMarker\stepcounter{fixtureExecution}\xmShowHtmlOnlyInPdftrue\end{onlyHtml}
+  \ifnum\value{fixtureExecution}=1\else\fixtureError{Hidden command/environment execution changed}\fi
+  \ifxmShowHtmlOnlyInPdf\fixtureError{Review flag leaked out of hidden environment}\fi
+  {%
+    \xmShowHtmlOnlyInPdftrue
+    \renewcommand{\xmHtmlOnlyBodyFormat}{\color{blue}}
+    \htmlOnly{VisibleCommandMarker\stepcounter{fixtureExecution}}
+    \begin{onlineOnly}VisibleEnvironmentMarker\stepcounter{fixtureExecution}\xmShowHtmlOnlyInPdffalse\end{onlineOnly}
+    \ifxmShowHtmlOnlyInPdf\else\fixtureError{Review flag leaked out of visible environment}\fi
+  }%
+  \ifnum\value{fixtureExecution}=3\else\fixtureError{Visible review content execution changed}\fi
+  \ifxmShowHtmlOnlyInPdf\fixtureError{Review flag leaked out of group}\fi
+  \setcounter{fixtureNotes}{\value{footnote}}
+  \renewcommand{\xmLinkFootnoteText}[2]{LinkNoteMarker: #1 at \url{#2}}
+  \xmShowLinkFootnotestrue
+  \link[VisibleLinkMarker]{https://example.invalid/visible}.
+  \xmShowLinkFootnotesfalse
+  \link[HiddenNoteLinkMarker]{https://example.invalid/hidden}.
+  \xmShowLinkFootnotestrue
+  {\let\xmLinkHasFootnote\undefined\link[LegacyHiddenNoteMarker]{https://example.invalid/legacy}.}
+  \ifnum\value{footnote}=\numexpr\value{fixtureNotes}+1\relax\else\fixtureError{Link footnote count changed}\fi
+  \renewcommand{\xmPrintedAltTextFormat}[1]{AltFormatMarker: #1}
+  \xmShowPrintedAltTexttrue
+  \xmalt{VisibleAltMarker}
+  {\let\xmaltprint\undefined\xmalt{LegacyHiddenAltMarker}}
+  \xmShowPrintedAltTextfalse
+  \xmalt{HiddenAltMarker}
+  \xmShowPromptstrue
+  \xmStylePromptstrue
+  \renewcommand{\xmPromptBodyFormat}{\stepcounter{fixtureDecorations}}
+  \begin{prompt}StyledPromptMarker\end{prompt}
+  \xmStylePromptsfalse
+  \begin{prompt}UnstyledPromptMarker\end{prompt}
+  \ifnum\value{fixtureDecorations}=1\else\fixtureError{Prompt decoration not independent}\fi
+  \xmShowAccordionHeadingstrue
+  \renewcommand{\xmAccordionItemHeadingFormat}[1]{\paragraph{HeadingFormatMarker #1}}
+  \begin{accordion}\begin{accordion-item}[VisibleHeadingMarker]VisibleAccordionBodyMarker.\end{accordion-item}\end{accordion}
+  \xmShowAccordionHeadingsfalse
+  \begin{accordion}\begin{accordion-item}[HiddenHeadingMarker]HiddenHeadingBodyMarker.\end{accordion-item}\end{accordion}
+  \setcounter{titlenumber}{7}\setcounter{section}{3}\setcounter{subsection}{2}
+  \numberstrue
+  \xmShowActivityNumbersfalse
+  \edef\fixtureActual{\thesection/\thesubsection}
+  \def\fixtureExpected{7.3/7.3.2}
+  \ifx\fixtureActual\fixtureExpected\else\fixtureError{Activity section prefix missing}\fi
+  \xmUseActivitySectionNumbersfalse
+  \edef\fixtureActual{\thesection/\thesubsection}
+  \def\fixtureExpected{3/3.2}
+  \ifx\fixtureActual\fixtureExpected\else\fixtureError{Ordinary section numbering not restored}\fi
+  \numbersfalse
+}
+\xmShowPrintedAltTextfalse
+\xmShowLinkFootnotesfalse
+\xmShowAccordionHeadingsfalse
+\xmalt{OnlineAltMarker}
+\link[OnlineLinkMarker]{https://example.invalid/online}.
+\htmlOnly{OnlineCommandMarker}
+\begin{onlyHtml}OnlineEnvironmentMarker\end{onlyHtml}
+\begin{accordion}\begin{accordion-item}[OnlineAccordionHeading]OnlineAccordionBodyMarker.\end{accordion-item}\end{accordion}
+\begin{problem}
+OuterFrameBodyMarker.
+\begin{hint}OnlineHintMarker.\end{hint}
+\begin{question}InnerFrameBodyMarker.\end{question}
+\end{problem}
+ActivityEndMarker.
+\typeout{REMAINING-ACTIVITY-COMPLETE}
+\end{document}
