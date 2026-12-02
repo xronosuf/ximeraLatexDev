@@ -26,3 +26,6 @@ New branch work/feature-and-styling-refactor initially created from development 
 
 Known issues: noinstructornotes sets same flag as instructornotes; legacy nooutcomes not modern outcomes; handout-dependent definitions fixed at class load; choice correctness reset entangled with marking; title redefinitions and counter references; onlyPdf grouping; dummy qrlink prevents later providecommand; raw code/paths in print; Sage cache and indexing; nested box limitations. Verify consolidated implementation before fixing; separate bug fixes from mechanical refactors.
 No compilation/tests or functional edits performed in initial documentation pass. No guide claims public proposed hooks are implemented.
+
+## Follow-up synchronization audit
+See [SYNC_AUDIT.md](SYNC_AUDIT.md). Candidate baseline fixes and initial regression fixtures are isolated on `work/ximera-baseline-reconciliation-20261202`. User approved restoring Xronos DIV video markup. Compilation, author behavior reconciliation, course sync and promotion still pending. No functional refactoring started.
