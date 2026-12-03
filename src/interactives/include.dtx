@@ -6,6 +6,10 @@
 %<*classXimera>
 \define@key{interactive}{id}{\def\interactive@id{#1}}
 \setkeys{interactive}{id=}
+%% Generic printed web-resource presentation receives the resource role,
+%% literal destination and legacy renderer. The third argument executes once
+%% by default, preserving URL token handling and line breaking.
+\newcommand{\xmResourceLinkFormat}[3]{#3}
 \newcommand{\xmInteractiveFormat}[2]{Interactive}
 \newcommand{\includeinteractive}[2][]{
 \setkeys*{interactive}{#1}%

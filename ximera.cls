@@ -1090,6 +1090,10 @@
 
 \define@key{interactive}{id}{\def\interactive@id{#1}}
 \setkeys{interactive}{id=}
+%% Generic printed web-resource presentation receives the resource role,
+%% literal destination and legacy renderer. The third argument executes once
+%% by default, preserving URL token handling and line breaking.
+\newcommand{\xmResourceLinkFormat}[3]{#3}
 \newcommand{\xmInteractiveFormat}[2]{Interactive}
 \newcommand{\includeinteractive}[2][]{
 \setkeys*{interactive}{#1}%
@@ -1097,16 +1101,16 @@
 \xmInteractiveFormat{#1}{#2}
 }
 
-\newcommand{\xmGeoGebraFormat}[3]{GeoGebra link: \url{https://www.geogebra.org/m/#1}}
+\newcommand{\xmGeoGebraFormat}[3]{\xmResourceLinkFormat{geogebra}{https://www.geogebra.org/m/#1}{GeoGebra link: \url{https://www.geogebra.org/m/#1}}}
 \newcommand{\geogebra}[3]{\xmGeoGebraFormat{#1}{#2}{#3}}
-\newcommand{\xmDoenetFormat}[3]{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}
+\newcommand{\xmDoenetFormat}[3]{\xmResourceLinkFormat{doenet}{https://beta.doenet.org/activityViewer/#1}{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}}
 \newcommand{\doenet}[3]{\xmDoenetFormat{#1}{#2}{#3}}%
-\newcommand{\xmDesmosFormat}[3]{Desmos link: \url{https://www.desmos.com/calculator/#1}}
+\newcommand{\xmDesmosFormat}[3]{\xmResourceLinkFormat{desmos}{https://www.desmos.com/calculator/#1}{Desmos link: \url{https://www.desmos.com/calculator/#1}}}
 \newcommand{\desmos}[3]{\xmDesmosFormat{#1}{#2}{#3}}
-\newcommand{\xmDesmosThreeDFormat}[3]{Desmos3D link: \url{https://www.desmos.com/3d/#1}}
+\newcommand{\xmDesmosThreeDFormat}[3]{\xmResourceLinkFormat{desmosThreeD}{https://www.desmos.com/3d/#1}{Desmos3D link: \url{https://www.desmos.com/3d/#1}}}
 \newcommand{\desmosThreeD}[3]{\xmDesmosThreeDFormat{#1}{#2}{#3}}
 \newcommand{\xmGoogleSheetFormat}[5]{%
-  Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}%
+  \xmResourceLinkFormat{googleSheet}{https://docs.google.com/spreadsheets/d/#1}{Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}}%
 }
 \newcommand{\googleSheet}[5]{\xmGoogleSheetFormat{#1}{#2}{#3}{#4}{#5}}
 
@@ -1148,7 +1152,7 @@
  }%
 
 
-\newcommand{\xmYouTubeFormat}[1]{YouTube link: \url{https://www.youtube.com/watch?v=#1}}
+\newcommand{\xmYouTubeFormat}[1]{\xmResourceLinkFormat{youtube}{https://www.youtube.com/watch?v=#1}{YouTube link: \url{https://www.youtube.com/watch?v=#1}}}
 \newcommand{\youtube}[1]{\xmYouTubeFormat{#1}}
 
 \ifdefined\HCode
