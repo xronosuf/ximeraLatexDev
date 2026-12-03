@@ -6,10 +6,11 @@
 %<*classXimera>
 \define@key{interactive}{id}{\def\interactive@id{#1}}
 \setkeys{interactive}{id=}
+\newcommand{\xmInteractiveFormat}[2]{Interactive}
 \newcommand{\includeinteractive}[2][]{
 \setkeys*{interactive}{#1}%
 \ifthenelse{\equal{\interactive@id}{}}{}{\recordvariable{\interactive@id}}
-Interactive
+\xmInteractiveFormat{#1}{#2}
 }
 %</classXimera>
 %    \end{macrocode}

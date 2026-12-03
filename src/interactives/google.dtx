@@ -5,9 +5,10 @@
 %    \begin{macrocode}
 %<*classXimera>
 % Google Spreadsheet link (read only)
-\newcommand{\googleSheet}[5]{%
+\newcommand{\xmGoogleSheetFormat}[5]{%
   Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}%
 }
+\newcommand{\googleSheet}[5]{\xmGoogleSheetFormat{#1}{#2}{#3}{#4}{#5}}
 %</classXimera>
 %    \end{macrocode}
 

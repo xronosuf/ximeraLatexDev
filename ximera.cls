@@ -1047,26 +1047,36 @@
 
 \define@key{interactive}{id}{\def\interactive@id{#1}}
 \setkeys{interactive}{id=}
+\newcommand{\xmInteractiveFormat}[2]{Interactive}
 \newcommand{\includeinteractive}[2][]{
 \setkeys*{interactive}{#1}%
 \ifthenelse{\equal{\interactive@id}{}}{}{\recordvariable{\interactive@id}}
-Interactive
+\xmInteractiveFormat{#1}{#2}
 }
 
-\newcommand{\geogebra}[3]{GeoGebra link: \url{https://www.geogebra.org/m/#1}}
-\newcommand{\doenet}[3]{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}%
-\newcommand{\desmos}[3]{Desmos link: \url{https://www.desmos.com/calculator/#1}}
-\newcommand{\desmosThreeD}[3]{Desmos3D link: \url{https://www.desmos.com/3d/#1}}
-\newcommand{\googleSheet}[5]{%
+\newcommand{\xmGeoGebraFormat}[3]{GeoGebra link: \url{https://www.geogebra.org/m/#1}}
+\newcommand{\geogebra}[3]{\xmGeoGebraFormat{#1}{#2}{#3}}
+\newcommand{\xmDoenetFormat}[3]{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}
+\newcommand{\doenet}[3]{\xmDoenetFormat{#1}{#2}{#3}}%
+\newcommand{\xmDesmosFormat}[3]{Desmos link: \url{https://www.desmos.com/calculator/#1}}
+\newcommand{\desmos}[3]{\xmDesmosFormat{#1}{#2}{#3}}
+\newcommand{\xmDesmosThreeDFormat}[3]{Desmos3D link: \url{https://www.desmos.com/3d/#1}}
+\newcommand{\desmosThreeD}[3]{\xmDesmosThreeDFormat{#1}{#2}{#3}}
+\newcommand{\xmGoogleSheetFormat}[5]{%
   Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}%
 }
+\newcommand{\googleSheet}[5]{\xmGoogleSheetFormat{#1}{#2}{#3}{#4}{#5}}
 
 
-\newcommand{\graph}[2][]{\text{Graph of $#2$}}
+\newcommand{\xmGraphFormat}[2]{\text{Graph of $#2$}}
+\newcommand{\graph}[2][]{\xmGraphFormat{#1}{#2}}
 
 
-\newcommand{\hallmos}[2][]{\par\noindent #2\par}
-\newenvironment{hallmosEnv}[1][]{\par\noindent}{\par}
+\newcommand{\xmHallmosBegin}{\par\noindent}
+\newcommand{\xmHallmosEnd}{\par}
+\newcommand{\xmHallmosFormat}[2]{\xmHallmosBegin #2\xmHallmosEnd}
+\newcommand{\hallmos}[2][]{\xmHallmosFormat{#1}{#2}}
+\newenvironment{hallmosEnv}[1][]{\xmHallmosBegin}{\xmHallmosEnd}
 %% \link[name]{url}   (opens in new tab)
 %% \link*[name]{url}   (opens in *same* tab)  (this was default behaviour for \link till 2025/06))
 %%  In PDF  \link[name]{url} uses \href but adds a Footnote with the url
@@ -1095,7 +1105,8 @@ Interactive
  }%
 
 
-\newcommand{\youtube}[1]{YouTube link: \url{https://www.youtube.com/watch?v=#1}}
+\newcommand{\xmYouTubeFormat}[1]{YouTube link: \url{https://www.youtube.com/watch?v=#1}}
+\newcommand{\youtube}[1]{\xmYouTubeFormat{#1}}
 
 \ifdefined\HCode
 \newcommand{\recordvariable}[1]{}
@@ -1409,7 +1420,8 @@ Interactive
   \xm@instructorBegin{\xmInstructorNotesLabelFormat}{\xm@instructorHiddenEnd}%
 }{\xm@instructorEnd}
 
-\newcommand{\xkcd}[1]{#1}
+\newcommand{\xmXkcdFormat}[1]{#1}
+\newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
 
 \colorlet{textColor}{black} % since textColor is referenced below
 \colorlet{background}{white} % since background is referenced below

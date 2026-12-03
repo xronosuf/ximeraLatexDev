@@ -8,8 +8,11 @@
 % statement is printed; HaLLMos itself is an online service.
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\hallmos}[2][]{\par\noindent #2\par}
-\newenvironment{hallmosEnv}[1][]{\par\noindent}{\par}
+\newcommand{\xmHallmosBegin}{\par\noindent}
+\newcommand{\xmHallmosEnd}{\par}
+\newcommand{\xmHallmosFormat}[2]{\xmHallmosBegin #2\xmHallmosEnd}
+\newcommand{\hallmos}[2][]{\xmHallmosFormat{#1}{#2}}
+\newenvironment{hallmosEnv}[1][]{\xmHallmosBegin}{\xmHallmosEnd}
 %</classXimera>
 %    \end{macrocode}
 %
