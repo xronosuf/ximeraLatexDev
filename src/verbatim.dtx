@@ -4,7 +4,12 @@
 %
 %    \begin{macrocode}
 %<*classXimera>
+\newcommand{\xmCodeListingOptions}{numbers=left,frame=lines,label=Code,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{code}{Verbatim}{xmListingOptions=Code}
+\fi
 %</classXimera>
 %    \end{macrocode}
 % \DescribeEnv{python}{A python answer environment} You cannot use
@@ -12,14 +17,24 @@
 % environments
 %    \begin{macrocode}
 %<*classXimera>
+\newcommand{\xmPythonListingOptions}{numbers=left,frame=lines,label=Python,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{python}{Verbatim}{numbers=left,frame=lines,label=Python,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{python}{Verbatim}{xmListingOptions=Python}
+\fi
 %</classXimera>
 %    \end{macrocode}
 % \DescribeEnv{javascriptCode}{A JavaScript answer environment} Unfortunately the name |javascript| is already used for the actual, executed (!) JavaScript interactive.
 % environments
 %    \begin{macrocode}
 %<*classXimera>
+\newcommand{\xmJavaScriptCodeListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
+\fi
 %</classXimera>
 %<*cfgXimera>
 \renewenvironment{javascriptCode}{\NoFonts}{\EndNoFonts}

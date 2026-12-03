@@ -15,9 +15,10 @@
 % a bit nicer, although this seems redundant with |texttt|. It
 % shouldn't cause any harm so I have left it in for now.
 %    \begin{macrocode}
+\newcommand{\xmValidatorFormat}[1]{\mbox{\texttt{\detokenize\expandafter{#1}}}}
 \newenvironment{validator}[1][]{
 	\def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
-	\mbox{\texttt{\detokenize\expandafter{\PH@Command}}}% Now expand PH@Command once and then detokenize. 
+	\xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize. 
 	}{}
 %    \end{macrocode}
 % When the independent feedback switch is off, execute its body in a

@@ -4,7 +4,18 @@
 
 %    \begin{macrocode}
 %<*classXimera>
+%% A FancyVerb key expands the public per-environment key list at entry.
+%% Keep the native scanner, starred variant and optional user keys intact.
+\define@key{FV}{xmListingOptions}{%
+  \expandafter\let\expandafter\xm@listingOptions\csname xm#1ListingOptions\endcsname
+  \expandafter\fvset\expandafter{\xm@listingOptions}%
+}
+\newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{javascript}{Verbatim}{xmListingOptions=JavaScript}
+\fi
 %</classXimera>
 %    \end{macrocode}
 
@@ -19,7 +30,8 @@
 % \DescribeMacro{\js}{Code inside a |\js| macro is evaluated and replaced with its value.}
 %    \begin{macrocode}
 %<*classXimera>
-\def\js#1{\mbox{\texttt{\detokenize{#1}}}}
+\newcommand{\xmInlineJavaScriptFormat}[1]{\mbox{\texttt{\detokenize{#1}}}}
+\def\js#1{\xmInlineJavaScriptFormat{#1}}
 %</classXimera>
 %    \end{macrocode}
 

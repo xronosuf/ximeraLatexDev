@@ -9,7 +9,12 @@
 % \DescribeEnv{sageCell}{Create an interactive SageMath widget.}
 %    \begin{macrocode}
 %<*classXimera>
+\newcommand{\xmSageCellListingOptions}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{sageCell}{Verbatim}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{sageCell}{Verbatim}{xmListingOptions=SageCell}
+\fi
 %</classXimera>
 %    \end{macrocode}
 %    \begin{macrocode}
@@ -22,7 +27,12 @@
 % \DescribeEnv{sageOutput}{Execute SageMath code and output the result.}
 %    \begin{macrocode}
 %<*classXimera>
+\newcommand{\xmSageOutputListingOptions}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{sageOutput}{Verbatim}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{sageOutput}{Verbatim}{xmListingOptions=SageOutput}
+\fi
 %</classXimera>
 %    \end{macrocode}
 

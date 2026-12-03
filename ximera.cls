@@ -1039,10 +1039,22 @@
 }
 
 
+%% A FancyVerb key expands the public per-environment key list at entry.
+%% Keep the native scanner, starred variant and optional user keys intact.
+\define@key{FV}{xmListingOptions}{%
+  \expandafter\let\expandafter\xm@listingOptions\csname xm#1ListingOptions\endcsname
+  \expandafter\fvset\expandafter{\xm@listingOptions}%
+}
+\newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{javascript}{Verbatim}{xmListingOptions=JavaScript}
+\fi
 
 
-\def\js#1{\mbox{\texttt{\detokenize{#1}}}}
+\newcommand{\xmInlineJavaScriptFormat}[1]{\mbox{\texttt{\detokenize{#1}}}}
+\def\js#1{\xmInlineJavaScriptFormat{#1}}
 
 
 \define@key{interactive}{id}{\def\interactive@id{#1}}
@@ -1189,8 +1201,8 @@
 \newcommand{\xmSelectAllLabelFormat}{\small\bfseries \GetTranslation{Select All Correct Answers}:}
 \newcommand{\xmChoiceListBegin}{\begin{enumerate}}
 \newcommand{\xmChoiceListEnd}{\end{enumerate}}
-\newcommand{\xmWordChoiceOpen}{(\hspace{-.25em}}
-\newcommand{\xmWordChoiceSeparator}{/}
+\newcommand{\xmWordChoiceOpen}{(\hspace{-.25em} }
+\newcommand{\xmWordChoiceSeparator}{/ }
 \newcommand{\xmWordChoiceAfterItem}{\hspace{-.25em}\ignorespaces}
 \newcommand{\xmWordChoiceClose}{)}
 \newcommand{\xm@finishChoice}[1]{%
@@ -1305,9 +1317,10 @@
 }{\xm@solutionEnd}
 
 \newcommand{\PH@Command}{}
+\newcommand{\xmValidatorFormat}[1]{\mbox{\texttt{\detokenize\expandafter{#1}}}}
 \newenvironment{validator}[1][]{
 \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
-\mbox{\texttt{\detokenize\expandafter{\PH@Command}}}% Now expand PH@Command once and then detokenize.
+\xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
 }{}
 \newcommand{\xmFeedbackLabelFormat}[1]{%
   \small\slshape\bfseries \GetTranslation{Feedback}%
@@ -1362,9 +1375,24 @@
 }{\xm@freeResponseEnd}
 
 
+\newcommand{\xmCodeListingOptions}{numbers=left,frame=lines,label=Code,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{code}{Verbatim}{xmListingOptions=Code}
+\fi
+\newcommand{\xmPythonListingOptions}{numbers=left,frame=lines,label=Python,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{python}{Verbatim}{numbers=left,frame=lines,label=Python,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{python}{Verbatim}{xmListingOptions=Python}
+\fi
+\newcommand{\xmJavaScriptCodeListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
+\fi
 %%% On the web, translate verbatim and lstlisting blocks into |<pre>|
 %%% elements.
 %%%    \begin{macrocode}
@@ -1460,9 +1488,19 @@
 
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
 
+\newcommand{\xmSageCellListingOptions}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{sageCell}{Verbatim}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{sageCell}{Verbatim}{xmListingOptions=SageCell}
+\fi
 
+\newcommand{\xmSageOutputListingOptions}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
+\ifdefined\HCode
 \DefineVerbatimEnvironment{sageOutput}{Verbatim}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
+\else
+\DefineVerbatimEnvironment{sageOutput}{Verbatim}{xmListingOptions=SageOutput}
+\fi
 
 
 
