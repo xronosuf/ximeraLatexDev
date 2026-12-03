@@ -69,13 +69,9 @@
 \renewenvironment{#1}{}{}
   \ConfigureEnv{#1}
   {
-    \stepcounter{problem@Depth}% Started a problem, so we've sunk another problem layer.
-    \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
-    \else
-      \expandafter\newcounter{depth\Roman{problem@Depth}Count}
-      \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
-    \fi
-    \expandafter\stepcounter{depth\Roman{problem@Depth}Count}
+    \xm@enterProblemDepth%
+    \xm@ensureProblemDepthCounter
+    \xm@stepProblemNumber
     \ifxmShowOnlineProblemNumbers% Preserve the legacy HTML numbering selection.
       \noNumberedProblemsfalse
     \else
@@ -101,13 +97,7 @@
 \HCode{<div role="article" class="problem-environment #1" id="problem\arabic{identification}" numbered="\probNumDisp" titletext=" \GetTranslation{#2}">}
 }
 {
-\stepcounter{problem@Depth}
-\ifcsname c@depth\Roman{problem@Depth}Count\endcsname
-\expandafter\ifnum\expandafter\value{depth\Roman{problem@Depth}Count}>0
-\expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
-\fi
-\fi
-\addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
+\xm@leaveProblemDepth
 
 \ifvmode
 \IgnorePar

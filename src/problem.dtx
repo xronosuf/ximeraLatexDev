@@ -46,43 +46,63 @@
 %    \begin{macrocode}
 \MakeCounter{Iteration@probCnt}
 \MakeCounter{problem}
-\newcommand{\problemNumber}{
-% First we determine if we have a counter for this question depth level.
-\ifcsname c@depth\Roman{problem@Depth}Count\endcsname% Check to see if counter exists
-	%If so, do nothing.
-	\else
-	%If not, create it.
-	\expandafter\newcounter{depth\Roman{problem@Depth}Count}
-	\expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
-	\fi
-
-\expandafter\stepcounter{depth\Roman{problem@Depth}Count}
-\arabic{depthICount}% The first problem depth, what use to be |\theproblem|.
-
-\forloop{Iteration@probCnt}{2}{\arabic{Iteration@probCnt} < \numexpr \value{problem@Depth} + 1 \relax}{%
-.\expandafter\arabic{depth\Roman{Iteration@probCnt}Count}% Get the problem number of the next depth level and append it with a ".".
+%% Shared counter primitives for the two backend adapters. Preserve the
+%% historical spaces emitted when a depth counter is first created.
+\def\xm@ensureProblemDepthCounter{%
+\ifcsname c@depth\Roman{problem@Depth}Count\endcsname%
+\else
+\expandafter\newcounter{depth\Roman{problem@Depth}Count}
+\expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
+\fi
 }
-}
-%%%%%% Configure various problem environment commands
-\Make@Counter{problem@Depth}
-%%%% Configure environments start content
-\newcommand{\problemEnvironmentStart}[2]{%
-\stepcounter{problem@Depth}% Started a problem, so we've sunk another problem layer.
-\def\spaceatend{#1}%
-\begin{trivlist}%
-\item[\hskip\labelsep\sffamily\bfseries\GetTranslation{#2} \problemNumber% Determine the correct number of the problem, and the format of that number.
-]%
-\slshape
-}
-%%%%% Configure environments end content %%%%%%
-\newcommand{\problemEnvironmentEnd}{%This configures all the end content for a problem.
+\def\xm@stepProblemNumber{\expandafter\stepcounter{depth\Roman{problem@Depth}Count} }
+\def\xm@enterProblemDepth{\stepcounter{problem@Depth}}
+\def\xm@leaveProblemDepth{%
 \stepcounter{problem@Depth}
 \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
 \expandafter\ifnum\expandafter\value{depth\Roman{problem@Depth}Count}>0
 \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
 \fi
 \fi
-\addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
+\addtocounter{problem@Depth}{-2}%
+}
+%% PDF label processing keeps the historical glue in the label box.
+\def\xm@advanceProblemNumber{ \xm@ensureProblemDepthCounter\par\xm@stepProblemNumber}
+\def\xm@readProblemNumber{\arabic{depthICount}%
+
+\forloop{Iteration@probCnt}{2}{\arabic{Iteration@probCnt} < \numexpr \value{problem@Depth} + 1 \relax}{%
+.\expandafter\arabic{depth\Roman{Iteration@probCnt}Count}%
+}
+}
+%% Legacy direct calls still advance the counter. The default label
+%% processor advances independently of the number formatting hook.
+\newcommand{\problemNumber}{\xm@advanceProblemNumber\xm@readProblemNumber}
+\let\xm@legacyProblemNumber\problemNumber
+\newcommand{\xmProblemLabelFormat}[1]{\GetTranslation{#1} }
+\newcommand{\xmProblemNumberFormat}[1]{#1}
+\newcommand{\xmProblemHeadingStyle}{\sffamily\bfseries}
+\newcommand{\xmProblemBodyFormat}{\slshape}
+\def\xm@processProblemNumber{%
+\ifx\problemNumber\xm@legacyProblemNumber
+\xm@advanceProblemNumber\xmProblemNumberFormat{\xm@readProblemNumber}%
+\else
+\problemNumber
+\fi
+}
+%%%%%% Configure various problem environment commands
+\Make@Counter{problem@Depth}
+%%%% Configure environments start content
+\newcommand{\problemEnvironmentStart}[2]{%
+\xm@enterProblemDepth%
+\def\spaceatend{#1}%
+\begin{trivlist}%
+\item[\hskip\labelsep\xmProblemHeadingStyle\xmProblemLabelFormat{#2}\xm@processProblemNumber%
+]%
+\xmProblemBodyFormat
+}
+%%%%% Configure environments end content %%%%%%
+\newcommand{\problemEnvironmentEnd}{%This configures all the end content for a problem.
+\xm@leaveProblemDepth
 \ifxmBreakAfterProblem
 \newpage
 \fi
@@ -126,13 +146,9 @@
 \renewenvironment{#1}{}{}
   \ConfigureEnv{#1}
   {
-    \stepcounter{problem@Depth}% Started a problem, so we've sunk another problem layer.
-    \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
-    \else
-      \expandafter\newcounter{depth\Roman{problem@Depth}Count}
-      \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
-    \fi
-    \expandafter\stepcounter{depth\Roman{problem@Depth}Count}
+    \xm@enterProblemDepth%
+    \xm@ensureProblemDepthCounter
+    \xm@stepProblemNumber
     \ifxmShowOnlineProblemNumbers% Preserve the legacy HTML numbering selection.
       \noNumberedProblemsfalse
     \else
@@ -158,13 +174,7 @@
 \HCode{<div role="article" class="problem-environment #1" id="problem\arabic{identification}" numbered="\probNumDisp" titletext=" \GetTranslation{#2}">}
 }
 {
-\stepcounter{problem@Depth}
-\ifcsname c@depth\Roman{problem@Depth}Count\endcsname
-\expandafter\ifnum\expandafter\value{depth\Roman{problem@Depth}Count}>0
-\expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
-\fi
-\fi
-\addtocounter{problem@Depth}{-2}% Exited a problem so we've exited a problem layer. Need -2 because we steppped once at the start to check for needing a depth-level count reset.
+\xm@leaveProblemDepth
 
 \ifvmode
 \IgnorePar
