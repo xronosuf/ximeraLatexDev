@@ -128,7 +128,52 @@ def expected_feature_sidecar_change(old, new):
     return ()
 
 
-def compare_case(left, right, name, row, dpi, allow_feature_migration=False):
+def expected_structural_sidecar_change(old, new):
+    """Allow only the reviewed extractions of two compiler-only definitions.
+
+    The precise serialized substitutions were checked using TeX's existing
+    xmjax export hook. All other bytes must match, including line endings.
+    """
+    question = br"\newcommand {\ConfigureQuestionEnv }[2]{"
+    book = br"\newcommand {\maketitle }[0]{"
+    question_enter = (
+        br"\stepcounter {problem@Depth}\ifcsname c@depth\Roman {problem@Depth}Count\endcsname \else "
+        br"\expandafter \newcounter {depth\Roman {problem@Depth}Count} "
+        br"\expandafter \setcounter {depth\Roman {problem@Depth}Count}{0} \fi "
+        br"\expandafter \stepcounter {depth\Roman {problem@Depth}Count} "
+    )
+    question_leave = (
+        br"\stepcounter {problem@Depth} \ifcsname c@depth\Roman {problem@Depth}Count\endcsname "
+        br"\expandafter \ifnum \expandafter \value {depth\Roman {problem@Depth}Count}>0 "
+        br"\expandafter \setcounter {depth\Roman {problem@Depth}Count}{0} \fi \fi "
+        br"\addtocounter {problem@Depth}{-2}\par "
+    )
+    book_old = (
+        book + br" \pagestyle {empty} \begin {center} ~\\ \vskip .25\textheight \hrulefill \\ "
+        br"\vskip 1em \bfseries {\Huge \@title } \\ \hrulefill \\ \vskip 3em {\Large \@author } "
+        br"\vskip 2em {\large \@date } \end {center} \clearpage \ifxmShowBookTOC "
+        br"\tableofcontents \clearpage \clearpage \fi \pagestyle {main} \let \maketitle \othermaketitle }"
+    )
+    lines = old.splitlines(keepends=True)
+    names = []
+    for i, line in enumerate(lines):
+        if line.startswith(question) and line.count(question_enter) == 1 and line.count(question_leave) == 1:
+            if r"\ConfigureQuestionEnv" in names:
+                return ()
+            lines[i] = line.replace(question_enter, br"\xm@enterProblemDepth \xm@ensureProblemDepthCounter \xm@stepProblemNumber ", 1)
+            lines[i] = lines[i].replace(question_leave, br"\xm@leaveProblemDepth \par ", 1)
+            names.append(r"\ConfigureQuestionEnv")
+        elif line.rstrip(b"\r\n") == book_old:
+            if r"\maketitle" in names:
+                return ()
+            lines[i] = line.replace(book_old, book + br"\xm@processBookTitle }", 1)
+            names.append(r"\maketitle")
+    if names and b"".join(lines) == new:
+        return tuple(names)
+    return ()
+
+
+def compare_case(left, right, name, row, dpi, allow_feature_migration=False, allow_structural_migration=False):
     doc = row["fixture"]
     a, b = left / name, right / name
     changed = False
@@ -157,15 +202,19 @@ def compare_case(left, right, name, row, dpi, allow_feature_migration=False):
                 if p.is_file() and p.suffix.lower() in suffixes}
     aa, ab = assets(ha), assets(hb)
     different = sorted(k for k in aa.keys() | ab.keys() if aa.get(k) != ab.get(k))
-    if allow_feature_migration:
+    if allow_feature_migration or allow_structural_migration:
         unexpected = []
         for k in different:
             expected = ()
             if k == f"{doc}.xmjax" and k in aa and k in ab:
-                expected = expected_feature_sidecar_change(
-                    (ha / k).read_bytes(), (hb / k).read_bytes())
+                old, new = (ha / k).read_bytes(), (hb / k).read_bytes()
+                if allow_feature_migration:
+                    expected = expected_feature_sidecar_change(old, new)
+                elif allow_structural_migration:
+                    expected = expected_structural_sidecar_change(old, new)
             if expected:
-                print(f"  EXPECTED feature migration in {k}: {', '.join(expected)}")
+                phase = "feature" if allow_feature_migration else "structural"
+                print(f"  EXPECTED {phase} migration in {k}: {', '.join(expected)}")
             else:
                 unexpected.append(k)
         different = unexpected
@@ -180,8 +229,11 @@ def main():
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--dpi", type=int, default=144)
     parser.add_argument("--cases", nargs="+", help="Compare just these named cases")
-    parser.add_argument("--allow-feature-migration", action="store_true",
-                        help="Allow only the two reviewed compiler-only xmjax substitutions")
+    migration = parser.add_mutually_exclusive_group()
+    migration.add_argument("--allow-feature-migration", action="store_true",
+                           help="Allow only the two reviewed compiler-only feature xmjax substitutions")
+    migration.add_argument("--allow-structural-migration", action="store_true",
+                           help="Allow only the two reviewed compiler-only structural xmjax extractions")
     args = parser.parse_args()
     if not shutil.which("mutool"):
         parser.error("mutool is required")
@@ -202,7 +254,7 @@ def main():
             failures += 1
             continue
         try:
-            changed = compare_case(left, right, name, ma[name], args.dpi, args.allow_feature_migration)
+            changed = compare_case(left, right, name, ma[name], args.dpi, args.allow_feature_migration, args.allow_structural_migration)
         except (OSError, ValueError, subprocess.CalledProcessError) as exc:
             print("  ERROR:", exc)
             if isinstance(exc, subprocess.CalledProcessError) and exc.stderr:

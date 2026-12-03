@@ -23,3 +23,38 @@ assert not check(problem + problem, new_problem + new_problem)
 assert not check(problem.replace(b"@", b""), new_problem.replace(b"@", b""))
 assert not check(problem.replace(b"ConfigureQuestionEnv", b"courseMacro"), new_problem.replace(b"ConfigureQuestionEnv", b"courseMacro"))
 print("PASS: reviewed substitutions accepted; unrelated or missing bytes rejected")
+
+# Use the exact serialized compiler-only fragments, including spacing.
+check_structure = matrix.expected_structural_sidecar_change
+old_enter = (
+    br"\stepcounter {problem@Depth}\ifcsname c@depth\Roman {problem@Depth}Count\endcsname \else "
+    br"\expandafter \newcounter {depth\Roman {problem@Depth}Count} "
+    br"\expandafter \setcounter {depth\Roman {problem@Depth}Count}{0} \fi "
+    br"\expandafter \stepcounter {depth\Roman {problem@Depth}Count} "
+)
+old_leave = (
+    br"\stepcounter {problem@Depth} \ifcsname c@depth\Roman {problem@Depth}Count\endcsname "
+    br"\expandafter \ifnum \expandafter \value {depth\Roman {problem@Depth}Count}>0 "
+    br"\expandafter \setcounter {depth\Roman {problem@Depth}Count}{0} \fi \fi "
+    br"\addtocounter {problem@Depth}{-2}\par "
+)
+qprefix = br"\newcommand {\ConfigureQuestionEnv }[2]{"
+qmiddle = br"\ifxmShowOnlineProblemNumbers \noNumberedProblemsfalse \else \noNumberedProblemstrue \fi "
+old_q = qprefix + old_enter + qmiddle + old_leave + b"}\n"
+new_q = qprefix + br"\xm@enterProblemDepth \xm@ensureProblemDepthCounter \xm@stepProblemNumber " + qmiddle + br"\xm@leaveProblemDepth \par " + b"}\n"
+old_book = (
+    br"\newcommand {\maketitle }[0]{ \pagestyle {empty} \begin {center} ~\\ \vskip .25\textheight \hrulefill \\ "
+    br"\vskip 1em \bfseries {\Huge \@title } \\ \hrulefill \\ \vskip 3em {\Large \@author } "
+    br"\vskip 2em {\large \@date } \end {center} \clearpage \ifxmShowBookTOC "
+    br"\tableofcontents \clearpage \clearpage \fi \pagestyle {main} \let \maketitle \othermaketitle }"
+    + b"\n"
+)
+new_book = br"\newcommand {\maketitle }[0]{\xm@processBookTitle }" + b"\n"
+assert check_structure(old_q + unchanged, new_q + unchanged) == (r"\ConfigureQuestionEnv",)
+assert set(check_structure(old_book + old_q + unchanged, new_book + new_q + unchanged)) == {r"\maketitle", r"\ConfigureQuestionEnv"}
+assert not check_structure(old_q, new_q.replace(b"false", b"true"))
+assert not check_structure(old_book + old_q, new_book + new_q + b"\n")
+assert not check_structure(old_q + unchanged, new_q + unchanged.replace(b"+1", b"+2"))
+assert not check_structure(old_q + old_q, new_q + new_q)
+assert not check_structure(old_book.replace(br"\vskip 1em", br"\vskip 2em"), new_book)
+print("PASS: reviewed structural extractions accepted; unrelated bytes rejected")
