@@ -122,7 +122,7 @@ def expected_feature_sidecar_change(old, new):
         if matches:
             i = matches[0]
             lines[i] = lines[i].replace(before, after, 1)
-            names.append(prefix.split(b"{")[1].strip().decode("ascii"))
+            names.append(prefix.split(b"{")[1].split(b"}", 1)[0].strip().decode("ascii"))
     if names and b"".join(lines) == new:
         return tuple(names)
     return ()
