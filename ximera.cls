@@ -1225,7 +1225,14 @@
 \fi
 \define@key{answer}{given}[true]{\def\ans@given{#1}}
 \define@key{answer}{tolerance}{\def\ans@tol{#1}}
-\define@key{answer}{validator}{}
+\define@key{answer}{validator}{\def\xm@answerValidator{#1}}
+\define@key{answer}{collect}{\def\xm@answerCollectMode{#1}}
+\define@key{answer}{appendix}{\def\xm@answerOverride{#1}}
+\def\xm@resetAnswerCollectionKeys{%
+  \def\xm@answerValidator{}%
+  \def\xm@answerCollectMode{auto}%
+  \let\xm@answerOverride\@undefined
+}
 \define@key{answer}{id}{\def\ans@id{#1}}
 \define@key{answer}{format}{}
 \define@key{answer}{onlinenoinput}[false]{}
@@ -1259,6 +1266,7 @@
 \ifdefined\HCode
 \def\xmPrintAnswerAppendix{}
 \def\xmDeclareCollectableValidator#1{}
+\long\def\xm@collectAnswer#1{}
 \else
 \newwrite\xm@answerStream
 \newif\ifxm@answerStreamOpen
@@ -1275,8 +1283,9 @@
   \par\noindent\textbf{#1}\par\nobreak\noindent#2\par\smallskip
 }
 \long\def\xmAnswerAppendixValueFormat#1{\ensuremath{#1}}
-\long\def\xmAnswerRecord#1#2{%
-  \xmAnswerAppendixEntryFormat{#1}{\xmAnswerAppendixValueFormat{#2}}%
+\def\xmAnswerAppendixLabelFormat#1#2#3{#1: #2 (#3)}
+\long\def\xmAnswerRecord#1#2#3#4{%
+  \xmAnswerAppendixEntryFormat{\xmAnswerAppendixLabelFormat{#1}{#2}{#3}}{\xmAnswerAppendixValueFormat{#4}}%
 }
 \def\xm@openAnswerStream{%
   \ifxm@answerStreamOpen\else
@@ -1291,13 +1300,14 @@
     \global\xm@answerStreamSealedtrue
   \fi
 }
+\AtBeginDocument{\ifxmCollectAnswers\xm@openAnswerStream\fi}
 \AtEndDocument{\xm@closeAnswerStream}
-\long\def\xm@writeAnswerRecord#1#2{%
+\long\def\xm@writeAnswerRecord#1{%
   \ifxm@answerStreamSealed
     \PackageWarning{ximera}{Answer collection after appendix ignored}%
   \else
     \xm@openAnswerStream
-    \immediate\write\xm@answerStream{\string\xmAnswerRecord{#1}{\unexpanded{#2}}}%
+    \immediate\write\xm@answerStream{\string\xmAnswerRecord{\xm@answerLocation}{\xm@answerProblemNumber}{\xm@answerOrdinal}{\unexpanded{#1}}}%
     \global\advance\xm@answerRecordCount\@ne
   \fi
 }
@@ -1317,12 +1327,85 @@
   \expandafter\def\csname xm@collectValidator@\detokenize{#1}\endcsname{1}%
 }
 \xmDeclareCollectableValidator{factorCheck}
+%% Only supported mathematical notation is written. Expansion is limited
+%% to the authored mathematical expression; Sage is deliberately inert here.
+\ExplSyntaxOn
+\tl_new:N \l__xm_answer_check_tl
+\cs_new_protected:Npn \xm_answer_check:nnn #1#2#3
+  {
+    \tl_set:Nx \l__xm_answer_check_tl { \tl_to_str:n {#1} }
+    \regex_replace_all:nnN
+      { \\ (?: frac|dfrac|tfrac|sqrt|pi|left|right|big|Big|bigg|Bigg|bigl|bigr|Bigl|Bigr|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|exp|text|textrm|textnormal|mathrm|mathit|mathbf|mathbb|mathcal|infty|cdot|times|div|pm|mp|leq|geq|le|ge|neq|ne|approx|sim|equiv|operatorname|ldots|cdots|dots|alpha|beta|gamma|delta|epsilon|varepsilon|theta|vartheta|lambda|mu|sigma|phi|varphi|omega|Delta|Sigma|Omega|Gamma|Theta|Phi|Lambda|cup|cap|setminus|emptyset|varnothing|in|notin|subset|subseteq|forall|exists|mid|lvert|rvert|langle|rangle|vert|Vert|overline|underline|bar|hat|vec|angle|circ|degree|lim|sum|prod|int|partial|nabla|rightarrow|leftarrow|to|quad|qquad|colon|mod|bmod|pmod|binom|dbinom|tbinom|displaystyle|textstyle|scriptstyle|scriptscriptstyle|mathord|mathrel|mathop|limits|nolimits|arccot|arg|min|max|gcd|lceil|rceil|lfloor|rfloor|textbf|textit|texttt|enspace|not|perp|parallel|propto|ell|Re|Im) \s } {} \l__xm_answer_check_tl
+    \regex_replace_all:nnN { \\ [\{\},!;:\|_\x{24}\x{25}] } {} \l__xm_answer_check_tl
+    \exp_args:NnV \regex_match:nnTF { \\ | [\x{23}\x{25}] | \^\^ } \l__xm_answer_check_tl
+      {#3}{#2}
+  }
+\cs_new_eq:NN \xm@checkAnswerTokens \xm_answer_check:nnn
+\ExplSyntaxOff
+\def\xm@answerWarning#1{%
+  \PackageWarning{ximera}{#1 at location \xm@answerLocation,
+    problem \xm@answerProblemNumber, answer \xm@answerOrdinal}%
+}
+\long\def\xm@serializeAnswer#1{%
+  \begingroup
+  \let\xm@savedAnswerProtect\protect
+  \let\protect\noexpand
+  \let\sage\relax \let\sagestr\relax \let\sageplot\relax
+  \edef\xm@resolvedAnswer{#1}%
+  \let\protect\xm@savedAnswerProtect
+  \expandafter\xm@checkAnswerTokens\expandafter{\xm@resolvedAnswer}{%
+    \expandafter\xm@writeAnswerRecord\expandafter{\xm@resolvedAnswer}%
+  }{\xm@answerWarning{Unsupported answer expression omitted}}%
+  \endgroup
+}
+\def\xm@collectModeFalse{false}
+\def\xm@collectModeTrue{true}
+\def\xm@collectModeAuto{auto}
+\long\def\xm@collectEligibleAnswer#1{%
+  \ifx\xm@answerCollectMode\xm@collectModeFalse
+  \else
+    \ifdefined\xm@answerOverride
+      \expandafter\xm@serializeAnswer\expandafter{\xm@answerOverride}%
+    \else
+      \ifx\xm@answerCollectMode\xm@collectModeTrue
+        \xm@serializeAnswer{#1}%
+      \else
+        \ifx\xm@answerCollectMode\xm@collectModeAuto\else
+          \xm@answerWarning{Unknown collect key value; using auto}%
+        \fi
+        \ifthenelse{\boolean{\ans@given}}{}{%
+          \ifx\xm@answerValidator\@empty
+            \xm@serializeAnswer{#1}%
+          \else
+            \ifcsname xm@collectValidator@\expandafter\detokenize\expandafter{\xm@answerValidator}\endcsname
+              \xm@serializeAnswer{#1}%
+            \fi
+          \fi
+        }%
+      \fi
+    \fi
+  \fi
+}
+\long\def\xm@collectAnswer#1{%
+  \ifxmCollectAnswers
+    \ifxm@answerScopeExcluded\else
+      \ifmeasuring@\else
+        \ifx\xm@answerProblemID\@empty\else
+          \xm@nextAnswerOrdinal
+          \xm@collectEligibleAnswer{#1}%
+        \fi
+      \fi
+    \fi
+  \fi
+}
 \fi
 
 \newcommand{\answer}[2][]{%
 \ifmmode%
+\xm@resetAnswerCollectionKeys%
 \setkeys{answer}{#1}%
 \recordvariable{\ans@id}
+\xm@collectAnswer{#2}%
 \ifthenelse{\boolean{\ans@given}}
 {% Start then statement
 \ifxmDecorateGivenAnswers
