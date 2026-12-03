@@ -54,20 +54,26 @@
     \renewcommand{\documentclass}[2][subfiles]{}}
 \let\otherinput\input
 \let\othermaketitle\maketitle
-\renewcommand{\maketitle}{ %
-\pagestyle{empty}
+%% The cover renderer owns only visible title-page content. The processor
+%% retains page style, page transitions, ToC policy and the one-shot legacy
+%% restoration of the captured activity title command.
+\def\xmBookTitleFormat#1#2#3{%
 \begin{center}
 ~\\ %puts space at top of page to move title down.
 \vskip .25\textheight
 \hrulefill\\
 \vskip 1em
-\bfseries{\Huge \@title} \\
+\bfseries{\Huge #1} \\
 \hrulefill\\
 \vskip 3em
-{\Large \@author}
+{\Large #2}
 \vskip 2em
-{\large \@date}
+{\large #3}
 \end{center}
+}
+\def\xm@processBookTitle{ %
+\pagestyle{empty}
+\xmBookTitleFormat{\@title}{\@author}{\@date}%
 \clearpage
 \ifxmShowBookTOC
   \tableofcontents\clearpage
@@ -76,13 +82,22 @@
 \pagestyle{main}
 \let\maketitle\othermaketitle
 }
+\renewcommand{\maketitle}{\xm@processBookTitle}
 \relax
 
+%% Shared inclusion processor. Keep key application and input restoration
+%% at their historical caller boundaries (including pagination).
+\def\xm@inputActivityFile#1{%
+  \renewcommand{\input}[1]{}%
+  \begingroup\skip@preamble\otherinput{#1}\endgroup
+}
+\def\xm@finishActivityInclusion{%
+  \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
+}
 \newcommand{\activity}[2][]{%
   \setkeys{activity}{#1}
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup%
-  \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
+  \xm@inputActivityFile{#2}%
+  \xm@finishActivityInclusion
   \let\input\otherinput}
 \relax
 
@@ -94,8 +109,7 @@
 \def\xmPracticePathFormat#1{\texttt{\detokenize{#1}}}
 \newcommand{\practice}[2][]{\ifxmShowPracticePaths\xmPracticePathFormat{#2}\else\space\fi%
   \setkeys{practice}{#1}%!!!!!
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup
+  \xm@inputActivityFile{#2}%
   \let\input\otherinput}
 \relax
 

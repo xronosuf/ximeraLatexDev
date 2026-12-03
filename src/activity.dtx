@@ -25,41 +25,35 @@
 %    \end{macrocode}
 % \DescribeMacro{\maketitle}{In a \textsf{xourse} file, |\maketitle| is redefined to give course packet title page and toc.}
 %    \begin{macrocode}
-\renewcommand{\maketitle}{ %
-\pagestyle{empty}
+%% The cover renderer owns only visible title-page content. The processor
+%% retains page style, page transitions, ToC policy and the one-shot legacy
+%% restoration of the captured activity title command.
+\def\xmBookTitleFormat#1#2#3{%
 \begin{center}
 ~\\ %puts space at top of page to move title down.
 \vskip .25\textheight
 \hrulefill\\
 \vskip 1em
-\bfseries{\Huge \@title} \\
+\bfseries{\Huge #1} \\
 \hrulefill\\
 \vskip 3em
-{\Large \@author}
+{\Large #2}
 \vskip 2em
-{\large \@date}
+{\large #3}
 \end{center}
+}
+\def\xm@processBookTitle{ %
+\pagestyle{empty}
+\xmBookTitleFormat{\@title}{\@author}{\@date}%
 \clearpage
-%    \end{macrocode}
-% When |notoc| option is used, we do not include a table of contents.
-% Otherwise we include a table of contents in every course packet.
-%    \begin{macrocode}
 \ifxmShowBookTOC
   \tableofcontents\clearpage
   \clearpage
 \fi
-%    \end{macrocode}        
-% Switch to main pagestyle, just like a document with documentclass \textsf{ximera}.
-%    \begin{macrocode}
 \pagestyle{main}
-%    \end{macrocode}
-% Renew maketitle to usual definition.
-%    \begin{macrocode}
 \let\maketitle\othermaketitle
-%    \end{macrocode}
-% And we finish with our redefinition of |\maketitle|.
-%    \begin{macrocode}
 }
+\renewcommand{\maketitle}{\xm@processBookTitle}
 \relax
 %</classXourse>
 %    \end{macrocode}
@@ -77,11 +71,19 @@
 % preamble of the included file.
 %    \begin{macrocode}
 %<*classXourse>
+%% Shared inclusion processor. Keep key application and input restoration
+%% at their historical caller boundaries (including pagination).
+\def\xm@inputActivityFile#1{%
+  \renewcommand{\input}[1]{}%
+  \begingroup\skip@preamble\otherinput{#1}\endgroup
+}
+\def\xm@finishActivityInclusion{%
+  \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
+}
 \newcommand{\activity}[2][]{%
   \setkeys{activity}{#1}
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup%
-  \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
+  \xm@inputActivityFile{#2}%
+  \xm@finishActivityInclusion
   \let\input\otherinput}
 \relax
 %</classXourse>
@@ -89,8 +91,11 @@
 
 %    \begin{macrocode}
 %<*htXourse>
+\def\xm@emitActivityCard#1#2#3{%
+\ifvmode \IgnorePar\fi \EndP\HCode{<a class="activity card #1" href="#3" data-options="#2">#3</a>}\IgnoreIndent%
+}
 \renewcommand\activity[2][]{%
-\ifvmode \IgnorePar\fi \EndP\HCode{<a class="activity card \activitystyle" href="#2" data-options="#1">#2</a>}\IgnoreIndent%
+\xm@emitActivityCard{\activitystyle}{#1}{#2}%
 }
 %</htXourse>
 %    \end{macrocode}
@@ -112,8 +117,7 @@
 \def\xmPracticePathFormat#1{\texttt{\detokenize{#1}}}
 \newcommand{\practice}[2][]{\ifxmShowPracticePaths\xmPracticePathFormat{#2}\else\space\fi%
   \setkeys{practice}{#1}%!!!!!
-  \renewcommand{\input}[1]{}
-  \begingroup\skip@preamble\otherinput{#2}\endgroup
+  \xm@inputActivityFile{#2}%
   \let\input\otherinput}
 \relax
 %</classXourse>
@@ -133,9 +137,7 @@
 %    \begin{macrocode}
 %<*htXourse>
 \renewcommand\practice[2][]{%
-  \ifvmode\IgnorePar\fi\EndP%
-  \HCode{<a class="activity card practice" href="#2" data-options="#1">#2</a>}%
-  \IgnoreIndent%
+  \xm@emitActivityCard{practice}{#1}{#2}%
 }
 %</htXourse>
 %    \end{macrocode}
