@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+out="$(mktemp -d -t ximera-answers.XXXXXXXX)"
+echo "Answer collection fixture outputs: $out"
+export TEXINPUTS="$root:$root/src/localization//:"
+for file in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg; do
+  test "$(realpath "$(kpsewhich "$file")")" = "$root/$file"
+done
+fixtures="$root/tests/regression/answer-fixtures"
+compile() {
+  if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error "$1.tex" > "$1-$2.txt" 2>&1; then
+    tail -n 100 "$1-$2.txt"; exit 1
+  fi
+}
+mkdir "$out/enabled" "$out/disabled" "$out/html-enabled" "$out/html-disabled"
+(
+  cd "$out/enabled"
+  cp "$fixtures/"*.tex .
+  cp "$fixtures/answers-sage.sout.fixture" answers-sage.sagetex.sout
+  for doc in answers answers-book answers-sage; do
+    compile "$doc" 1
+    compile "$doc" 2
+  done
+  grep -q ANSWER-FIXTURE-COMPLETE answers-2.txt
+  grep -q ANSWER-BOOK-FIXTURE-COMPLETE answers-book-2.txt
+  grep -q 'ANSWER-SAGE-COUNTER-BEFORE=4' answers-sage-2.txt
+  grep -q 'ANSWER-SAGE-COUNTER-AFTER=4' answers-sage-2.txt
+  python3 - <<'PY'
+from pathlib import Path
+import re
+def records(doc):
+    return ["".join(s.split()) for s in Path(doc+".xmanswers").read_text().splitlines() if s.strip()]
+def rec(location, problem, ordinal, value):
+    return rf"\xmAnswerRecord{{{location}}}{{{problem}}}{{{ordinal}}}{{{value}}}"
+expected = [
+    rec(1,1,1,"37"), rec(1,1,2,r"\frac{7}{12}"),
+    rec(1,1,4,"(x-2)(x+3)"), rec(1,1,9,"x^2+C"),
+    rec(1,1,10,"x^2"), rec(1,1,12,"41"), rec(1,"1.1",1,"55"),
+    rec(1,1,13,"63"), rec(1,1,14,"73"), rec(1,1,15,"79"), rec(1,2,1,"91"),
+]
+for doc, expected in [
+    ("answers", expected),
+    ("answers-book", [rec(1,1,1,"101"),rec("1.1",2,1,"102"),rec("1.1",3,1,"103")]),
+    ("answers-sage", [rec(1,1,1,r"\frac{7}{12}"),rec(1,1,2,"19")]),
+]:
+    actual = records(doc)
+    if actual != expected:
+        raise SystemExit(f"{doc}: expected {expected!r}, got {actual!r}")
+    print("PASS:", doc, "exact ordered records")
+script = Path("answers-sage.sagetex.sage").read_text()
+calls = re.findall(r"_st_\.inline\((\d+),",script)
+assert calls == ["0","1","2","3"], calls
+print("PASS: Sage inline calls are emitted exactly once, in original order")
+PY
+)
+(
+  cd "$out/disabled"
+  sed 's/\\xmCollectAnswerstrue/\\xmCollectAnswersfalse/' "$fixtures/answers.tex" > answers.tex
+  compile answers 1
+  test ! -e answers.xmanswers
+  echo "PASS: collection disabled creates no answer file"
+)
+for variant in enabled disabled; do
+  (
+    cd "$out/html-$variant"
+    if [ "$variant" = enabled ]; then
+      cp "$fixtures/answers.tex" .
+    else
+      sed 's/\\xmCollectAnswerstrue/\\xmCollectAnswersfalse/' "$fixtures/answers.tex" > answers.tex
+    fi
+    if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s answers.tex 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > html.txt 2>&1; then
+      tail -n 100 html.txt; exit 1
+    fi
+    test ! -e answers.xmanswers
+  )
+done
+python3 - "$root/tests/regression/compare-matrix.py" "$out" <<'PY'
+import importlib.util,sys
+from pathlib import Path
+spec=importlib.util.spec_from_file_location("matrix",sys.argv[1])
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+a,b=[Path(sys.argv[2])/("html-"+v) for v in ("enabled","disabled")]
+if m.report_diff(m.markup(a/"answers.html"),m.markup(b/"answers.html"),"collection HTML"):
+    raise SystemExit("HTML changed with PDF collection switch")
+for suffix in (".xmjax",".xmcss",".ids"):
+    x,y=[p/("answers"+suffix) for p in (a,b)]
+    if x.exists()!=y.exists() or (x.exists() and x.read_bytes()!=y.read_bytes()):
+        raise SystemExit("HTML sidecar changed: "+suffix)
+print("PASS: enabling PDF collection does not alter direct HTML or tested sidecars")
+PY
+if [ "${XM_TEST_REAL_SAGE:-0}" = 1 ]; then
+  command -v sage >/dev/null
+  (
+    cd "$out/enabled"
+    compile answers-sage-real 1
+    sage answers-sage-real.sagetex.sage > sage-real.txt 2>&1 || { tail -n 100 sage-real.txt; exit 1; }
+    compile answers-sage-real 2
+    grep -q 'ANSWER-SAGE-REAL-COUNTER=3' answers-sage-real-2.txt
+    python3 - <<'PY'
+from pathlib import Path
+import re
+sout=Path("answers-sage-real.sagetex.sout").read_text()
+values=[int(re.search(r"\\newlabel\{@sageinline"+str(i)+r"\}\{\{(\d+)\}",sout).group(1)) for i in range(3)]
+assert values[1]==values[0]+1 and values[2]==values[0]+2, values
+record="".join(Path("answers-sage-real.xmanswers").read_text().split())
+assert record==rf"\xmAnswerRecord{{1}}{{1}}{{1}}{{{values[1]}}}",record
+script=Path("answers-sage-real.sagetex.sage").read_text()
+assert re.findall(r"_st_\.inline\((\d+),",script)==["0","1","2"]
+print("PASS: actual instantiated Sage value matches appendix record and sequence")
+PY
+  )
+else
+  echo "SKIP: actual Sage execution (set XM_TEST_REAL_SAGE=1 to enable)"
+fi
+echo "Answer collection fixtures passed: $out"
