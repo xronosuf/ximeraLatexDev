@@ -8,12 +8,12 @@
 \newcommand{\xmFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response}:\hspace{2ex}}
 \newcommand{\xmGivenFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}}
 \newcommand{\xmFreeResponseBodyFormat}{}
-\newcommand{\xm@freeResponseVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
 \newcommand{\xm@freeResponseHiddenEnd}{\egroup}
 \newenvironment{freeResponse}[1][false]{%
   \ifthenelse{\boolean{#1}}{%
     \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-    \begin{trivlist}
+    \xm@beginStyledBlock{freeResponse}
     \ifxmDecorateGivenFreeResponses
       \item[\hskip \labelsep\xmGivenFreeResponseLabelFormat]
     \else
@@ -23,7 +23,7 @@
   }{%
     \ifxmShowFreeResponses
       \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-      \begin{trivlist}
+      \xm@beginStyledBlock{freeResponse}
       \item[\hskip \labelsep\xmFreeResponseLabelFormat]
       \xmFreeResponseBodyFormat
     \else

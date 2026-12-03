@@ -2,13 +2,23 @@
 % Makes everymath display style even when inline, could be optional.
 %    \begin{macrocode}
 %<*classXimera>
-\everymath{\displaystyle}
+\newcommand{\xmInlineMathStyle}{\displaystyle}
+\ifdefined\HCode
+  \everymath{\displaystyle}
+\else
+  \everymath{\xmInlineMathStyle}
+\fi
 %</classXimera>
 %    \end{macrocode}
 % Ok not everything, we also need to configure ``display style'' limits.
 %    \begin{macrocode}
 %<*classXimera>
 \let\prelim\lim
-\renewcommand{\lim}{\displaystyle\prelim} 
+\newcommand{\xmLimitStyle}{\displaystyle}
+\ifdefined\HCode
+  \renewcommand{\lim}{\displaystyle\prelim}
+\else
+  \renewcommand{\lim}{\xmLimitStyle\prelim}
+\fi 
 %</classXimera>
 %    \end{macrocode}

@@ -4,7 +4,7 @@
 %<*classXimera>
 \newcommand{\xmSolutionLabelFormat}{\bfseries \GetTranslation{Solution}:\hspace{2ex}}
 \newcommand{\xmSolutionBodyFormat}{}
-\newcommand{\xm@solutionVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@solutionVisibleEnd}{\xm@endStyledBlock{solution}}
 \newcommand{\xm@solutionHiddenEnd}{\egroup}
 \ifdefined\HCode
   \expandafter\@firstoftwo
@@ -16,7 +16,7 @@
 \newenvironment{solution}{%
   \xm@ifShowSolutions
     \let\xm@solutionEnd\xm@solutionVisibleEnd
-    \begin{trivlist}
+    \xm@beginStyledBlock{solution}
     \item[\hskip \labelsep\xmSolutionLabelFormat]
     \xmSolutionBodyFormat
   \else

@@ -32,13 +32,13 @@
   \hspace{2ex}%
 }
 \newcommand{\xmFeedbackBodyFormat}{\small\slshape}
-\newcommand{\xm@feedbackVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@feedbackVisibleEnd}{\xm@endStyledBlock{feedback}}
 \newcommand{\xm@feedbackHiddenEnd}{\egroup}
 \newenvironment{feedback}[1][attempt]{%
   \ifxmShowFeedback
     \let\xm@feedbackEnd\xm@feedbackVisibleEnd
     \edef\PH@Command{\GetTranslation{#1}}%
-    \begin{trivlist}
+    \xm@beginStyledBlock{feedback}
     \item[\hskip \labelsep\xmFeedbackLabelFormat{\PH@Command}]\xmFeedbackBodyFormat
   \else
     \let\xm@feedbackEnd\xm@feedbackHiddenEnd

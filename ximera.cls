@@ -438,9 +438,19 @@
 \newcommand{\acknowledgement}{\excludecomment}
 
 \renewcommand{\tag}{\excludecomment}
-\everymath{\displaystyle}
+\newcommand{\xmInlineMathStyle}{\displaystyle}
+\ifdefined\HCode
+  \everymath{\displaystyle}
+\else
+  \everymath{\xmInlineMathStyle}
+\fi
 \let\prelim\lim
-\renewcommand{\lim}{\displaystyle\prelim}
+\newcommand{\xmLimitStyle}{\displaystyle}
+\ifdefined\HCode
+  \renewcommand{\lim}{\displaystyle\prelim}
+\else
+  \renewcommand{\lim}{\xmLimitStyle\prelim}
+\fi
 %% Preserve amsthm's definition-style semantics, including numbered and
 %% unnumbered environments, optional notes, references and list handling.
 %% Only the PDF style is changed; the HTML adapter retains definition style.
@@ -777,15 +787,18 @@
   \else xmNestingColorLevel\Roman{tcblayer}\fi}
 %% Named tcolorbox style; the public style may be appended to with
 %% \tcbset{xm nesting frame/.append style={...}} before the document.
+\newcommand{\xmNestingGrayscalePalette}{%
+  \definecolor{xmNestingColorLevelI}{RGB}{0,0,0}%
+  \definecolor{xmNestingColorLevelII}{RGB}{35,35,35}%
+  \definecolor{xmNestingColorLevelIII}{RGB}{70,70,70}%
+  \definecolor{xmNestingColorLevelIV}{RGB}{105,105,105}%
+}
 \tcbset{xm nesting frame/.style={enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}}
 \AtBeginDocument{%
   \pdfOnly{%
     \ifxmShowNestingFrames
       \ifxmUseColoredNestingFrames\else
-        \definecolor{xmNestingColorLevelI}{RGB}{0,0,0}
-        \definecolor{xmNestingColorLevelII}{RGB}{35,35,35}
-        \definecolor{xmNestingColorLevelIII}{RGB}{70,70,70}
-        \definecolor{xmNestingColorLevelIV}{RGB}{105,105,105}
+        \xmNestingGrayscalePalette
       \fi
       \tcolorboxenvironment{theorem}{xm nesting frame}
       \tcolorboxenvironment{algorithm}{xm nesting frame}
@@ -820,11 +833,29 @@
     \fi
   }%
 }
+%% Paired list layout hooks for the visible auxiliary blocks. The online
+%% instructor and solution adapters still use their original trivlists.
+\newcommand{\xmBlockListBegin}[1]{\begin{trivlist}}
+\newcommand{\xmBlockListEnd}[1]{\end{trivlist}}
+\def\xm@beginStyledBlock#1{%
+  \ifdefined\HCode
+    \begin{trivlist}%
+  \else
+    \xmBlockListBegin{#1}%
+  \fi
+}
+\def\xm@endStyledBlock#1{%
+  \ifdefined\HCode
+    \end{trivlist}%
+  \else
+    \xmBlockListEnd{#1}%
+  \fi
+}
 \newcounter{hintLevel}
 \setcounter{hintLevel}{0}
 \newcommand{\xmHintLabelFormat}{\small\slshape\bfseries \GetTranslation{Hint}:\hspace{2ex}}
 \newcommand{\xmHintBodyFormat}{\small\slshape}
-\newcommand{\xm@hintVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@hintVisibleEnd}{\xm@endStyledBlock{hint}}
 \newcommand{\xm@hintHiddenEnd}{\egroup\ignorespacesafterend}
 \newif\ifxm@trackHintDepth
 \xm@trackHintDepthtrue
@@ -832,7 +863,7 @@
 \newenvironment{hint}{
   \ifxmShowHints
     \let\xm@hintEnd\xm@hintVisibleEnd
-    \begin{trivlist}\item[\hskip \labelsep\xmHintLabelFormat]
+    \xm@beginStyledBlock{hint}\item[\hskip \labelsep\xmHintLabelFormat]
     \xmHintBodyFormat
   \else
     \let\xm@hintEnd\xm@hintHiddenEnd
@@ -1295,7 +1326,7 @@
 
 \newcommand{\xmSolutionLabelFormat}{\bfseries \GetTranslation{Solution}:\hspace{2ex}}
 \newcommand{\xmSolutionBodyFormat}{}
-\newcommand{\xm@solutionVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@solutionVisibleEnd}{\xm@endStyledBlock{solution}}
 \newcommand{\xm@solutionHiddenEnd}{\egroup}
 \ifdefined\HCode
   \expandafter\@firstoftwo
@@ -1307,7 +1338,7 @@
 \newenvironment{solution}{%
   \xm@ifShowSolutions
     \let\xm@solutionEnd\xm@solutionVisibleEnd
-    \begin{trivlist}
+    \xm@beginStyledBlock{solution}
     \item[\hskip \labelsep\xmSolutionLabelFormat]
     \xmSolutionBodyFormat
   \else
@@ -1329,13 +1360,13 @@
   \hspace{2ex}%
 }
 \newcommand{\xmFeedbackBodyFormat}{\small\slshape}
-\newcommand{\xm@feedbackVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@feedbackVisibleEnd}{\xm@endStyledBlock{feedback}}
 \newcommand{\xm@feedbackHiddenEnd}{\egroup}
 \newenvironment{feedback}[1][attempt]{%
   \ifxmShowFeedback
     \let\xm@feedbackEnd\xm@feedbackVisibleEnd
     \edef\PH@Command{\GetTranslation{#1}}%
-    \begin{trivlist}
+    \xm@beginStyledBlock{feedback}
     \item[\hskip \labelsep\xmFeedbackLabelFormat{\PH@Command}]\xmFeedbackBodyFormat
   \else
     \let\xm@feedbackEnd\xm@feedbackHiddenEnd
@@ -1349,12 +1380,12 @@
 \newcommand{\xmFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response}:\hspace{2ex}}
 \newcommand{\xmGivenFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}}
 \newcommand{\xmFreeResponseBodyFormat}{}
-\newcommand{\xm@freeResponseVisibleEnd}{\end{trivlist}}
+\newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
 \newcommand{\xm@freeResponseHiddenEnd}{\egroup}
 \newenvironment{freeResponse}[1][false]{%
   \ifthenelse{\boolean{#1}}{%
     \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-    \begin{trivlist}
+    \xm@beginStyledBlock{freeResponse}
     \ifxmDecorateGivenFreeResponses
       \item[\hskip \labelsep\xmGivenFreeResponseLabelFormat]
     \else
@@ -1364,7 +1395,7 @@
   }{%
     \ifxmShowFreeResponses
       \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-      \begin{trivlist}
+      \xm@beginStyledBlock{freeResponse}
       \item[\hskip \labelsep\xmFreeResponseLabelFormat]
       \xmFreeResponseBodyFormat
     \else
@@ -1415,7 +1446,7 @@
 \newcommand{\xmInstructorNotesLabelFormat}{\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}}
 \newcommand{\xmInstructorBodyFormat}{}
 \newcommand{\xmAfterInstructorBlock}{\par\addvspace{.5ex}\nobreak\noindent\hung}
-\newcommand{\xm@instructorVisibleEnd}{ \end{trivlist}\xmAfterInstructorBlock}
+\newcommand{\xm@instructorVisibleEnd}{ \xm@endStyledBlock{instructor}\xmAfterInstructorBlock}
 \newcommand{\xm@instructorHiddenEnd}{\egroup}
 \newcommand{\xm@instructorHiddenIntroEnd}{\egroup\ignorespacesafterend}
 \ifdefined\HCode
@@ -1428,7 +1459,7 @@
 \newcommand{\xm@instructorBegin}[2]{%
   \xm@ifShowInstructorNotes
     \let\xm@instructorEnd\xm@instructorVisibleEnd
-    \begin{trivlist}
+    \xm@beginStyledBlock{instructor}
     \item[\hskip \labelsep#1]
     \xmInstructorBodyFormat
   \else

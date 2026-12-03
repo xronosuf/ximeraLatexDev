@@ -35,15 +35,18 @@
   \else xmNestingColorLevel\Roman{tcblayer}\fi}
 %% Named tcolorbox style; the public style may be appended to with
 %% \tcbset{xm nesting frame/.append style={...}} before the document.
+\newcommand{\xmNestingGrayscalePalette}{%
+  \definecolor{xmNestingColorLevelI}{RGB}{0,0,0}%
+  \definecolor{xmNestingColorLevelII}{RGB}{35,35,35}%
+  \definecolor{xmNestingColorLevelIII}{RGB}{70,70,70}%
+  \definecolor{xmNestingColorLevelIV}{RGB}{105,105,105}%
+}
 \tcbset{xm nesting frame/.style={enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}}
 \AtBeginDocument{%
   \pdfOnly{%
     \ifxmShowNestingFrames
       \ifxmUseColoredNestingFrames\else
-        \definecolor{xmNestingColorLevelI}{RGB}{0,0,0}
-        \definecolor{xmNestingColorLevelII}{RGB}{35,35,35}
-        \definecolor{xmNestingColorLevelIII}{RGB}{70,70,70}
-        \definecolor{xmNestingColorLevelIV}{RGB}{105,105,105}
+        \xmNestingGrayscalePalette
       \fi
       \tcolorboxenvironment{theorem}{xm nesting frame}
       \tcolorboxenvironment{algorithm}{xm nesting frame}
