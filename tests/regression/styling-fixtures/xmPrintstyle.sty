@@ -1,0 +1,36 @@
+% PDF-only style overrides; all are loaded before the document starts.
+\def\fixtureStylingLoaded{1}
+\typeout{STYLING-PRINTSTYLE-LOADED}
+\renewcommand{\xmTheoremHeadingFormat}[4]{\textup{StyledTheoremMarker} \thmname{#2}\thmnumber{ #3}\thmnote{ #4}}
+\renewcommand{\xmProofLabelFormat}[1]{\textbf{StyledProofMarker #1}\hspace{2ex}}
+\renewcommand{\xmAnswerDots}{\text{StyledBlankMarker}}
+\renewcommand{\xmGivenAnswerAnnotation}{\text{StyledGivenMarker}}
+\renewcommand{\xmAnswerColor}{black}
+\renewcommand{\xmMultipleChoiceLabelFormat}{\textbf{StyledChoiceLabelMarker}}
+\renewcommand{\xmSelectAllLabelFormat}{\textbf{StyledSelectLabelMarker}}
+\renewcommand{\xmChoiceListMarkFormat}{\textsuperscript{M}}
+\renewcommand{\xmWordChoiceSeparator}{ or }
+\renewcommand{\xmBlockListBegin}[1]{\stepcounter{fixtureHookStarts}\begin{trivlist}}
+\renewcommand{\xmBlockListEnd}[1]{\end{trivlist}\stepcounter{fixtureHookEnds}}
+\renewcommand{\xmHintLabelFormat}{\textbf{StyledHintMarker}\hspace{2ex}}
+\renewcommand{\xmDialogueLabelFormat}[1]{\textbf{StyledSpeakerMarker #1:}}
+\renewcommand{\xmDefaultImageWidth}{2in}
+\let\fixtureImageFormat\xmImageFormat
+\renewcommand{\xmImageFormat}[2]{%
+  \stepcounter{fixtureImageCalls}%
+  \ifdim#1=2in\relax \typeout{STYLING-DEFAULT-IMAGE-WIDTH}\else
+    \ifdim#1=1in\relax \typeout{STYLING-EXPLICIT-IMAGE-WIDTH}\else
+      \PackageError{styling-fixture}{Unexpected image width}{}%
+    \fi
+  \fi
+  \fixtureImageFormat{#1}{#2}%
+}
+\renewcommand{\xmFoldableBegin}{\par\textbf{StyledFoldableMarker} }
+\renewcommand{\xmFoldableEnd}{\par}
+\renewcommand{\xmAccordionItemHeadingFormat}[1]{\paragraph{StyledAccordionMarker #1}}
+\renewcommand{\xmLeashBegin}[1]{\par\textbf{StyledLeashMarker} }
+\renewcommand{\xmLeashEnd}{\par}
+\renewcommand{\xmResourceLinkFormat}[3]{\stepcounter{fixtureResourceCalls}\par\texttt{StyledResourceMarker: #1}\par}
+\renewcommand{\xmInteractiveFormat}[2]{\texttt{StyledInteractiveMarker}}
+\renewcommand{\xmCodeListingOptions}{numbers=none,frame=lines,label=StyledListingMarker,labelposition=topline}
+\renewcommand{\xmSageCellListingOptions}{numbers=none,frame=lines,label=StyledSageMarker,labelposition=topline}
