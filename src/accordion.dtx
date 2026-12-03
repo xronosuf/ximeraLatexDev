@@ -19,11 +19,19 @@
 \def\xmAccordionEnd{}
 \def\xmAccordionItemBegin{}
 \def\xmAccordionItemEnd{}
+%% Keep the original empty HTML definition: the MathJax export hook
+%% serializes the begin macro before the real HTML adapter replaces it.
+\ifdefined\HCode
+\newenvironment{accordion}{%
+}{%
+}
+\else
 \newenvironment{accordion}{%
   \xmAccordionBegin%
 }{%
   \xmAccordionEnd%
 }
+\fi
 %% pretty-accordion
 \def\xmAccordionItemHeadingFormat#1{\paragraph{#1}}
 \newenvironment{accordion-item}[1][]{%
