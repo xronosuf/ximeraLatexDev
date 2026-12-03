@@ -97,7 +97,38 @@ def report_diff(a, b, title):
         print("  " + line[:600])
     return True
 
-def compare_case(left, right, name, row, dpi):
+def expected_feature_sidecar_change(old, new):
+    """Recognize only the two reviewed compiler-only conditional substitutions.
+
+    Compare bytes, including line endings, and require the rest of each file
+    to be unchanged. Both affected definitions contain @ and are removed
+    by the existing luaxake-transform-html.lua MathJax filter.
+    """
+    replacements = (
+        (br"\newcommand {\ConfigureQuestionEnv }[2]{",
+         br"\ifnumberedProblems ", br"\ifxmShowOnlineProblemNumbers "),
+        (br"\newcommand {\maketitle }[0]{",
+         br"\ifnotoc \else \tableofcontents ",
+         br"\ifxmShowBookTOC \tableofcontents "),
+    )
+    lines = old.splitlines(keepends=True)
+    names = []
+    for prefix, before, after in replacements:
+        matches = [i for i, line in enumerate(lines)
+                   if line.startswith(prefix) and line.count(before) == 1
+                   and b"@" in line]
+        if len(matches) > 1:
+            return ()
+        if matches:
+            i = matches[0]
+            lines[i] = lines[i].replace(before, after, 1)
+            names.append(prefix.split(b"{")[1].strip().decode("ascii"))
+    if names and b"".join(lines) == new:
+        return tuple(names)
+    return ()
+
+
+def compare_case(left, right, name, row, dpi, allow_feature_migration=False):
     doc = row["fixture"]
     a, b = left / name, right / name
     changed = False
@@ -126,6 +157,18 @@ def compare_case(left, right, name, row, dpi):
                 if p.is_file() and p.suffix.lower() in suffixes}
     aa, ab = assets(ha), assets(hb)
     different = sorted(k for k in aa.keys() | ab.keys() if aa.get(k) != ab.get(k))
+    if allow_feature_migration:
+        unexpected = []
+        for k in different:
+            expected = ()
+            if k == f"{doc}.xmjax" and k in aa and k in ab:
+                expected = expected_feature_sidecar_change(
+                    (ha / k).read_bytes(), (hb / k).read_bytes())
+            if expected:
+                print(f"  EXPECTED feature migration in {k}: {', '.join(expected)}")
+            else:
+                unexpected.append(k)
+        different = unexpected
     if different:
         changed = True
         print("  Changed HTML sidecars/assets:", ", ".join(different))
@@ -137,6 +180,8 @@ def main():
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--dpi", type=int, default=144)
     parser.add_argument("--cases", nargs="+", help="Compare just these named cases")
+    parser.add_argument("--allow-feature-migration", action="store_true",
+                        help="Allow only the two reviewed compiler-only xmjax substitutions")
     args = parser.parse_args()
     if not shutil.which("mutool"):
         parser.error("mutool is required")
@@ -157,7 +202,7 @@ def main():
             failures += 1
             continue
         try:
-            changed = compare_case(left, right, name, ma[name], args.dpi)
+            changed = compare_case(left, right, name, ma[name], args.dpi, args.allow_feature_migration)
         except (OSError, ValueError, subprocess.CalledProcessError) as exc:
             print("  ERROR:", exc)
             if isinstance(exc, subprocess.CalledProcessError) and exc.stderr:
