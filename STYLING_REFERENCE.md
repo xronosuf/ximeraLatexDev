@@ -69,7 +69,92 @@ The activity title dispatcher owns counter updates, anchors, ToC writes, author 
 | `\xmProblemLabelFormat` | 1: untranslated label key; default translates and adds legacy separator |
 | `\xmProblemNumberFormat` | 1: number renderer (read-only w.r.t. problem-depth counters); default typesets argument once; omitting or repeating it must not advance the count |
 
-Use `\renewcommand` for these hooks in PDF styles. The first argument of a numbered heading is a representation token list, not necessarily fully expanded text; keep the metadata/number arguments intact if using default rendering. New hooks are not HTML markup APIs. Book-specific hook is defined by xourse after ximera's automatic printstyle load; override it after xourse class loading or via a later hook/file. The internal practice state is not a public visibility feature. The legacy public `\problemNumber` still advances on a direct call, and explicitly overriding it retains the old label path; prefer the new format hook for new styles. Counter primitives and nested reset are shared with HTML, but its existing numbering representation (leading space and depth limit) remains backend-specific. Native headings, parts and ToC layout can continue using LaTeX/titlesec/titletoc; comprehensive styling work is the next phase. No output changes intended; consolidated verification pending.
+Use `\renewcommand` for these hooks in PDF styles. The first argument of a numbered heading is a representation token list, not necessarily fully expanded text; keep the metadata/number arguments intact if using default rendering. New hooks are not HTML markup APIs. Book-specific presentation hooks are now defined by ximera before shared preamble and automatic printstyle loading (styling pass); xourse still owns cover processing and inclusion. The internal practice state is not a public visibility feature. The legacy public `\problemNumber` still advances on a direct call, and explicitly overriding it retains the old label path; prefer the new format hook for new styles. Counter primitives and nested reset are shared with HTML, but its existing numbering representation (leading space and depth limit) remains backend-specific. Native headings, parts and ToC layout can continue using LaTeX/titlesec/titletoc; comprehensive styling work is the next phase. No output changes intended; consolidated verification pending.
 
 ## Structural API regression checkpoint
 The structural implementation at 1d5c091 passed the complete 27-case comparison against the verified feature baseline, with only the explicitly reviewed two compiler-only sidecar extractions, and exact final baked HTML comparisons for all three fixtures. Earlier book role and ToC focused assertions passed; the corrected problem-hook fixture and subsequent focused rerun results have not been supplied. The structural hooks above are the starting point for comprehensive styling; preserve their documented contracts and default output. No promotion or full course validation yet.
+
+
+## Comprehensive PDF styling API (candidate)
+These are presentation controls, not feature switches. Use \renewcommand to override macros and native package commands for lengths, colors, fonts and layout. The default PDF printstyle can customize book-specific hooks before the xourse class finishes. Hooks normally evaluate at rendering time; nesting-frame installation and grayscale palette selection occur at begin-document. Keep paired begin/end hooks compatible throughout an environment, retain the required list/item interface, and execute content arguments once unless deliberately changing presentation. No new collection or suppression behavior is introduced.
+
+### Answers and choices
+
+| Public control | Arguments and default |
+|---|---|
+| \xmAnswerRuleThickness | 0: 0.4pt; fixed and flexible answer lines |
+| \xmAnswerFlexibleScale | 0: 2; flexible line/box scale, valid for both calc and graphicx |
+| \xmAnswerColor | 0: blue; used by answerFormatBlue |
+| \xmGivenAnswerAnnotation | 0: scriptstyle roman given; math-mode annotation |
+| \xmAnswerDots | 0: two ellipses; used by answerFormatDots |
+| \xmChoiceListMarkFormat, \xmChoiceInlineMarkFormat | 0: existing spaced/inline checkmark and whitespace handling |
+| \xmChoiceItemFormat | 1: authored body; identity for ordinary list/inline choice |
+| \xmMultipleChoiceLabelFormat, \xmSelectAllLabelFormat | 0: translated small bold heading with colon |
+| \xmChoiceListBegin, \xmChoiceListEnd | 0: matched enumerate pair; must support item |
+| \xmWordChoiceOpen, \xmWordChoiceSeparator, \xmWordChoiceAfterItem, \xmWordChoiceClose | 0: legacy parentheses, slash, negative spacing and whitespace |
+
+Existing handoutAnswerFormat, defaultAnswerFormat, givenAnswerFormat and answerFormatLength remain the selection/length interface. Correct-only wordChoice and online correctness/ID processing remain unchanged.
+
+### Theorems, problems, proofs and auxiliary blocks
+
+| Public control | Arguments and default |
+|---|---|
+| \xmTheoremBodyStyle | 1: environment name; normalfont |
+| \xmTheoremHeadingStyle | 1: environment name; bfseries |
+| \xmTheoremNoteStyle | 1: environment name; medium upright note |
+| \xmTheoremHeadingPunctuation | 1: environment name; period |
+| \xmTheoremHeadingGap | 1: environment name; 5pt plus 1pt minus 1pt |
+| \xmTheoremBeforeSkip, \xmTheoremAfterSkip | 1: environment name; topsep and effective before-skip |
+| \xmTheoremHeadingFormat | 4: environment name, translated label, number token list, optional note; native plain heading with thmname/thmnumber/thmnote |
+| \xmProblemListBegin, \xmProblemListEnd | 0: matched trivlist pair; must support item |
+| \xmProofLabelFormat | 1: optional proof title or proofname; existing italic bold label and spacing |
+| \xmBlockListBegin, \xmBlockListEnd | 1: hint, solution, feedback, instructor or freeResponse; matched trivlist pair, visible blocks only |
+| \xmNestingGrayscalePalette | 0: defines legacy grayscale levels I–IV (0/35/70/105 RGB) at begin-document |
+| tcolorbox style xm nesting frame | existing enhanced,breakable,colframe=xmNestingFrameColor,colback=xmBackground |
+
+The PDF theorem style retains amsthm counter/ref/optional-note processing; the HTML style remains definition. Expand the environment-name token before dispatching by role. Use native amsthm heading macros to suppress empty name/number/note parts. The existing qedsymbol remains the proof-marker control. Instructor intro/notes share the list role but retain distinct label hooks. Hidden blocks retain existing execution/discard semantics. To customize enabled frames, append settings using \tcbset{xm nesting frame/.append style={boxrule=.6pt}}. The grayscale palette hook runs only when grayscale frames are enabled; ordinary preamble color definitions for those levels would otherwise be overwritten. Colored palette names and xmBackground remain xcolor controls. Nested-unbreakable-frame caveat remains.
+
+### Images, disclosure and continuous layout
+
+| Public control | Arguments and default |
+|---|---|
+| \xmDefaultImageWidth | 0: 3in; explicit width wins |
+| \xmImageFormat | 2: effective width, body; centered resizebox, body once |
+| \xmDialogueLabelFormat | 1: speaker; bold label with colon and labelsep |
+| \xmDialogueBegin, \xmDialogueEnd | 0: matched description pair |
+| \xmFoldableBegin, \xmFoldableEnd, \xmExpandableBegin, \xmExpandableEnd | 0: empty; existing dialect/signatures preserved |
+| \xmUnfoldableFormat | 1: body; identity |
+| \xmAccordionBegin, \xmAccordionEnd, \xmAccordionItemBegin, \xmAccordionItemEnd | 0: empty; existing heading hook retained |
+| \xmLeashBegin | 1: authored height; empty |
+| \xmLeashEnd | 0: empty |
+| \xmBetweenActivities | 0: par and topsep; continuous activity layout only |
+
+Book cover, practice path and between-activity hooks now initialize before automatic printstyle loading. Author-supplied image bodies may have side effects; do not duplicate them. Alt text remains independent.
+
+### Printed web resources and code
+
+| Public control | Arguments and default |
+|---|---|
+| \xmResourceLinkFormat | 3: role, literal destination token list, legacy renderer invocation; executes argument 3 once |
+| \xmYouTubeFormat | 1: video ID |
+| \xmDesmosFormat, \xmDesmosThreeDFormat, \xmGeoGebraFormat, \xmDoenetFormat | 3: ID, width, height (legacy PDF syntax) |
+| \xmGoogleSheetFormat | 5: ID, width, height, gid, range; legacy PDF destination |
+| \xmGraphFormat | 2: options, expression; text Graph of expression |
+| \xmInteractiveFormat | 2: options, script path; Interactive placeholder; ID recording outside |
+| \xmHallmosFormat | 2: optional metadata, statement; statement between xmHallmosBegin/End |
+| \xmHallmosBegin, \xmHallmosEnd | 0: par/noindent, par; also used by hallmosEnv |
+| \xmXkcdFormat | 1: original argument; identity |
+| \xmInlineJavaScriptFormat | 1: code token list; detokenized monospaced box |
+| \xmValidatorFormat | 1: stored code macro; existing single-expansion detokenization and monospaced box |
+| \xmCodeListingOptions, \xmPythonListingOptions, \xmJavaScriptCodeListingOptions, \xmJavaScriptListingOptions, \xmSageCellListingOptions, \xmSageOutputListingOptions | 0: FancyVerb key lists, legacy numbers left, frame lines, label and labelposition topline; instance keys applied after defaults |
+| \xmInlineMathStyle, \xmLimitStyle | 0: displaystyle; PDF math declarations |
+
+Generic resource roles are youtube, desmos, desmosThreeD, geogebra, doenet, googleSheet. Destination is the original PDF fallback URL (Google Sheet excludes gid/range; the specific hook receives them). A course can implement a QR renderer in the generic hook without altering authored commands or HTML player/iframe markup. No QR dependency or course URL policy added. Native FancyVerb scanning, starred variants and optional keys remain intact; do not collect verbatim bodies to style them. HTML code execution remains unchanged.
+
+### Native controls and intentionally unchanged modules
+- Use standard geometry, font commands, setlength, enumitem/setlist, titlesec/titleformat/titlespacing, titletoc, titleps, fboxrule/fboxsep, qedsymbol and hyperref/hypersetup rather than redundant wrappers for ordinary page layout, part/section headings, lists, proof marker and link/footnote appearance.
+- Existing outcome, author, hint, solution, feedback, response, instructor, link-note, alt-text, prompt and accordion heading hooks remain independent of visibility.
+- HTML styling remains CSS-driven; existing CSS classes and xmCSS provide the interface. Do not change HTML structure to change appearance.
+- Metadata, localization, presets, loaders, counters, grading semantics, validators, Sage execution, suppression and export are not presentation code. Graded/ungraded remain no-op PDF roles. Answer collection remains deferred.
+
+Target-toolchain default-output and styling-override verification is pending.
