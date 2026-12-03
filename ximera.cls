@@ -1264,11 +1264,9 @@
 \let\givenAnswerFormat\answerFormatBoxedGiven
 
 %% PDF answer records are written immediately in the original scope.
-\ifdefined\HCode
-\def\xmPrintAnswerAppendix{}
-\def\xmDeclareCollectableValidator#1{}
-\long\def\xm@collectAnswer#1{}
-\else
+%% Definitions are read on both backends; only PDF installs file hooks or
+%% invokes the collector. Do not skip definitions containing conditionals
+%% (notably SageTeX's ifST@paused) before those conditionals exist.
 \newwrite\xm@answerStream
 \newif\ifxm@answerStreamOpen
 \newif\ifxm@answerStreamSealed
@@ -1301,8 +1299,10 @@
     \global\xm@answerStreamSealedtrue
   \fi
 }
+\ifdefined\HCode\else
 \AtBeginDocument{\ifxmCollectAnswers\xm@openAnswerStream\fi}
 \AtEndDocument{\xm@closeAnswerStream}
+\fi
 \long\def\xm@writeAnswerRecord#1{%
   \ifxm@answerStreamSealed
     \PackageWarning{ximera}{Answer collection after appendix ignored}%
@@ -1467,6 +1467,10 @@
     \fi
   \fi
 }
+\ifdefined\HCode
+\def\xmPrintAnswerAppendix{}
+\def\xmDeclareCollectableValidator#1{}
+\long\def\xm@collectAnswer#1{}
 \fi
 
 \long\def\xm@renderAnswer#1{%
