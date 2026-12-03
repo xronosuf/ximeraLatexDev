@@ -158,3 +158,6 @@ Generic resource roles are youtube, desmos, desmosThreeD, geogebra, doenet, goog
 - Metadata, localization, presets, loaders, counters, grading semantics, validators, Sage execution, suppression and export are not presentation code. Graded/ungraded remain no-op PDF roles. Answer collection remains deferred.
 
 Target-toolchain default-output and styling-override verification is pending.
+
+## Comprehensive styling default-behavior regression checkpoint
+At 21a86d9 the corrected styling implementation passed the complete strict 27-case PDF/HTML matrix and all three actual baked HTML comparisons against the structural baseline 1d5c091. No new comparator allowances. This confirms default output equivalence for the compared fixtures; the new customized printstyle fixture and other focused rerun logs have not been supplied, and actual full-textbook printstyle integration remains pending. Public hook signatures above remain the candidate styling interface for subsequent work.
