@@ -386,6 +386,7 @@
 \font\dummyft@=dummy \relax
 \def\suppress{%
   \begingroup\par
+  \xm@excludeAnswerScope%
   \parskip\z@
   \offinterlineskip
   \baselineskip=\z@skip
@@ -733,6 +734,40 @@
 }
 %%%%%% Configure various problem environment commands
 \Make@Counter{problem@Depth}
+%% Location tracking does not reset existing problem or title counters.
+\newif\ifxm@answerScopeExcluded
+\def\xm@answerLocation{0}
+\def\xm@answerProblemID{}
+\def\xm@answerProblemNumber{}
+\def\xm@excludeAnswerScope{\xm@answerScopeExcludedtrue}
+\ifdefined\HCode
+\def\xm@setAnswerLocation#1{}
+\def\xm@beginAnswerProblem{}
+\else
+\newcount\xm@answerProblemSerial
+\newcount\xm@answerDepthIndex
+\def\xm@setAnswerLocation#1{\xdef\xm@answerLocation{#1}}
+\def\xm@beginAnswerProblem{%
+  \ifxmCollectAnswers
+    \ifxm@answerScopeExcluded\else
+      \global\advance\xm@answerProblemSerial\@ne
+      \edef\xm@answerProblemID{\number\xm@answerProblemSerial}%
+      \expandafter\gdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{0}%
+      \edef\xm@answerProblemNumber{\number\c@depthICount}%
+      \xm@answerDepthIndex=2\relax
+      \@whilenum\xm@answerDepthIndex<\numexpr\value{problem@Depth}+1\relax\do{%
+        \edef\xm@answerProblemNumber{\xm@answerProblemNumber.\number\csname c@depth\@Roman\xm@answerDepthIndex Count\endcsname}%
+        \advance\xm@answerDepthIndex\@ne
+      }%
+    \fi
+  \fi
+}
+\def\xm@nextAnswerOrdinal{%
+  \expandafter\xdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{%
+    \number\numexpr\csname xm@answerOrdinal@\xm@answerProblemID\endcsname+1\relax}%
+  \edef\xm@answerOrdinal{\csname xm@answerOrdinal@\xm@answerProblemID\endcsname}%
+}
+\fi
 %%%% Configure environments start content
 \newcommand{\problemEnvironmentStart}[2]{%
 \xm@enterProblemDepth%
@@ -740,6 +775,7 @@
 \xmProblemListBegin%
 \item[\hskip\labelsep\xmProblemHeadingStyle\xmProblemLabelFormat{#2}\xm@processProblemNumber%
 ]%
+\xm@beginAnswerProblem%
 \xmProblemBodyFormat
 }
 %%%%% Configure environments end content %%%%%%
@@ -863,6 +899,7 @@
 \xm@trackHintDepthtrue
 \ifhints\xm@trackHintDepthfalse\fi
 \newenvironment{hint}{
+  \xm@excludeAnswerScope%
   \ifxmShowHints
     \let\xm@hintEnd\xm@hintVisibleEnd
     \xm@beginStyledBlock{hint}\item[\hskip \labelsep\xmHintLabelFormat]
@@ -982,6 +1019,7 @@
 }
 \def\xm@processActivityTitle{%
   \addtocounter{titlenumber}{1}%
+  \xm@setAnswerLocation{\thetitlenumber}%
   \xmActivityPretitleFormat{\@pretitle}\space
   \ifxmShowActivityNumbers
     \xm@renderRoleTitle{activity}{\thetitlenumber}{\@title}{\xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}}%
@@ -996,6 +1034,7 @@
   \aftergroup\@afterheading}
 \def\xm@processChapterTitle{%
   \addtocounter{titlenumber}{1}%
+  \xm@setAnswerLocation{\thetitlenumber}%
   \xmChapterPretitleFormat{\@pretitle}%
   \xm@renderRoleTitle{chapter}{\thetitlenumber}{\@title}{\xmChapterTitleFormat{\thetitlenumber}{\@title}}%
   {\xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}}%
@@ -1016,6 +1055,7 @@
 \def\xm@processSectionTitle{%
   \addtocounter{section}{1}
   \setcounter{sectiontitlenumber}{\value{section}}
+  \xm@setAnswerLocation{\thetitlenumber.\thesectiontitlenumber}%
   \xmSectionPretitleFormat{\@pretitle}%
   \xm@renderRoleTitle{section}{\thetitlenumber.\thesectiontitlenumber}{\@title}{\xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
   {\xmTitleAbstractFormat{\theabstract}\setcounter{subsection}{0}}%
@@ -1425,6 +1465,7 @@
 {\let\xm@ifShowSolutions\ifxmShowSolutions}
 {\def\xm@ifShowSolutions{\ifxmShowSolutions}}
 \newenvironment{solution}{%
+  \xm@excludeAnswerScope%
   \xm@ifShowSolutions
     \let\xm@solutionEnd\xm@solutionVisibleEnd
     \xm@beginStyledBlock{solution}
@@ -1452,6 +1493,7 @@
 \newcommand{\xm@feedbackVisibleEnd}{\xm@endStyledBlock{feedback}}
 \newcommand{\xm@feedbackHiddenEnd}{\egroup}
 \newenvironment{feedback}[1][attempt]{%
+  \xm@excludeAnswerScope%
   \ifxmShowFeedback
     \let\xm@feedbackEnd\xm@feedbackVisibleEnd
     \edef\PH@Command{\GetTranslation{#1}}%
@@ -1472,6 +1514,7 @@
 \newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
 \newcommand{\xm@freeResponseHiddenEnd}{\egroup}
 \newenvironment{freeResponse}[1][false]{%
+  \xm@excludeAnswerScope%
   \ifthenelse{\boolean{#1}}{%
     \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
     \xm@beginStyledBlock{freeResponse}
@@ -1546,6 +1589,7 @@
 {\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
 {\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
 \newcommand{\xm@instructorBegin}[2]{%
+  \xm@excludeAnswerScope%
   \xm@ifShowInstructorNotes
     \let\xm@instructorEnd\xm@instructorVisibleEnd
     \xm@beginStyledBlock{instructor}

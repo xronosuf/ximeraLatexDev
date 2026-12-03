@@ -35,6 +35,7 @@
 \newcommand{\xm@feedbackVisibleEnd}{\xm@endStyledBlock{feedback}}
 \newcommand{\xm@feedbackHiddenEnd}{\egroup}
 \newenvironment{feedback}[1][attempt]{%
+  \xm@excludeAnswerScope%
   \ifxmShowFeedback
     \let\xm@feedbackEnd\xm@feedbackVisibleEnd
     \edef\PH@Command{\GetTranslation{#1}}%

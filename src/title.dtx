@@ -133,6 +133,7 @@
 }
 \def\xm@processActivityTitle{%
   \addtocounter{titlenumber}{1}%
+  \xm@setAnswerLocation{\thetitlenumber}%
   \xmActivityPretitleFormat{\@pretitle}\space
   \ifxmShowActivityNumbers
     \xm@renderRoleTitle{activity}{\thetitlenumber}{\@title}{\xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}}%
@@ -147,6 +148,7 @@
   \aftergroup\@afterheading}
 \def\xm@processChapterTitle{%
   \addtocounter{titlenumber}{1}%
+  \xm@setAnswerLocation{\thetitlenumber}%
   \xmChapterPretitleFormat{\@pretitle}%
   \xm@renderRoleTitle{chapter}{\thetitlenumber}{\@title}{\xmChapterTitleFormat{\thetitlenumber}{\@title}}%
   {\xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}}%
@@ -167,6 +169,7 @@
 \def\xm@processSectionTitle{%
   \addtocounter{section}{1}
   \setcounter{sectiontitlenumber}{\value{section}} 
+  \xm@setAnswerLocation{\thetitlenumber.\thesectiontitlenumber}%
   \xmSectionPretitleFormat{\@pretitle}%
   \xm@renderRoleTitle{section}{\thetitlenumber.\thesectiontitlenumber}{\@title}{\xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
   {\xmTitleAbstractFormat{\theabstract}\setcounter{subsection}{0}}%

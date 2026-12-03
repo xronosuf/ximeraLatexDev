@@ -35,6 +35,7 @@
 % Preserve legacy interword spaces around the depth-tracking hint path.
 % These are significant when a hidden hint occurs within a paragraph.
 \newenvironment{hint}{
+  \xm@excludeAnswerScope%
   \ifxmShowHints
     \let\xm@hintEnd\xm@hintVisibleEnd
     \xm@beginStyledBlock{hint}\item[\hskip \labelsep\xmHintLabelFormat]

@@ -14,6 +14,7 @@
 {\let\xm@ifShowSolutions\ifxmShowSolutions}
 {\def\xm@ifShowSolutions{\ifxmShowSolutions}}
 \newenvironment{solution}{%
+  \xm@excludeAnswerScope%
   \xm@ifShowSolutions
     \let\xm@solutionEnd\xm@solutionVisibleEnd
     \xm@beginStyledBlock{solution}

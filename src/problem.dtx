@@ -93,6 +93,40 @@
 }
 %%%%%% Configure various problem environment commands
 \Make@Counter{problem@Depth}
+%% Location tracking does not reset existing problem or title counters.
+\newif\ifxm@answerScopeExcluded
+\def\xm@answerLocation{0}
+\def\xm@answerProblemID{}
+\def\xm@answerProblemNumber{}
+\def\xm@excludeAnswerScope{\xm@answerScopeExcludedtrue}
+\ifdefined\HCode
+\def\xm@setAnswerLocation#1{}
+\def\xm@beginAnswerProblem{}
+\else
+\newcount\xm@answerProblemSerial
+\newcount\xm@answerDepthIndex
+\def\xm@setAnswerLocation#1{\xdef\xm@answerLocation{#1}}
+\def\xm@beginAnswerProblem{%
+  \ifxmCollectAnswers
+    \ifxm@answerScopeExcluded\else
+      \global\advance\xm@answerProblemSerial\@ne
+      \edef\xm@answerProblemID{\number\xm@answerProblemSerial}%
+      \expandafter\gdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{0}%
+      \edef\xm@answerProblemNumber{\number\c@depthICount}%
+      \xm@answerDepthIndex=2\relax
+      \@whilenum\xm@answerDepthIndex<\numexpr\value{problem@Depth}+1\relax\do{%
+        \edef\xm@answerProblemNumber{\xm@answerProblemNumber.\number\csname c@depth\@Roman\xm@answerDepthIndex Count\endcsname}%
+        \advance\xm@answerDepthIndex\@ne
+      }%
+    \fi
+  \fi
+}
+\def\xm@nextAnswerOrdinal{%
+  \expandafter\xdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{%
+    \number\numexpr\csname xm@answerOrdinal@\xm@answerProblemID\endcsname+1\relax}%
+  \edef\xm@answerOrdinal{\csname xm@answerOrdinal@\xm@answerProblemID\endcsname}%
+}
+\fi
 %%%% Configure environments start content
 \newcommand{\problemEnvironmentStart}[2]{%
 \xm@enterProblemDepth%
@@ -100,6 +134,7 @@
 \xmProblemListBegin%
 \item[\hskip\labelsep\xmProblemHeadingStyle\xmProblemLabelFormat{#2}\xm@processProblemNumber%
 ]%
+\xm@beginAnswerProblem%
 \xmProblemBodyFormat
 }
 %%%%% Configure environments end content %%%%%%

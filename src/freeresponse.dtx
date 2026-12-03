@@ -11,6 +11,7 @@
 \newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
 \newcommand{\xm@freeResponseHiddenEnd}{\egroup}
 \newenvironment{freeResponse}[1][false]{%
+  \xm@excludeAnswerScope%
   \ifthenelse{\boolean{#1}}{%
     \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
     \xm@beginStyledBlock{freeResponse}

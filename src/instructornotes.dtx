@@ -17,6 +17,7 @@
 {\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
 {\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
 \newcommand{\xm@instructorBegin}[2]{%
+  \xm@excludeAnswerScope%
   \xm@ifShowInstructorNotes
     \let\xm@instructorEnd\xm@instructorVisibleEnd
     \xm@beginStyledBlock{instructor}
