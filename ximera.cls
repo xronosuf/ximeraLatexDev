@@ -1080,16 +1080,23 @@ Interactive
 \setkeys{answer}{id=,given=false,onlinenoinput=false,onlineshowanswerbutton=false}
 
 \newcommand{\answerFormatLength}{2cm}
+%% Presentation values; existing named answer renderers remain the public
+%% selection interface. These are evaluated at each use.
+\newcommand{\xmAnswerRuleThickness}{0.4pt}
+\newcommand{\xmAnswerFlexibleScale}{2}
+\newcommand{\xmAnswerColor}{blue}
+\newcommand{\xmGivenAnswerAnnotation}{\scriptstyle\mathrm{given}}
+\newcommand{\xmAnswerDots}{\ldots\ldots}
 
-\newcommand{\answerFormatDots}[1]{\ldots\ldots}
-\newcommand{\answerFormatLine}[1]{\protect\rule{\answerFormatLength}{0.4pt}}
-\newcommand{\answerFormatFlexibleLine}[1]{\protect\rule{\widthof{$#1$}*2}{0.4pt}}
-\newcommand{\answerFormatFlexibleBox}[1]{\fbox{\scalebox{2}{\phantom{$#1$}}}}
+\newcommand{\answerFormatDots}[1]{\xmAnswerDots}
+\newcommand{\answerFormatLine}[1]{\protect\rule{\answerFormatLength}{\xmAnswerRuleThickness}}
+\newcommand{\answerFormatFlexibleLine}[1]{\protect\rule{\widthof{$#1$}*\xmAnswerFlexibleScale}{\xmAnswerRuleThickness}}
+\newcommand{\answerFormatFlexibleBox}[1]{\fbox{\scalebox{\xmAnswerFlexibleScale}{\phantom{$#1$}}}}
 
 \newcommand{\answerFormatPlain}[1]{\ensuremath{#1}}
-\newcommand{\answerFormatBlue}[1]{\color{blue}\ensuremath{#1}}
+\newcommand{\answerFormatBlue}[1]{\color{\xmAnswerColor}\ensuremath{#1}}
 \newcommand{\answerFormatBoxed}[1]{\fbox{\ensuremath{#1}}}
-\newcommand{\answerFormatBoxedGiven}[1]{\underset{\scriptstyle\mathrm{given}}{\fbox{\ensuremath{#1}}}}
+\newcommand{\answerFormatBoxedGiven}[1]{\underset{\xmGivenAnswerAnnotation}{\fbox{\ensuremath{#1}}}}
 
 \let\handoutAnswerFormat\answerFormatDots
 \let\defaultAnswerFormat\answerFormatBlue
@@ -1130,6 +1137,17 @@ Interactive
 \setkeys{multipleChoice}{id=}
 \setkeys{otherchoice}{correct=false,value=}
 \newcommand{\xmCorrectChoiceMark}{\checkmark}
+\newcommand{\xmChoiceListMarkFormat}{\,\xmCorrectChoiceMark\,}
+\newcommand{\xmChoiceInlineMarkFormat}{\xmCorrectChoiceMark\ignorespaces}
+\newcommand{\xmChoiceItemFormat}[1]{#1}
+\newcommand{\xmMultipleChoiceLabelFormat}{\small\bfseries \GetTranslation{Multiple Choice}:}
+\newcommand{\xmSelectAllLabelFormat}{\small\bfseries \GetTranslation{Select All Correct Answers}:}
+\newcommand{\xmChoiceListBegin}{\begin{enumerate}}
+\newcommand{\xmChoiceListEnd}{\end{enumerate}}
+\newcommand{\xmWordChoiceOpen}{(\hspace{-.25em}}
+\newcommand{\xmWordChoiceSeparator}{/}
+\newcommand{\xmWordChoiceAfterItem}{\hspace{-.25em}\ignorespaces}
+\newcommand{\xmWordChoiceClose}{)}
 \newcommand{\xm@finishChoice}[1]{%
   \ifthenelse{\boolean{\choice@correct}}{%
     \ifxmShowCorrectChoiceMarks
@@ -1140,14 +1158,14 @@ Interactive
 }
 \newcommand{\choice}[2][]{%
 \setkeys{choice}{#1}%
-\item{#2}
-\xm@finishChoice{\,\xmCorrectChoiceMark\,}%
+\item{\xmChoiceItemFormat{#2}}
+\xm@finishChoice{\xmChoiceListMarkFormat}%
 }
 
 \newcommand{\choiceEXP}[2][]{%
 \expandafter\setkeys\expandafter{choice}{#1}%
-\item{#2}
-\xm@finishChoice{\,\xmCorrectChoiceMark\,}%
+\item{\xmChoiceItemFormat{#2}}
+\xm@finishChoice{\xmChoiceListMarkFormat}%
 }
 
 \newcommand{\otherchoice}[2][]{%
@@ -1163,14 +1181,14 @@ Interactive
 \newcommand{\inlinechoice}[2][]{%
 \setkeys{choice}{#1}%
 \iffirstinlinechoice
-(\hspace{-.25em}
+\xmWordChoiceOpen
 \firstinlinechoicefalse
 \else
-/
+\xmWordChoiceSeparator
 \fi
-#2
-\xm@finishChoice{\xmCorrectChoiceMark\ignorespaces}%
-\hspace{-.25em}\ignorespaces%
+\xmChoiceItemFormat{#2}
+\xm@finishChoice{\xmChoiceInlineMarkFormat}%
+\xmWordChoiceAfterItem%
 }
 
 
@@ -1179,15 +1197,15 @@ Interactive
 \setkeys{multipleChoice}{#1}%
 \recordvariable{\mc@id}%
 \begin{trivlist}
-\item[\hskip \labelsep\small\bfseries \GetTranslation{Multiple Choice}:]\hfil
-\begin{enumerate}
+\item[\hskip \labelsep\xmMultipleChoiceLabelFormat]\hfil
+\xmChoiceListBegin
 }% Note this means that \item has to be the first line after \begin{multipleChoice}.
 {% Environment End Code
-\end{enumerate}
+\xmChoiceListEnd
 \end{trivlist}
 }
 
-\newenvironment{multipleChoice@}[1][]{}{)}
+\newenvironment{multipleChoice@}[1][]{}{\xmWordChoiceClose}
 
 
 \ifdefined\HCode
@@ -1213,8 +1231,8 @@ Interactive
 
 
 \newenvironment{selectAll}[1][]
-{\begin{trivlist}\item[\hskip \labelsep\small\bfseries \GetTranslation{Select All Correct Answers}:]\hfil\begin{enumerate}}
-    {\end{enumerate}\end{trivlist}}
+{\begin{trivlist}\item[\hskip \labelsep\xmSelectAllLabelFormat]\hfil\xmChoiceListBegin}
+    {\xmChoiceListEnd\end{trivlist}}
 
 
 

@@ -49,6 +49,17 @@
 % Public symbol hook; owning renderers retain legacy list/inline spacing.
 % Reset correctness whether or not a mark was displayed.
 \newcommand{\xmCorrectChoiceMark}{\checkmark}
+\newcommand{\xmChoiceListMarkFormat}{\,\xmCorrectChoiceMark\,}
+\newcommand{\xmChoiceInlineMarkFormat}{\xmCorrectChoiceMark\ignorespaces}
+\newcommand{\xmChoiceItemFormat}[1]{#1}
+\newcommand{\xmMultipleChoiceLabelFormat}{\small\bfseries \GetTranslation{Multiple Choice}:}
+\newcommand{\xmSelectAllLabelFormat}{\small\bfseries \GetTranslation{Select All Correct Answers}:}
+\newcommand{\xmChoiceListBegin}{\begin{enumerate}}
+\newcommand{\xmChoiceListEnd}{\end{enumerate}}
+\newcommand{\xmWordChoiceOpen}{(\hspace{-.25em}}
+\newcommand{\xmWordChoiceSeparator}{/}
+\newcommand{\xmWordChoiceAfterItem}{\hspace{-.25em}\ignorespaces}
+\newcommand{\xmWordChoiceClose}{)}
 \newcommand{\xm@finishChoice}[1]{%
   \ifthenelse{\boolean{\choice@correct}}{%
     \ifxmShowCorrectChoiceMarks
@@ -59,14 +70,14 @@
 }
 \newcommand{\choice}[2][]{%
 \setkeys{choice}{#1}%
-\item{#2}
-\xm@finishChoice{\,\xmCorrectChoiceMark\,}%
+\item{\xmChoiceItemFormat{#2}}
+\xm@finishChoice{\xmChoiceListMarkFormat}%
 }
 
 \newcommand{\choiceEXP}[2][]{%
 \expandafter\setkeys\expandafter{choice}{#1}%
-\item{#2}
-\xm@finishChoice{\,\xmCorrectChoiceMark\,}%
+\item{\xmChoiceItemFormat{#2}}
+\xm@finishChoice{\xmChoiceListMarkFormat}%
 }
 
 % \otherchoice is the \choice used in wordChoice command.
@@ -83,14 +94,14 @@
 \newcommand{\inlinechoice}[2][]{%
 \setkeys{choice}{#1}%
 \iffirstinlinechoice
-(\hspace{-.25em}
+\xmWordChoiceOpen
 \firstinlinechoicefalse
 \else
-/
+\xmWordChoiceSeparator
 \fi
-#2
-\xm@finishChoice{\xmCorrectChoiceMark\ignorespaces}%
-\hspace{-.25em}\ignorespaces%
+\xmChoiceItemFormat{#2}
+\xm@finishChoice{\xmChoiceInlineMarkFormat}%
+\xmWordChoiceAfterItem%
 }
 
 %</classXimera>
@@ -123,17 +134,17 @@
 	\setkeys{multipleChoice}{#1}%
 	\recordvariable{\mc@id}%
 	\begin{trivlist}
-		\item[\hskip \labelsep\small\bfseries \GetTranslation{Multiple Choice}:]\hfil
-		\begin{enumerate}
+		\item[\hskip \labelsep\xmMultipleChoiceLabelFormat]\hfil
+		\xmChoiceListBegin
 	}% Note this means that \item has to be the first line after \begin{multipleChoice}.
 	{% Environment End Code
-		\end{enumerate}
+		\xmChoiceListEnd
 	\end{trivlist}
 	}
 
 %multipleChoice@ is for internal use only! (used in wordChoice)
 %this is simply a wrapper for the sole showing (other)choice.
-\newenvironment{multipleChoice@}[1][]{}{)}
+\newenvironment{multipleChoice@}[1][]{}{\xmWordChoiceClose}
 %</classXimera>
 %    \end{macrocode}
 
@@ -200,8 +211,8 @@
 %    \begin{macrocode}
 %<*classXimera>
 \newenvironment{selectAll}[1][]
-{\begin{trivlist}\item[\hskip \labelsep\small\bfseries \GetTranslation{Select All Correct Answers}:]\hfil\begin{enumerate}}
-    {\end{enumerate}\end{trivlist}}
+{\begin{trivlist}\item[\hskip \labelsep\xmSelectAllLabelFormat]\hfil\xmChoiceListBegin}
+    {\xmChoiceListEnd\end{trivlist}}
 %</classXimera>
 %    \end{macrocode}
 

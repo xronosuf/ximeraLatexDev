@@ -53,17 +53,24 @@
 
 % Options for handout
 \newcommand{\answerFormatLength}{2cm}
+%% Presentation values; existing named answer renderers remain the public
+%% selection interface. These are evaluated at each use.
+\newcommand{\xmAnswerRuleThickness}{0.4pt}
+\newcommand{\xmAnswerFlexibleScale}{2}
+\newcommand{\xmAnswerColor}{blue}
+\newcommand{\xmGivenAnswerAnnotation}{\scriptstyle\mathrm{given}}
+\newcommand{\xmAnswerDots}{\ldots\ldots}
 
-\newcommand{\answerFormatDots}[1]{\ldots\ldots}
-\newcommand{\answerFormatLine}[1]{\protect\rule{\answerFormatLength}{0.4pt}}
-\newcommand{\answerFormatFlexibleLine}[1]{\protect\rule{\widthof{$#1$}*2}{0.4pt}}
-\newcommand{\answerFormatFlexibleBox}[1]{\fbox{\scalebox{2}{\phantom{$#1$}}}}
+\newcommand{\answerFormatDots}[1]{\xmAnswerDots}
+\newcommand{\answerFormatLine}[1]{\protect\rule{\answerFormatLength}{\xmAnswerRuleThickness}}
+\newcommand{\answerFormatFlexibleLine}[1]{\protect\rule{\widthof{$#1$}*\xmAnswerFlexibleScale}{\xmAnswerRuleThickness}}
+\newcommand{\answerFormatFlexibleBox}[1]{\fbox{\scalebox{\xmAnswerFlexibleScale}{\phantom{$#1$}}}}
 
 % options for default (i.e with answers filled in)
 \newcommand{\answerFormatPlain}[1]{\ensuremath{#1}}
-\newcommand{\answerFormatBlue}[1]{\color{blue}\ensuremath{#1}}
+\newcommand{\answerFormatBlue}[1]{\color{\xmAnswerColor}\ensuremath{#1}}
 \newcommand{\answerFormatBoxed}[1]{\fbox{\ensuremath{#1}}}
-\newcommand{\answerFormatBoxedGiven}[1]{\underset{\scriptstyle\mathrm{given}}{\fbox{\ensuremath{#1}}}}
+\newcommand{\answerFormatBoxedGiven}[1]{\underset{\xmGivenAnswerAnnotation}{\fbox{\ensuremath{#1}}}}
 
 % defaults for handout and default mode, and for \answer[given]
 \let\handoutAnswerFormat\answerFormatDots
