@@ -1314,6 +1314,7 @@
 %% The file belongs to this compilation; never input a stale file.
 \def\xmPrintAnswerAppendix{%
   \xm@closeAnswerStream
+  \global\xm@answerStreamSealedtrue
   \ifnum\xm@answerRecordCount>\z@
     \par\begingroup
     \xmAnswerAppendixHeading
@@ -1483,7 +1484,6 @@
 \handoutAnswerFormat{#1} %% in case the argument helps formatting
 \fi
 }% End else statement
-
 }
 \newcommand{\answer}[2][]{%
 \ifmmode%
