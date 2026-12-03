@@ -73,16 +73,16 @@
 %<*classXourse>
 %% Shared inclusion processor. Keep key application and input restoration
 %% at their historical caller boundaries (including pagination).
-\def\xm@inputActivityFile#1{%
+\def\xm@inputActivityFile#1#2{%
   \renewcommand{\input}[1]{}%
-  \begingroup\skip@preamble\otherinput{#1}\endgroup
+  \begingroup#1\skip@preamble\otherinput{#2}\endgroup
 }
 \def\xm@finishActivityInclusion{%
   \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
 }
 \newcommand{\activity}[2][]{%
   \setkeys{activity}{#1}
-  \xm@inputActivityFile{#2}%
+  \xm@inputActivityFile{\xm@insidePracticefalse}{#2}%
   \xm@finishActivityInclusion
   \let\input\otherinput}
 \relax
@@ -117,7 +117,7 @@
 \def\xmPracticePathFormat#1{\texttt{\detokenize{#1}}}
 \newcommand{\practice}[2][]{\ifxmShowPracticePaths\xmPracticePathFormat{#2}\else\space\fi%
   \setkeys{practice}{#1}%!!!!!
-  \xm@inputActivityFile{#2}%
+  \xm@inputActivityFile{\xm@insidePracticetrue}{#2}%
   \let\input\otherinput}
 \relax
 %</classXourse>

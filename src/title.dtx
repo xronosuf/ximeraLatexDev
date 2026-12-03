@@ -66,11 +66,21 @@
 %\renewcommand{\thesection}{\arabic{titlenumber}} %% Makes section numbers work
 \setcounter{titlenumber}{0}
 
+%% Page marks are evaluated at shipout, retaining the legacy numbering flag.
+\newcommand{\xmRunningTitleFormat}[3]{\textsl{#1#2#3}}
+\newcommand{\xmRunningPageFormat}[1]{#1}
+\def\xm@runningTitle{%
+  \ifxmShowActivityNumbers
+    \xmRunningTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}%
+  \else
+    \xmRunningTitleFormat{}{}{\@title}%
+  \fi
+}
 \newpagestyle{main}{
-\sethead[\textsl{\ifxmShowActivityNumbers\thetitlenumber\hspace{1em}\fi\@title}][][] % even
-{}{}{\textsl{\ifxmShowActivityNumbers\thetitlenumber\hspace{1em}\fi\@title}} % odd
-\setfoot[\thepage][][] % even
-{}{}{\thepage} % odd
+\sethead[\xm@runningTitle][][] % even
+{}{}{\xm@runningTitle} % odd
+\setfoot[\xmRunningPageFormat{\thepage}][][] % even
+{}{}{\xmRunningPageFormat{\thepage}} % odd
 }
 \pagestyle{main}
 %    \end{macrocode}
@@ -83,23 +93,35 @@
 \newcommand{\xmActivityTitleFormat}[3]{{\flushleft\LARGE\bfseries {#1}{#2}#3 \par }}
 \newcommand{\xmChapterPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
 \newcommand{\xmChapterTitleFormat}[2]{{\flushleft\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}
-\newcommand{\xmSectionPretitleFormat}[1]{\xmChapterPretitleFormat{#1}}
+\newcommand{\xmSectionPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
 \newcommand{\xmSectionTitleFormat}[2]{{\flushleft\Large\sffamily\bfseries#1\hspace{1em}#2 \par}}
 \newcommand{\xmTitleAbstractFormat}[1]{\vskip .6em\noindent\textit#1}
 \newcommand{\xmAfterTitleAbstract}{\par\vspace{2em}}
-\newcommand{\xmActivityToCFormat}[2]{#1~#2}
+\newcommand{\xmActivityToCFormat}[2]{\if\relax\detokenize{#1}\relax#2\else#1~#2\fi}
 \newcommand{\xmChapterToCFormat}[2]{\textbf{#1\hspace{1em}#2}}
 \newcommand{\xmSectionToCFormat}[2]{#1\hspace{1em}#2}
+%% Practice inclusion is a semantic role independent of the inherited
+%% chapter/section title counter policy. The default renderer is unchanged.
+\newif\ifxm@insidePractice
+\xm@insidePracticefalse
+\newcommand{\xmPracticeTitleFormat}[4]{#4}
+\def\xm@renderRoleTitle#1#2#3#4{%
+  \ifxm@insidePractice
+    \xmPracticeTitleFormat{#1}{#2}{#3}{#4}%
+  \else
+    #4%
+  \fi
+}
 \def\xm@processActivityTitle{%
   \addtocounter{titlenumber}{1}%
   \xmActivityPretitleFormat{\@pretitle}\space
   \ifxmShowActivityNumbers
-    \xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}%
+    \xm@renderRoleTitle{activity}{\thetitlenumber}{\@title}{\xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}}%
   \else
-    \xmActivityTitleFormat{}{\hspace{0em}}{\@title}%
+    \xm@renderRoleTitle{activity}{}{\@title}{\xmActivityTitleFormat{}{\hspace{0em}}{\@title}}%
   \fi\space
   \phantomsection%
-  \ifxmShowActivityNumbers\addcontentsline{toc}{section}{\xmActivityToCFormat{\thetitlenumber}{\@title}}\else\addcontentsline{toc}{section}{\@title}\fi
+  \ifxmShowActivityNumbers\addcontentsline{toc}{section}{\xmActivityToCFormat{\thetitlenumber}{\@title}}\else\addcontentsline{toc}{section}{\xmActivityToCFormat{}{\@title}}\fi
   \xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\xmAfterTitleAbstract
   \xm@printAuthorAttribution
   \aftergroup\@afterindentfalse
@@ -107,25 +129,27 @@
 \def\xm@processChapterTitle{%
   \addtocounter{titlenumber}{1}%
   \xmChapterPretitleFormat{\@pretitle}%
-  \xmChapterTitleFormat{\thetitlenumber}{\@title}%
+  \xm@renderRoleTitle{chapter}{\thetitlenumber}{\@title}{\xmChapterTitleFormat{\thetitlenumber}{\@title}}%
   {\xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}}%
   \xmAfterTitleAbstract
   \phantomsection\addcontentsline{toc}{section}{\xmChapterToCFormat{\thetitlenumber}{\@title}}%
 }
 %% Named heading implementations, installed at the historical section-title boundary.
+\newcommand{\xmSectionRoleHeadingStyle}{\normalfont\large\bfseries}
+\newcommand{\xmSectionRoleSubheadingStyle}{\normalfont\normalsize\bfseries}
 \def\xm@sectionRoleSection{\@startsection{subsection}{2}{\z@}%
                                        {-3.25ex\@plus -1ex \@minus -.2ex}%
                                        {1.5ex \@plus .2ex}%
-                                       {\normalfont\large\bfseries}}
+                                       {\xmSectionRoleHeadingStyle}}
 \def\xm@sectionRoleSubsection{\@startsection{subsubsection}{3}{\z@}%
                                           {-3.25ex\@plus -1ex \@minus -.2ex}%
                                           {1.5ex \@plus .2ex}%
-                                          {\normalfont\normalsize\bfseries}}
+                                          {\xmSectionRoleSubheadingStyle}}
 \def\xm@processSectionTitle{%
   \addtocounter{section}{1}
   \setcounter{sectiontitlenumber}{\value{section}} 
   \xmSectionPretitleFormat{\@pretitle}%
-  \xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}%
+  \xm@renderRoleTitle{section}{\thetitlenumber.\thesectiontitlenumber}{\@title}{\xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
   {\xmTitleAbstractFormat{\theabstract}\setcounter{subsection}{0}}%
   \xmAfterTitleAbstract
   \phantomsection\addcontentsline{toc}{section}{\xmSectionToCFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
