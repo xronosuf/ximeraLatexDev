@@ -441,7 +441,33 @@
 \everymath{\displaystyle}
 \let\prelim\lim
 \renewcommand{\lim}{\displaystyle\prelim}
-\theoremstyle{definition} % No italic (because this makes also text in TikZ italic !!!)
+%% Preserve amsthm's definition-style semantics, including numbered and
+%% unnumbered environments, optional notes, references and list handling.
+%% Only the PDF style is changed; the HTML adapter retains definition style.
+\newcommand{\xmTheoremBodyStyle}[1]{\normalfont}
+\newcommand{\xmTheoremHeadingStyle}[1]{\bfseries}
+\newcommand{\xmTheoremNoteStyle}[1]{\fontseries\mddefault\upshape}
+\newcommand{\xmTheoremHeadingPunctuation}[1]{.}
+\newcommand{\xmTheoremHeadingGap}[1]{5\p@ plus\p@ minus\p@}
+\newcommand{\xmTheoremBeforeSkip}[1]{\topsep}
+\newcommand{\xmTheoremAfterSkip}[1]{\thm@preskip}
+\newcommand{\xmTheoremHeadingFormat}[4]{\thmhead@plain{#2}{#3}{#4}}
+\def\th@xmdefinition{%
+  \edef\xm@theoremRole{\@currenvir}%
+  \xmTheoremBodyStyle{\xm@theoremRole}%
+  \thm@headfont{\xmTheoremHeadingStyle{\xm@theoremRole}}%
+  \thm@notefont{\xmTheoremNoteStyle{\xm@theoremRole}}%
+  \thm@headpunct{\xmTheoremHeadingPunctuation{\xm@theoremRole}}%
+  \thm@headsep\xmTheoremHeadingGap{\xm@theoremRole}\relax
+  \thm@preskip\xmTheoremBeforeSkip{\xm@theoremRole}\relax
+  \thm@postskip\xmTheoremAfterSkip{\xm@theoremRole}\relax
+  \def\thmhead##1##2##3{\xmTheoremHeadingFormat{\xm@theoremRole}{##1}{##2}{##3}}%
+}
+\ifdefined\HCode
+  \theoremstyle{definition}%
+\else
+  \theoremstyle{xmdefinition}%
+\fi
 
 
       \newtheorem{theorem}{\GetTranslation{Theorem}}
@@ -500,8 +526,9 @@
 \renewcommand{\theenumii}{\textup{(\roman{enumii})}}
 \renewcommand{\labelenumii}{\theenumii}
 \renewcommand{\qedsymbol}{$\blacksquare$}
+\newcommand{\xmProofLabelFormat}[1]{\itshape \bfseries #1{}\hspace{2ex}}
 \renewenvironment{proof}[1][\proofname]
-  {\begin{trivlist}\item[\hskip \labelsep \itshape \bfseries #1{}\hspace{2ex}]}
+  {\begin{trivlist}\item[\hskip \labelsep \xmProofLabelFormat{#1}]}
 {\qed\end{trivlist}}
 
 
@@ -683,6 +710,8 @@
 \newcommand{\xmProblemNumberFormat}[1]{#1}
 \newcommand{\xmProblemHeadingStyle}{\sffamily\bfseries}
 \newcommand{\xmProblemBodyFormat}{\slshape}
+\newcommand{\xmProblemListBegin}{\begin{trivlist}}
+\newcommand{\xmProblemListEnd}{\end{trivlist}}
 \def\xm@processProblemNumber{%
 \ifx\problemNumber\xm@legacyProblemNumber
 \xm@advanceProblemNumber\xmProblemNumberFormat{\xm@readProblemNumber}%
@@ -696,7 +725,7 @@
 \newcommand{\problemEnvironmentStart}[2]{%
 \xm@enterProblemDepth%
 \def\spaceatend{#1}%
-\begin{trivlist}%
+\xmProblemListBegin%
 \item[\hskip\labelsep\xmProblemHeadingStyle\xmProblemLabelFormat{#2}\xm@processProblemNumber%
 ]%
 \xmProblemBodyFormat
@@ -707,7 +736,7 @@
 \ifxmBreakAfterProblem
 \newpage
 \fi
-\end{trivlist}
+\xmProblemListEnd
 }
 %% Add a simple command that handles all the problem creation aspects:
 \newcommand{\createProblemEnv}[2]{% This is a nice command to define a new problem-like environment for a content-author.
@@ -746,6 +775,9 @@
 \newcommand{\xmNestingFrameColor}{%
   \ifnum\value{tcblayer}>4 xmNestingColorLevelIV%
   \else xmNestingColorLevel\Roman{tcblayer}\fi}
+%% Named tcolorbox style; the public style may be appended to with
+%% \tcbset{xm nesting frame/.append style={...}} before the document.
+\tcbset{xm nesting frame/.style={enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}}
 \AtBeginDocument{%
   \pdfOnly{%
     \ifxmShowNestingFrames
@@ -755,36 +787,36 @@
         \definecolor{xmNestingColorLevelIII}{RGB}{70,70,70}
         \definecolor{xmNestingColorLevelIV}{RGB}{105,105,105}
       \fi
-      \tcolorboxenvironment{theorem}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{algorithm}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{axiom}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{claim}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{conclusion}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{condition}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{conjecture}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{corollary}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{criterion}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{definition}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{example}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{explanation}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{fact}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{formula}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{idea}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{lemma}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{model}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{notation}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{observation}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{proposition}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{paradox}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{procedure}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{remark}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{summary}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{template}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{warning}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{problem}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{question}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{exploration}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{exercise}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
+      \tcolorboxenvironment{theorem}{xm nesting frame}
+      \tcolorboxenvironment{algorithm}{xm nesting frame}
+      \tcolorboxenvironment{axiom}{xm nesting frame}
+      \tcolorboxenvironment{claim}{xm nesting frame}
+      \tcolorboxenvironment{conclusion}{xm nesting frame}
+      \tcolorboxenvironment{condition}{xm nesting frame}
+      \tcolorboxenvironment{conjecture}{xm nesting frame}
+      \tcolorboxenvironment{corollary}{xm nesting frame}
+      \tcolorboxenvironment{criterion}{xm nesting frame}
+      \tcolorboxenvironment{definition}{xm nesting frame}
+      \tcolorboxenvironment{example}{xm nesting frame}
+      \tcolorboxenvironment{explanation}{xm nesting frame}
+      \tcolorboxenvironment{fact}{xm nesting frame}
+      \tcolorboxenvironment{formula}{xm nesting frame}
+      \tcolorboxenvironment{idea}{xm nesting frame}
+      \tcolorboxenvironment{lemma}{xm nesting frame}
+      \tcolorboxenvironment{model}{xm nesting frame}
+      \tcolorboxenvironment{notation}{xm nesting frame}
+      \tcolorboxenvironment{observation}{xm nesting frame}
+      \tcolorboxenvironment{proposition}{xm nesting frame}
+      \tcolorboxenvironment{paradox}{xm nesting frame}
+      \tcolorboxenvironment{procedure}{xm nesting frame}
+      \tcolorboxenvironment{remark}{xm nesting frame}
+      \tcolorboxenvironment{summary}{xm nesting frame}
+      \tcolorboxenvironment{template}{xm nesting frame}
+      \tcolorboxenvironment{warning}{xm nesting frame}
+      \tcolorboxenvironment{problem}{xm nesting frame}
+      \tcolorboxenvironment{question}{xm nesting frame}
+      \tcolorboxenvironment{exploration}{xm nesting frame}
+      \tcolorboxenvironment{exercise}{xm nesting frame}
     \fi
   }%
 }

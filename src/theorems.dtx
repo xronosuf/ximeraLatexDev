@@ -10,7 +10,35 @@
 \ConfigureEnv{#1}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="theorem-like problem-environment #1" id="problem\arabic{identification}" titletext=" \GetTranslation{#1}">}}{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}\IgnoreIndent}{}{}%
 }
 %</htXimera>
-%<classXimera>\theoremstyle{definition} % No italic (because this makes also text in TikZ italic !!!)
+%<*classXimera>
+%% Preserve amsthm's definition-style semantics, including numbered and
+%% unnumbered environments, optional notes, references and list handling.
+%% Only the PDF style is changed; the HTML adapter retains definition style.
+\newcommand{\xmTheoremBodyStyle}[1]{\normalfont}
+\newcommand{\xmTheoremHeadingStyle}[1]{\bfseries}
+\newcommand{\xmTheoremNoteStyle}[1]{\fontseries\mddefault\upshape}
+\newcommand{\xmTheoremHeadingPunctuation}[1]{.}
+\newcommand{\xmTheoremHeadingGap}[1]{5\p@ plus\p@ minus\p@}
+\newcommand{\xmTheoremBeforeSkip}[1]{\topsep}
+\newcommand{\xmTheoremAfterSkip}[1]{\thm@preskip}
+\newcommand{\xmTheoremHeadingFormat}[4]{\thmhead@plain{#2}{#3}{#4}}
+\def\th@xmdefinition{%
+  \edef\xm@theoremRole{\@currenvir}%
+  \xmTheoremBodyStyle{\xm@theoremRole}%
+  \thm@headfont{\xmTheoremHeadingStyle{\xm@theoremRole}}%
+  \thm@notefont{\xmTheoremNoteStyle{\xm@theoremRole}}%
+  \thm@headpunct{\xmTheoremHeadingPunctuation{\xm@theoremRole}}%
+  \thm@headsep\xmTheoremHeadingGap{\xm@theoremRole}\relax
+  \thm@preskip\xmTheoremBeforeSkip{\xm@theoremRole}\relax
+  \thm@postskip\xmTheoremAfterSkip{\xm@theoremRole}\relax
+  \def\thmhead##1##2##3{\xmTheoremHeadingFormat{\xm@theoremRole}{##1}{##2}{##3}}%
+}
+\ifdefined\HCode
+  \theoremstyle{definition}%
+\else
+  \theoremstyle{xmdefinition}%
+\fi
+%</classXimera>
 %    \end{macrocode}
 
 % The key is to make sure that the theorem environments are defined in

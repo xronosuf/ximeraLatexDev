@@ -33,6 +33,9 @@
 \newcommand{\xmNestingFrameColor}{%
   \ifnum\value{tcblayer}>4 xmNestingColorLevelIV%
   \else xmNestingColorLevel\Roman{tcblayer}\fi}
+%% Named tcolorbox style; the public style may be appended to with
+%% \tcbset{xm nesting frame/.append style={...}} before the document.
+\tcbset{xm nesting frame/.style={enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}}
 \AtBeginDocument{%
   \pdfOnly{%
     \ifxmShowNestingFrames
@@ -42,36 +45,36 @@
         \definecolor{xmNestingColorLevelIII}{RGB}{70,70,70}
         \definecolor{xmNestingColorLevelIV}{RGB}{105,105,105}
       \fi
-      \tcolorboxenvironment{theorem}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{algorithm}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{axiom}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{claim}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{conclusion}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{condition}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{conjecture}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{corollary}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{criterion}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{definition}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{example}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{explanation}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{fact}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{formula}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{idea}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{lemma}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{model}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{notation}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{observation}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{proposition}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{paradox}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{procedure}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{remark}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{summary}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{template}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{warning}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{problem}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{question}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{exploration}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
-      \tcolorboxenvironment{exercise}{enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}
+      \tcolorboxenvironment{theorem}{xm nesting frame}
+      \tcolorboxenvironment{algorithm}{xm nesting frame}
+      \tcolorboxenvironment{axiom}{xm nesting frame}
+      \tcolorboxenvironment{claim}{xm nesting frame}
+      \tcolorboxenvironment{conclusion}{xm nesting frame}
+      \tcolorboxenvironment{condition}{xm nesting frame}
+      \tcolorboxenvironment{conjecture}{xm nesting frame}
+      \tcolorboxenvironment{corollary}{xm nesting frame}
+      \tcolorboxenvironment{criterion}{xm nesting frame}
+      \tcolorboxenvironment{definition}{xm nesting frame}
+      \tcolorboxenvironment{example}{xm nesting frame}
+      \tcolorboxenvironment{explanation}{xm nesting frame}
+      \tcolorboxenvironment{fact}{xm nesting frame}
+      \tcolorboxenvironment{formula}{xm nesting frame}
+      \tcolorboxenvironment{idea}{xm nesting frame}
+      \tcolorboxenvironment{lemma}{xm nesting frame}
+      \tcolorboxenvironment{model}{xm nesting frame}
+      \tcolorboxenvironment{notation}{xm nesting frame}
+      \tcolorboxenvironment{observation}{xm nesting frame}
+      \tcolorboxenvironment{proposition}{xm nesting frame}
+      \tcolorboxenvironment{paradox}{xm nesting frame}
+      \tcolorboxenvironment{procedure}{xm nesting frame}
+      \tcolorboxenvironment{remark}{xm nesting frame}
+      \tcolorboxenvironment{summary}{xm nesting frame}
+      \tcolorboxenvironment{template}{xm nesting frame}
+      \tcolorboxenvironment{warning}{xm nesting frame}
+      \tcolorboxenvironment{problem}{xm nesting frame}
+      \tcolorboxenvironment{question}{xm nesting frame}
+      \tcolorboxenvironment{exploration}{xm nesting frame}
+      \tcolorboxenvironment{exercise}{xm nesting frame}
     \fi
   }%
 }

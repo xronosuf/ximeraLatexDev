@@ -82,6 +82,8 @@
 \newcommand{\xmProblemNumberFormat}[1]{#1}
 \newcommand{\xmProblemHeadingStyle}{\sffamily\bfseries}
 \newcommand{\xmProblemBodyFormat}{\slshape}
+\newcommand{\xmProblemListBegin}{\begin{trivlist}}
+\newcommand{\xmProblemListEnd}{\end{trivlist}}
 \def\xm@processProblemNumber{%
 \ifx\problemNumber\xm@legacyProblemNumber
 \xm@advanceProblemNumber\xmProblemNumberFormat{\xm@readProblemNumber}%
@@ -95,7 +97,7 @@
 \newcommand{\problemEnvironmentStart}[2]{%
 \xm@enterProblemDepth%
 \def\spaceatend{#1}%
-\begin{trivlist}%
+\xmProblemListBegin%
 \item[\hskip\labelsep\xmProblemHeadingStyle\xmProblemLabelFormat{#2}\xm@processProblemNumber%
 ]%
 \xmProblemBodyFormat
@@ -106,7 +108,7 @@
 \ifxmBreakAfterProblem
 \newpage
 \fi
-\end{trivlist}
+\xmProblemListEnd
 }
 %% Add a simple command that handles all the problem creation aspects:
 \newcommand{\createProblemEnv}[2]{% This is a nice command to define a new problem-like environment for a content-author.
