@@ -1,0 +1,54 @@
+\documentclass[onlineProblemNumbers]{ximera}
+\title{Structural Problem Fixture}
+\newcounter{fixtureNumberFormats}
+\newcounter{fixtureLegacyCalls}
+\newcommand{\fixtureError}[1]{\PackageError{structural-problems}{#1}{}}
+\newcommand{\fixtureAssert}[2]{\ifnum\value{#1}=#2\relax\else\fixtureError{Unexpected #1 value: \arabic{#1}, expected #2}\fi}
+\pdfOnly{%
+  \renewcommand{\xmProblemNumberFormat}[1]{\stepcounter{fixtureNumberFormats}#1/#1}
+}
+\begin{document}
+\begin{abstract}Probe number reads, resets, and legacy overrides.\end{abstract}
+\maketitle
+\begin{problem}
+\pdfOnly{\fixtureAssert{depthICount}{1}\fixtureAssert{problem@Depth}{1}}
+Outer one.
+\begin{question}
+\pdfOnly{\fixtureAssert{depthIICount}{1}\fixtureAssert{problem@Depth}{2}}
+Inner one.
+\end{question}
+\begin{question}
+\pdfOnly{\fixtureAssert{depthIICount}{2}}
+Inner two.
+\end{question}
+\end{problem}
+\pdfOnly{\fixtureAssert{depthIICount}{1}\fixtureAssert{depthIICount}{0}\fixtureAssert{problem@Depth}{0}\fixtureAssert{fixtureNumberFormats}{3}}
+{%
+\pdfOnly{\renewcommand{\xmProblemNumberFormat}[1]{\stepcounter{fixtureNumberFormats}}}
+\begin{problem}
+\pdfOnly{\fixtureAssert{depthICount}{2}}
+Outer two.
+\begin{question}
+\pdfOnly{\fixtureAssert{depthIICount}{1}}
+Reset inner one.
+\end{question}
+\end{problem}
+}%
+\pdfOnly{\fixtureAssert{fixtureNumberFormats}{5}}
+{%
+\pdfOnly{%
+  \let\fixtureLegacyNumber\problemNumber
+  \renewcommand{\problemNumber}{\stepcounter{fixtureLegacyCalls}\fixtureLegacyNumber}%
+}
+\begin{exercise}
+\pdfOnly{\fixtureAssert{depthICount}{3}}
+Legacy number override.
+\end{exercise}
+}%
+\pdfOnly{%
+  \fixtureAssert{fixtureLegacyCalls}{1}
+  \fixtureAssert{fixtureNumberFormats}{5}
+  \fixtureAssert{problem@Depth}{0}
+}
+\typeout{STRUCTURAL-PROBLEMS-COMPLETE}
+\end{document}
