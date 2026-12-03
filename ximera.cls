@@ -1341,22 +1341,89 @@
       {#3}{#2}
   }
 \cs_new_eq:NN \xm@checkAnswerTokens \xm_answer_check:nnn
+%% Recognize only an entire single Sage inline call. Composite expressions
+%% containing Sage are intentionally omitted until their sequencing is tested.
+\cs_new_protected:Npn \xm_answer_direct_sage:nnn #1#2#3
+  {
+    \int_compare:nNnTF { \tl_count:n {#1} } = {2}
+      {
+        \tl_if_head_eq_meaning:nNTF {#1} \sage {#2}
+          { \tl_if_head_eq_meaning:nNTF {#1} \sagestr {#2}{#3} }
+      } {#3}
+  }
+\cs_new_eq:NN \xm@directSageTF \xm_answer_direct_sage:nnn
 \ExplSyntaxOff
 \def\xm@answerWarning#1{%
   \PackageWarning{ximera}{#1 at location \xm@answerLocation,
     problem \xm@answerProblemNumber, answer \xm@answerOrdinal}%
 }
-\long\def\xm@serializeAnswer#1{%
-  \begingroup
-  \let\xm@savedAnswerProtect\protect
-  \let\protect\noexpand
-  \let\sage\relax \let\sagestr\relax \let\sageplot\relax
-  \edef\xm@resolvedAnswer{#1}%
-  \let\protect\xm@savedAnswerProtect
+\def\xm@writeResolvedAnswer{%
   \expandafter\xm@checkAnswerTokens\expandafter{\xm@resolvedAnswer}{%
     \expandafter\xm@writeAnswerRecord\expandafter{\xm@resolvedAnswer}%
   }{\xm@answerWarning{Unsupported answer expression omitted}}%
-  \endgroup
+}
+%% The label is extracted without executing its mathematical tokens.
+\long\def\xm@extractSageAnswer#1#2\@nil{\def\xm@cachedAnswer{#1}}
+\def\xm@resolveDirectSageAnswer{%
+  \edef\xm@cachedAnswerLabel{@sageinline\theST@inline}%
+  \let\xm@cachedAnswer\@undefined
+  \ifST@paused\else
+    \ifcsname r@\xm@cachedAnswerLabel\endcsname
+      \expandafter\expandafter\expandafter\xm@extractSageAnswer
+        \csname r@\xm@cachedAnswerLabel\endcsname\@nil
+    \fi
+  \fi
+  %% Consume the original Sage call once, including its script write and
+  %% counter advancement, even if the inline renderer discards the answer.
+  \setbox\z@\hbox{$\m@th\xm@resolvedAnswer$}%
+  \ifdefined\xm@cachedAnswer
+    \let\xm@answerReplacementLocal\xm@cachedAnswer
+    \let\protect\noexpand
+    \edef\xm@resolvedAnswer{\xm@cachedAnswer}%
+    \let\protect\xm@savedAnswerProtect
+    \xm@writeResolvedAnswer
+  \else
+    \ifST@paused
+      \def\xm@answerReplacementLocal{\text{(SageTeX is paused)}}%
+    \else
+      \def\xm@answerReplacementLocal{\text{??}}%
+    \fi
+    \xm@answerWarning{Missing or paused Sage answer omitted; complete the SageTeX build}%
+  \fi
+}
+%% #1=1 for the original answer, 0 for a separate appendix override.
+%% Overrides cannot introduce a new Sage invocation.
+\long\def\xm@serializeAnswer#1#2{%
+  \begingroup
+  \let\xm@savedAnswerProtect\protect
+  \let\xm@savedSage\sage \let\xm@savedSageStr\sagestr
+  \let\xm@savedSagePlot\sageplot \let\xm@savedSTsage\ST@sage
+  \let\protect\noexpand
+  \let\sage\relax \let\sagestr\relax \let\sageplot\relax \let\ST@sage\relax
+  \edef\xm@resolvedAnswer{#2}%
+  \let\protect\xm@savedAnswerProtect
+  \let\sage\xm@savedSage \let\sagestr\xm@savedSageStr
+  \let\sageplot\xm@savedSagePlot \let\ST@sage\xm@savedSTsage
+  \let\xm@answerReplacementLocal\@undefined
+  \ifnum#1=1\relax
+    \ifdefined\ST@sage
+      \expandafter\xm@directSageTF\expandafter{\xm@resolvedAnswer}%
+        {\xm@resolveDirectSageAnswer}{\xm@writeResolvedAnswer}%
+    \else
+      \xm@writeResolvedAnswer
+    \fi
+  \else
+    \xm@writeResolvedAnswer
+  \fi
+  \ifdefined\xm@answerReplacementLocal
+    \edef\xm@finishAnswerSerialization{%
+      \endgroup
+      \def\noexpand\xm@answerInlineReplacement{\unexpanded\expandafter{\xm@answerReplacementLocal}}%
+    }%
+  \else
+    \def\xm@finishAnswerSerialization{\endgroup}%
+  \fi
+  \xm@finishAnswerSerialization
 }
 \def\xm@collectModeFalse{false}
 \def\xm@collectModeTrue{true}
@@ -1365,20 +1432,20 @@
   \ifx\xm@answerCollectMode\xm@collectModeFalse
   \else
     \ifdefined\xm@answerOverride
-      \expandafter\xm@serializeAnswer\expandafter{\xm@answerOverride}%
+      \xm@serializeAnswer0{\xm@answerOverride}%
     \else
       \ifx\xm@answerCollectMode\xm@collectModeTrue
-        \xm@serializeAnswer{#1}%
+        \xm@serializeAnswer1{#1}%
       \else
         \ifx\xm@answerCollectMode\xm@collectModeAuto\else
           \xm@answerWarning{Unknown collect key value; using auto}%
         \fi
         \ifthenelse{\boolean{\ans@given}}{}{%
           \ifx\xm@answerValidator\@empty
-            \xm@serializeAnswer{#1}%
+            \xm@serializeAnswer1{#1}%
           \else
             \ifcsname xm@collectValidator@\expandafter\detokenize\expandafter{\xm@answerValidator}\endcsname
-              \xm@serializeAnswer{#1}%
+              \xm@serializeAnswer1{#1}%
             \fi
           \fi
         }%
@@ -1400,27 +1467,36 @@
 }
 \fi
 
+\long\def\xm@renderAnswer#1{%
+\ifthenelse{\boolean{\ans@given}}
+{% Start then statement
+\ifxmDecorateGivenAnswers
+\givenAnswerFormat{#1} %% in case the argument helps formatting
+\else
+#1
+\fi
+}% End then statement
+{% Start else statement
+\ifxmShowAnswers
+\defaultAnswerFormat{#1} %% in case the argument helps formatting
+\else
+\handoutAnswerFormat{#1} %% in case the argument helps formatting
+\fi
+}% End else statement
+
+}
 \newcommand{\answer}[2][]{%
 \ifmmode%
 \xm@resetAnswerCollectionKeys%
 \setkeys{answer}{#1}%
 \recordvariable{\ans@id}
+\let\xm@answerInlineReplacement\@undefined
 \xm@collectAnswer{#2}%
-\ifthenelse{\boolean{\ans@given}}
-{% Start then statement
-\ifxmDecorateGivenAnswers
-\givenAnswerFormat{#2} %% in case the argument helps formatting
+\ifdefined\xm@answerInlineReplacement
+  \expandafter\xm@renderAnswer\expandafter{\xm@answerInlineReplacement}%
 \else
-#2
+  \xm@renderAnswer{#2}%
 \fi
-}% End then statement
-{% Start else statement
-\ifxmShowAnswers
-\defaultAnswerFormat{#2} %% in case the argument helps formatting
-\else
-\handoutAnswerFormat{#2} %% in case the argument helps formatting
-\fi
-}% End else statement
 \else%
 \GenericError{\space\space\space\space}% Throw an error based on... something? -- Jason
 {Attempt to use \@backslashchar answer outside of math mode}
