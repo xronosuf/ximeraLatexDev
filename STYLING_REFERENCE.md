@@ -48,3 +48,25 @@ Existing xmNestingFrameColor and named palette remain the frame styling interfac
 \xmAccordionItemHeadingFormat{title} defaults to paragraph; it is a PDF heading renderer, not the HTML accordion header.
 
 \xmHtmlOnlyBodyFormat is the zero-argument PDF review formatter, default red!50!black; defined in both backends for shared-preamble customization, called only by the PDF review renderer.
+
+## Structural title and inclusion hook API (candidate)
+The activity title dispatcher owns counter updates, anchors, ToC writes, author note and historical reset ordering. chapterstyle and sectionstyle select a named PDF processor (and retain the legacy restoration of the public dispatcher if previously replaced); HTML/TikZ role markers remain chapter and section. Book cover remains a separate one-shot processor so othermaketitle keeps its historical meaning. Ordinary LaTeX part and normal heading implementation is not replaced; native titlesec customization remains available. A practice is a distinct scoped inclusion role, but does not acquire a new numbering/reset policy. Existing practice tiles without maketitle do not suddenly acquire a title.
+
+| PDF hook | Arguments / default |
+|---|---|
+| `\xmBookTitleFormat` | 3: title, author, date; existing centered cover |
+| `\xmActivityPretitleFormat`, `\xmChapterPretitleFormat`, `\xmSectionPretitleFormat` | 1: pretitle; respective legacy font and spacing, independently overridable |
+| `\xmActivityTitleFormat` | 3: number (empty when hidden), separator tokens (legacy hspace), title |
+| `\xmChapterTitleFormat`, `\xmSectionTitleFormat` | 2: formatted number, title; existing chapter and section heading fonts |
+| `\xmPracticeTitleFormat` | 4: inherited role name activity/chapter/section, formatted number (possibly empty), title, default role renderer invocation; default executes argument 4 once |
+| `\xmTitleAbstractFormat` | 1: abstract body; legacy noindent italic and preceding skip; execute body once when preserving default behavior |
+| `\xmAfterTitleAbstract` | 0: legacy paragraph/end spacing; counter resets remain in processor |
+| `\xmActivityToCFormat`, `\xmChapterToCFormat`, `\xmSectionToCFormat` | 2: formatted number (empty for unnumbered activity), title; expandable or appropriately protected for ToC writes; no counters, labels or writes in hook |
+| `\xmRunningTitleFormat` | 3: number, separator tokens, title; evaluated at shipout; default slanted text |
+| `\xmRunningPageFormat` | 1: page representation; default identity |
+| `\xmSectionRoleHeadingStyle`, `\xmSectionRoleSubheadingStyle` | 0: legacy font declarations for section-role internal headings; semantic remapping occurs at title processing, not inside the font hook |
+| `\xmProblemHeadingStyle`, `\xmProblemBodyFormat` | 0: legacy sans bold heading and slanted body |
+| `\xmProblemLabelFormat` | 1: untranslated label key; default translates and adds legacy separator |
+| `\xmProblemNumberFormat` | 1: number renderer (read-only w.r.t. problem-depth counters); default typesets argument once; omitting or repeating it must not advance the count |
+
+Use `\renewcommand` for these hooks in PDF styles. The first argument of a numbered heading is a representation token list, not necessarily fully expanded text; keep the metadata/number arguments intact if using default rendering. New hooks are not HTML markup APIs. Book-specific hook is defined by xourse after ximera's automatic printstyle load; override it after xourse class loading or via a later hook/file. The internal practice state is not a public visibility feature. The legacy public `\problemNumber` still advances on a direct call, and explicitly overriding it retains the old label path; prefer the new format hook for new styles. Counter primitives and nested reset are shared with HTML, but its existing numbering representation (leading space and depth limit) remains backend-specific. Native headings, parts and ToC layout can continue using LaTeX/titlesec/titletoc; comprehensive styling work is the next phase. No output changes intended; consolidated verification pending.
