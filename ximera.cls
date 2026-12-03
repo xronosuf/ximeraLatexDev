@@ -839,17 +839,70 @@
 {}{}{\thepage} % odd
 }
 \pagestyle{main}
-\renewcommand\maketitle{%
+%% Title renderers accept metadata and a number, not counter/ToC operations.
+\newcommand{\xmActivityPretitleFormat}[1]{{\flushleft\large\bfseries #1\par\vspace{-1em}}}
+\newcommand{\xmActivityTitleFormat}[3]{{\flushleft\LARGE\bfseries {#1}{#2}#3 \par }}
+\newcommand{\xmChapterPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
+\newcommand{\xmChapterTitleFormat}[2]{{\flushleft\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}
+\newcommand{\xmSectionPretitleFormat}[1]{\xmChapterPretitleFormat{#1}}
+\newcommand{\xmSectionTitleFormat}[2]{{\flushleft\Large\sffamily\bfseries#1\hspace{1em}#2 \par}}
+\newcommand{\xmTitleAbstractFormat}[1]{\vskip .6em\noindent\textit#1}
+\newcommand{\xmAfterTitleAbstract}{\par\vspace{2em}}
+\newcommand{\xmActivityToCFormat}[2]{#1~#2}
+\newcommand{\xmChapterToCFormat}[2]{\textbf{#1\hspace{1em}#2}}
+\newcommand{\xmSectionToCFormat}[2]{#1\hspace{1em}#2}
+\def\xm@processActivityTitle{%
   \addtocounter{titlenumber}{1}%
-  {\flushleft\large\bfseries \@pretitle\par\vspace{-1em}}
-  {\flushleft\LARGE\bfseries {\ifxmShowActivityNumbers\thetitlenumber\fi}{\ifxmShowActivityNumbers\hspace{1em}\else\hspace{0em}\fi}\@title \par }
+  \xmActivityPretitleFormat{\@pretitle}\space
+  \ifxmShowActivityNumbers
+    \xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}%
+  \else
+    \xmActivityTitleFormat{}{\hspace{0em}}{\@title}%
+  \fi\space
   \phantomsection%
-  \ifxmShowActivityNumbers\addcontentsline{toc}{section}{\thetitlenumber~\@title}\else\addcontentsline{toc}{section}{\@title}\fi
-  \vskip .6em\noindent\textit\theabstract\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\par\vspace{2em}
-  %\ifnooutcomes\else\let\thefootnote\relax\footnote{Learning outcomes: \theoutcomes}\fi% Depreciated with new outcome mechanism.
+  \ifxmShowActivityNumbers\addcontentsline{toc}{section}{\xmActivityToCFormat{\thetitlenumber}{\@title}}\else\addcontentsline{toc}{section}{\@title}\fi
+  \xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\xmAfterTitleAbstract
   \xm@printAuthorAttribution
   \aftergroup\@afterindentfalse
   \aftergroup\@afterheading}
+\def\xm@processChapterTitle{%
+  \addtocounter{titlenumber}{1}%
+  \xmChapterPretitleFormat{\@pretitle}%
+  \xmChapterTitleFormat{\thetitlenumber}{\@title}%
+  {\xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}}%
+  \xmAfterTitleAbstract
+  \phantomsection\addcontentsline{toc}{section}{\xmChapterToCFormat{\thetitlenumber}{\@title}}%
+}
+%% Named heading implementations, installed at the historical section-title boundary.
+\def\xm@sectionRoleSection{\@startsection{subsection}{2}{\z@}%
+                                       {-3.25ex\@plus -1ex \@minus -.2ex}%
+                                       {1.5ex \@plus .2ex}%
+                                       {\normalfont\large\bfseries}}
+\def\xm@sectionRoleSubsection{\@startsection{subsubsection}{3}{\z@}%
+                                          {-3.25ex\@plus -1ex \@minus -.2ex}%
+                                          {1.5ex \@plus .2ex}%
+                                          {\normalfont\normalsize\bfseries}}
+\def\xm@processSectionTitle{%
+  \addtocounter{section}{1}
+  \setcounter{sectiontitlenumber}{\value{section}}
+  \xmSectionPretitleFormat{\@pretitle}%
+  \xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}%
+  {\xmTitleAbstractFormat{\theabstract}\setcounter{subsection}{0}}%
+  \xmAfterTitleAbstract
+  \phantomsection\addcontentsline{toc}{section}{\xmSectionToCFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
+  \let\section\xm@sectionRoleSection
+  \let\subsection\xm@sectionRoleSubsection
+}
+%% The public command dispatches to the selected role. A role selection also
+%% restores the dispatcher if an author or the book cover replaced maketitle,
+%% as the legacy chapterstyle/sectionstyle commands did.
+\let\xm@titleProcessor\xm@processActivityTitle
+\def\xm@dispatchTitle{\xm@titleProcessor}
+\let\maketitle\xm@dispatchTitle
+\def\xm@selectTitleProcessor#1{%
+  \let\xm@titleProcessor#1%
+  \ifx\maketitle\xm@dispatchTitle\else\let\maketitle\xm@dispatchTitle\fi
+}
 
 \ifxmUseActivitySectionNumbers
 \setcounter{secnumdepth}{2}
@@ -867,36 +920,12 @@
 \setcounter{tocdepth}{2}
 \newcommand\chapterstyle{%
   \def\activitystyle{activity-chapter}
-  \def\maketitle{%
-    \addtocounter{titlenumber}{1}%
-                    {\flushleft\small\sffamily\bfseries\@pretitle\par\vspace{-1.5em}}%
-                    {\flushleft\LARGE\sffamily\bfseries\thetitlenumber\hspace{1em}\@title \par }%
-                    {\vskip .6em\noindent\textit\theabstract\setcounter{problem}{0}\setcounter{section}{0}}%
-                    \par\vspace{2em}
-                    \phantomsection\addcontentsline{toc}{section}{\textbf{\thetitlenumber\hspace{1em}\@title}}%
-}}
-
+  \xm@selectTitleProcessor\xm@processChapterTitle
+}
 \newcommand\sectionstyle{%
   \def\activitystyle{activity-section}
-  \def\maketitle{%
-    \addtocounter{section}{1}
-    \setcounter{sectiontitlenumber}{\value{section}}
-    {\flushleft\small\sffamily\bfseries\@pretitle\par\vspace{-1.5em}}%
-    {\flushleft\Large\sffamily\bfseries\thetitlenumber.\thesectiontitlenumber\hspace{1em}\@title \par}%
-    {\vskip .6em\noindent\textit\theabstract\setcounter{subsection}{0}}%
-    \par\vspace{2em}
-    \phantomsection\addcontentsline{toc}{section}{\thetitlenumber.\thesectiontitlenumber\hspace{1em}\@title}%
- \renewcommand\section{\@startsection{subsection}{2}{\z@}%
-                                       {-3.25ex\@plus -1ex \@minus -.2ex}%
-                                       {1.5ex \@plus .2ex}%
-                                       {\normalfont\large\bfseries}}
-
- \renewcommand\subsection{\@startsection{subsubsection}{3}{\z@}%
-                                          {-3.25ex\@plus -1ex \@minus -.2ex}%
-                                          {1.5ex \@plus .2ex}%
-                                          {\normalfont\normalsize\bfseries}}
-
-}}
+  \xm@selectTitleProcessor\xm@processSectionTitle
+}
 
 \iftikzexport%% allows xake to handle \chapterstyle and \sectionstye
 \renewcommand\chapterstyle{\def\activitystyle{chapter}}
