@@ -15,14 +15,22 @@
 
 % The core environments. Find results in 4ht file.
 %% accordion container
+\def\xmAccordionBegin{}
+\def\xmAccordionEnd{}
+\def\xmAccordionItemBegin{}
+\def\xmAccordionItemEnd{}
 \newenvironment{accordion}{%
+  \xmAccordionBegin%
 }{%
+  \xmAccordionEnd%
 }
 %% pretty-accordion
 \def\xmAccordionItemHeadingFormat#1{\paragraph{#1}}
 \newenvironment{accordion-item}[1][]{%
   \ifxmShowAccordionHeadings\xmAccordionItemHeadingFormat{#1}\fi
+  \xmAccordionItemBegin%
 }{%
+  \xmAccordionItemEnd%
 }
 
 %</classXimera>

@@ -2,11 +2,14 @@
 % \DescribeEnv{dialogue}{A dialogue between people.}
 %    \begin{macrocode}
 %<*classXimera>
+\newcommand{\xmDialogueLabelFormat}[1]{\hspace{\labelsep}\textbf{#1:}}
+\newcommand{\xmDialogueBegin}{\begin{description}}
+\newcommand{\xmDialogueEnd}{\end{description}}
 \newenvironment{dialogue}{%
-   \renewcommand\descriptionlabel[1]{\hspace{\labelsep}\textbf{##1:}}
-   \begin{description}%
+   \renewcommand\descriptionlabel[1]{\xmDialogueLabelFormat{##1}}
+   \xmDialogueBegin%
 }{%
-   \end{description}%
+   \xmDialogueEnd%
 }
 %</classXimera>
 %    \end{macrocode}

@@ -3,8 +3,12 @@
 %    \begin{macrocode}
 %<*classXimera>
 
+\def\xmLeashBegin#1{}
+\def\xmLeashEnd{}
 \newenvironment{leash}[1]{%
+  \xmLeashBegin{#1}%
 }{%
+  \xmLeashEnd%
 }
 
 

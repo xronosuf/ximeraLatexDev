@@ -15,8 +15,10 @@
 {../../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
 }
 %\newenvironment{image}[1][]{\begin{center}}{\end{center}}
-\NewEnviron{image}[1][3in]{% 
-  \begin{center}\resizebox{#1}{!}{\BODY}\end{center}% resize and center
+\newcommand{\xmDefaultImageWidth}{3in}
+\newcommand{\xmImageFormat}[2]{\begin{center}\resizebox{#1}{!}{#2}\end{center}}
+\NewEnviron{image}[1][\xmDefaultImageWidth]{%
+  \xmImageFormat{#1}{\BODY}%
 }
 %</classXimera>
 %    \end{macrocode}

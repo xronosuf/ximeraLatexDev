@@ -1020,8 +1020,10 @@
 {../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
 {../../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
 }
-\NewEnviron{image}[1][3in]{%
-  \begin{center}\resizebox{#1}{!}{\BODY}\end{center}% resize and center
+\newcommand{\xmDefaultImageWidth}{3in}
+\newcommand{\xmImageFormat}[2]{\begin{center}\resizebox{#1}{!}{#2}\end{center}}
+\NewEnviron{image}[1][\xmDefaultImageWidth]{%
+  \xmImageFormat{#1}{\BODY}%
 }
 \newcommand{\alt}[1]{}       %% Deprecated
 
@@ -1360,11 +1362,14 @@ Interactive
 %%\ConfigureEnv{lstlisting}{\ifvmode\IgnorePar\fi\EndP\HCode{<pre>}}{\ifvmode\IgnorePar\fi\EndP\HCode{</pre>}}{}{}
 %%%</cfgXimera>
 %%%    \end{macrocode}
+\newcommand{\xmDialogueLabelFormat}[1]{\hspace{\labelsep}\textbf{#1:}}
+\newcommand{\xmDialogueBegin}{\begin{description}}
+\newcommand{\xmDialogueEnd}{\end{description}}
 \newenvironment{dialogue}{%
-   \renewcommand\descriptionlabel[1]{\hspace{\labelsep}\textbf{##1:}}
-   \begin{description}%
+   \renewcommand\descriptionlabel[1]{\xmDialogueLabelFormat{##1}}
+   \xmDialogueBegin%
 }{%
-   \end{description}%
+   \xmDialogueEnd%
 }
 
 \newcommand{\xmInstructorIntroLabelFormat}{\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}}
@@ -1410,23 +1415,34 @@ Interactive
 \colorlet{background}{white} % since background is referenced below
 
 %% pretty-foldable
+\def\xmFoldableBegin{}
+\def\xmFoldableEnd{}
+\def\xmExpandableBegin{}
+\def\xmExpandableEnd{}
+\def\xmUnfoldableFormat#1{#1}
 \newenvironment{foldable}{%
+  \xmFoldableBegin%
 }{%
+  \xmFoldableEnd%
 }
 
 %% pretty-expandable
 %% Overwritten in .4ht, but probably also in accordion!
 \ifdefined\xmNotExpandableAsAccordion
-\newenvironment{expandable}{}{}
+\newenvironment{expandable}{\xmExpandableBegin}{\xmExpandableEnd}
 \else
-\newenvironment{expandable}[2]{}{}
+\newenvironment{expandable}[2]{\xmExpandableBegin}{\xmExpandableEnd}
 \fi
 
-\newcommand{\unfoldable}[1]{#1}
+\newcommand{\unfoldable}[1]{\xmUnfoldableFormat{#1}}
 
 
+\def\xmLeashBegin#1{}
+\def\xmLeashEnd{}
 \newenvironment{leash}[1]{%
+  \xmLeashBegin{#1}%
 }{%
+  \xmLeashEnd%
 }
 
 
@@ -1466,14 +1482,22 @@ Interactive
 \colorlet{background}{white} % since background is referenced below
 
 %% accordion container
+\def\xmAccordionBegin{}
+\def\xmAccordionEnd{}
+\def\xmAccordionItemBegin{}
+\def\xmAccordionItemEnd{}
 \newenvironment{accordion}{%
+  \xmAccordionBegin%
 }{%
+  \xmAccordionEnd%
 }
 %% pretty-accordion
 \def\xmAccordionItemHeadingFormat#1{\paragraph{#1}}
 \newenvironment{accordion-item}[1][]{%
   \ifxmShowAccordionHeadings\xmAccordionItemHeadingFormat{#1}\fi
+  \xmAccordionItemBegin%
 }{%
+  \xmAccordionItemEnd%
 }
 
 \newenvironment{ungraded}{}{}

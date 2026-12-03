@@ -77,8 +77,10 @@
   \renewcommand{\input}[1]{}%
   \begingroup#1\skip@preamble\otherinput{#2}\endgroup
 }
+%% Called only when the feature requests continuous activity layout.
+\def\xmBetweenActivities{\par\vspace{\topsep}}
 \def\xm@finishActivityInclusion{%
-  \ifxmBreakAfterActivity\clearpage\else\par\vspace{\topsep}\fi
+  \ifxmBreakAfterActivity\clearpage\else\xmBetweenActivities\fi
 }
 \newcommand{\activity}[2][]{%
   \setkeys{activity}{#1}

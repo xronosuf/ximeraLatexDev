@@ -16,8 +16,15 @@
 % The core environments. Find results in 4ht file.
 %% pretty-foldable
 %\iftikzexport
+\def\xmFoldableBegin{}
+\def\xmFoldableEnd{}
+\def\xmExpandableBegin{}
+\def\xmExpandableEnd{}
+\def\xmUnfoldableFormat#1{#1}
 \newenvironment{foldable}{%
+  \xmFoldableBegin%
 }{%
+  \xmFoldableEnd%
 }
 %\else
 %\renewmdenv[
@@ -41,9 +48,9 @@
 %\iftikzexport
 %% Overwritten in .4ht, but probably also in accordion!
 \ifdefined\xmNotExpandableAsAccordion
-\newenvironment{expandable}{}{}
+\newenvironment{expandable}{\xmExpandableBegin}{\xmExpandableEnd}
 \else
-\newenvironment{expandable}[2]{}{}
+\newenvironment{expandable}[2]{\xmExpandableBegin}{\xmExpandableEnd}
 \fi
 %\else
 %\newmdenv[
@@ -61,7 +68,7 @@
 %]{expandable}%
 %\fi
 
-\newcommand{\unfoldable}[1]{#1}
+\newcommand{\unfoldable}[1]{\xmUnfoldableFormat{#1}}
 
 %</classXimera>
 %    \end{macrocode}
