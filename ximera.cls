@@ -935,6 +935,25 @@
 {}{}{\xmRunningPageFormat{\thepage}} % odd
 }
 \pagestyle{main}
+%% Define book-specific presentation hooks before the shared preamble and
+%% automatic printstyle are loaded. Xourse owns the semantic operations.
+\def\xmBookTitleFormat#1#2#3{%
+\begin{center}
+~\\ %puts space at top of page to move title down.
+\vskip .25\textheight
+\hrulefill\\
+\vskip 1em
+\bfseries{\Huge #1} \\
+\hrulefill\\
+\vskip 3em
+{\Large #2}
+\vskip 2em
+{\large #3}
+\end{center}
+}
+%% Called only when the feature requests continuous activity layout.
+\def\xmBetweenActivities{\par\vspace{\topsep}}
+\def\xmPracticePathFormat#1{\texttt{\detokenize{#1}}}
 %% Title renderers accept metadata and a number, not counter/ToC operations.
 \newcommand{\xmActivityPretitleFormat}[1]{{\flushleft\large\bfseries #1\par\vspace{-1em}}}
 \newcommand{\xmActivityTitleFormat}[3]{{\flushleft\LARGE\bfseries {#1}{#2}#3 \par }}

@@ -28,20 +28,6 @@
 %% The cover renderer owns only visible title-page content. The processor
 %% retains page style, page transitions, ToC policy and the one-shot legacy
 %% restoration of the captured activity title command.
-\def\xmBookTitleFormat#1#2#3{%
-\begin{center}
-~\\ %puts space at top of page to move title down.
-\vskip .25\textheight
-\hrulefill\\
-\vskip 1em
-\bfseries{\Huge #1} \\
-\hrulefill\\
-\vskip 3em
-{\Large #2}
-\vskip 2em
-{\large #3}
-\end{center}
-}
 \def\xm@processBookTitle{ %
 \pagestyle{empty}
 \xmBookTitleFormat{\@title}{\@author}{\@date}%
@@ -77,8 +63,6 @@
   \renewcommand{\input}[1]{}%
   \begingroup#1\skip@preamble\otherinput{#2}\endgroup
 }
-%% Called only when the feature requests continuous activity layout.
-\def\xmBetweenActivities{\par\vspace{\topsep}}
 \def\xm@finishActivityInclusion{%
   \ifxmBreakAfterActivity\clearpage\else\xmBetweenActivities\fi
 }
@@ -116,7 +100,6 @@
 % \DescribeMacro{\practice}{Like |\activity| but not expecting a title.}
 %    \begin{macrocode}
 %<*classXourse>
-\def\xmPracticePathFormat#1{\texttt{\detokenize{#1}}}
 \newcommand{\practice}[2][]{\ifxmShowPracticePaths\xmPracticePathFormat{#2}\else\space\fi%
   \setkeys{practice}{#1}%!!!!!
   \xm@inputActivityFile{\xm@insidePracticetrue}{#2}%
