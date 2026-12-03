@@ -748,6 +748,7 @@
 \newcount\xm@answerDepthIndex
 \def\xm@setAnswerLocation#1{\xdef\xm@answerLocation{#1}}
 \def\xm@beginAnswerProblem{%
+  \let\xm@answerProblemID\@empty
   \ifxmCollectAnswers
     \ifxm@answerScopeExcluded\else
       \global\advance\xm@answerProblemSerial\@ne
@@ -1225,9 +1226,9 @@
 \fi
 \define@key{answer}{given}[true]{\def\ans@given{#1}}
 \define@key{answer}{tolerance}{\def\ans@tol{#1}}
-\define@key{answer}{validator}{\def\xm@answerValidator{#1}}
-\define@key{answer}{collect}{\def\xm@answerCollectMode{#1}}
-\define@key{answer}{appendix}{\def\xm@answerOverride{#1}}
+\define@key{answer}{validator}{\ifxmCollectAnswers\edef\xm@answerValidator{\detokenize{#1}}\fi}
+\define@key{answer}{collect}{\ifxmCollectAnswers\def\xm@answerCollectMode{#1}\fi}
+\define@key{answer}{appendix}{\ifxmCollectAnswers\def\xm@answerOverride{#1}\fi}
 \def\xm@resetAnswerCollectionKeys{%
   \def\xm@answerValidator{}%
   \def\xm@answerCollectMode{auto}%
@@ -1338,7 +1339,7 @@
     \regex_replace_all:nnN
       { \\ (?: frac|dfrac|tfrac|sqrt|pi|left|right|big|Big|bigg|Bigg|bigl|bigr|Bigl|Bigr|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|exp|text|textrm|textnormal|mathrm|mathit|mathbf|mathbb|mathcal|infty|cdot|times|div|pm|mp|leq|geq|le|ge|neq|ne|approx|sim|equiv|operatorname|ldots|cdots|dots|alpha|beta|gamma|delta|epsilon|varepsilon|theta|vartheta|lambda|mu|sigma|phi|varphi|omega|Delta|Sigma|Omega|Gamma|Theta|Phi|Lambda|cup|cap|setminus|emptyset|varnothing|in|notin|subset|subseteq|forall|exists|mid|lvert|rvert|langle|rangle|vert|Vert|overline|underline|bar|hat|vec|angle|circ|degree|lim|sum|prod|int|partial|nabla|rightarrow|leftarrow|to|quad|qquad|colon|mod|bmod|pmod|binom|dbinom|tbinom|displaystyle|textstyle|scriptstyle|scriptscriptstyle|mathord|mathrel|mathop|limits|nolimits|arccot|arg|min|max|gcd|lceil|rceil|lfloor|rfloor|textbf|textit|texttt|enspace|not|perp|parallel|propto|ell|Re|Im) \s } {} \l__xm_answer_check_tl
     \regex_replace_all:nnN { \\ [\{\},!;:\|_\x{24}\x{25}] } {} \l__xm_answer_check_tl
-    \exp_args:NnV \regex_match:nnTF { \\ | [\x{23}\x{25}] | \^\^ } \l__xm_answer_check_tl
+    \exp_args:NnV \regex_match:nnTF { \\ | [\x{23}\x{25}\x{26}\x{24}] | \^\^ } \l__xm_answer_check_tl
       {#3}{#2}
   }
 \cs_new_eq:NN \xm@checkAnswerTokens \xm_answer_check:nnn

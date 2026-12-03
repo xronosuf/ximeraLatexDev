@@ -107,6 +107,7 @@
 \newcount\xm@answerDepthIndex
 \def\xm@setAnswerLocation#1{\xdef\xm@answerLocation{#1}}
 \def\xm@beginAnswerProblem{%
+  \let\xm@answerProblemID\@empty
   \ifxmCollectAnswers
     \ifxm@answerScopeExcluded\else
       \global\advance\xm@answerProblemSerial\@ne
