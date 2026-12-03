@@ -77,6 +77,54 @@
 \let\defaultAnswerFormat\answerFormatBlue
 \let\givenAnswerFormat\answerFormatBoxedGiven
 
+%% PDF answer snapshots are typeset at capture time, never replayed.
+%% Keep this layer separate from response discovery and presentation.
+\ifdefined\HCode
+\def\xmPrintAnswerAppendix{}
+\else
+\newcount\xm@answerSnapshotCount
+\newcount\xm@answerRenderIndex
+\def\xmAnswerAppendixTitle{Answers}
+\def\xmAnswerAppendixColumns{4}
+\def\xmAnswerAppendixHeading{\section*{\xmAnswerAppendixTitle}}
+\def\xmAnswerAppendixBegin{%
+  \@ifpackageloaded{multicol}{\begin{multicols}{\xmAnswerAppendixColumns}}{}%
+}
+\def\xmAnswerAppendixEnd{\@ifpackageloaded{multicol}{\end{multicols}}{}}
+\long\def\xmAnswerAppendixEntryFormat#1#2{%
+  \par\noindent\textbf{#1}\par\nobreak\noindent#2\par\smallskip
+}
+\long\def\xmAnswerSnapshotFormat#1{{\normalfont#1}}
+%% #1 is stable identification metadata; #2 is evaluated now in an hbox.
+%% Each box and its metadata survive local activity and math groups.
+\long\def\xm@storeAnswerSnapshot#1#2{%
+  \global\advance\xm@answerSnapshotCount\@ne
+  \edef\xm@answerSnapshotID{\number\xm@answerSnapshotCount}%
+  \expandafter\newbox\csname xm@answerbox@\xm@answerSnapshotID\endcsname
+  \expandafter\protected@xdef\csname xm@answerlabel@\xm@answerSnapshotID\endcsname{#1}%
+  \global\setbox\csname xm@answerbox@\xm@answerSnapshotID\endcsname=\hbox{\xmAnswerSnapshotFormat{#2}}%
+}
+\def\xm@copyAnswerSnapshot#1{\copy\csname xm@answerbox@#1\endcsname}
+\def\xm@renderAnswerSnapshot#1{%
+  \xmAnswerAppendixEntryFormat{\csname xm@answerlabel@#1\endcsname}{\xm@copyAnswerSnapshot{#1}}%
+}
+%% Rendering is explicit and independent of the current collection setting.
+\def\xmPrintAnswerAppendix{%
+  \ifnum\xm@answerSnapshotCount>\z@
+    \par\begingroup
+    \xmAnswerAppendixHeading
+    \xmAnswerAppendixBegin
+    \xm@answerRenderIndex\@ne
+    \@whilenum\xm@answerRenderIndex<\numexpr\xm@answerSnapshotCount+1\relax\do{%
+      \xm@renderAnswerSnapshot{\number\xm@answerRenderIndex}%
+      \advance\xm@answerRenderIndex\@ne
+    }%
+    \xmAnswerAppendixEnd
+    \par\endgroup
+  \fi
+}
+\fi
+
 \newcommand{\answer}[2][]{%
 	\ifmmode%
 		\setkeys{answer}{#1}%
