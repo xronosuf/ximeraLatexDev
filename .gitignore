@@ -325,3 +325,6 @@ brol
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode
+
+# Ximera generated selected-answer appendix records
+*.xmanswers
