@@ -1379,9 +1379,13 @@
   }
 \cs_new_eq:NN \xm@directSageTF \xm_answer_direct_sage:nnn
 \ExplSyntaxOff
+%% Replays have no local answer ordinal and are not new candidates.
+%% Diagnose only the first construction, even when its Sage cache is absent.
 \def\xm@answerWarning#1{%
-  \PackageWarning{ximera}{#1 at location \xm@answerLocation,
-    problem \xm@answerProblemNumber, answer \xm@answerOrdinal}%
+  \ifxm@answerReplay\else
+    \PackageWarning{ximera}{#1 at location \xm@answerLocation,
+      problem \xm@answerProblemNumber, answer \xm@answerOrdinal}%
+  \fi
 }
 \def\xm@writeResolvedAnswer{%
   \ifxm@answerReplay\else

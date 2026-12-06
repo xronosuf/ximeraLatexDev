@@ -100,6 +100,35 @@ assert "REPLAY-SAGE-COUNTER=6" in Path("answers-replay-2.txt").read_text()
 print("PASS: indexed-root replay preserves Sage call ordering and counter")
 PY
 )
+# A fresh SageTeX generation pass has no cache. In particular, the
+# non-display branches of an indexed root must not warn using an absent
+# local ordinal, and must still emit every original Sage invocation.
+mkdir "$out/replay-uncached"
+(
+  cd "$out/replay-uncached"
+  cp "$fixtures/answers-replay.tex" .
+  test ! -e answers-replay.sagetex.sout
+  compile answers-replay 1
+  python3 - "$out/enabled" <<'PY'
+from pathlib import Path
+import re,sys
+base=Path(sys.argv[1])
+name="answers-replay"
+def records(p):
+    return ["".join(s.split()) for s in p.read_text().splitlines() if s.strip()]
+expected=records(base/(name+".xmanswers"))
+# The two unavailable Sage answers leave their original ordinal gaps.
+expected=[s for s in expected if not s.startswith((r"\xmAnswerRecord{1}{1}{6}",r"\xmAnswerRecord{1}{1}{7}"))]
+assert records(Path(name+".xmanswers"))==expected
+def calls(p):
+    return re.findall(r"_st_\.inline\((\d+),\s*latex\(([^)]*)\)\)",p.read_text())
+assert calls(Path(name+".sagetex.sage"))==calls(base/(name+".sagetex.sage"))
+log=Path(name+"-1.txt").read_text()
+assert "REPLAY-SAGE-COUNTER=6" in log
+assert log.count("Package ximera Warning: Missing or paused Sage answer omitted")==2, log
+print("PASS: uncached indexed-root replay preserves sequence, ordinals and single candidate warnings")
+PY
+)
 (
   cd "$out/disabled"
   sed 's/\\xmCollectAnswerstrue/\\xmCollectAnswersfalse/' "$fixtures/answers.tex" > answers.tex
