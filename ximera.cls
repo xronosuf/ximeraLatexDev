@@ -1959,6 +1959,7 @@
     {
         \typeout{Loading Ximera defaultPreamble \xmDefaultPreamble}
         \input{\xmDefaultPreamble}
+        \makeatletter
     }{
         \typeout{Info: No default preamble loaded (\xmDefaultPreamble)}
     }
@@ -1969,6 +1970,7 @@
     {
         \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
         \input{\xmDefaultPrintstyle}
+        \makeatletter
     }{
         \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
     }

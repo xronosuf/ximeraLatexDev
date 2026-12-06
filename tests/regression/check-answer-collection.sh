@@ -14,6 +14,37 @@ compile() {
   fi
 }
 mkdir "$out/enabled" "$out/disabled" "$out/html-enabled" "$out/html-disabled"
+# Real course preambles and printstyles may leave @ with catcode 12.
+mkdir "$out/preamble-catcode"
+(
+  cd "$out/preamble-catcode"
+  cat > xmPreamble.tex <<'EOF'
+\makeatletter
+\author{Shared preamble author}
+\makeatother
+EOF
+  cat > catcode.tex <<'EOF'
+\documentclass{xourse}
+\makeatletter
+\def\expectedAuthor{Shared preamble author}
+\ifx\xm@defaultAuthor\expectedAuthor\else
+  \errmessage{Shared preamble author was not captured}
+\fi
+\makeatother
+\begin{document}
+Preamble catcode test.
+\end{document}
+EOF
+  compile catcode preamble
+  cat > xmPrintstyle.sty <<'EOF'
+\makeatletter
+\author{Shared printstyle author}
+\makeatother
+EOF
+  sed -i 's/Shared preamble author/Shared printstyle author/' catcode.tex
+  compile catcode printstyle
+  echo "PASS: shared preamble and printstyle may leave @ nonletter"
+)
 (
   cd "$out/enabled"
   cp "$fixtures/"*.tex .
