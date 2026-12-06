@@ -49,7 +49,8 @@ EOF
   cd "$out/enabled"
   cp "$fixtures/"*.tex .
   cp "$fixtures/answers-sage.sout.fixture" answers-sage.sagetex.sout
-  for doc in answers answers-book answers-sage; do
+  cp "$fixtures/answers-replay.sout.fixture" answers-replay.sagetex.sout
+  for doc in answers answers-book answers-sage answers-replay; do
     compile "$doc" 1
     compile "$doc" 2
   done
@@ -74,6 +75,15 @@ for doc, expected in [
     ("answers", expected),
     ("answers-book", [rec(1,1,1,"101"),rec("1.1",2,1,"102"),rec("1.1",3,1,"103")]),
     ("answers-sage", [rec(1,1,1,r"\frac{7}{12}"),rec(1,1,2,"19")]),
+    ("answers-replay", [
+        rec(1,1,1,"7"),rec(1,1,2,"7"),rec(1,1,3,"11"),
+        rec(1,1,4,"13"),rec(1,1,5,"17"),rec(1,1,6,"31"),
+        rec(1,1,7,"37"),rec(1,1,8,"23"),rec(1,1,9,"29"),
+        rec(1,1,10,r"\ln(x)+\frac{\log_{2}(x)}{3}"),
+        rec(1,1,11,r"\text{DNE}"),
+        rec(1,1,12,r"\text{\ensuremath{\frac{3}{4}}}"),
+        rec(1,1,13,"x^2"),
+    ]),
 ]:
     actual = records(doc)
     if actual != expected:
@@ -83,6 +93,11 @@ script = Path("answers-sage.sagetex.sage").read_text()
 calls = re.findall(r"_st_\.inline\((\d+),",script)
 assert calls == ["0","1","2","3"], calls
 print("PASS: Sage inline calls are emitted exactly once, in original order")
+replay = Path("answers-replay.sagetex.sage").read_text()
+calls = re.findall(r"_st_\.inline\((\d+),\s*latex\(([^)]*)\)\)", replay)
+assert calls == list(zip(map(str,range(6)), ["rootIndex"]+["radicand"]*4+["following"])), calls
+assert "REPLAY-SAGE-COUNTER=6" in Path("answers-replay-2.txt").read_text()
+print("PASS: indexed-root replay preserves Sage call ordering and counter")
 PY
 )
 (
