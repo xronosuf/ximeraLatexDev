@@ -1232,10 +1232,11 @@
 \def\xm@resetAnswerCollectionKeys{%
   \def\xm@answerValidator{}%
   \def\xm@answerCollectMode{auto}%
+  \def\xm@answerInputFormat{}%
   \let\xm@answerOverride\@undefined
 }
 \define@key{answer}{id}{\def\ans@id{#1}}
-\define@key{answer}{format}{}
+\define@key{answer}{format}{\ifxmCollectAnswers\def\xm@answerInputFormat{#1}\fi}
 \define@key{answer}{onlinenoinput}[false]{}
 \define@key{answer}{onlineshowanswerbutton}[false]{}
 \setkeys{answer}{id=,given=false,onlinenoinput=false,onlineshowanswerbutton=false}
@@ -1270,6 +1271,11 @@
 \newwrite\xm@answerStream
 \newif\ifxm@answerStreamOpen
 \newif\ifxm@answerStreamSealed
+\newif\ifxm@answerReplay
+\def\xm@answerStringFormat{string}
+%% Public hook: normalize the resolved token-list macro in its original scope.
+%% The default is intentionally inert; courses can translate their own notation.
+\newcommand{\xmAnswerNormalizeTokens}[1]{}
 \newcount\xm@answerRecordCount
 \def\xmAnswerAppendixTitle{Answers to Selected Problems}
 \def\xmAnswerAppendixColumns{4}
@@ -1300,7 +1306,12 @@
   \fi
 }
 \ifdefined\HCode\else
-\AtBeginDocument{\ifxmCollectAnswers\xm@openAnswerStream\fi}
+\AtBeginDocument{%
+  \ifxmCollectAnswers
+    \xm@openAnswerStream
+    \xm@installAnswerRootReplayGuard
+  \fi
+}
 \AtEndDocument{\xm@closeAnswerStream}
 \fi
 \long\def\xm@writeAnswerRecord#1{%
@@ -1343,6 +1354,19 @@
       {#3}{#2}
   }
 \cs_new_eq:NN \xm@checkAnswerTokens \xm_answer_check:nnn
+%% String input can also have numeric outcomes (including fractions).
+%% Plain characters become upright text; mathematical tokens stay in math
+%% mode inside the text wrapper so mixed numeric/string generators remain safe.
+\cs_new_protected:Npn \xm@formatStringAnswer
+  {
+    \tl_set:Nx \l__xm_answer_check_tl { \tl_to_str:V \xm@resolvedAnswer }
+    \exp_args:NnV \regex_match:nnTF
+      { \\ | [\{\}\^_] } \l__xm_answer_check_tl
+      { \tl_set:Nx \xm@resolvedAnswer
+          { \exp_not:N \text { \exp_not:N \ensuremath { \exp_not:V \xm@resolvedAnswer } } } }
+      { \tl_set:Nx \xm@resolvedAnswer
+          { \exp_not:N \text { \exp_not:V \xm@resolvedAnswer } } }
+  }
 %% Recognize only an entire single Sage inline call. Composite expressions
 %% containing Sage are intentionally omitted until their sequencing is tested.
 \cs_new_protected:Npn \xm_answer_direct_sage:nnn #1#2#3
@@ -1360,9 +1384,15 @@
     problem \xm@answerProblemNumber, answer \xm@answerOrdinal}%
 }
 \def\xm@writeResolvedAnswer{%
-  \expandafter\xm@checkAnswerTokens\expandafter{\xm@resolvedAnswer}{%
-    \expandafter\xm@writeAnswerRecord\expandafter{\xm@resolvedAnswer}%
-  }{\xm@answerWarning{Unsupported answer expression omitted}}%
+  \ifxm@answerReplay\else
+    \xmAnswerNormalizeTokens\xm@resolvedAnswer
+    \expandafter\xm@checkAnswerTokens\expandafter{\xm@resolvedAnswer}{%
+      \ifx\xm@answerInputFormat\xm@answerStringFormat
+        \xm@formatStringAnswer
+      \fi
+      \expandafter\xm@writeAnswerRecord\expandafter{\xm@resolvedAnswer}%
+    }{\xm@answerWarning{Unsupported answer expression omitted}}%
+  \fi
 }
 %% The label is extracted without executing its mathematical tokens.
 \long\def\xm@extractSageAnswer#1#2\@nil{\def\xm@cachedAnswer{#1}}
@@ -1455,13 +1485,31 @@
     \fi
   \fi
 }
+%% AMS indexed roots construct the same radicand in four math styles.
+%% Keep the first encounter's ordinal and record, but still consume each
+%% original Sage invocation in the other branches to preserve its cache.
+%% The flag is local to the mathchoice branch and inherited by nested roots.
+\def\xm@installAnswerRootReplayGuard{%
+  \let\xm@savedAnswerRoot\r@@t
+  \def\r@@t##1##2{%
+    \ifxmCollectAnswers
+      \ifx##1\displaystyle\else\xm@answerReplaytrue\fi
+    \fi
+    \xm@savedAnswerRoot{##1}{##2}%
+  }%
+}
+\let\xm@replayEligibleAnswer\xm@collectEligibleAnswer
 \long\def\xm@collectAnswer#1{%
   \ifxmCollectAnswers
     \ifxm@answerScopeExcluded\else
       \ifmeasuring@\else
         \ifx\xm@answerProblemID\@empty\else
-          \xm@nextAnswerOrdinal
-          \xm@collectEligibleAnswer{#1}%
+          \ifxm@answerReplay
+            \xm@replayEligibleAnswer{#1}%
+          \else
+            \xm@nextAnswerOrdinal
+            \xm@collectEligibleAnswer{#1}%
+          \fi
         \fi
       \fi
     \fi
