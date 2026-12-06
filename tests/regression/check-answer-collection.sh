@@ -101,7 +101,9 @@ if [ "${XM_TEST_REAL_SAGE:-0}" = 1 ]; then
 from pathlib import Path
 import re
 sout=Path("answers-sage-real.sagetex.sout").read_text()
-values=[int(re.search(r"\\newlabel\{@sageinline"+str(i)+r"\}\{\{(\d+)\}",sout).group(1)) for i in range(3)]
+# SageTeX 3.5 writes a comment and newline before each cached value.
+sout=re.sub(r"%[^\n]*(?:\n|$)", "", sout)
+values=[int(re.search(r"\\newlabel\{@sageinline"+str(i)+r"\}\{\{\s*(\d+)\s*\}",sout).group(1)) for i in range(3)]
 assert values[1]==values[0]+1 and values[2]==values[0]+2, values
 record="".join(Path("answers-sage-real.xmanswers").read_text().split())
 assert record==rf"\xmAnswerRecord{{1}}{{1}}{{1}}{{{values[1]}}}",record
