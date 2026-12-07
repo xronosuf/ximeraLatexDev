@@ -315,3 +315,20 @@ Current generated class has xmInlineMathStyle and xmLimitStyle hooks defaulting 
 
 Distinguish display style from actual displayed equation layout. everymath inserts a style at the start of inline math; it does not establish display style in every nested math subformula. The global lim redefinition inserts a math-style declaration at the operator, potentially affecting subsequent mathematics within its current group, overriding author-selected text/script style and enlarging limits inside fractions/subscripts. It is not merely a limit-placement adjustment. Investigate whether the lim override is needed at all once ordinary inline math starts in displaystyle. Prefer native amsmath behavior, with explicit scoped style or limits commands where genuinely needed, over redefining a standard operator. Review the necessity of the two backend branches in light of PDF-only printstyle loading, while preserving isolation from shared author-preamble customizations and actual TeX4ht/MathJax serialization. Do not assume TeX everymath changes automatically govern browser MathJax style. Check actual HTML and sidecars. Decide whether to retain the independent printstyle hooks and test inline fractions, sums/limits, explicit textstyle, nested fractions/subscripts, displayed equations, PDF style customization and HTML rendering before changing. No implementation changes yet.
 
+### Approved math-style direction
+
+Jason approves reducing the inline math styling to the xmInlineMathStyle hook and everymath, and removing the global lim redefinition, prelim alias and separate xmLimitStyle hook. Treat the removal of forced display style within nested or explicitly text-style mathematics as intentional restoration of native LaTeX behavior. Verify backend isolation and HTML serialization as above; if the single-hook implementation needs a backend guard for a demonstrated reason, document it rather than introduce redundant settings.
+
+## 19. Remove hardcoded page geometry and paragraph presentation from core class
+
+Jason found the following six global assignments in ximera.cls:
+
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{5pt}
+    \oddsidemargin 62pt
+    \evensidemargin 62pt
+    \textwidth 345pt
+    \headheight 14pt
+
+Prefer article's inherited defaults rather than imposing Ximera-specific print layout in the core class. Remove these assignments unless a concrete functional dependency is demonstrated. Existing layout can be reproduced in an optional printstyle if desired; do not silently introduce a mandatory default printstyle or move the same hardcoded assignments into another always-loaded core module. The source scan finds no other direct use of these six lengths in the current class/xourse/HTML adapter except local parskip reset within suppress (unrelated, retain). The main page style uses titlesec/pagestyles custom running title and page number, so check headheight against actual header requirements before removing its override; retain a narrowly justified functional minimum only if necessary. Verify page layout in ordinary article sizes/options, xourse, custom printstyles and HTML/TikZ image conversion; HTML compilation currently also receives these global assignments, so check for effects on TeX4ht layout-sensitive output. Changes to stock PDF dimensions/paragraph appearance and pagination are intentional if approved, not regressions to mask globally. Do not alter independent local environment spacing or running-header logic in this task. During eventual dtx synchronization remove corresponding source assignments. No implementation changes yet.
+
