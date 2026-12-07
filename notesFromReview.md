@@ -398,3 +398,7 @@ Jason's laptop output confirms checkout 099eb62cb06d39e531a19bb67005b4efb8b9e1ce
 
 These results cover 099eb62, not the subsequent xmTag implementation aa725f1 and equation-tag fixture b430d60. Pull the current branch and rerun only check-review-presentation.sh to verify those final changes; the other two runners and their exercised implementation are unchanged apart from the metadata declaration. Full matrix/baked and docstrip checks remain deferred.
 
+### Second batch verification complete
+
+Jason's laptop successfully pulled 62bc27ba5c233356006d95bc503dd17c1a93abcc and reran check-review-presentation.sh: PASS (/tmp/ximera-review-presentation.xvyvj7rZ). This includes the new xmTag metadata declaration and native equation-tag compilation and HTML marker check. Together with the three successful runners at 099eb62, all targeted tests for this second review batch have passed. Resume manual review of ximera.cls near the outcomes block, accounting for changed line numbers. No further laptop runs required at this checkpoint. Retain the comment package pending its separate compatibility audit. Full option matrix, baked HTML comparisons, and final .dtx synchronization/generated-file consistency remain deferred until the end of manual review.
+
