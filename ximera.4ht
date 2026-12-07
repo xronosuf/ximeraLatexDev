@@ -445,6 +445,19 @@
 }
 \fi
 
+%% HTML rendering for the public link command. The class supplies its PDF form.
+\RenewDocumentCommand{\link}{s o m}{%
+  \IfBooleanTF{#1}{\HCode{<a href="#3">}}{\HCode{<a href="#3" target="_blank">}}%
+  \IfNoValueTF{#2}{\Hurl{#3}}{#2}%
+  \HCode{</a>}%
+}
+
+%% Learning outcome containers: the class retains lookup and list rendering.
+\def\xm@outcomeHtmlBegin{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
+\providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
+\def\xm@outcomeBegin{\outcomeBlock}
+\def\xm@outcomeEnd{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
+
 \Hinput{ximera}
 
 
