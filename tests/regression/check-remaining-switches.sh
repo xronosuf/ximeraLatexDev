@@ -39,7 +39,7 @@ for case in default legacy override; do
       printf '%s\n' '\def\fixtureLegacyHidden{1}' > xmPreamble.tex
     fi
     if [ "$case" = override ]; then
-      printf '%s\n' '\xmShowBookTOCtrue\xmBreakAfterActivitytrue\xmShowPracticePathstrue' > xmPrintstyle.sty
+      printf '%s\n' '\xmShowXourseTOCtrue\xmBreakAfterActivitytrue\xmShowPracticePathstrue' > xmPrintstyle.sty
     fi
     pdf remaining-book
     grep -q REMAINING-BOOK-COMPLETE pdf.txt
@@ -67,16 +67,16 @@ PY
     echo "PASS: book-$case"
   )
 done
-for case in default frames legacy-frames; do
+for case in default no-printstyle legacy-review; do
   mkdir "$out/activity-$case"
   (
     cd "$out/activity-$case"
     cp "$root/tests/regression/feature-fixtures/remaining-activity.tex" .
     printf '%s\n' '\typeout{REMAINING-PRINTSTYLE-LOADED}' > xmPrintstyle.sty
-    if [ "$case" = frames ]; then
-      printf '%s\n' '\def\fixtureFramesExpected{1}\xmShowNestingFramestrue\xmUseColoredNestingFramestrue\xmLoadPrintstylefalse\xmUseExpandableHintsfalse' > xmPreamble.tex
-    elif [ "$case" = legacy-frames ]; then
-      printf '%s\n' '\def\fixtureFramesExpected{1}\dispNesttrue\dispNestColorstrue\xmLoadPrintstylefalse' > xmPreamble.tex
+    if [ "$case" = no-printstyle ]; then
+      printf '%s\n' '\xmLoadPrintstylefalse\xmUseExpandableHintsfalse' > xmPreamble.tex
+    elif [ "$case" = legacy-review ]; then
+      printf '%s\n' '\xmLoadPrintstylefalse' > xmPreamble.tex
       { printf '%s\n' '\def\xmPrintHtmlOnlyAlsoInPdf{1}\def\fixtureLegacyReview{1}\def\xmNotHintAsExpandable{1}'; cat remaining-activity.tex; } > remaining-activity.tmp
       mv remaining-activity.tmp remaining-activity.tex
     fi
@@ -98,7 +98,7 @@ else:
     raise SystemExit("PDF text extractor not available")
 raw = subprocess.check_output(cmd, text=True, encoding="utf-8")
 # These synthetic marker words contain no intentional hyphens. TeX may
-# hyphenate them at a line break, especially inside narrower nested frames.
+# hyphenate them at a line break, depending on line width.
 # Normalize only alphabetic line-break hyphenation in this marker probe;
 # leave the raw extraction available in diagnostics and the matrix untouched.
 s = "".join(re.sub(r"(?<=[A-Za-z])[-\u00ad\u2010][ \t]*\r?\n\s*(?=[A-Za-z])", "", raw).split())
@@ -107,8 +107,8 @@ visible = ("VisibleOutcomeBlockMarker", "StoredOutcomeMarker", "VisibleCommandMa
            "HiddenNoteLinkMarker", "LegacyHiddenNoteMarker", "VisibleAltMarker",
            "AltFormatMarker", "StyledPromptMarker", "UnstyledPromptMarker",
            "HeadingFormatMarker", "VisibleHeadingMarker", "HiddenHeadingBodyMarker",
-           "OnlineAccordionBodyMarker", "OnlineLinkMarker", "OuterFrameBodyMarker",
-           "InnerFrameBodyMarker", "ActivityEndMarker")
+           "OnlineAccordionBodyMarker", "OnlineLinkMarker", "OuterProblemBodyMarker",
+           "InnerQuestionBodyMarker", "ActivityEndMarker")
 hidden = ("HiddenOutcomeBlockMarker", "HiddenCommandMarker", "HiddenEnvironmentMarker",
           "LegacyHiddenAltMarker", "HiddenAltMarker", "HiddenHeadingMarker",
           "OnlineAltMarker", "OnlineCommandMarker", "OnlineEnvironmentMarker",
@@ -118,10 +118,10 @@ unexpected = [m for m in hidden if m in s]
 if missing or unexpected:
     print("Extracted PDF text:\n" + raw)
     raise SystemExit(f"Missing PDF markers: {missing}; unexpected PDF markers: {unexpected}")
-print("PASS: PDF outcome display, review mode, link/alt, decoration, numbering and frames")
+print("PASS: PDF outcome display, review mode, link/alt, decoration, numbering and nested content")
 PY
     html remaining-activity
-    if grep -q REMAINING-PRINTSTYLE-LOADED html/html.txt; then
+    if grep -q REMAINING-PRINTSTYLE-LOADED html/remaining-activity.log; then
       echo "Unexpected HTML printstyle load"; exit 1
     fi
     python3 - "$case" <<'PY'
