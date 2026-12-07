@@ -23,17 +23,19 @@ Check existing option defaults and independent presentation overrides.
 \end{abstract}
 \maketitle
 \pdfOnly{%
-  \ifnoauthor\fixtureAssert{fixtureAuthor}{0}\else\fixtureAssert{fixtureAuthor}{1}\fi
-  \ifhandout
+  \ifdefined\fixtureCombinedPreset\fixtureAssert{fixtureAuthor}{0}\else\fixtureAssert{fixtureAuthor}{1}\fi
+  \ifdefined\fixtureCombinedPreset
     \ifxmShowAnswers\PackageError{feature-fixture}{Incorrect handout answer preset}{}\fi
     \ifxmDecorateGivenAnswers\PackageError{feature-fixture}{Incorrect given preset}{}\fi
   \else
     \ifxmShowAnswers\else\PackageError{feature-fixture}{Incorrect answer preset}{}\fi
     \ifxmDecorateGivenAnswers\else\PackageError{feature-fixture}{Incorrect given preset}{}\fi
   \fi
-  \ifhandout\ifnewpage
+  \ifdefined\fixtureCombinedPreset
     \ifxmBreakAfterProblem\else\PackageError{feature-fixture}{Incorrect break preset}{}\fi
-  \fi\fi
+  \else
+    \ifxmBreakAfterProblem\PackageError{feature-fixture}{Unexpected default page break}{}\fi
+  \fi
   \xmShowAnswersfalse
   \xmDecorateGivenAnswerstrue
 }
@@ -50,20 +52,17 @@ Ordinary: $\answer[given=false]{47}$.
 \pdfOnly{%
   \begingroup
   \renewcommand{\newpage}{\stepcounter{fixtureBreak}}%
-  \handoutfalse
-  \newpagefalse
   \xmBreakAfterProblemtrue
   \begin{problem}Explicit break.\end{problem}
   \fixtureAssert{fixtureBreak}{1}
   \xmBreakAfterProblemfalse
   \begin{problem}Explicit no break.\end{problem}
   \fixtureAssert{fixtureBreak}{1}
-  \handouttrue
-  \newpagetrue
-  \begin{problem}Legacy break.\end{problem}
+  {\xmBreakAfterProblemtrue
+  \begin{problem}Scoped break.\end{problem}
   \fixtureAssert{fixtureBreak}{2}
-  \handoutfalse
-  \begin{problem}Legacy no break.\end{problem}
+  }
+  \begin{problem}Restored no break.\end{problem}
   \fixtureAssert{fixtureBreak}{2}
   \endgroup
 }
