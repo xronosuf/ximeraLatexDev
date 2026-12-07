@@ -17,7 +17,7 @@ html() {
   local doc="$1"
   mkdir html
   cp ./*.tex html/
-  for aux in ./*.oc ./*.ids ./xmPrintstyle.sty; do
+  for aux in ./*.oc ./*.ids ./xmPreamble.tex ./xmPrintstyle.sty; do
     if [ -f "$aux" ]; then cp "$aux" html/; fi
   done
   (
