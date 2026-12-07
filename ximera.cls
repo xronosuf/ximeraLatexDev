@@ -1557,11 +1557,9 @@
 }{}
 \newcommand{\xmFeedbackLabelFormat}[1]{%
   \small\slshape\bfseries \GetTranslation{Feedback}%
-  \ifonline
-    (\texttt{\expandafter\detokenize\expandafter{#1}})%
-  \else
-    (\expandafter\texttt{#1})%
-  \fi:%
+  \ifonline\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+    {(\texttt{\expandafter\detokenize\expandafter{#1}})}%
+    {(\expandafter\texttt{#1})}:%
   \hspace{2ex}%
 }
 \newcommand{\xmFeedbackBodyFormat}{\small\slshape}
