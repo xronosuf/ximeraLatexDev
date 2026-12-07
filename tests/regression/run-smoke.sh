@@ -33,6 +33,8 @@ mkdir shared-default
 cp author-*.tex shared-default/
 (
   cd shared-default
+  # Omit the explicit collection author so the shared preamble supplies its default.
+  sed -i '/^\\\\author{Book Owner}/d' author-book.tex
   printf '%s\n' '\author{Shared Course Author}' > xmPreamble.tex
   for pass in 1 2; do
     pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder author-book.tex > "author-book.pdf-pass-$pass.txt" 2>&1 || exit 1
