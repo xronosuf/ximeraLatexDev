@@ -15,23 +15,23 @@
 \begin{abstract}Book feature probe.\end{abstract}
 \pdfOnly{%
   \ifdefined\fixtureLegacyHidden
-    \ifxmShowBookTOC\fixtureError{Legacy notoc failed}\fi
+    \ifxmShowXourseTOC\fixtureError{Legacy notoc failed}\fi
     \ifxmBreakAfterActivity\fixtureError{Legacy nonewpage failed}\fi
     \ifxmShowPracticePaths\fixtureError{Legacy handout path setting failed}\fi
   \else
-    \ifxmShowBookTOC\else\fixtureError{ToC default or printstyle override failed}\fi
+    \ifxmShowXourseTOC\else\fixtureError{ToC default or printstyle override failed}\fi
     \ifxmBreakAfterActivity\else\fixtureError{Break default or printstyle override failed}\fi
     \ifxmShowPracticePaths\else\fixtureError{Path default or printstyle override failed}\fi
   \fi
   {%
-    \notoctrue\nonewpagetrue\handouttrue
-    \ifxmShowBookTOC\fixtureError{Legacy notoc setter failed}\fi
-    \ifxmBreakAfterActivity\fixtureError{Legacy nonewpage setter failed}\fi
-    \ifxmShowPracticePaths\fixtureError{Legacy handout setter failed}\fi
-    \notocfalse\nonewpagefalse\handoutfalse
-    \ifxmShowBookTOC\else\fixtureError{Legacy notoc reset failed}\fi
-    \ifxmBreakAfterActivity\else\fixtureError{Legacy nonewpage reset failed}\fi
-    \ifxmShowPracticePaths\else\fixtureError{Legacy handout reset failed}\fi
+    \xmShowXourseTOCfalse\xmBreakAfterActivityfalse\xmShowPracticePathsfalse
+    \ifxmShowXourseTOC\fixtureError{Scoped ToC setter failed}\fi
+    \ifxmBreakAfterActivity\fixtureError{Scoped break setter failed}\fi
+    \ifxmShowPracticePaths\fixtureError{Scoped path setter failed}\fi
+    \xmShowXourseTOCtrue\xmBreakAfterActivitytrue\xmShowPracticePathstrue
+    \ifxmShowXourseTOC\else\fixtureError{Scoped ToC reset failed}\fi
+    \ifxmBreakAfterActivity\else\fixtureError{Scoped break reset failed}\fi
+    \ifxmShowPracticePaths\else\fixtureError{Scoped path reset failed}\fi
   }%
 }
 \maketitle
@@ -43,7 +43,7 @@
   \fi
   \setcounter{fixtureStartPage}{\value{page}}
 }
-\htmlOnly{\xmShowBookTOCfalse\xmBreakAfterActivityfalse\xmShowPracticePathsfalse}
+\htmlOnly{\xmShowXourseTOCfalse\xmBreakAfterActivityfalse\xmShowPracticePathsfalse}
 \activity{remaining-child}
 \pdfOnly{%
   \ifdefined\fixtureLegacyHidden
