@@ -137,11 +137,12 @@ for doc in book diagnostic rendering; do
     exit 1
   fi
 done
-grep -q HOUSEKEEPING-BOOK-COMPLETE book.html.txt
-grep -q HOUSEKEEPING-DIAGNOSTIC-COMPLETE diagnostic.html.txt
-grep -q HOUSEKEEPING-BACKEND-HTML diagnostic.html.txt
-grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.html.txt
-if grep -Eq '^BODY-(inherited|override|practice)' book.html.txt; then
+# make4ht may suppress TeX typeout messages on stdout; inspect the actual TeX log.
+grep -q HOUSEKEEPING-BOOK-COMPLETE book.log
+grep -q HOUSEKEEPING-DIAGNOSTIC-COMPLETE diagnostic.log
+grep -q HOUSEKEEPING-BACKEND-HTML diagnostic.log
+grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.log
+if grep -Eq '^BODY-(inherited|override|practice)' book.log; then
   echo "Unexpected child body inclusion during HTML compilation"
   exit 1
 fi
