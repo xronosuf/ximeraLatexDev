@@ -389,3 +389,12 @@ Use the emitted temporary output paths/logs to investigate failures. Do not run 
 
 Jason approves replacing the historical taxonomy metadata command with \xmTag (not \ximeraTag), with no legacy metadata alias for \tag. Authors using the old metadata spelling should migrate their preamble declarations; standard amsmath equation tags must remain untouched. Commit aa725f1 implements the one-argument no-op xmTag and removes the global tag redefinition in the generated class. Commit b430d60 extends check-review-presentation.sh to verify harmless xmTag metadata and compile a native custom equation tag in both backends, checking its HTML marker. Carry this into src/metadata.dtx and author documentation at final synchronization. Keep the comment package for now pending the separate author-environment compatibility audit: the metadata definitions no longer require it, but removing an implicitly available author package is a distinct decision. The same three laptop test commands above apply; no compilation results yet.
 
+### Laptop results — second review batch
+
+Jason's laptop output confirms checkout 099eb62cb06d39e531a19bb67005b4efb8b9e1ce and successful completion of all three targeted runners:
+- check-block-visibility.sh: /tmp/ximera-visibility.wxEWgJud — all ten PDF cases and nine HTML cases PASS, including explicit show/hide, handout, legacy hide and conflict precedence.
+- check-housekeeping-review.sh: /tmp/ximera-housekeeping.YJfgosk1 — PASS, including HTML-only environment visibility/local scope/hidden side effects, xourse option forwarding and activity cards, links and outcomes.
+- check-review-presentation.sh: /tmp/ximera-review-presentation.O7Nf6rmj — PASS, including its inherited layout, header warning, metadata, counter and math-style assertions and HTML compile.
+
+These results cover 099eb62, not the subsequent xmTag implementation aa725f1 and equation-tag fixture b430d60. Pull the current branch and rerun only check-review-presentation.sh to verify those final changes; the other two runners and their exercised implementation are unchanged apart from the metadata declaration. Full matrix/baked and docstrip checks remain deferred.
+
