@@ -14,7 +14,7 @@ for case in default handout; do
     cp "$root/tests/regression/feature-fixtures/choice-marks.tex" .
     if [ "$case" = handout ]; then
       sed -i 's/\\documentclass{ximera}/\\documentclass[handout]{ximera}/' choice-marks.tex
-      sed -i '/^\\\\documentclass/a \\\\def\\\\fixtureHandout{1}' choice-marks.tex
+      sed -i '/^\\documentclass/a \\def\\fixtureHandout{1}' choice-marks.tex
     fi
     if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error choice-marks.tex > pdf.txt 2>&1; then
       tail -n 60 pdf.txt
