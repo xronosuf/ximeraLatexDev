@@ -55,7 +55,7 @@ Important caveat: the parent ximera.cls currently loads the automatic author pre
 
 Shared activity title formatting, ordinary maketitle, running headers, activity numbering, and ordinary activity section numbering have standalone consumers. They should not be moved wholesale just because they are adjacent to collection-specific code. The larger explicit textbook structure experiment is separate from this housekeeping pass.
 
-## 4. SkipActivityBodies — investigate whether switch can be removed
+## 4. SkipActivityBodies — removal approved (see section 7 for latest status)
 
 Current behavior observed in ximera.cls (~324, 372, 387–390) and xourse.cls (~101–113):
 - Default false: activity and practice commands read the referenced file in a group, with their normal inclusion side effects.
@@ -101,15 +101,26 @@ Use one authoritative compilation-backend predicate across the classes and adapt
 - Review direct HCode checks in export presets, hyperref/package and graphics initialization, math/theorem formatting, outcomes, styled blocks, verbatim listings, link rendering, recordvariable, solution/instructor behavior, MathJax export, accordion and printstyle loading. These are examples, not an exhaustive inventory or authorization to change them without tracing dependencies. Actual HCode calls for HTML markup are not redundant detection tests.
 - Verify that xake and tikzexport class options are not used as proxies for backend identity when they can also be passed in a PDF run. Preserve or explicitly retire any real non-HTML export behavior separately. Do not conflate independent presentation settings with compilation mode.
 
-### Follow-up findings on SkipActivityBodies (section 4)
+### Follow-up findings on SkipActivityBodies (section 4; removal approved)
 
 - Upstream base/upstream-master and historical commit f4d92a638340 already use ifxake in xourse.cls to replace activity/practice with no-ops. The new Boolean merely separated that responsibility from ifxake.
 - Current luaxake/luaxake compiler definitions (~132–230) use make4ht for HTML, ordinary pdflatex for PDF, and tikzexport (not xake) for pdfexport. Explicit xake options in alternative compiler commands are commented out.
 - MAC1140's Serve Test/Production tasks call serve-target.sh -> xmlatex ghaction; the reviewed development xmlatex delegates to luaxake ghaction. The MAC1140 Codespace uses v2.7.2-full; the actual installed container executable was not independently inspected.
 - xourse.4ht already replaces activity and practice with card emitters. In standard HTML runs, the intermediate no-op definitions appear redundant provided no inclusion occurs before the adapter overrides them.
 - Legacy xmScripts/xmlatex texHtml (~806–820) still actively invokes pdflatex with explicit xake and tikzexport options, followed by make4ht. This first non-HTML pass has no HCode/HTML adapter, so replacing its historical ifxake behavior with strict ifonline is not equivalent. Decide whether to retire that path or retain its special behavior separately; trace callers before deciding.
-- Recommendation: eliminate ifxmSkipActivityBodies as an independent feature switch if regression tests support it. Prefer removing the two intermediate no-op blocks entirely if the adapter handles all supported HTML runs; if an early HTML guard is required, use the centralized strict backend conditional. If the legacy non-HTML xake behavior must remain, retain an explicit export-specific mechanism rather than pretending that the run is HTML. Check the remaining xake option and ifxmUsePlainPrompts separately.
+- Decision (2026-12-07): remove ifxmSkipActivityBodies as an independent feature switch. The two no-op blocks have been deleted from the generated xourse.cls in commit 0149e2da13ee2f4e7f099d8c6a729a28bc42960d; xourse.4ht remains responsible for HTML card generation. The declaration, default and two true assignments in ximera.cls are intentionally left for Jason's manual cleanup. The .dtx migration and regression tests remain pending. If an early HTML guard proves necessary, use the centralized strict backend conditional. If legacy non-HTML xake behavior must remain supported, address it separately rather than misidentifying a PDF run as HTML. Check the remaining xake option and ifxmUsePlainPrompts separately.
 - Add a focused xourse fixture with activity/practice body sentinels, role/card/options checks and actual HTML compilation, normal and handout PDF, and explicit xake non-HTML mode if retained. Existing option matrix's xake case is a standalone activity, not a book-xake case. No runtime verification yet.
 
 Prompt clarification: xmStylePrompts controls only special PDF formatting of visible prompt environments through xmPromptBodyFormat (default dark gray); it does not affect visibility or other prompts. Clarify the comment during manual review.
 
+
+### Diagnostic override for online-only content — clarified intended behavior (2026-12-07)
+
+- Retain xmShowHtmlOnlyInPdf as a generic, normally false diagnostic switch. Its purpose is to temporarily allow content marked for online/HTML-only compilation to be processed and displayed in a PDF for inspection and troubleshooting. The override is intentional, not itself a bug.
+- It should support document-wide use and temporary local/scoped use (e.g. within a TeX group); verify the true/false assignments, grouping, and both the htmlOnly command and onlyHtml/onlineOnly environments. Check the existing legacy xmPrintHtmlOnlyAlsoInPdf gate for compatibility. The diagnostic switch must not change the actual compilation-backend identity.
+- This is a temporary diagnostic tool, not a recommended permanent authoring or production presentation mechanism or workaround for intended behavior. Document that explicitly at the switch declaration. Suggested replacement comment in ximera.cls (and later in its .dtx source):
+
+    \xmShowHtmlOnlyInPdffalse% Diagnostic only: temporarily allow HTML-only content in PDF (globally or locally). Default: omit; not for permanent use.
+
+- The possibility of HTML-only content also appearing in a diagnostic PDF is deliberate. In particular, the existing ifonlineTF composition can execute both content branches during that diagnostic run; do not treat this alone as a defect or silently remove diagnostic content. Keep strict backend-only internal decisions independent of this override, using the centralized ifonline predicate or an equivalent strict selector. Verify/document public wrapper semantics in the later centralization review.
+- No changes to the diagnostic implementation or to ximera.cls were made in this step; the comment and implementation review remain pending.
