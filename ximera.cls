@@ -476,54 +476,24 @@
   \frenchspacing
   \hbadness\@M}
 \def\endsuppress{\par\endgroup}
-%% BLOAT REVIEW B10 [DUPLICATE]: Make@Counter and MakeCounter immediately below have identical bodies. The internal version has one call here (problem@Depth); use the public helper there, and retain an alias if external compatibility requires it. Both branches also reset the counter, so creation and reset can be factored. - I agree, go ahead and implement this change.
-\newcommand{\Make@Counter}[1]{% This is an internal macro that should probably be depreciated for the below universal macro.
-  \@ifundefined{c@#1}% Check to see if counter exists
-       {     % If not, create it and set it to 0.
-\newcounter{#1}
-\setcounter{#1}{0}
-}
-{%If so, reset to 0.
-\setcounter{#1}{0}
-}
+% Create a counter if necessary, then reset it.
+\newcommand{\MakeCounter}[1]{%
+  \@ifundefined{c@#1}{\newcounter{#1}}{}%
+  \setcounter{#1}{0}%
 }
 
-\newcommand{\MakeCounter}[1]{%% Code located in "Utilitymacros.dtx"
-  \@ifundefined{c@#1}% Check to see if counter exists
-       {     % If not, create it and set it to 0.
-\newcounter{#1}
-\setcounter{#1}{0}
-}
-{%If so, reset to 0.
-\setcounter{#1}{0}
-}
-}
+% Inherit article's page geometry and paragraph spacing; customize in printstyle.
 
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
-\oddsidemargin 62pt
-\evensidemargin 62pt
-\textwidth 345pt
-\headheight 14pt
+% Metadata declarations do not produce typeset output.
+\newcommand{\license}[1]{}
+\newcommand{\acknowledgement}[1]{}
 
-\newcommand{\license}{\excludecomment}
-
-\newcommand{\acknowledgement}{\excludecomment}
-
+% REVIEW: historical documented taxonomy command conflicts with amsmath's \tag.
+% Resolve the metadata interface before changing this declaration.
 \renewcommand{\tag}{\excludecomment}
+% Inline math presentation; leave standard operators and nested styles intact.
 \newcommand{\xmInlineMathStyle}{\displaystyle}
-\ifonline
-  \everymath{\displaystyle}
-\else
-  \everymath{\xmInlineMathStyle}
-\fi
-\let\prelim\lim
-\newcommand{\xmLimitStyle}{\displaystyle}
-\ifonline
-  \renewcommand{\lim}{\displaystyle\prelim}
-\else
-  \renewcommand{\lim}{\xmLimitStyle\prelim}
-\fi
+\everymath{\xmInlineMathStyle}
 %% BLOAT REVIEW B11 [KEEP]: The theorem hooks add code but retain native amsthm behavior rather than rebuilding environments. These are intentional styling APIs, not redundant defaults; evaluate API granularity separately from correctness.
 %% Preserve amsthm's definition-style semantics, including numbered and
 %% unnumbered environments, optional notes, references and list handling.
@@ -646,16 +616,15 @@
   \ifdefined\xmPrintHtmlOnlyAlsoInPdf
     \xmShowHtmlOnlyInPdftrue
   \fi
-%% BLOAT REVIEW B12 [SIMPLIFY]: Both onlyHtml/onlineOnly PDF start paths have the same end group. A conditional can select and finish before opening the group/box, without three named begin helpers, provided TeX's conditional and grouping behavior and hidden-body side effects remain unchanged.
-  \newcommand{\xm@htmlOnlyVisibleBegin}{\bgroup\xmHtmlOnlyBodyFormat}
-  \newcommand{\xm@htmlOnlyHiddenBegin}{\setbox0\vbox\bgroup}
+  % Finish branch selection before opening the group or hidden box.
   \newcommand{\xm@htmlOnlyEnvBegin}{%
     \ifxmShowHtmlOnlyInPdf
-      \let\xm@htmlOnlyBegin\xm@htmlOnlyVisibleBegin
+      \expandafter\@firstoftwo
     \else
-      \let\xm@htmlOnlyBegin\xm@htmlOnlyHiddenBegin
+      \expandafter\@secondoftwo
     \fi
-    \xm@htmlOnlyBegin
+    {\bgroup\xmHtmlOnlyBodyFormat}%
+    {\setbox0\vbox\bgroup}%
   }
   \newenvironment{onlyHtml}{\xm@htmlOnlyEnvBegin}{\egroup}
   \newenvironment{onlineOnly}{\xm@htmlOnlyEnvBegin}{\egroup}
@@ -693,8 +662,9 @@
 % REVIEW OLD: \xm@outcomeHtmlOnly{
 % REVIEW OLD:   \newcommand{\outcomeBlock}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
 % REVIEW OLD: }
-% HTML adapter replaces these rendering hooks. Keep the existing HTML
-% outcomeBlock customization point available before the author preamble.
+% ximera.4ht defines \xm@outcomeHtmlBegin and replaces the begin/end hooks.
+% Keep the HTML outcomeBlock customization point available before the author
+% preamble; its adapter implementation is installed before rendering.
 \newcommand{\xm@outcomeBegin}{}
 \newcommand{\xm@outcomeEnd}{}
 \ifonline
@@ -833,8 +803,7 @@
 \fi
 }
 %%%%%% Configure various problem environment commands
-%% BLOAT REVIEW B19 [DUPLICATE]: This is the sole Make@Counter call in the class; migrate to MakeCounter if B10 is accepted.
-\Make@Counter{problem@Depth}
+\MakeCounter{problem@Depth}
 %% Optional appendix integration points. Inert without ximera-answers.sty.
 \def\xm@setAnswerLocation#1{}
 \def\xm@beginAnswerProblem{}
