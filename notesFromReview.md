@@ -203,3 +203,19 @@ Run on the laptop from the existing checkout:
 
 Stop and inspect failures before continuing. Existing broader regression fixtures still contain old undocumented setters and removed frame switches; migrate only those intentionally obsolete expectations in a subsequent small test-only batch. Then run the relevant option matrix and baked HTML comparisons (including actual publishing/compiler entry points if available). Do not regenerate .dtx sources or restart the full manual review before deciding how to handle any failures.
 
+
+## 11. Laptop focused regression and legacy compiler call-site audit — 2026-12-07
+
+Jason ran tests/regression/check-housekeeping-review.sh on his laptop after fast-forwarding to 81b973e. All assertions completed successfully:
+- PASS: ordered HTML activity/practice cards and roles without child body inclusion.
+- PASS: link signatures, targets, and outcome rendering.
+- Housekeeping fixture passed: /tmp/ximera-housekeeping.h5ZOlN8N.
+
+The script uses set -euo pipefail and stops on compilation/assertion failures, so this also verifies the focused PDF author-inheritance, practice-renderer, collection-option, backend/diagnostic, and legacy prompt checks. This is a real Ximera regression run, not just the earlier synthetic timing experiment. It is not yet the full regression matrix or a Codespace publishing test.
+
+Additional compiler trace:
+- MAC1140's .devcontainer/docker-compose.yml specifies ghcr.io/ximeraproject/ximeralatex:v2.7.2-full. Inspected upstream source at the v2.7.2 tag, not only the development branch. xmScripts/xmlatex (~840–858) delegates ghaction to LUAXAKE; luaxake/luaxake directly defines pdflatex and make4ht compilers and defaults to pdf,html unless overridden. The HTML compiler does not invoke texHtml or pass the xake class option. README explicitly dates the replacement of Go xake by luaxake to May 2025.
+- MAC1140 Serve Test/Production call serve-target.sh -> xmlatex ghaction; official ximeraNewProject and ximeraFirstSteps SERVE tasks also use ghaction. Direct serve/bake commands delegate to luaxake as well.
+- Default-branch searches across XimeraProject/ximeraLatex, ximeraNewProject, ximeraFirstSteps, ximeraManuals, XronosUF/mac1140 and ximeraLatexDev for texHtml/texPdf found legacy command handlers and their comments, including an older manual xmlatex.test, but no active modern caller. Search is not exhaustive of other branches, historical deployments, external scripts or the installed container itself.
+- Recommendation: treat texHtml and texPdf as legacy Go-xake entry points rather than prerequisites of modern Codespace publication. Decide explicitly whether to retire their behavior or retain compatibility entry points. The modern development pdfexport mode still actively passes tikzexport, so do not conflate removal of old xake behavior with removal of tikzexport. No compiler scripts or class definitions changed in this audit.
+- Next: update obsolete regression fixtures carefully, then run wider PDF/HTML matrix and baked HTML checks before accepting all housekeeping changes. If desired, verify actual Codespace command paths via read-only inspection of the installed scripts, without serving or modifying production content.
