@@ -718,14 +718,21 @@
 \newcommand{\postOutcomeBlock}{\end{itemize} So go forth and learn!}
 
 \newcommand{\outcomeHeader}{Goals for this Section}
+% REVIEW OLD: \ifonline
+% REVIEW OLD:   \let\xm@outcomeHtmlOnly\@firstofone
+% REVIEW OLD: \else
+% REVIEW OLD:   \let\xm@outcomeHtmlOnly\@gobble
+% REVIEW OLD: \fi
+% REVIEW OLD: \xm@outcomeHtmlOnly{
+% REVIEW OLD:   \newcommand{\outcomeBlock}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
+% REVIEW OLD: }
+% HTML adapter replaces these rendering hooks. Keep the existing HTML
+% outcomeBlock customization point available before the author preamble.
+\newcommand{\xm@outcomeBegin}{}
+\newcommand{\xm@outcomeEnd}{}
 \ifonline
-  \let\xm@outcomeHtmlOnly\@firstofone
-\else
-  \let\xm@outcomeHtmlOnly\@gobble
+  \providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
 \fi
-\xm@outcomeHtmlOnly{
-  \newcommand{\outcomeBlock}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
-}
 
 \newwrite\outcomefile
 \immediate\openout\outcomefile=\jobname.oc
@@ -734,30 +741,47 @@
 }
 
 %% BLOAT REVIEW B14 [DUPLICATE]: The two successful outcome file lookup branches duplicate the same five rendering operations. Extract one renderer taking the found path; preserve lookup precedence and closeout behavior. Separately investigate whether jobname versus currfile naming is correct for combined books.
+% REVIEW OLD: \newcommand{\displayOutcomes}[1][]{%
+% REVIEW OLD:   \immediate\closeout\outcomefile
+% REVIEW OLD:   \ifxmShowLearningOutcomes
+% REVIEW OLD:   \IfFileExists{\currfiledir\currfilebase.oc}{
+% REVIEW OLD:     \xm@outcomeHtmlOnly{\outcomeBlock}
+% REVIEW OLD:       \expandafter\preOutcomeBlock
+% REVIEW OLD:       \input{\currfiledir\currfilebase.oc}
+% REVIEW OLD:       \postOutcomeBlock
+% REVIEW OLD:       \xm@outcomeHtmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
+% REVIEW OLD:     }
+% REVIEW OLD:     {
+% REVIEW OLD:     \IfFileExists{\currfilebase.oc}{
+% REVIEW OLD:       \xm@outcomeHtmlOnly{\outcomeBlock}
+% REVIEW OLD:         \expandafter\preOutcomeBlock
+% REVIEW OLD:         \input{\currfilebase.oc}
+% REVIEW OLD:         \postOutcomeBlock
+% REVIEW OLD:         \xm@outcomeHtmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
+% REVIEW OLD:       }
+% REVIEW OLD:       {
+% REVIEW OLD:         No outcome file found.
+% REVIEW OLD:       }
+% REVIEW OLD:     }
+% REVIEW OLD:   \fi
+% REVIEW OLD:   }
+\newcommand{\xm@renderOutcomes}[1]{%
+  \xm@outcomeBegin
+  \expandafter\preOutcomeBlock
+  \input{#1}%
+  \postOutcomeBlock
+  \xm@outcomeEnd
+}
 \newcommand{\displayOutcomes}[1][]{%
   \immediate\closeout\outcomefile
   \ifxmShowLearningOutcomes
-  \IfFileExists{\currfiledir\currfilebase.oc}{
-    \xm@outcomeHtmlOnly{\outcomeBlock}
-      \expandafter\preOutcomeBlock
-      \input{\currfiledir\currfilebase.oc}
-      \postOutcomeBlock
-      \xm@outcomeHtmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
-    }
-    {
-    \IfFileExists{\currfilebase.oc}{
-      \xm@outcomeHtmlOnly{\outcomeBlock}
-        \expandafter\preOutcomeBlock
-        \input{\currfilebase.oc}
-        \postOutcomeBlock
-        \xm@outcomeHtmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
-      }
-      {
-        No outcome file found.
-      }
-    }
+    \IfFileExists{\currfiledir\currfilebase.oc}%
+      {\xm@renderOutcomes{\currfiledir\currfilebase.oc}}%
+      {\IfFileExists{\currfilebase.oc}%
+        {\xm@renderOutcomes{\currfilebase.oc}}%
+        {No outcome file found.}}%
   \fi
-  }
+}
 
 %% BLOAT REVIEW B15 [CHECK]: hang has no active call in this class; hung is still used by instructor blocks. Check authored use of hang before retiring it. Do not delete multido simply because one decoration may be unused.
 %% REVIEW PROPOSAL G — No call to hang found in class or inspected adapters; hung remains used by instructor notes.
@@ -1264,26 +1288,32 @@
 \def\xmLinkHasFootnote{1}
 \newcommand{\xmLinkFootnoteText}[2]{See #1 at \url{#2}}
 %% BLOAT REVIEW B33 [SIMPLIFY]: HTML link branches repeat anchor text rendering for starred/unstarred forms. A shared text renderer can reduce duplication without changing target attribute or Hurl behavior. PDF's legacy footnote flag is a compatibility decision, not safe dead code.
-\NewDocumentCommand{\link}{s o m}%
- {%
-\ifonline%
-  \IfBooleanTF{#1}%
-    { % Starred version    %
-      \IfNoValueTF{#2}%
-        {    \HCode{<a href="#3">}\Hurl{#3}\HCode{</a>}}%
-        {    \HCode{<a href="#3">}#2\HCode{</a>}}%
-    }%
-    { % Unstarred version%
-      \IfNoValueTF{#2}%
-        {    \HCode{<a href="#3" target="_blank">}\Hurl{#3}\HCode{</a>}}%
-        {    \HCode{<a href="#3" target="_blank">}#2\HCode{</a>}}%
-    }%
-\else   % PDF %
-      \IfNoValueTF{#2}%
-        {\url{#3}}%
-        {\href{#3}{#2}\ifxmShowLinkFootnotes\ifdefined\xmLinkHasFootnote\footnote{\xmLinkFootnoteText{#2}{#3}}\fi\fi}% SWITCH ARGS ... !%
- \fi%
- }%
+% REVIEW OLD: \NewDocumentCommand{\link}{s o m}%
+% REVIEW OLD:  {%
+% REVIEW OLD: \ifonline%
+% REVIEW OLD:   \IfBooleanTF{#1}%
+% REVIEW OLD:     { % Starred version    %
+% REVIEW OLD:       \IfNoValueTF{#2}%
+% REVIEW OLD:         {    \HCode{<a href="#3">}\Hurl{#3}\HCode{</a>}}%
+% REVIEW OLD:         {    \HCode{<a href="#3">}#2\HCode{</a>}}%
+% REVIEW OLD:     }%
+% REVIEW OLD:     { % Unstarred version%
+% REVIEW OLD:       \IfNoValueTF{#2}%
+% REVIEW OLD:         {    \HCode{<a href="#3" target="_blank">}\Hurl{#3}\HCode{</a>}}%
+% REVIEW OLD:         {    \HCode{<a href="#3" target="_blank">}#2\HCode{</a>}}%
+% REVIEW OLD:     }%
+% REVIEW OLD: \else   % PDF %
+% REVIEW OLD:       \IfNoValueTF{#2}%
+% REVIEW OLD:         {\url{#3}}%
+% REVIEW OLD:         {\href{#3}{#2}\ifxmShowLinkFootnotes\ifdefined\xmLinkHasFootnote\footnote{\xmLinkFootnoteText{#2}{#3}}\fi\fi}% SWITCH ARGS ... !%
+% REVIEW OLD:  \fi%
+% REVIEW OLD:  }%
+% PDF implementation; ximera.4ht supplies the HTML renderer.
+\NewDocumentCommand{\link}{s o m}{%
+  \IfNoValueTF{#2}%
+    {\url{#3}}%
+    {\href{#3}{#2}\ifxmShowLinkFootnotes\ifdefined\xmLinkHasFootnote\footnote{\xmLinkFootnoteText{#2}{#3}}\fi\fi}%
+}
 
 
 \newcommand{\xmYouTubeFormat}[1]{\xmResourceLinkFormat{youtube}{https://www.youtube.com/watch?v=#1}{YouTube link: \url{https://www.youtube.com/watch?v=#1}}}
