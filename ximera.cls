@@ -326,8 +326,6 @@
 % REVIEW OLD:   \nooutcomesfalse%
 % REVIEW OLD: \fi
 %% Proposed replacement:
-\newif\ifxmUsePlainPrompts% Use unformatted, always-visible prompt environments in export mode.
-\xmUsePlainPromptsfalse% Default: use PDF prompt handling.
 \newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
 \xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
 \newif\ifxm@trackHintDepth% Track nested hint depth.
@@ -369,7 +367,7 @@
 \DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace PDF word choices with their correct option.
 % The publishing scripts still pass xake and tikzexport. They are compiler
 % presets, NOT a request to run the obsolete TikZ externalization renderer.
-\DeclareOption{xake}{\xmUsePlainPromptstrue}% Legacy export option: use plain prompts.
+\DeclareOption{xake}{\xmShowPromptstrue\xmStylePromptsfalse}% Legacy PDF export: display prompts without special formatting.
 \newif\ifxm@exportRequested% Select full-content export presentation, including export title roles.
 \xm@exportRequestedfalse% Default: ordinary PDF presentation.
 \DeclareOption{tikzexport}{\xm@exportRequestedtrue}% Select full-content export presentation; not the obsolete externalizer.
@@ -385,7 +383,6 @@
 % describes the print options as PDF-only; HTML must keep interactive data.
 % Explicit online switches (e.g. onlineProblemNumbers) remain independent.
 \ifonline
-  \xmUsePlainPromptstrue% Use plain prompts.
   \xm@exportRequestedtrue% Export selected.
 \fi
 \ifxm@exportRequested
@@ -651,7 +648,8 @@
 
 
 \newcommand{\xmPromptBodyFormat}{\color{gray!50!black}}
-\ifxmUsePlainPrompts
+% HTML prompts are transparent; the PDF renderer uses the ordinary feature switches.
+\ifonline
         \newenvironment{prompt}{}{}
 \else
 \newcommand{\xm@promptVisibleBegin}{\bgroup\ifxmStylePrompts\xmPromptBodyFormat\fi}
