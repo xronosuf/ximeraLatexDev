@@ -7,7 +7,7 @@ export TEXINPUTS="$root:$root/src/localization//:${TEXINPUTS:-}"
 for file in ximera.cls ximera.4ht ximera.cfg; do
   test "$(realpath "$(kpsewhich "$file")")" = "$root/$file"
 done
-for case in default handout handout-hints-instructor instructor; do
+for case in default handout handout-hints-instructor instructor explicit-show explicit-hide handout-show handout-hide legacy-hide conflict; do
   mkdir "$out/$case"
   (
     cd "$out/$case"
@@ -17,6 +17,12 @@ for case in default handout handout-hints-instructor instructor; do
       handout) sed -i 's/\\documentclass{ximera}/\\documentclass[handout]{ximera}/' block-visibility.tex ;;
       handout-hints-instructor) sed -i 's/\\documentclass{ximera}/\\documentclass[handout,hints,instructornotes]{ximera}/' block-visibility.tex ;;
       instructor) sed -i 's/\\documentclass{ximera}/\\documentclass[instructornotes]{ximera}/' block-visibility.tex ;;
+      explicit-show) sed -i 's/\\documentclass{ximera}/\\documentclass[instructornotes=show]{ximera}/' block-visibility.tex ;;
+      explicit-hide) sed -i 's/\\documentclass{ximera}/\\documentclass[instructornotes=hide]{ximera}/' block-visibility.tex ;;
+      handout-show) sed -i 's/\\documentclass{ximera}/\\documentclass[handout,instructornotes=show]{ximera}/' block-visibility.tex ;;
+      handout-hide) sed -i 's/\\documentclass{ximera}/\\documentclass[handout,instructornotes=hide]{ximera}/' block-visibility.tex ;;
+      legacy-hide) sed -i 's/\\documentclass{ximera}/\\documentclass[noinstructornotes]{ximera}/' block-visibility.tex ;;
+      conflict) sed -i 's/\\documentclass{ximera}/\\documentclass[instructornotes=hide,instructornotes=show]{ximera}/' block-visibility.tex ;;
     esac
     if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error block-visibility.tex > pdf.txt 2>&1; then
       tail -n 60 pdf.txt
@@ -41,7 +47,13 @@ expected = {
     "default": (True, True, True, True, True),
     "handout": (False, False, False, False, False),
     "handout-hints-instructor": (True, False, False, True, True),
-    "instructor": (True, True, True, False, False),
+    "instructor": (True, True, True, True, True),
+    "explicit-show": (True, True, True, True, True),
+    "explicit-hide": (True, True, True, False, False),
+    "handout-show": (False, False, False, True, True),
+    "handout-hide": (False, False, False, False, False),
+    "legacy-hide": (True, True, True, False, False),
+    "conflict": (True, True, True, False, False),
 }[case]
 for feature, show in zip(("Hint","Solution","Feedback","Intro","Notes"), expected):
     (visible if show else hidden).append("Preset"+feature+"Marker")
@@ -53,8 +65,8 @@ for m in hidden:
         raise SystemExit(f"Unexpected PDF marker: {m}")
 print("PASS: PDF presets, independent visibility, hooks and nesting")
 PY
-    # Two representative HTML modes: default and instructor suppression.
-    if [ "$case" = default ] || [ "$case" = instructor ]; then
+    # Exercise explicit instructor visibility and preset independence in HTML.
+    if [ "$case" != handout-hints-instructor ]; then
       mkdir html
       cp block-visibility.tex block-visibility.ids html/
       cd html
@@ -84,10 +96,10 @@ for feature in ("Hint","Solution","Feedback"):
     for prefix in ("Preset","Online"):
         if prefix+feature+"Marker" not in s:
             raise SystemExit(f"Missing HTML marker: {prefix}{feature}Marker")
-if sys.argv[1] == "default":
-    for marker in ("PresetIntroMarker","PresetNotesMarker","OnlineNotesMarker"):
-        if marker not in s:
-            raise SystemExit(f"Missing HTML marker: {marker}")
+show_notes = sys.argv[1] not in ("explicit-hide", "handout-hide", "legacy-hide", "conflict")
+for marker in ("PresetIntroMarker","PresetNotesMarker","OnlineNotesMarker"):
+    if (marker in s) != show_notes:
+        raise SystemExit(f"Wrong HTML visibility for {marker}: expected {show_notes}")
 if p.feedback != ["correct","correct"]:
     raise SystemExit(f"Unexpected HTML feedback conditions: {p.feedback!r}")
 if "VisibleHintMarker" in s:
