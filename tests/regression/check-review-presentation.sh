@@ -24,6 +24,7 @@ cat > review.tex <<'TEX'
 \let\SavedMetadataProbe\MetadataProbe
 \license{CC0-1.0}
 \acknowledgement{MetadataProbe}
+\xmTag{MetadataProbe}
 \ifx\SavedMetadataProbe\MetadataProbe\else
   \PackageError{review-fixture}{Metadata changed an existing environment}{}
 \fi
@@ -60,6 +61,9 @@ Inline \(\frac{1}{2}\), \(\lim_{x\to0}f(x)\), and
 \[
   \sum_{n=1}^{10}\frac1n
 \]
+\begin{equation}
+  1+1=2\tag{ReviewEquationTag}\label{review-equation}
+\end{equation}
 \link[ReviewLinkMarker]{https://example.org/review}.
 \begin{MetadataProbe}MetadataProbeMarker.\end{MetadataProbe}
 \typeout{REVIEW-PRESENTATION-COMPLETE}
@@ -97,4 +101,5 @@ fi
 grep -q REVIEW-PRESENTATION-COMPLETE review.log
 grep -q MetadataProbeMarker review.html
 grep -q ReviewLinkMarker review.html
+grep -q ReviewEquationTag review.html
 echo "PASS: review presentation fixture ($out)"
