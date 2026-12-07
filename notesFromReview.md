@@ -385,3 +385,7 @@ Laptop next step (after git pull on the regression checkout and setting the norm
 
 Use the emitted temporary output paths/logs to investigate failures. Do not run the full matrix or generated-file consistency check yet. No TeX compilation results have been claimed for this batch; prior focused suite results apply to the previous checkpoint only.
 
+### Metadata decision resolved
+
+Jason approves replacing the historical taxonomy metadata command with \xmTag (not \ximeraTag), with no legacy metadata alias for \tag. Authors using the old metadata spelling should migrate their preamble declarations; standard amsmath equation tags must remain untouched. Commit aa725f1 implements the one-argument no-op xmTag and removes the global tag redefinition in the generated class. Commit b430d60 extends check-review-presentation.sh to verify harmless xmTag metadata and compile a native custom equation tag in both backends, checking its HTML marker. Carry this into src/metadata.dtx and author documentation at final synchronization. Keep the comment package for now pending the separate author-environment compatibility audit: the metadata definitions no longer require it, but removing an implicitly available author package is a distinct decision. The same three laptop test commands above apply; no compilation results yet.
+
