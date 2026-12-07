@@ -325,7 +325,9 @@
 % REVIEW OLD:   \hintsfalse%
 % REVIEW OLD:   \nooutcomesfalse%
 % REVIEW OLD: \fi
+
 %% Proposed replacement:
+
 \newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
 \xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
 \newif\ifxm@trackHintDepth% Track nested hint depth.
@@ -337,6 +339,8 @@
 \xm@instructorToggleRequestedfalse% Default: not selected.
 \newif\iffirstinlinechoice% Track the first inline word-choice item.
 \firstinlinechoicetrue% Default: first item.
+
+%%% Options
 
 \DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}% Show hierarchical problem numbers online.
 \DeclareOption{handout}{% PDF-only handout presentation; HTML export keeps interactive content.
@@ -355,14 +359,12 @@
   \xmIgnoreHiddenIntroSpacetrue% Discard trailing space.
 }
 \DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}% Omit printed author attribution.
-% REVIEW: nooutcomes historically became inert when title-footnote outcomes
-% were removed. Proposed: honor the documented option for modern PDF lists.
 \DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
 % Both historical spellings are the same toggle; apply once even if both occur.
 \DeclareOption{instructornotes}{\xm@instructorToggleRequestedtrue}% Toggle instructor visibility relative to the preset.
 \DeclareOption{noinstructornotes}{\xm@instructorToggleRequestedtrue}% Alternate spelling of the instructor visibility toggle.
 \DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}% Show hints; retain the existing hint-depth preset.
-\DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}% Break after each problem when using handout.
+\DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}% Page break after each problem when using handout.
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
 \DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace word choices with their correct option (including the historical HTML class-option behavior).
 % Obsolete Go-xake option: accept old source without changing presentation.
@@ -410,6 +412,7 @@
   \xm@trackHintDepthtrue% Track depth.
 \fi
 
+%%% Load Packages
 \RequirePackage[makeroom]{cancel}
 \RequirePackage[inline]{enumitem}
 \RequirePackage[pagestyles]{titlesec}
@@ -433,51 +436,13 @@
 \RequirePackage{listings} %% is this required???
 
 \RequirePackage{xkeyval}
-% REVIEW E: frame-specific tcolorbox imports disabled with the frame module.
-% \RequirePackage{tcolorbox}
-% \tcbuselibrary{breakable,skins}
 
 \RequirePackage{currfile}
 \RequirePackage{comment}
 \RequirePackage{gettitlestring}
 \RequirePackage{nameref}
 \RequirePackage{epstopdf}
-%% REVIEW PROPOSAL B — Retire the disabled pre-TeX4ht externalizer; modern make4ht/dvisvgm handles pictures. Retain compiler option and actual PGF driver.
-%% BLOAT REVIEW B09 [REMOVE?]: An entire alternative TikZ externalization implementation is guarded by reallyneverever, which is not defined anywhere in this class. If no external consumer deliberately sets it, retire this historical experiment to Git history/docs. Do not confuse this with the live tikzexport option above.
-% REVIEW OLD: \ifdefined\reallyneverever
-% REVIEW OLD: 
-% REVIEW OLD: \ifdefined\HCode
-% REVIEW OLD:   \tikzexporttrue
-% REVIEW OLD: \fi
-% REVIEW OLD: 
-% REVIEW OLD: \iftikzexport
-% REVIEW OLD:   \usetikzlibrary{external}
-% REVIEW OLD: 
-% REVIEW OLD:   \ifdefined\HCode
-% REVIEW OLD:     % in htlatex, just include the svg files
-% REVIEW OLD:     \def\pgfsys@imagesuffixlist{.svg}
-% REVIEW OLD: 
-% REVIEW OLD:     \tikzexternalize[prefix=./,mode=graphics if exists]
-% REVIEW OLD:   \else
-% REVIEW OLD:     % in pdflatex, actually generate the svg files
-% REVIEW OLD:     \tikzset{
-% REVIEW OLD:       /tikz/external/system call={
-% REVIEW OLD:         pdflatex \tikzexternalcheckshellescape
-% REVIEW OLD:         -halt-on-error -interaction=batchmode
-% REVIEW OLD:         -jobname "\image" "\\PassOptionsToClass{tikzexport}{ximera}\texsource";
-% REVIEW OLD:         mutool draw -F svg \image.pdf > \image.svg ;     % mutool adds "1" to filename ????
-% REVIEW OLD:         mutool draw -o \image.svg \image.pdf ;
-% REVIEW OLD:         mutool draw -r 150 -c rgbalpha -o \image.png \image.pdf ;
-% REVIEW OLD:         ebb -x \image.png
-% REVIEW OLD:       }
-% REVIEW OLD:     }
-% REVIEW OLD:     \tikzexternalize[optimize=false,prefix=./]
-% REVIEW OLD:   \fi
-% REVIEW OLD: 
-% REVIEW OLD:   \fi
-% REVIEW OLD: \fi
-%% Proposed replacement:
-% No replacement renderer required.
+
 \ifonline
 \RequirePackage{hyperref}
 \else
@@ -508,7 +473,7 @@
   \frenchspacing
   \hbadness\@M}
 \def\endsuppress{\par\endgroup}
-%% BLOAT REVIEW B10 [DUPLICATE]: Make@Counter and MakeCounter immediately below have identical bodies. The internal version has one call here (problem@Depth); use the public helper there, and retain an alias if external compatibility requires it. Both branches also reset the counter, so creation and reset can be factored.
+%% BLOAT REVIEW B10 [DUPLICATE]: Make@Counter and MakeCounter immediately below have identical bodies. The internal version has one call here (problem@Depth); use the public helper there, and retain an alias if external compatibility requires it. Both branches also reset the counter, so creation and reset can be factored. - I agree, go ahead and implement this change.
 \newcommand{\Make@Counter}[1]{% This is an internal macro that should probably be depreciated for the below universal macro.
   \@ifundefined{c@#1}% Check to see if counter exists
        {     % If not, create it and set it to 0.
@@ -651,22 +616,22 @@
 \newcommand{\xmPromptBodyFormat}{\color{gray!50!black}}
 % HTML prompts are transparent; the PDF renderer uses the ordinary feature switches.
 \ifonline
-        \newenvironment{prompt}{}{}
+  \newenvironment{prompt}{}{}
 \else
-\newcommand{\xm@promptVisibleBegin}{\bgroup\ifxmStylePrompts\xmPromptBodyFormat\fi}
-\newcommand{\xm@promptVisibleEnd}{\egroup}
-\newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
-\newcommand{\xm@promptHiddenEnd}{\ignorespacesafterend}
-\newenvironment{prompt}{%
-  \ifxmShowPrompts
-    \let\xm@promptBegin\xm@promptVisibleBegin
-    \let\xm@promptEnd\xm@promptVisibleEnd
-  \else
-    \let\xm@promptBegin\xm@promptHiddenBegin
-    \let\xm@promptEnd\xm@promptHiddenEnd
-  \fi
-  \xm@promptBegin
-}{\xm@promptEnd}
+  \newcommand{\xm@promptVisibleBegin}{\bgroup\ifxmStylePrompts\xmPromptBodyFormat\fi}
+  \newcommand{\xm@promptVisibleEnd}{\egroup}
+  \newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
+  \newcommand{\xm@promptHiddenEnd}{\ignorespacesafterend}
+  \newenvironment{prompt}{%
+    \ifxmShowPrompts
+      \let\xm@promptBegin\xm@promptVisibleBegin
+      \let\xm@promptEnd\xm@promptVisibleEnd
+    \else
+      \let\xm@promptBegin\xm@promptHiddenBegin
+      \let\xm@promptEnd\xm@promptHiddenEnd
+    \fi
+    \xm@promptBegin
+  }{\xm@promptEnd}
 \fi
 \newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}
 \ifonline
