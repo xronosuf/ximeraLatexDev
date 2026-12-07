@@ -283,3 +283,19 @@ Verified source trace:
 
 Rename the internal conditional during the next review batch to describe its actual shared purpose, tentatively ifxm@useFullContentPreset (or a more specific name once the special PDF mode is understood). Do not name the shared flag as though it exclusively means a PDF download: HTML sets it too. If further evidence confirms a distinct downloadable-activity PDF preset, consider using a specifically named compiler option for that mode and sharing the common feature assignments with HTML without conflating backend identity and download generation. Retain the legacy tikzexport option as a compatibility spelling until the compiler invocation migration is coordinated. Do not delete the mode or change PDF/HTML output behavior based on the download hypothesis alone. During source migration consolidate the surviving Boolean with the other early switches per section 14. No implementation changes in this investigation.
 
+### Naming refinement
+
+Jason suggests that xmlatex all may be intended to exercise the publication pipeline as an author-content compilation test; generating and discarding special PDFs is consistent with that hypothesis but does not establish it. Avoid "Content" (normally authored material) and "Features" (too broad) in the flag name. Preferred tentative rename: ifxm@useOnlinePresentationPreset, describing application of the online-oriented presentation preset in either backend. Keep it distinct from strict ifonline. The special PDF-mode purpose remains unverified; retain actual behavior and option compatibility.
+
+## 16. Separate shared hyperref loading from PDF-specific configuration
+
+Jason observed that the two backend branches both load hyperref; only PDF supplies extra settings and the PDF-string warning workaround. Proposed replacement (not yet applied):
+
+    \RequirePackage{hyperref}
+    \ifonline\else
+      \hypersetup{colorlinks=true,allcolors=blue!30!black}
+      \pdfstringdefDisableCommands{\def\hskip{}}
+    \fi
+
+The current hyperref manual (https://tug.ctan.org/macros/latex/contrib/hyperref/doc/hyperref-doc.html, section 5) explicitly lists pdfpagelabels as load-time-only and documents its default as true. Do not move pdfpagelabels into hypersetup. Verify that dropping the redundant explicit option preserves behavior in supported toolchains and in the presence of global options/configuration files; if explicit enforcement remains necessary, use strict PDF-only PassOptionsToPackage{pdfpagelabels}{hyperref} immediately before the single unconditional load. Preserve colors, page labels, bookmark/PDF-string behavior, load location, HTML driver behavior and author override timing. Use strict backend selection, not a diagnostic content override. Apply and test in next manual-review batch; eventually sync src/hyperref.dtx. No generated class changes in this turn.
+
