@@ -112,19 +112,19 @@ cat > rendering.tex <<'TEX'
 TEX
 cat > legacy-prompt.tex <<'TEX'
 \documentclass[handout,xake]{ximera}
-\title{Legacy prompt fixture}
-\renewcommand{\xmPromptBodyFormat}{\PackageError{housekeeping-fixture}{Legacy prompt was styled}{}}
+\title{Retired xake option fixture}
 \begin{document}
 \begin{abstract}Fixture.\end{abstract}
 \maketitle
 \ifonline\else
-  \ifxmShowPrompts\else\PackageError{housekeeping-fixture}{xake did not enable prompts}{}\fi
-  \ifxmStylePrompts\PackageError{housekeeping-fixture}{xake did not disable styling}{}\fi
+  \ifxmShowPrompts\PackageError{housekeeping-fixture}{Obsolete xake changed handout prompt visibility}{}\fi
+  \ifxmStylePrompts\else\PackageError{housekeeping-fixture}{Obsolete xake changed prompt style}{}\fi
 \fi
 \begin{prompt}
 \typeout{HOUSEKEEPING-LEGACY-PROMPT-VISIBLE}
 LegacyPromptMarker
 \end{prompt}
+\typeout{HOUSEKEEPING-LEGACY-PROMPT-COMPLETE}
 \end{document}
 TEX
 for doc in book diagnostic rendering legacy-prompt; do
@@ -137,7 +137,11 @@ grep -q HOUSEKEEPING-BOOK-COMPLETE book.pdf.txt
 grep -q HOUSEKEEPING-DIAGNOSTIC-COMPLETE diagnostic.pdf.txt
 grep -q HOUSEKEEPING-BACKEND-PDF diagnostic.pdf.txt
 grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.pdf.txt
-grep -q HOUSEKEEPING-LEGACY-PROMPT-VISIBLE legacy-prompt.log
+grep -q HOUSEKEEPING-LEGACY-PROMPT-COMPLETE legacy-prompt.log
+grep -q 'Obsolete xake option ignored' legacy-prompt.log
+if grep -q '^HOUSEKEEPING-LEGACY-PROMPT-VISIBLE' legacy-prompt.log; then
+  echo "Obsolete xake option exposed a handout prompt"; exit 1
+fi
 test "$(grep -c '^PRACTICE-RENDER-section' book.pdf.txt)" = 1
 test "$(grep -c '^PRACTICE-RENDER-' book.pdf.txt)" = 1
 test "$(grep -c '^BODY-inherited' book.pdf.txt)" = 2
@@ -160,7 +164,8 @@ grep -q HOUSEKEEPING-BOOK-COMPLETE book.log
 grep -q HOUSEKEEPING-DIAGNOSTIC-COMPLETE diagnostic.log
 grep -q HOUSEKEEPING-BACKEND-HTML diagnostic.log
 grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.log
-grep -q HOUSEKEEPING-LEGACY-PROMPT-VISIBLE legacy-prompt.log
+grep -q HOUSEKEEPING-LEGACY-PROMPT-COMPLETE legacy-prompt.log
+grep -q '^HOUSEKEEPING-LEGACY-PROMPT-VISIBLE' legacy-prompt.log
 if grep -Eq '^BODY-(inherited|override|practice)' book.log; then
   echo "Unexpected child body inclusion during HTML compilation"
   exit 1
