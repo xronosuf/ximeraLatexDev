@@ -144,8 +144,8 @@
 \xmShowAccordionHeadingstrue% Default: show headings.
 \newif\ifxmLoadPrintstyle% Load the automatic PDF printstyle if present.
 \xmLoadPrintstyletrue% Default: load printstyle.
-\newif\ifxmShowHtmlOnlyInPdf% Allow HTML-only content to appear in PDF.
-\xmShowHtmlOnlyInPdffalse% Default: omit HTML-only content.
+\xmShowHtmlOnlyInPdffalse% Diagnostic only: temporarily allow HTML-only content in PDF (globally or locally). 
+\xmShowHtmlOnlyInPdffalse% Default: omit; not for permanent use.
 \newif\ifxmUseActivitySectionNumbers% Prefix internal section numbers with activity number.
 \xmUseActivitySectionNumbersfalse% Default: use ordinary numbers.
 \newif\ifxmUseExpandableHints% Render online hints as expandable content.
