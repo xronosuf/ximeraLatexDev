@@ -635,11 +635,11 @@
 \fi
 \newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}
 \ifonline
-\newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
-\newenvironment{onlyHtml}{\bgroup}{\egroup}
-\newenvironment{onlineOnly}{\bgroup}{\egroup}
+  \newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
+  \newenvironment{onlyHtml}{\bgroup}{\egroup}
+  \newenvironment{onlineOnly}{\bgroup}{\egroup}
 \else
-\newenvironment{onlyPdf}{\bgroup}{\egroup}
+  \newenvironment{onlyPdf}{\bgroup}{\egroup}
   \ifdefined\xmPrintHtmlOnlyAlsoInPdf
     \xmShowHtmlOnlyInPdftrue
   \fi
@@ -660,8 +660,8 @@
 
 
 \ifonline
-\newcommand{\pdfOnly}[1]{}
-\newcommand{\htmlOnly}[1]{#1}
+  \newcommand{\pdfOnly}[1]{}
+  \newcommand{\htmlOnly}[1]{#1}
 \else
   \newcommand{\pdfOnly}[1]{#1}
   \newcommand{\htmlOnly}[1]{%
