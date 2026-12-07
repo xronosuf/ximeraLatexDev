@@ -10,7 +10,7 @@ for file in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg; do
 done
 cd "$out"
 cat > book.tex <<'TEX'
-\documentclass[notoc,nonewpage]{xourse}
+\documentclass[notoc,nonewpage,instructornotes=hide]{xourse}
 \title{Collection fixture}
 \author{Alice}
 \renewcommand{\xmPracticeTitleFormat}[4]{\typeout{PRACTICE-RENDER-#1}#4}
@@ -36,6 +36,7 @@ cat > book.tex <<'TEX'
 \assertauthor{Alice}
 \ifxmShowXourseTOC\PackageError{housekeeping-fixture}{notoc failed}{}\fi
 \ifxmBreakAfterActivity\PackageError{housekeeping-fixture}{nonewpage failed}{}\fi
+\ifxmShowInstructorNotes\PackageError{housekeeping-fixture}{Xourse failed to forward instructor hide option}{}\fi
 \typeout{HOUSEKEEPING-BOOK-COMPLETE}
 \end{document}
 TEX
@@ -89,6 +90,25 @@ cat > diagnostic.tex <<'TEX'
   \htmlOnly{\stepcounter{diagnosticCount}GlobalDiagnosticMarker}
   \assertcount{2}
   \xmShowHtmlOnlyInPdffalse
+  \begin{onlyHtml}
+    \stepcounter{diagnosticCount}HiddenOnlyHtmlMarker
+  \end{onlyHtml}
+  \begin{onlineOnly}
+    \stepcounter{diagnosticCount}HiddenOnlineOnlyMarker
+  \end{onlineOnly}
+  \assertcount{4}
+  {\xmShowHtmlOnlyInPdftrue
+    \begin{onlineOnly}
+      \stepcounter{diagnosticCount}VisibleOnlineOnlyMarker
+    \end{onlineOnly}
+    \begin{onlyHtml}
+      \stepcounter{diagnosticCount}VisibleOnlyHtmlMarker
+    \end{onlyHtml}
+  }
+  \assertcount{6}
+  \ifxmShowHtmlOnlyInPdf
+    \PackageError{housekeeping-fixture}{Diagnostic setting leaked from group}{}
+  \fi
 \fi
 \typeout{HOUSEKEEPING-DIAGNOSTIC-COMPLETE}
 \end{document}
@@ -135,6 +155,23 @@ for doc in book diagnostic rendering legacy-prompt; do
 done
 grep -q HOUSEKEEPING-BOOK-COMPLETE book.pdf.txt
 grep -q HOUSEKEEPING-DIAGNOSTIC-COMPLETE diagnostic.pdf.txt
+python3 - <<'PY'
+import shutil, subprocess
+if shutil.which("pdftotext"):
+    cmd = ["pdftotext", "diagnostic.pdf", "-"]
+elif shutil.which("mutool"):
+    cmd = ["mutool", "draw", "-F", "txt", "-o", "-", "diagnostic.pdf"]
+else:
+    raise SystemExit("PDF text extractor not available")
+s = "".join(subprocess.check_output(cmd, text=True).split())
+for marker in ("VisibleOnlineOnlyMarker", "VisibleOnlyHtmlMarker", "LocalDiagnosticEnvironmentMarker"):
+    if marker not in s:
+        raise SystemExit(f"Missing diagnostic PDF marker: {marker}")
+for marker in ("HiddenOnlyHtmlMarker", "HiddenOnlineOnlyMarker", "HiddenAfterGroupMarker"):
+    if marker in s:
+        raise SystemExit(f"Unexpected diagnostic PDF marker: {marker}")
+print("PASS: HTML-only environment visibility, local scope and hidden side effects")
+PY
 grep -q HOUSEKEEPING-BACKEND-PDF diagnostic.pdf.txt
 grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.pdf.txt
 grep -q HOUSEKEEPING-LEGACY-PROMPT-COMPLETE legacy-prompt.log
