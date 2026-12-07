@@ -8,7 +8,7 @@ This is a working list of observations, requirements, questions, and possible fo
 
 Continue editing the generated review files deliberately; do not regenerate from .dtx until the manual review is complete. Do not modify xronos/custom or the textbook repositories during this pass. Record approved decisions separately from hypotheses. The optional answer collector is a separate review.
 
-## 1. Author inheritance and attribution — explicit desired behavior
+## 1. Author inheritance and attribution — explicit desired behavior; review implementation updated (see section 8)
 
 An `\author{...}` declaration may be made in either a standalone ximera activity or a xourse document. A xourse-level author declaration should establish the default author for all its included activities. An activity containing its own author declaration should override that default locally, for that activity only. Activities before and after the override that do not declare their own authors must still inherit the xourse author. The cover's author must remain the xourse author.
 
@@ -21,12 +21,12 @@ Current implementation (ximera.cls ~983–1009 and 1920, xourse.cls skip@preambl
 - Investigate moving the collection-specific default capture and local-author setup (xm@defaultAuthor, xm@setLocalAuthor, xm@beginActivityAuthor) to xourse.cls, or restructuring them more simply. Keep ordinary author declarations and shared attribution formatting/printing available in ximera.cls. Capture the effective default at an appropriate point after the xourse's author declaration; preserve automatic preamble/printstyle contributions where applicable.
 - Test standalone explicit/no author, xourse preamble author, preamble-provided default, mixed inherited and explicit activity authors, subsequent restoration, practice and chapter/section roles, cover attribution, noauthor behavior, and HTML metadata. Decide separately what (if anything) xourse defaults should mean for independently compiled online activities; do not silently change publishing metadata.
 
-## 2. Automatic xourse table of contents — approved relocation, pending cleanup/testing
+## 2. Automatic xourse table of contents — relocation implemented, pending testing
 
 - Previous switch: ifxmShowBookTOC, default true, and notoc option in ximera.cls (~128–129, 368).
 - Actual use: automatic tableofcontents after the xourse cover in xourse.cls. Does not govern explicit tableofcontents calls.
 - Commit a46e159950bead57ede2169171ff03379cafcd72 moved ownership to xourse.cls using ifxmShowXourseTOC and a local notoc option. xourse.cls is flagged MANUAL REVIEW PENDING.
-- The old ximera.cls switch/default/option were intentionally left for Jason's manual removal. Source migration, any external reference updates, and compile testing are pending.
+- The old ximera.cls switch/default were commented out in Jason's manual review and the remaining active option was removed in b22a4dc. Source migration, any external reference updates, and compile testing are pending.
 - Verify ordinary xourse, notoc xourse, standalone activity, and HTML navigation behavior. Check the redundant consecutive clearpage calls separately if desired.
 
 ## 3. Potential xourse.cls relocations — preliminary, not approved
@@ -124,3 +124,29 @@ Prompt clarification: xmStylePrompts controls only special PDF formatting of vis
 
 - The possibility of HTML-only content also appearing in a diagnostic PDF is deliberate. In particular, the existing ifonlineTF composition can execute both content branches during that diagnostic run; do not treat this alone as a defect or silently remove diagnostic content. Keep strict backend-only internal decisions independent of this override, using the centralized ifonline predicate or an equivalent strict selector. Verify/document public wrapper semantics in the later centralization review.
 - No changes to the diagnostic implementation or to ximera.cls were made in this step; the comment and implementation review remain pending.
+
+## 8. Processing checkpoint — 2026-12-07
+
+Manual line-by-line review is paused while the notes are processed. The following changes are implemented in the generated review files, but not compilation-tested or migrated to .dtx sources.
+
+| Item | Disposition / commit |
+| --- | --- |
+| Automatic ToC | Completed parent option cleanup; switch now solely in xourse.cls. b22a4dc. |
+| SkipActivityBodies | Removed remaining declaration/default/assignments from ximera.cls; the two no-op blocks were already removed from xourse.cls. b22a4dc. Legacy texHtml compatibility still requires a decision. |
+| Diagnostic override | Fixed missing newif declaration (duplicate false assignment in manual edit), retained default false and diagnostic-only wording. b22a4dc. |
+| Prompt wording | Clarified visible prompt styling and plain-export prompt environment comments. b22a4dc. |
+| Strict backend detection | Move existing ifonline initialization to before features/options. Replace 23 active direct ifdefined HCode tests in ximera.cls with ifonline; one direct detector remains. No active matching tests found in xourse.cls or the reviewed .4ht/.cfg files. Preserve htmlOnly/pdfOnly/ifonlineTF visibility semantics and historical commented code. dc6798d. |
+| Author inheritance | Remove early captured default and inherit live xourse author through existing inclusion group. Local author setter in xourse.cls; standalone global author setter and attribution unchanged. d9f63ee, 1efdf80. |
+| Inter-activity pagination | Move ifxmBreakAfterActivity and nonewpage option to xourse.cls. 9976466, 22a8ef4. |
+| Focused test | Added tests/regression/check-housekeeping-review.sh for collection inheritance/overrides, option handling, diagnostic scope, strict backend identity and HTML cards without activity bodies. db0dfa4. Not run yet. |
+
+### Remaining candidates and decisions
+
+- Practice-path visibility: retain central configuration for now because handout and full-content export presets set it before the author preamble/printstyle. Relocating it without introducing a duplicate preset system needs a dependency/load-order design.
+- Cover, inter-activity spacing and practice-path formatting hooks: class already explicitly defines them before automatic preamble/printstyle loading. Moving them to xourse after LoadClass would break customizations; moving before LoadClass may remove hooks from standalone documents that load the same printstyle. Audit actual customizations before moving. The same concern applies to role-specific title hooks and practice title formatting.
+- Chapter/section role dispatch: keep intact pending standalone author usage, adapter role and non-HTML pdfexport verification; avoid preempting the separate explicit-book-structure experiment.
+- HTML rendering relocations (link, outcome wrappers, accordion, role strings, MathJax export): still pending detailed adapter/initialization review. Central detection is now in place but moving rendering definitions is a separate change. MathJax must capture author declarations early, and accordion has an existing serialization/load-order warning. Do not move merely to reduce class line count.
+- Keep online problem numbering and expandable-hint switches centrally configurable unless a specific improvement is demonstrated.
+- Keep xake and tikzexport options and remaining plain-prompt/export-role behavior for now; decide legacy compiler support explicitly, rather than assuming non-HTML runs are HTML.
+- Existing ifonlineTF remains a content wrapper (both branches can appear in diagnostic PDF); audit internal consumers for whether strict ifonline is more appropriate. Preserve public diagnostic behavior.
+- Regression suite includes references to deliberately removed undocumented legacy switches (e.g. presentation-switches.tex). Update fixtures only to reflect approved semantics, not to mask regressions. Run focused housekeeping test before larger matrix; no .dtx regeneration until manual review is complete.
