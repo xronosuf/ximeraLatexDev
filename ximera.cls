@@ -93,6 +93,14 @@
 \let\d\undefined
 \let\v\undefined
 \let\m\undefined
+%% Single authoritative compilation-backend check; distinct from content visibility.
+\newif\ifonline
+\ifdefined\HCode
+  \onlinetrue
+\else
+  \onlinefalse
+\fi
+
 %% BLOAT REVIEW B02 [POLICY]: Feature defaults are intentionally explicit. The many false initializers repeat newif's default, but removing them would obscure the default configuration. Keep unless a consistent declarative feature table replaces this whole block.
 \newif\ifxmShowCorrectChoiceMarks% Mark correct choices in PDF lists. 
 \xmShowCorrectChoiceMarkstrue% Default: show marks.
@@ -382,7 +390,7 @@
 % Preserve the existing full-content export preset. The author manual
 % describes the print options as PDF-only; HTML must keep interactive data.
 % Explicit online switches (e.g. onlineProblemNumbers) remain independent.
-\ifdefined\HCode
+\ifonline
   \xmUsePlainPromptstrue% Use plain prompts.
   \xm@exportRequestedtrue% Export selected.
 \fi
@@ -479,7 +487,7 @@
 % REVIEW OLD: \fi
 %% Proposed replacement:
 % No replacement renderer required.
-\ifdefined\HCode
+\ifonline
 \RequirePackage{hyperref}
 \else
 \RequirePackage[pdfpagelabels,colorlinks=true,allcolors=blue!30!black]{hyperref}
@@ -545,14 +553,14 @@
 
 \renewcommand{\tag}{\excludecomment}
 \newcommand{\xmInlineMathStyle}{\displaystyle}
-\ifdefined\HCode
+\ifonline
   \everymath{\displaystyle}
 \else
   \everymath{\xmInlineMathStyle}
 \fi
 \let\prelim\lim
 \newcommand{\xmLimitStyle}{\displaystyle}
-\ifdefined\HCode
+\ifonline
   \renewcommand{\lim}{\displaystyle\prelim}
 \else
   \renewcommand{\lim}{\xmLimitStyle\prelim}
@@ -580,7 +588,7 @@
   \thm@postskip\xmTheoremAfterSkip{\xm@theoremRole}\relax
   \def\thmhead##1##2##3{\xmTheoremHeadingFormat{\xm@theoremRole}{##1}{##2}{##3}}%
 }
-\ifdefined\HCode
+\ifonline
   \theoremstyle{definition}%
 \else
   \theoremstyle{xmdefinition}%
@@ -669,7 +677,7 @@
 }{\xm@promptEnd}
 \fi
 \newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}
-\ifdefined\HCode
+\ifonline
 \newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
 \newenvironment{onlyHtml}{\bgroup}{\egroup}
 \newenvironment{onlineOnly}{\bgroup}{\egroup}
@@ -694,7 +702,7 @@
 \fi
 
 
-\ifdefined\HCode
+\ifonline
 \newcommand{\pdfOnly}[1]{}
 \newcommand{\htmlOnly}[1]{#1}
 \else
@@ -711,19 +719,13 @@
 
 %% BLOAT REVIEW B13 [CHECK]: ifonlineTF currently concatenates htmlOnly and pdfOnly rather than choosing strictly one branch. With xmShowHtmlOnlyInPdf enabled it executes both in PDF. Keep the public API, but decide whether this is intended before consolidating online predicates.
 \providecommand{\ifonlineTF}[2]{\htmlOnly{#1}\pdfOnly{#2}}
-\newif{\ifonline}
-\ifdefined\HCode
-\onlinetrue
-\else
-\onlinefalse
-\fi
 \newcommand{\preOutcomeLine}{\item }
 \newcommand{\postOutcomeLine}{}
 \newcommand{\preOutcomeBlock}{After completing this content, students should be able to: \begin{itemize}}
 \newcommand{\postOutcomeBlock}{\end{itemize} So go forth and learn!}
 
 \newcommand{\outcomeHeader}{Goals for this Section}
-\ifdefined\HCode
+\ifonline
   \let\xm@outcomeHtmlOnly\@firstofone
 \else
   \let\xm@outcomeHtmlOnly\@gobble
@@ -899,14 +901,14 @@
 \newcommand{\xmBlockListBegin}[1]{\begin{trivlist}}
 \newcommand{\xmBlockListEnd}[1]{\end{trivlist}}
 \def\xm@beginStyledBlock#1{%
-  \ifdefined\HCode
+  \ifonline
     \begin{trivlist}%
   \else
     \xmBlockListBegin{#1}%
   \fi
 }
 \def\xm@endStyledBlock#1{%
-  \ifdefined\HCode
+  \ifonline
     \end{trivlist}%
   \else
     \xmBlockListEnd{#1}%
@@ -1209,7 +1211,7 @@
   \expandafter\fvset\expandafter{\xm@listingOptions}%
 }
 \newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
-\ifdefined\HCode
+\ifonline
 \DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \else
 \DefineVerbatimEnvironment{javascript}{Verbatim}{xmListingOptions=JavaScript}
@@ -1266,7 +1268,7 @@
 %% BLOAT REVIEW B33 [SIMPLIFY]: HTML link branches repeat anchor text rendering for starred/unstarred forms. A shared text renderer can reduce duplication without changing target attribute or Hurl behavior. PDF's legacy footnote flag is a compatibility decision, not safe dead code.
 \NewDocumentCommand{\link}{s o m}%
  {%
-\ifdefined\HCode%
+\ifonline%
   \IfBooleanTF{#1}%
     { % Starred version    %
       \IfNoValueTF{#2}%
@@ -1289,7 +1291,7 @@
 \newcommand{\xmYouTubeFormat}[1]{\xmResourceLinkFormat{youtube}{https://www.youtube.com/watch?v=#1}{YouTube link: \url{https://www.youtube.com/watch?v=#1}}}
 \newcommand{\youtube}[1]{\xmYouTubeFormat{#1}}
 
-\ifdefined\HCode
+\ifonline
 \newcommand{\recordvariable}[1]{}
 \else
 \newwrite\idfile
@@ -1503,7 +1505,7 @@
 % REVIEW OLD: 
 %% BLOAT REVIEW B46 [CHECK]: PH@Command is reused as a scratch macro in validator and feedback. Consider local named scratch or direct expansion; check detokenize semantics and authored/adapter references, rather than deleting the validator interface.
 %% Proposed replacement:
-\ifdefined\HCode
+\ifonline
   \expandafter\@firstoftwo
 \else
   \expandafter\@secondoftwo
@@ -1619,19 +1621,19 @@
 }{\xm@auxEnd}
 
 \newcommand{\xmCodeListingOptions}{numbers=left,frame=lines,label=Code,labelposition=topline}
-\ifdefined\HCode
+\ifonline
 \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
 \else
 \DefineVerbatimEnvironment{code}{Verbatim}{xmListingOptions=Code}
 \fi
 \newcommand{\xmPythonListingOptions}{numbers=left,frame=lines,label=Python,labelposition=topline}
-\ifdefined\HCode
+\ifonline
 \DefineVerbatimEnvironment{python}{Verbatim}{numbers=left,frame=lines,label=Python,labelposition=topline}
 \else
 \DefineVerbatimEnvironment{python}{Verbatim}{xmListingOptions=Python}
 \fi
 \newcommand{\xmJavaScriptCodeListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
-\ifdefined\HCode
+\ifonline
 \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \else
 \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
@@ -1695,7 +1697,7 @@
 % REVIEW OLD:   \xm@instructorBegin{\xmInstructorNotesLabelFormat}{\xm@instructorHiddenEnd}%
 % REVIEW OLD: }{\xm@instructorEnd}
 %% Proposed replacement:
-\ifdefined\HCode
+\ifonline
   \expandafter\@firstoftwo
 \else
   \expandafter\@secondoftwo
@@ -1764,14 +1766,14 @@
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
 
 \newcommand{\xmSageCellListingOptions}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
-\ifdefined\HCode
+\ifonline
 \DefineVerbatimEnvironment{sageCell}{Verbatim}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
 \else
 \DefineVerbatimEnvironment{sageCell}{Verbatim}{xmListingOptions=SageCell}
 \fi
 
 \newcommand{\xmSageOutputListingOptions}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
-\ifdefined\HCode
+\ifonline
 \DefineVerbatimEnvironment{sageOutput}{Verbatim}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
 \else
 \DefineVerbatimEnvironment{sageOutput}{Verbatim}{xmListingOptions=SageOutput}
@@ -1784,7 +1786,7 @@
 %%   ( used luaxake rather than sed ...)
 %% BLOAT REVIEW B55 [SIMPLIFY]: myfile is allocated even in PDF, though the stream is only opened and used inside the HCode branch here. Move allocation inside that branch if external code does not reference the stream. Preserve MathJax export order and macro interception.
 \newwrite\myfile
-\ifdefined\HCode
+\ifonline
 \immediate\openout\myfile=\jobname.xmjax
 
 %% From |only.dtx| we must also create |prompt| on the MathJax side.
@@ -1816,7 +1818,7 @@
 %% BLOAT REVIEW B57 [KEEP]: The apparently redundant HTML accordion definition is explicitly required by the MathJax export hook's serialized begin macro. Do not unify it with the PDF hooks without baked HTML comparison.
 %% Keep the original empty HTML definition: the MathJax export hook
 %% serializes the begin macro before the real HTML adapter replaces it.
-\ifdefined\HCode
+\ifonline
 \newenvironment{accordion}{%
 }{%
 }
@@ -1900,7 +1902,7 @@
 % REVIEW OLD: 
 %% BLOAT REVIEW B61 [KEEP]: This final author snapshot is deliberately after the default preamble and printstyle. It is not interchangeable with the earlier initialization (B24); check author regressions before changing either.
 %% Proposed replacement:
-\ifdefined\HCode\else
+\ifonline\else
   \ifxmLoadPrintstyle
     \IfFileExists{\xmDefaultPrintstyle}
     {
