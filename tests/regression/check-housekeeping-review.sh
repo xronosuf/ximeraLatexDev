@@ -110,7 +110,24 @@ cat > rendering.tex <<'TEX'
 \typeout{HOUSEKEEPING-RENDERING-COMPLETE}
 \end{document}
 TEX
-for doc in book diagnostic rendering; do
+cat > legacy-prompt.tex <<'TEX'
+\documentclass[handout,xake]{ximera}
+\title{Legacy prompt fixture}
+\renewcommand{\xmPromptBodyFormat}{\PackageError{housekeeping-fixture}{Legacy prompt was styled}{}}
+\begin{document}
+\begin{abstract}Fixture.\end{abstract}
+\maketitle
+\ifonline\else
+  \ifxmShowPrompts\else\PackageError{housekeeping-fixture}{xake did not enable prompts}{}\fi
+  \ifxmStylePrompts\PackageError{housekeeping-fixture}{xake did not disable styling}{}\fi
+\fi
+\begin{prompt}
+\typeout{HOUSEKEEPING-LEGACY-PROMPT-VISIBLE}
+LegacyPromptMarker
+\end{prompt}
+\end{document}
+TEX
+for doc in book diagnostic rendering legacy-prompt; do
   if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error "$doc.tex" > "$doc.pdf.txt" 2>&1; then
     tail -n 60 "$doc.pdf.txt"
     exit 1
@@ -120,6 +137,7 @@ grep -q HOUSEKEEPING-BOOK-COMPLETE book.pdf.txt
 grep -q HOUSEKEEPING-DIAGNOSTIC-COMPLETE diagnostic.pdf.txt
 grep -q HOUSEKEEPING-BACKEND-PDF diagnostic.pdf.txt
 grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.pdf.txt
+grep -q HOUSEKEEPING-LEGACY-PROMPT-VISIBLE legacy-prompt.log
 test "$(grep -c '^PRACTICE-RENDER-section' book.pdf.txt)" = 1
 test "$(grep -c '^PRACTICE-RENDER-' book.pdf.txt)" = 1
 test "$(grep -c '^BODY-inherited' book.pdf.txt)" = 2
@@ -131,7 +149,7 @@ for aux in *.oc *.ids; do
   if [ -f "$aux" ]; then cp "$aux" html/; fi
 done
 cd html
-for doc in book diagnostic rendering; do
+for doc in book diagnostic rendering legacy-prompt; do
   if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s "$doc.tex" 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > "$doc.html.txt" 2>&1; then
     tail -n 60 "$doc.html.txt"
     exit 1
@@ -142,6 +160,7 @@ grep -q HOUSEKEEPING-BOOK-COMPLETE book.log
 grep -q HOUSEKEEPING-DIAGNOSTIC-COMPLETE diagnostic.log
 grep -q HOUSEKEEPING-BACKEND-HTML diagnostic.log
 grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.log
+grep -q HOUSEKEEPING-LEGACY-PROMPT-VISIBLE legacy-prompt.log
 if grep -Eq '^BODY-(inherited|override|practice)' book.log; then
   echo "Unexpected child body inclusion during HTML compilation"
   exit 1
