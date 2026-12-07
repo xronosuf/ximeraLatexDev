@@ -50,9 +50,9 @@ for marker in hidden:
         raise SystemExit(f"Unexpected PDF marker: {marker}")
 print("PASS: PDF prompt collection, response formatting, word choices and normal title numbering")
 PY
-    # Only default HTML is needed: old wordchoicegiven HTML behavior is retained,
-    # and the legacy option combinations will be compared at the full matrix gate.
-    if [ "$case" = default ]; then
+    # Verify both the default interactive choices and the historical explicit
+    # wordchoicegiven option. Later PDF feature changes must affect neither.
+    (
       mkdir html
       cp response-switches.tex response-switches.ids html/
       cd html
@@ -60,7 +60,8 @@ PY
         tail -n 60 html.txt
         exit 1
       fi
-      python3 - <<'PY'
+      python3 - "$case" <<'PY'
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 class Contents(HTMLParser):
@@ -80,14 +81,19 @@ class Contents(HTMLParser):
 p = Contents()
 p.feed(Path("response-switches.html").read_text(encoding="utf-8"))
 s = "".join("".join(p.data).split())
-for marker in ("OnlinePromptMarker","OnlineResponseMarker","OnlineCorrectMarker","OnlineIncorrectMarker"):
+for marker in ("OnlinePromptMarker","OnlineResponseMarker","PresetCorrectMarker","OnlineCorrectMarker"):
     if marker not in s:
         raise SystemExit(f"Missing HTML marker: {marker}")
-if p.choice != [True, False, True, False] or p.free != 3:
+explicit = sys.argv[1] == "handout"
+for marker in ("PresetIncorrectMarker", "OnlineIncorrectMarker"):
+    if (marker in s) == explicit:
+        raise SystemExit(f"Incorrect HTML visibility for {marker}: explicit wordchoicegiven={explicit}")
+expected = [] if explicit else [True, False, True, False]
+if p.choice != expected or p.free != 3:
     raise SystemExit(f"Unexpected HTML choice/free-response markup: {p.choice}, {p.free}")
 print("PASS: HTML prompt, free-response and choice behavior independent of print switches")
 PY
-    fi
+    )
   )
   echo "PASS: $case"
 done
