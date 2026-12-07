@@ -1,27 +1,16 @@
 \documentclass[nooutcomes]{ximera}
 \title{Remaining Activity Switches}
 \outcome{StoredOutcomeMarker}
-\newcounter{fixtureFrames}
 \newcounter{fixtureExecution}
 \newcounter{fixtureDecorations}
 \newcounter{fixtureNotes}
 \newcounter{fixtureAltFormats}
 \newcommand{\fixtureError}[1]{\PackageError{remaining-activity}{#1}{}}
-\pdfOnly{%
-  \let\fixtureOriginalFrame\tcolorboxenvironment
-  \renewcommand{\tcolorboxenvironment}[2]{\stepcounter{fixtureFrames}\fixtureOriginalFrame{#1}{#2}}
-}
 \begin{document}
 \begin{abstract}Probe remaining presentation and initialization controls.\end{abstract}
 \maketitle
 \pdfOnly{%
-  \ifxmShowLearningOutcomes\else\fixtureError{Obsolete nooutcomes changed modern list default}\fi
-  \ifdefined\fixtureFramesExpected
-    \ifnum\value{fixtureFrames}>0\else\fixtureError{Frame wrappers not installed}\fi
-    \ifxmUseColoredNestingFrames\else\fixtureError{Color frame preset failed}\fi
-  \else
-    \ifnum\value{fixtureFrames}=0\else\fixtureError{Frames installed by default}\fi
-  \fi
+  \ifxmShowLearningOutcomes\fixtureError{nooutcomes did not hide PDF outcome lists}\fi
   \ifdefined\fixtureLegacyReview
     \ifxmShowHtmlOnlyInPdf\else\fixtureError{Legacy PDF review marker failed}\fi
   \else
@@ -81,7 +70,7 @@
   \xmShowAccordionHeadingsfalse
   \begin{accordion}\begin{accordion-item}[HiddenHeadingMarker]HiddenHeadingBodyMarker.\end{accordion-item}\end{accordion}
   \setcounter{titlenumber}{7}\setcounter{section}{3}\setcounter{subsection}{2}
-  \numberstrue
+  \xmUseActivitySectionNumberstrue
   \xmShowActivityNumbersfalse
   \edef\fixtureActual{\thesection/\thesubsection}
   \def\fixtureExpected{7.3/7.3.2}
@@ -90,7 +79,6 @@
   \edef\fixtureActual{\thesection/\thesubsection}
   \def\fixtureExpected{3/3.2}
   \ifx\fixtureActual\fixtureExpected\else\fixtureError{Ordinary section numbering not restored}\fi
-  \numbersfalse
 }
 \xmShowPrintedAltTextfalse
 \xmShowLinkFootnotesfalse
@@ -101,9 +89,9 @@
 \begin{onlyHtml}OnlineEnvironmentMarker\end{onlyHtml}
 \begin{accordion}\begin{accordion-item}[OnlineAccordionHeading]OnlineAccordionBodyMarker.\end{accordion-item}\end{accordion}
 \begin{problem}
-OuterFrameBodyMarker.
+OuterProblemBodyMarker.
 \begin{hint}OnlineHintMarker.\end{hint}
-\begin{question}InnerFrameBodyMarker.\end{question}
+\begin{question}InnerQuestionBodyMarker.\end{question}
 \end{problem}
 ActivityEndMarker.
 \typeout{REMAINING-ACTIVITY-COMPLETE}
