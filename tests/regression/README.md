@@ -98,3 +98,28 @@ Class 2c523891ed7f604b59223a6db1fec4d874fe402d, course 692187b95106e9eb064012d4e
 Independent inspection of the corrected archive: 331 unique candidate identities, 331 ordered answer records, 297 Sage-derived (286 unchanged normalized values, four log-to-ln and seven string wrappers), 34 static, 89 excluded encounters. Candidate and answer source/location/serial/ordinal fields agree, all records agree with the trace, all printed appendix labels agree in order, zero undefined Sage inline references. The three randomized align* displays on PDF p.268 render resolved dividends/divisors and intended blank quotient/remainder/divisor. All nine corresponding cached/collected answers verified, including independent polynomial identity and remainder-degree checks. The 33 source alignment environments are in 12 files, only these three contain Sage; other static alignments were inventoried but not individually visually inspected. Rendered appendix samples confirm ln (p.457), polynomial division answers (p.462), mixed fraction/number (p.465), DNE (p.471), and fractions (p.472). Existing appendix is one column, pp.455–472, with stale last-activity header; long practice URL on p.268 extends beyond page. These are printstyle issues, not collector failures.
 
 Preserve this cache and archive for styling comparisons; no randomized regeneration needed for presentation-only changes if the generated Sage script remains identical. Do not promote production. Full post-correction option matrix and bake remain outstanding; use the preserved pre-collector/styling comparison references, separately from this course baseline.
+
+## Housekeeping review gate (2026-12-07)
+
+The generated class/adapter files are being reviewed directly; do not run docstrip to overwrite them until the review is accepted and migrated to the .dtx sources. The separate optional answer collector is out of scope for this gate.
+
+The 81b973e focused housekeeping test passed on the laptop. The next candidate retires the old Go-xake callbacks and makes the xake class option warning-only. It also updates older focused tests: use explicit fixture markers to assert class presets, independent feature setters for local changes, the relocated xmShowXourseTOC switch, and the newly specified collection author inheritance. The old nesting-frame implementation was deliberately removed, so the two recovered-frame matrix cases are retired, not treated as passing. The original authored matrix fixtures and remaining 25 case definitions are unchanged.
+
+Run from the candidate checkout (stop at the first failure):
+
+    bash tests/regression/check-housekeeping-review.sh &&
+    bash tests/regression/check-choice-marks.sh &&
+    bash tests/regression/check-presentation-switches.sh &&
+    bash tests/regression/check-block-visibility.sh &&
+    bash tests/regression/check-response-switches.sh &&
+    bash tests/regression/check-remaining-switches.sh &&
+    bash tests/regression/check-structural-roles.sh &&
+    bash tests/regression/check-styling-hooks.sh &&
+    bash tests/regression/run-smoke.sh
+
+After the focused tests, capture the new 25-case PDF/HTML matrix:
+
+    env -u XM_MATRIX_CASES bash tests/regression/run-option-matrix.sh /tmp/ximera-matrix-housekeeping
+
+Use the previously saved styling baseline in the same environment if available. Compare the 25 common cases explicitly (the old baseline still has the two retired frame cases); preserve the strict comparator and review each difference. The xake PDF presentation and documented nooutcomes/author behavior are intentional changes, not a general allowance for unrelated differences. Do not compare different TeX engine installations as though their raster outputs are identical. If a compatible saved baseline is unavailable, create a separate detached pre-housekeeping baseline worktree and compile there. Baked HTML comparison uses check-baked-fixtures.sh with the baseline worktree; no serving or publishing is needed. The answer-collection fixtures and generated-file consistency check remain separate until their respective implementation/source-sync stages.
+
