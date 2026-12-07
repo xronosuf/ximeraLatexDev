@@ -980,12 +980,13 @@
 % REVIEW G: unused author snapshot; actual default author is captured separately.
 % \let\@emptyauthor\@author
 \def\author#1{\gdef\@author{#1}}
-\let\xm@defaultAuthor\@author
-\newcommand{\xm@setLocalAuthor}[1]{\def\@author{#1}}
-\newcommand{\xm@beginActivityAuthor}{%
-  \let\@author\xm@defaultAuthor
-  \let\author\xm@setLocalAuthor
-}
+%% Collection author inheritance is handled by grouped inclusion in xourse.cls.
+% REVIEW OLD: \let\xm@defaultAuthor\@author
+% REVIEW OLD: \newcommand{\xm@setLocalAuthor}[1]{\def\@author{#1}}
+% REVIEW OLD: \newcommand{\xm@beginActivityAuthor}{%
+% REVIEW OLD:   \let\@author\xm@defaultAuthor
+% REVIEW OLD:   \let\author\xm@setLocalAuthor
+% REVIEW OLD: }
 \newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}
 \newcommand{\xm@printAuthorAttribution}{%
   \pdfOnly{%
@@ -1916,7 +1917,7 @@
 \fi
 
 
-\let\xm@defaultAuthor\@author
+% REVIEW OLD: \let\xm@defaultAuthor\@author
 
 %% 
 %% Copyright (C) 2024 by Bart Snapp <bart.snapp@gmail.com> and Jim Fowler <kisonecat@gmail.com>
