@@ -97,21 +97,11 @@
   \let\input\otherinput}
 \relax
 
-
-\ifxmSkipActivityBodies
-\renewcommand\activity[2][]{}
-\fi
-
 \newcommand{\practice}[2][]{\ifxmShowPracticePaths\xmPracticePathFormat{#2}\else\space\fi%
   \setkeys{practice}{#1}%!!!!!
   \xm@inputActivityFile{\xm@insidePracticetrue}{#2}%
   \let\input\otherinput}
 \relax
-
-\ifxmSkipActivityBodies
-\renewcommand\practice[2][]{}
-\fi
-
 
 \renewcommand*\l@section{\@dottedtocline{1}{1.5em}{4.2em}}
 \renewcommand*\l@subsection{\@dottedtocline{2}{3.8em}{4.2em}}
