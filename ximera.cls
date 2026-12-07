@@ -1062,16 +1062,19 @@
 \newcommand{\xmSectionToCFormat}[2]{#1\hspace{1em}#2}
 %% Practice inclusion is a semantic role independent of the inherited
 %% chapter/section title counter policy. The default renderer is unchanged.
-\newif\ifxm@insidePractice
-\xm@insidePracticefalse% Track whether the current inclusion is practice. Default: not inside practice.
+% REVIEW OLD: \newif\ifxm@insidePractice
+% REVIEW OLD: \xm@insidePracticefalse% Track whether the current inclusion is practice. Default: not inside practice.
+% REVIEW OLD: \newcommand{\xmPracticeTitleFormat}[4]{#4}
+% REVIEW OLD: \def\xm@renderRoleTitle#1#2#3#4{%
+% REVIEW OLD:   \ifxm@insidePractice
+% REVIEW OLD:     \xmPracticeTitleFormat{#1}{#2}{#3}{#4}%
+% REVIEW OLD:   \else
+% REVIEW OLD:     #4%
+% REVIEW OLD:   \fi
+% REVIEW OLD: }
 \newcommand{\xmPracticeTitleFormat}[4]{#4}
-\def\xm@renderRoleTitle#1#2#3#4{%
-  \ifxm@insidePractice
-    \xmPracticeTitleFormat{#1}{#2}{#3}{#4}%
-  \else
-    #4%
-  \fi
-}
+% Default title renderer; xourse locally selects practice rendering when needed.
+\def\xm@renderRoleTitle#1#2#3#4{#4}
 %% BLOAT REVIEW B26 [SIMPLIFY]: Activity/chapter/section processors share pretitle, title, abstract spacing, ToC and location responsibilities. Extract shared operations only where counter resets, grouping, author behavior, and heading rebinding match. The pending explicit-book-structure work is a good reason not to over-refactor title semantics here.
 \def\xm@processActivityTitle{%
   \addtocounter{titlenumber}{1}%
