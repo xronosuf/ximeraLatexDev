@@ -87,6 +87,9 @@
 \renewcommand{\maketitle}{\xm@processBookTitle}
 \relax
 
+%% Select the renderer locally instead of tracking a parallel practice Boolean.
+\let\xm@ordinaryRoleTitle\xm@renderRoleTitle
+\def\xm@practiceRoleTitle#1#2#3#4{\xmPracticeTitleFormat{#1}{#2}{#3}{#4}}
 %% Shared inclusion processor. Keep key application and input restoration
 %% at their historical caller boundaries (including pagination).
 \def\xm@inputActivityFile#1#2{%
@@ -98,14 +101,14 @@
 }
 \newcommand{\activity}[2][]{%
   \setkeys{activity}{#1}
-  \xm@inputActivityFile{\xm@insidePracticefalse}{#2}%
+  \xm@inputActivityFile{\let\xm@renderRoleTitle\xm@ordinaryRoleTitle}{#2}%
   \xm@finishActivityInclusion
   \let\input\otherinput}
 \relax
 
 \newcommand{\practice}[2][]{\ifxmShowPracticePaths\xmPracticePathFormat{#2}\else\space\fi%
   \setkeys{practice}{#1}%!!!!!
-  \xm@inputActivityFile{\xm@insidePracticetrue}{#2}%
+  \xm@inputActivityFile{\let\xm@renderRoleTitle\xm@practiceRoleTitle}{#2}%
   \let\input\otherinput}
 \relax
 
