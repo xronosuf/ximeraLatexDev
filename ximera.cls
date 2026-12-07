@@ -335,8 +335,7 @@
 % Temporary option-processing state only; not a second feature interface.
 \newif\ifxm@handoutRequested% Remember handout selection during option processing.
 \xm@handoutRequestedfalse% Default: not selected.
-\newif\ifxm@instructorToggleRequested% Remember instructor visibility override during option processing.
-\xm@instructorToggleRequestedfalse% Default: not selected.
+\let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
 \newif\iffirstinlinechoice% Track the first inline word-choice item.
 \firstinlinechoicetrue% Default: first item.
 
@@ -360,9 +359,11 @@
 }
 \DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}% Omit printed author attribution.
 \DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
-% Both historical spellings are the same toggle; apply once even if both occur.
-\DeclareOption{instructornotes}{\xm@instructorToggleRequestedtrue}% Toggle instructor visibility relative to the preset.
-\DeclareOption{noinstructornotes}{\xm@instructorToggleRequestedtrue}% Alternate spelling of the instructor visibility toggle.
+% Explicit visibility overrides the preset. Hide wins conflicting options.
+\DeclareOption{instructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
+\DeclareOption{instructornotes=show}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
+\DeclareOption{instructornotes=hide}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}
+\DeclareOption{noinstructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}% Legacy spelling for hide.
 \DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}% Show hints; retain the existing hint-depth preset.
 \DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}% Page break after each problem when using handout.
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
@@ -377,9 +378,6 @@
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
 % Process in declaration order so handout precedes hints/newpage.
 \ProcessOptions\relax
-\ifxm@instructorToggleRequested
-  \ifxmShowInstructorNotes\xmShowInstructorNotesfalse\else\xmShowInstructorNotestrue\fi
-\fi
 \LoadClass{article}
 
 % Preserve the existing full-content export preset. The author manual
@@ -402,8 +400,6 @@
   \xmDecorateGivenFreeResponsestrue% Label responses.
   \xmShowHintstrue% Show hints.
   \xmShowInstructorNotestrue% Show notes.
-  % Preserve the historical instructor toggle in full-content export.
-  \ifxm@instructorToggleRequested\xmShowInstructorNotesfalse\fi
   \xmBreakAfterProblemfalse% Keep continuous.
   \xmShowActivityNumbersfalse% Omit numbers.
   \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
@@ -411,6 +407,9 @@
   \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
   \xm@trackHintDepthtrue% Track depth.
 \fi
+
+% Apply explicit instructor visibility after all presets.
+\xm@instructorNotesOverride
 
 %%% Load Packages
 \RequirePackage[makeroom]{cancel}
