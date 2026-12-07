@@ -364,7 +364,7 @@
 \DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}% Show hints; retain the existing hint-depth preset.
 \DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}% Break after each problem when using handout.
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
-\DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace PDF word choices with their correct option.
+\DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace word choices with their correct option (including the historical HTML class-option behavior).
 % Obsolete Go-xake option: accept old source without changing presentation.
 \DeclareOption{xake}{\ClassWarningNoLine{ximera}{Obsolete xake option ignored; use the normal PDF/HTML compilation workflow}}
 % tikzexport is still used by the LuaXake pdfexport compiler as a preset,
@@ -1473,7 +1473,7 @@
 \newenvironment{multipleChoice@}[1][]{}{\xmWordChoiceClose}
 
 
-%% REVIEW PROPOSAL C — Both backends read the same word-choice feature switch.
+%% REVIEW PROPOSAL C — Share the class-option switch, preserving backend-specific timing.
 % REVIEW OLD: \ifdefined\HCode
 % REVIEW OLD:   \expandafter\@firstoftwo
 % REVIEW OLD: \else
@@ -1482,10 +1482,18 @@
 % REVIEW OLD: {\def\xm@ifShowOnlyCorrectWordChoice{\ifwordchoicegiven}}
 % REVIEW OLD: {\def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}}
 %% Proposed replacement:
-% No alternate legacy conditional needed.
+% HTML preserves the class-option selection; later PDF presentation changes
+% must not suppress interactive choices. PDF reads the live feature switch.
+\ifonline
+  \expandafter\@firstoftwo
+\else
+  \expandafter\@secondoftwo
+\fi
+{\let\xm@ifShowOnlyCorrectWordChoice\ifxmShowOnlyCorrectWordChoice}
+{\def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}}
 \newcommand{\wordChoice}[1]{%
 \let\choicetemp\choice% Assign a "choicetemp" command to duplicate choice.
-\ifxmShowOnlyCorrectWordChoice% Author option and direct feature use share this switch.
+\xm@ifShowOnlyCorrectWordChoice
 \let\choice\otherchoice%
 #1
 \else% If it isn't the regular "choice" command should work.
