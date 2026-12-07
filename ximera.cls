@@ -75,6 +75,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+%% BLOAT REVIEW B01 [SIMPLIFY]: The decorative log banner defines and then undefines eight short control sequences, including names normally used for accents. Consider a grouped banner or a single typeout; check whether any original definitions must be preserved.
 \let\m\message
 \def\w{\m{::}}\def\t{\m{:::}}\def\s{\m{ }}\def\n{\m{^^J}}\def\u{::'}\def\d{'::}\def\v{:::::}
 \n
@@ -92,6 +93,7 @@
 \let\d\undefined
 \let\v\undefined
 \let\m\undefined
+%% BLOAT REVIEW B02 [POLICY]: Feature defaults are intentionally explicit. The many false initializers repeat newif's default, but removing them would obscure the default configuration. Keep unless a consistent declarative feature table replaces this whole block.
 \newif\ifxmShowCorrectChoiceMarks
 \xmShowCorrectChoiceMarkstrue
 \newif\ifxmShowAnswers
@@ -152,8 +154,10 @@
 \xmUseActivitySectionNumbersfalse
 \newif\ifxmUseExpandableHints
 \xmUseExpandableHintstrue
+%% BLOAT REVIEW B03 [KEEP]: These early tests bridge xourse's preexisting notoc/nonewpage switches. Do not remove just because an ordinary standalone ximera run lacks them.
 \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
 \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
+%% BLOAT REVIEW B04 [SIMPLIFY]: The legacy setter bridges through line 281 and the analogous nesting bridges are a major source of growth. Consider a small generator for one-to-one mappings; retain handout's multi-feature preset and existing direct setter semantics. Do not alias conditional meanings with let: a later newif setter would leave a stale alias.
 \newif\ifnumberedProblems
 \numberedProblemsfalse% Default to no numbers, as that was previous behavior.
 \let\xm@legacyNumberedProblemsTrue\numberedProblemstrue
@@ -203,11 +207,13 @@
 \def\noauthortrue{\xm@legacyNoAuthorTrue\xmShowAuthorAttributionfalse}
 \def\noauthorfalse{\xm@legacyNoAuthorFalse\xmShowAuthorAttributiontrue}
 \DeclareOption{noauthor}{\noauthortrue}
+%% BLOAT REVIEW B05 [CHECK]: Possible missing compatibility bridge: nooutcomes sets the legacy flag, but displayOutcomes tests xmShowLearningOutcomes. Check options and direct legacy setters, including export resets. An option-matrix comparison alone may not exercise actual outcome content.
 \newif\ifnooutcomes
 \nooutcomesfalse
 \DeclareOption{nooutcomes}{\nooutcomestrue}
 \newif\ifinstructornotes
 \instructornotesfalse
+%% BLOAT REVIEW B06 [SIMPLIFY]: Instructor preset implements opposite visibility for handout versus non-handout; the hint and page-break presets below have simpler truth tables. Consider one initial default plus conditional overrides, preserving the inverted historical noinstructornotes/instructornotes semantics.
 \def\xm@syncInstructorPreset{%
   \ifhandout
     \ifinstructornotes
@@ -286,6 +292,7 @@
 \xakefalse
 \DeclareOption{xake}{\xaketrue}
 
+%% BLOAT REVIEW B07 [SIMPLIFY]: The tikzexport option and HCode block immediately below LoadClass repeat seven assignments. Extract the common export preset and call it from both paths; preserve xake as an additional HCode-only setting and option processing order.
 \newif\iftikzexport
 \tikzexportfalse
 \DeclareOption{tikzexport}{%
@@ -334,6 +341,7 @@
 \RequirePackage{amsthm}%  Included to have access to math typeset.
 \RequirePackage{xifthen}% http://ctan.org/pkg/xifthen
 \RequirePackage{multido}% http://ctan.org/pkg/multido
+%% BLOAT REVIEW B08 [CHECK]: Package audit: listings is not used by an active class definition here, but authored lstlisting content and TeX4ht support may depend on it. Audit actual courses and backend adapters before removing. Similarly check direct versus transitive needs for titling, titletoc, gettitlestring, nameref and epstopdf; do not remove solely because this file has no direct call.
 \RequirePackage{listings} %% is this required???
 
 \RequirePackage{xkeyval}
@@ -345,6 +353,7 @@
 \RequirePackage{gettitlestring}
 \RequirePackage{nameref}
 \RequirePackage{epstopdf}
+%% BLOAT REVIEW B09 [REMOVE?]: An entire alternative TikZ externalization implementation is guarded by reallyneverever, which is not defined anywhere in this class. If no external consumer deliberately sets it, retire this historical experiment to Git history/docs. Do not confuse this with the live tikzexport option above.
 \ifdefined\reallyneverever
 
 \ifdefined\HCode
@@ -407,6 +416,7 @@
   \frenchspacing
   \hbadness\@M}
 \def\endsuppress{\par\endgroup}
+%% BLOAT REVIEW B10 [DUPLICATE]: Make@Counter and MakeCounter immediately below have identical bodies. The internal version has one call here (problem@Depth); use the public helper there, and retain an alias if external compatibility requires it. Both branches also reset the counter, so creation and reset can be factored.
 \newcommand{\Make@Counter}[1]{% This is an internal macro that should probably be depreciated for the below universal macro.
   \@ifundefined{c@#1}% Check to see if counter exists
        {     % If not, create it and set it to 0.
@@ -454,6 +464,7 @@
 \else
   \renewcommand{\lim}{\xmLimitStyle\prelim}
 \fi
+%% BLOAT REVIEW B11 [KEEP]: The theorem hooks add code but retain native amsthm behavior rather than rebuilding environments. These are intentional styling APIs, not redundant defaults; evaluate API granularity separately from correctness.
 %% Preserve amsthm's definition-style semantics, including numbered and
 %% unnumbered environments, optional notes, references and list handling.
 %% Only the PDF style is changed; the HTML adapter retains definition style.
@@ -574,6 +585,7 @@
   \ifdefined\xmPrintHtmlOnlyAlsoInPdf
     \xmShowHtmlOnlyInPdftrue
   \fi
+%% BLOAT REVIEW B12 [SIMPLIFY]: Both onlyHtml/onlineOnly PDF start paths have the same end group. A conditional can select and finish before opening the group/box, without three named begin helpers, provided TeX's conditional and grouping behavior and hidden-body side effects remain unchanged.
   \newcommand{\xm@htmlOnlyVisibleBegin}{\bgroup\xmHtmlOnlyBodyFormat}
   \newcommand{\xm@htmlOnlyHiddenBegin}{\setbox0\vbox\bgroup}
   \newcommand{\xm@htmlOnlyEnvBegin}{%
@@ -604,6 +616,7 @@
   }
 \fi
 
+%% BLOAT REVIEW B13 [CHECK]: ifonlineTF currently concatenates htmlOnly and pdfOnly rather than choosing strictly one branch. With xmShowHtmlOnlyInPdf enabled it executes both in PDF. Keep the public API, but decide whether this is intended before consolidating online predicates.
 \providecommand{\ifonlineTF}[2]{\htmlOnly{#1}\pdfOnly{#2}}
 \newif{\ifonline}
 \ifdefined\HCode
@@ -632,6 +645,7 @@
   \immediate\write\outcomefile{\expandafter\unexpanded\expandafter{\preOutcomeLine #1} \expandafter\unexpanded\expandafter{\postOutcomeLine}}
 }
 
+%% BLOAT REVIEW B14 [DUPLICATE]: The two successful outcome file lookup branches duplicate the same five rendering operations. Extract one renderer taking the found path; preserve lookup precedence and closeout behavior. Separately investigate whether jobname versus currfile naming is correct for combined books.
 \newcommand{\displayOutcomes}[1][]{%
   \immediate\closeout\outcomefile
   \ifxmShowLearningOutcomes
@@ -657,6 +671,7 @@
   \fi
   }
 
+%% BLOAT REVIEW B15 [CHECK]: hang has no active call in this class; hung is still used by instructor blocks. Check authored use of hang before retiring it. Do not delete multido simply because one decoration may be unused.
 \newcommand{\hang}{% top theorem decoration
   \begingroup%
   \setlength{\unitlength}{.005\linewidth}% \linewidth/200
@@ -685,10 +700,12 @@
 \end{picture}%
   \endgroup%
 }%
+%% BLOAT REVIEW B16 [SIMPLIFY]: There are two implementations of hierarchical number traversal: readProblemNumber and beginAnswerProblem below. Consider one pure numeric identifier routine shared by both; retain historical visible label glue and legacy problemNumber overrides, which must not advance counters during collection.
 \MakeCounter{Iteration@probCnt}
 \MakeCounter{problem}
 %% Shared counter primitives for the two backend adapters. Preserve the
 %% historical spaces emitted when a depth counter is first created.
+%% BLOAT REVIEW B17 [CHECK]: newcounter initializes its value to zero, so the explicit setcounter immediately after creation is a candidate for removal. Existing regression comment warns about emitted spaces; keep exact visible glue and verify PDF/HTML numbering.
 \def\xm@ensureProblemDepthCounter{%
 \ifcsname c@depth\Roman{problem@Depth}Count\endcsname%
 \else
@@ -698,6 +715,7 @@
 }
 \def\xm@stepProblemNumber{\expandafter\stepcounter{depth\Roman{problem@Depth}Count} }
 \def\xm@enterProblemDepth{\stepcounter{problem@Depth}}
+%% BLOAT REVIEW B18 [SIMPLIFY]: leaveProblemDepth increments depth, resets the child counter if positive, then subtracts two. Consider computing the child depth once or using a direct child-reset helper. The existence guard is necessary; positive-only reset may preserve negative values, so verify that invariant before dropping the value test.
 \def\xm@leaveProblemDepth{%
 \stepcounter{problem@Depth}
 \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
@@ -733,6 +751,7 @@
 \fi
 }
 %%%%%% Configure various problem environment commands
+%% BLOAT REVIEW B19 [DUPLICATE]: This is the sole Make@Counter call in the class; migrate to MakeCounter if B10 is accepted.
 \Make@Counter{problem@Depth}
 %% Location tracking does not reset existing problem or title counters.
 \newif\ifxm@answerScopeExcluded
@@ -772,6 +791,7 @@
 %%%% Configure environments start content
 \newcommand{\problemEnvironmentStart}[2]{%
 \xm@enterProblemDepth%
+%% BLOAT REVIEW B20 [CHECK]: spaceatend is assigned but never read anywhere in this class. Audit external uses; the optional 2in problem argument may be an old spacing feature. Preserve accepted syntax if removing the unused assignment/parameter internally.
 \def\spaceatend{#1}%
 \xmProblemListBegin%
 \item[\hskip\labelsep\xmProblemHeadingStyle\xmProblemLabelFormat{#2}\xm@processProblemNumber%
@@ -809,6 +829,7 @@
 \definecolor{xmNestingColorLevelIII}{RGB}{255,102,178}
 \definecolor{xmNestingColorLevelIV}{RGB}{178,255,102}
 \definecolor{xmBackground}{RGB}{255,255,255}
+%% BLOAT REVIEW B21 [SIMPLIFY]: These two legacy setter bridges repeat the pattern in B04. A common bridge helper could reduce repeated setup without removing independent frame/color switches.
 \newif\ifdispNest
 \dispNestfalse
 \let\xm@legacyDispNestTrue\dispNesttrue
@@ -839,6 +860,7 @@
       \ifxmUseColoredNestingFrames\else
         \xmNestingGrayscalePalette
       \fi
+%% BLOAT REVIEW B22 [DUPLICATE]: Thirty repeated tcolorboxenvironment calls mirror the theorem/problem environment inventory above. Consider a maintained shared registry or a simple loop (test expansion and ordering). Keep the environment-specific opt-in behavior; do not wrap arbitrary author environments.
       \tcolorboxenvironment{theorem}{xm nesting frame}
       \tcolorboxenvironment{algorithm}{xm nesting frame}
       \tcolorboxenvironment{axiom}{xm nesting frame}
@@ -890,6 +912,7 @@
     \xmBlockListEnd{#1}%
   \fi
 }
+%% BLOAT REVIEW B23 [CHECK]: hintLevel is initialized to zero by newcounter and never read in this class, although increment/decrement remain. Search authored content and HTML adapters before removing the counter or trackHintDepth state. The tracking decision is made at class load, not dynamically.
 \newcounter{hintLevel}
 \setcounter{hintLevel}{0}
 \newcommand{\xmHintLabelFormat}{\small\slshape\bfseries \GetTranslation{Hint}:\hspace{2ex}}
@@ -919,6 +942,7 @@
 \let\endabstract\relax
 \NewEnviron{abstract}{\protected@xdef\theabstract{\BODY}}
 \let\@author\@empty
+%% BLOAT REVIEW B24 [CHECK]: @emptyauthor is assigned but not read in this class. Check external dependencies. The initial defaultAuthor snapshot is also overwritten at end of class after preamble/printstyle loading; do not remove the final snapshot or local author isolation.
 \let\@emptyauthor\@author
 \def\author#1{\gdef\@author{#1}}
 \let\xm@defaultAuthor\@author
@@ -997,6 +1021,7 @@
 %% Title renderers accept metadata and a number, not counter/ToC operations.
 \newcommand{\xmActivityPretitleFormat}[1]{{\flushleft\large\bfseries #1\par\vspace{-1em}}}
 \newcommand{\xmActivityTitleFormat}[3]{{\flushleft\LARGE\bfseries {#1}{#2}#3 \par }}
+%% BLOAT REVIEW B25 [SIMPLIFY]: Chapter and section pretitle renderers currently have identical definitions; consider delegating to one shared default while preserving both public customization points and independent overrides.
 \newcommand{\xmChapterPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
 \newcommand{\xmChapterTitleFormat}[2]{{\flushleft\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}
 \newcommand{\xmSectionPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
@@ -1018,6 +1043,7 @@
     #4%
   \fi
 }
+%% BLOAT REVIEW B26 [SIMPLIFY]: Activity/chapter/section processors share pretitle, title, abstract spacing, ToC and location responsibilities. Extract shared operations only where counter resets, grouping, author behavior, and heading rebinding match. The pending explicit-book-structure work is a good reason not to over-refactor title semantics here.
 \def\xm@processActivityTitle{%
   \addtocounter{titlenumber}{1}%
   \xm@setAnswerLocation{\thetitlenumber}%
@@ -1071,11 +1097,13 @@
 \let\xm@titleProcessor\xm@processActivityTitle
 \def\xm@dispatchTitle{\xm@titleProcessor}
 \let\maketitle\xm@dispatchTitle
+%% BLOAT REVIEW B27 [REMOVE?]: The ifx check only avoids assigning maketitle to the dispatcher when it already has that meaning. An unconditional let is simpler and normally equivalent in the same scope; verify local/global grouping and legacy author overrides.
 \def\xm@selectTitleProcessor#1{%
   \let\xm@titleProcessor#1%
   \ifx\maketitle\xm@dispatchTitle\else\let\maketitle\xm@dispatchTitle\fi
 }
 
+%% BLOAT REVIEW B28 [CHECK]: This conditional secnumdepth assignment is unconditionally overwritten by setcounter{secnumdepth}{2} below before author content. Decide which behavior was intended; removing dead setup preserves current behavior, while removing the later assignment changes numbering.
 \ifxmUseActivitySectionNumbers
 \setcounter{secnumdepth}{2}
 \else
@@ -1099,6 +1127,7 @@
   \xm@selectTitleProcessor\xm@processSectionTitle
 }
 
+%% BLOAT REVIEW B29 [REMOVE?]: The else branch of the tikzexport chapterstyle/sectionstyle adapter is empty. Remove the empty else, not the adapter.
 \iftikzexport%% allows xake to handle \chapterstyle and \sectionstye
 \renewcommand\chapterstyle{\def\activitystyle{chapter}}
 \renewcommand\sectionstyle{\def\activitystyle{section}}
@@ -1120,6 +1149,7 @@
 }
 \newcommand{\alt}[1]{}       %% Deprecated
 
+%% BLOAT REVIEW B30 [POLICY]: Legacy xmaltprint existence and xmShowPrintedAltText are two gates for the same output. Consolidate only after deciding whether undefining xmaltprint must remain supported; similar issue for link footnotes below.
 \providecommand\xmaltprint{}
 %% use \undef\xmaltprint to NOT have \xmalt output in the PDF
 \newcommand{\xmPrintedAltTextFormat}[1]{{\footnotesize\color{gray}Alt text: #1}}
@@ -1132,6 +1162,7 @@
 }
 
 
+%% BLOAT REVIEW B31 [SIMPLIFY]: Six verbatim environments duplicate their literal HTML defaults and PDF key-based defaults. A helper or shared key table might reduce repetition, but FancyVerb scanning, star/optional keys and MathJax/TeX4ht serialization must remain identical. Do not simply wrap verbatim in a body-collecting macro.
 %% A FancyVerb key expands the public per-environment key list at entry.
 %% Keep the native scanner, starred variant and optional user keys intact.
 \define@key{FV}{xmListingOptions}{%
@@ -1163,6 +1194,7 @@
 \xmInteractiveFormat{#1}{#2}
 }
 
+%% BLOAT REVIEW B32 [SIMPLIFY]: Resource renderers repeat destination literals in the generic hook and the legacy URL renderer. A helper taking role, label and destination once may reduce duplication; preserve detokenization and URL catcodes, especially googleSheet and URL line breaking.
 \newcommand{\xmGeoGebraFormat}[3]{\xmResourceLinkFormat{geogebra}{https://www.geogebra.org/m/#1}{GeoGebra link: \url{https://www.geogebra.org/m/#1}}}
 \newcommand{\geogebra}[3]{\xmGeoGebraFormat{#1}{#2}{#3}}
 \newcommand{\xmDoenetFormat}[3]{\xmResourceLinkFormat{doenet}{https://beta.doenet.org/activityViewer/#1}{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}}
@@ -1192,6 +1224,7 @@
 %%  The footnote is not added after  \let\xmLinkHasFootnote\undefined
 \def\xmLinkHasFootnote{1}
 \newcommand{\xmLinkFootnoteText}[2]{See #1 at \url{#2}}
+%% BLOAT REVIEW B33 [SIMPLIFY]: HTML link branches repeat anchor text rendering for starred/unstarred forms. A shared text renderer can reduce duplication without changing target attribute or Hurl behavior. PDF's legacy footnote flag is a compatibility decision, not safe dead code.
 \NewDocumentCommand{\link}{s o m}%
  {%
 \ifdefined\HCode%
@@ -1224,11 +1257,13 @@
 \immediate\openout\idfile=\jobname.ids
 \newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
 \fi
+%% BLOAT REVIEW B34 [CHECK]: ans@tol is assigned but not read in this class; id and the HTML-accepted option keys are not equivalent to unused functionality. Check adapters and author code before dropping any accepted keys. PDF compatibility no-op keys may be intentional.
 \define@key{answer}{given}[true]{\def\ans@given{#1}}
 \define@key{answer}{tolerance}{\def\ans@tol{#1}}
 \define@key{answer}{validator}{\ifxmCollectAnswers\edef\xm@answerValidator{\detokenize{#1}}\fi}
 \define@key{answer}{collect}{\ifxmCollectAnswers\def\xm@answerCollectMode{#1}\fi}
 \define@key{answer}{appendix}{\ifxmCollectAnswers\def\xm@answerOverride{#1}\fi}
+%% BLOAT REVIEW B35 [SIMPLIFY]: Collection-specific key reset and replacement initialization execute even with collection off. Consider gating reset work on the feature, but ensure old replacement tokens cannot leak between answers and all key handlers remain accepted in HTML/PDF.
 \def\xm@resetAnswerCollectionKeys{%
   \def\xm@answerValidator{}%
   \def\xm@answerCollectMode{auto}%
@@ -1264,6 +1299,7 @@
 \let\defaultAnswerFormat\answerFormatBlue
 \let\givenAnswerFormat\answerFormatBoxedGiven
 
+%% BLOAT REVIEW B36 [KEEP]: Answer collection is a substantial new subsystem. The Sage guards, backend definition strategy and cache sequencing are intentional, backed by the recent replay/uncached tests. Moving this implementation to a separate package could reduce the generated class size, but is modularization rather than elimination.
 %% PDF answer records are written immediately in the original scope.
 %% Definitions are read on both backends; only PDF installs file hooks or
 %% invokes the collector. Do not skip definitions containing conditionals
@@ -1292,6 +1328,7 @@
 \long\def\xmAnswerRecord#1#2#3#4{%
   \xmAnswerAppendixEntryFormat{\xmAnswerAppendixLabelFormat{#1}{#2}{#3}}{\xmAnswerAppendixValueFormat{#4}}%
 }
+%% BLOAT REVIEW B37 [CHECK]: Stream open and sealed flags plus count implement lazy opening, zero-record handling and prevention of writes after the appendix. The repeated sealed assignment in printAppendix is needed when no stream was opened. Consider a single explicit state model only if it retains all three conditions, including repeated appendix calls.
 \def\xm@openAnswerStream{%
   \ifxm@answerStreamOpen\else
     \immediate\openout\xm@answerStream=\jobname.xmanswers\relax
@@ -1342,6 +1379,7 @@
 \xmDeclareCollectableValidator{factorCheck}
 %% Only supported mathematical notation is written. Expansion is limited
 %% to the authored mathematical expression; Sage is deliberately inert here.
+%% BLOAT REVIEW B38 [CHECK]: The large supported-command regex is deliberate validation, not arbitrary repeated code. If simplifying, consider a documented extensible allowlist instead of expanding unknown tokens unrestricted; preserve token boundary rules and rejected unsafe expressions.
 \ExplSyntaxOn
 \tl_new:N \l__xm_answer_check_tl
 \cs_new_protected:Npn \xm_answer_check:nnn #1#2#3
@@ -1429,6 +1467,7 @@
 }
 %% #1=1 for the original answer, 0 for a separate appendix override.
 %% Overrides cannot introduce a new Sage invocation.
+%% BLOAT REVIEW B39 [KEEP]: Saving/restoring Sage and protect is necessary to prevent extra Sage calls during expansion and to preserve original rendering. The nested #1/defined tests could select a common fallback, but do not remove cache, paused-state or replacement safeguards without real Sage tests.
 \long\def\xm@serializeAnswer#1#2{%
   \begingroup
   \let\xm@savedAnswerProtect\protect
@@ -1464,6 +1503,7 @@
 \def\xm@collectModeFalse{false}
 \def\xm@collectModeTrue{true}
 \def\xm@collectModeAuto{auto}
+%% BLOAT REVIEW B40 [SIMPLIFY]: Eligibility repeats serializeAnswer1 in three successful branches. Consider choosing eligibility first and invoking serialization once; maintain override precedence, given behavior, validator allowlist, and replay consumption.
 \long\def\xm@collectEligibleAnswer#1{%
   \ifx\xm@answerCollectMode\xm@collectModeFalse
   \else
@@ -1502,6 +1542,7 @@
     \xm@savedAnswerRoot{##1}{##2}%
   }%
 }
+%% BLOAT REVIEW B41 [DUPLICATE]: replayEligibleAnswer is an exact let alias to collectEligibleAnswer and has one call. Consider a single call after conditionally advancing the ordinal only for non-replays; retain replay-aware warnings and record suppression. Check external patching of the internal alias.
 \let\xm@replayEligibleAnswer\xm@collectEligibleAnswer
 \long\def\xm@collectAnswer#1{%
   \ifxmCollectAnswers
@@ -1519,6 +1560,7 @@
     \fi
   \fi
 }
+%% BLOAT REVIEW B42 [KEEP]: HTML stubs prevent PDF-only collector behavior. Do not remove them merely because collection normally defaults false; they protect HTML when a shared preamble enables collection. Preserve the adapter boundary.
 \ifdefined\HCode
 \def\xmPrintAnswerAppendix{}
 \def\xmDeclareCollectableValidator#1{}
@@ -1595,6 +1637,7 @@
 \xm@finishChoice{\xmChoiceListMarkFormat}%
 }
 
+%% BLOAT REVIEW B43 [SIMPLIFY]: choiceEXP repeats choice's body but expands the options once. Keep both public entry points; extract the common item and mark renderer if useful, not the option-expansion distinction.
 \newcommand{\choiceEXP}[2][]{%
 \expandafter\setkeys\expandafter{choice}{#1}%
 \item{\xmChoiceItemFormat{#2}}
@@ -1625,6 +1668,7 @@
 }
 
 
+%% BLOAT REVIEW B44 [SIMPLIFY]: multipleChoice and selectAll share the same list wrapper and differ in label plus ID/key handling. Consider a shared begin/end helper; preserve optional arguments, list glue and HTML adapter contracts.
 \newenvironment{multipleChoice}[1][]
 {% Environment Start Code
 \setkeys{multipleChoice}{#1}%
@@ -1673,6 +1717,7 @@
 \newcommand{\xmSolutionBodyFormat}{}
 \newcommand{\xm@solutionVisibleEnd}{\xm@endStyledBlock{solution}}
 \newcommand{\xm@solutionHiddenEnd}{\egroup}
+%% BLOAT REVIEW B45 [KEEP/CHECK]: HTML captures the conditional meaning with let while PDF uses dynamic def. The same pattern occurs for instructor notes below. This is not equivalent to a single dynamic alias when the feature is changed later; inspect HTML regression intent before simplifying.
 \ifdefined\HCode
   \expandafter\@firstoftwo
 \else
@@ -1693,6 +1738,7 @@
   \fi
 }{\xm@solutionEnd}
 
+%% BLOAT REVIEW B46 [CHECK]: PH@Command is reused as a scratch macro in validator and feedback. Consider local named scratch or direct expansion; check detokenize semantics and authored/adapter references, rather than deleting the validator interface.
 \newcommand{\PH@Command}{}
 \newcommand{\xmValidatorFormat}[1]{\mbox{\texttt{\detokenize\expandafter{#1}}}}
 \newenvironment{validator}[1][]{
@@ -1706,6 +1752,7 @@
   \hspace{2ex}%
 }
 \newcommand{\xmFeedbackBodyFormat}{\small\slshape}
+%% BLOAT REVIEW B47 [SIMPLIFY]: Hint, solution, feedback, freeResponse and instructor blocks share visible/hidden end dispatch and boxed hidden bodies. A small common internal block helper could replace repeated mechanics. Preserve each environment's label/body styling, end-space handling, depth counter and excluded-answer scopes.
 \newcommand{\xm@feedbackVisibleEnd}{\xm@endStyledBlock{feedback}}
 \newcommand{\xm@feedbackHiddenEnd}{\egroup}
 \newenvironment{feedback}[1][attempt]{%
@@ -1721,6 +1768,7 @@
   \fi
 }{\xm@feedbackEnd}
 
+%% BLOAT REVIEW B48 [CHECK]: The boolean named given appears unused internally (freeResponse tests its argument as a boolean expression). Verify external ifthen boolean use before removal; do not change accepted true/false arguments.
 \newboolean{given} %% required for freeResponse
 \setboolean{given}{true} %% could be replaced by a key=value pair later if needed
 
@@ -1729,6 +1777,7 @@
 \newcommand{\xmFreeResponseBodyFormat}{}
 \newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
 \newcommand{\xm@freeResponseHiddenEnd}{\egroup}
+%% BLOAT REVIEW B49 [SIMPLIFY]: FreeResponse repeats visible begin and body formatting in its given/non-given branches. Compute visibility and label once or share a visible helper, preserving bare item for undecorated given content and hidden-body behavior.
 \newenvironment{freeResponse}[1][false]{%
   \xm@excludeAnswerScope%
   \ifthenelse{\boolean{#1}}{%
@@ -1754,6 +1803,7 @@
 }{\xm@freeResponseEnd}
 
 
+%% BLOAT REVIEW B50 [SIMPLIFY]: See B31 for common verbatim setup. JavaScript and JavaScriptCode currently use identical defaults but are separate public styling hooks; share defaults without removing distinct overrides.
 \newcommand{\xmCodeListingOptions}{numbers=left,frame=lines,label=Code,labelposition=topline}
 \ifdefined\HCode
 \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
@@ -1772,6 +1822,7 @@
 \else
 \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
 \fi
+%% BLOAT REVIEW B51 [REMOVE?]: These are commented historical cfg/docstrip examples, not executable class content. Remove from the generated class if no longer useful; preserve relevant documentation in the dtx or docs.
 %%% On the web, translate verbatim and lstlisting blocks into |<pre>|
 %%% elements.
 %%%    \begin{macrocode}
@@ -1790,6 +1841,7 @@
    \xmDialogueEnd%
 }
 
+%% BLOAT REVIEW B52 [SIMPLIFY]: Instructor labels and blocks already share an internal begin routine. Further generalization should use the same helper as B47 only if the special hanging decoration and intro end whitespace remain unchanged.
 \newcommand{\xmInstructorIntroLabelFormat}{\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}}
 \newcommand{\xmInstructorNotesLabelFormat}{\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}}
 \newcommand{\xmInstructorBodyFormat}{}
@@ -1831,6 +1883,7 @@
 \newcommand{\xmXkcdFormat}[1]{#1}
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
 
+%% BLOAT REVIEW B53 [DUPLICATE]: These two colorlet definitions are repeated verbatim after the MathJax export setup. No intervening class code explicitly consumes these colors; check package/adapter side effects before retaining just one pair.
 \colorlet{textColor}{black} % since textColor is referenced below
 \colorlet{background}{white} % since background is referenced below
 
@@ -1866,6 +1919,7 @@
 }
 
 
+%% BLOAT REVIEW B54 [KEEP]: Optional SageTeX loading is an availability guard, not redundant: ordinary materials can compile without SageTeX. The HTML export and PDF cache logic must tolerate absence.
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
 
 \newcommand{\xmSageCellListingOptions}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
@@ -1887,6 +1941,7 @@
 %% Pre-202412: .jax file written in non-\HCode, and in a next run inserted by ximera.cfg in .html file
 %% Post-202501: .mjax file written only in \HCode, and in luaxake post-processing inserted in .html file
 %%   ( used luaxake rather than sed ...)
+%% BLOAT REVIEW B55 [SIMPLIFY]: myfile is allocated even in PDF, though the stream is only opened and used inside the HCode branch here. Move allocation inside that branch if external code does not reference the stream. Preserve MathJax export order and macro interception.
 \newwrite\myfile
 \ifdefined\HCode
 \immediate\openout\myfile=\jobname.xmjax
@@ -1908,6 +1963,7 @@
 \fi
 
 
+%% BLOAT REVIEW B56 [DUPLICATE]: Second copy of the two default color definitions; see B53.
 \colorlet{textColor}{black} % since textColor is referenced below
 \colorlet{background}{white} % since background is referenced below
 
@@ -1916,6 +1972,7 @@
 \def\xmAccordionEnd{}
 \def\xmAccordionItemBegin{}
 \def\xmAccordionItemEnd{}
+%% BLOAT REVIEW B57 [KEEP]: The apparently redundant HTML accordion definition is explicitly required by the MathJax export hook's serialized begin macro. Do not unify it with the PDF hooks without baked HTML comparison.
 %% Keep the original empty HTML definition: the MathJax export hook
 %% serializes the begin macro before the real HTML adapter replaces it.
 \ifdefined\HCode
@@ -1948,6 +2005,7 @@
     \expandafter\let\csname c@#1\endcsname\relax
     }
 
+%% BLOAT REVIEW B58 [CHECK]: hideEnv looks like unfinished legacy code: depth@Check has no definition in this class, diagnostic text is emitted, and the saved temp macros are definitions containing csname expressions rather than let snapshots. Audit callers and expected behavior; retire or repair separately, not as a silent removal.
 \newcommand{\hideEnv}[2][]{
     %% Syntax: \hideEnv[NewCode]{environmentName}
 
@@ -1980,6 +2038,7 @@
 %%%       1) copy the english.sty file contents
 %%%       2) replace the second entry in each \addTranslation command
 %%%           with the translation of the word in the first entry.
+%% BLOAT REVIEW B59 [SIMPLIFY]: Initial dictionary lookup and selectlanguage wrapper repeat path and warning logic. A common dictionary loader can remove duplication; preserve babel detection, fallback translation and the distinction between requested language and localename until verified.
 \AddToHook{begindocument/before}{\@ifpackageloaded{babel}{% Only load the translations package if babel is actually loaded.
 \RequirePackage{translations}
 %%% Now load the relevant dictionary file;
@@ -2006,6 +2065,7 @@
 }
 }% End of 'do this right before begin document' hook.
 \def\input@path{{./}{../}{../../}{../../../}}    % Mmm, do we need to reset it to the previous value ?
+%% BLOAT REVIEW B60 [SIMPLIFY]: Default preamble and printstyle loading repeat existence check, log, input and makeatletter. A shared loader with distinct labels and existing guards could reduce duplication. Keep load order and explicit opt-out.
 \providecommand{\xmDefaultPreamble}{xmPreamble.tex}
     \IfFileExists{\xmDefaultPreamble}
     {
@@ -2029,6 +2089,7 @@
   \fi
 \fi
 
+%% BLOAT REVIEW B61 [KEEP]: This final author snapshot is deliberately after the default preamble and printstyle. It is not interchangeable with the earlier initialization (B24); check author regressions before changing either.
 \let\xm@defaultAuthor\@author
 
 %% 
