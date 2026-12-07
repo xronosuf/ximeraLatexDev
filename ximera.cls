@@ -231,7 +231,7 @@
 % REVIEW OLD: \DeclareOption{nooutcomes}{\nooutcomestrue}
 % REVIEW OLD: \newif\ifinstructornotes
 % REVIEW OLD: \instructornotesfalse
-%% BLOAT REVIEW B06 [SIMPLIFY]: Instructor preset implements opposite visibility for handout versus non-handout; the hint and page-break presets below have simpler truth tables. Consider one initial default plus conditional overrides, preserving the inverted historical noinstructornotes/instructornotes semantics.
+% REVIEW OLD B06: Historical preset-relative instructor inversion superseded by explicit show/hide options below.
 % REVIEW OLD: \def\xm@syncInstructorPreset{%
 % REVIEW OLD:   \ifhandout
 % REVIEW OLD:     \ifinstructornotes
