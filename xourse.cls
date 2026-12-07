@@ -46,12 +46,14 @@
 % REVIEW OLD: \DeclareOption{nonewpage}{\nonewpagetrue}
 %% Proposed replacement:
 %% MANUAL REVIEW PENDING: Review xourse.cls after the ximera.cls housekeeping pass.
-%% The automatic xourse ToC belongs here; the obsolete parent-class
-%% \ifxmShowBookTOC default and notoc option are pending manual removal.
+%% Collection-only options belong here.
 \newif\ifxmShowXourseTOC
 \xmShowXourseTOCtrue% Automatically print a table of contents after the xourse title page. Default: include ToC.
 \DeclareOption{notoc}{\xmShowXourseTOCfalse}
-% nonewpage and other shared options are forwarded to ximera below.
+\newif\ifxmBreakAfterActivity% Start a new PDF page after an included activity.
+\xmBreakAfterActivitytrue% Default: break pages.
+\DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}
+% Remaining shared options are forwarded to ximera below.
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ximera}}
 \ProcessOptions\relax
 \LoadClass{ximera}
