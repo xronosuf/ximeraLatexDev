@@ -45,7 +45,13 @@
 % REVIEW OLD: \def\nonewpagefalse{\xm@legacyNoNewPageFalse\ifdefined\xmBreakAfterActivitytrue\xmBreakAfterActivitytrue\fi}
 % REVIEW OLD: \DeclareOption{nonewpage}{\nonewpagetrue}
 %% Proposed replacement:
-% notoc and nonewpage handled by ximera via the normal option forwarding below.
+%% MANUAL REVIEW PENDING: Review xourse.cls after the ximera.cls housekeeping pass.
+%% The automatic xourse ToC belongs here; the obsolete parent-class
+%% \ifxmShowBookTOC default and notoc option are pending manual removal.
+\newif\ifxmShowXourseTOC
+\xmShowXourseTOCtrue% Automatically print a table of contents after the xourse title page. Default: include ToC.
+\DeclareOption{notoc}{\xmShowXourseTOCfalse}
+% nonewpage and other shared options are forwarded to ximera below.
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ximera}}
 \ProcessOptions\relax
 \LoadClass{ximera}
@@ -64,7 +70,8 @@
 \pagestyle{empty}
 \xmBookTitleFormat{\@title}{\@author}{\@date}%
 \clearpage
-\ifxmShowBookTOC
+% REVIEW OLD: \ifxmShowBookTOC
+\ifxmShowXourseTOC
   \tableofcontents\clearpage
   \clearpage
 \fi
