@@ -49,7 +49,7 @@ for doc in ("options", "recovered", "book"):
     for path in paths:
         content = path.read_text(encoding="utf-8")
         for token in (r"\ifnumberedProblems", r"\ifxmShowOnlineProblemNumbers",
-                      r"\ifnotoc", r"\ifxmShowBookTOC"):
+                      r"\ifnotoc", r"\ifxmShowBookTOC", r"\ifxmShowXourseTOC"):
             if token in content:
                 print(f"  Unexpected compiler conditional in baked HTML: {token} ({path})")
                 failed = True
