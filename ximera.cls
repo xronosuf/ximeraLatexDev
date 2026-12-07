@@ -135,8 +135,6 @@
 \xmShowActivityNumbersfalse% Default: omit numbers.
 %%%  Remove this from the ximera.cls as it belongs in the xourse.cls: \newif\ifxmShowBookTOC% Print the table of contents (for a book pdf).
 %%%  Remove this from the ximera.cls as it belongs in the xourse.cls: \xmShowBookTOCtrue% Default: include ToC.
-\newif\ifxmBreakAfterActivity% Start a new PDF page after each activity.
-\xmBreakAfterActivitytrue% Default: break pages.
 \newif\ifxmShowPracticePaths% Print practice file paths in PDF.
 \xmShowPracticePathstrue% Default: show paths.
 \newif\ifxmShowLearningOutcomes% Display learning outcome lists.
@@ -371,8 +369,6 @@
 \DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}% Break after each problem when using handout.
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
 \DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace PDF word choices with their correct option.
-% xourse forwards these options rather than maintaining parallel state.
-\DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}% Keep book activities on consecutive pages.
 % The publishing scripts still pass xake and tikzexport. They are compiler
 % presets, NOT a request to run the obsolete TikZ externalization renderer.
 \DeclareOption{xake}{\xmUsePlainPromptstrue}% Legacy export option: use plain prompts.
