@@ -488,9 +488,8 @@
 \newcommand{\license}[1]{}
 \newcommand{\acknowledgement}[1]{}
 
-% REVIEW: historical documented taxonomy command conflicts with amsmath's \tag.
-% Resolve the metadata interface before changing this declaration.
-\renewcommand{\tag}{\excludecomment}
+% Taxonomy metadata; leave amsmath's equation \tag unchanged.
+\newcommand{\xmTag}[1]{}
 % Inline math presentation; leave standard operators and nested styles intact.
 \newcommand{\xmInlineMathStyle}{\displaystyle}
 \everymath{\xmInlineMathStyle}
