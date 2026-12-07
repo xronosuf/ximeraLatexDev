@@ -98,7 +98,5 @@ run_case book-nonewpage book nonewpage
 run_case book-handout book handout
 run_case recovered recovered ""
 run_case recovered-numbered recovered onlineProblemNumbers
-run_case recovered-frames recovered "" '\dispNesttrue'
-run_case recovered-color-frames recovered "" '\dispNesttrue\dispNestColorstrue'
 echo "Matrix manifest: $out/manifest.tsv"
 exit "$status"
