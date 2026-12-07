@@ -157,6 +157,20 @@
 \newif\ifxmUseExpandableHints% Render online hints as expandable content.
 \xmUseExpandableHintstrue% Default: use expandable hints.
 
+%%% Additional presentation switches and internal state
+\newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
+\xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
+\newif\ifxm@trackHintDepth% Track nested hint depth.
+\xm@trackHintDepthtrue% Default: track depth.
+% Temporary option-processing state only; not a second feature interface.
+\newif\ifxm@handoutRequested% Remember handout selection during option processing.
+\xm@handoutRequestedfalse% Default: not selected.
+\newif\ifxm@useOnlinePresentationPreset% Apply online-oriented presentation, also for special PDF compilation.
+\xm@useOnlinePresentationPresetfalse% Default: ordinary PDF presentation.
+\let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
+\newif\iffirstinlinechoice% Track the first inline word-choice item.
+\firstinlinechoicetrue% Default: first item.
+
 %% REVIEW PROPOSAL C — Class options are presets over independent switches; no mirrored legacy ifs or setter wrappers.
 %% BLOAT REVIEW B03 [KEEP]: These early tests bridge xourse's preexisting notoc/nonewpage switches. Do not remove just because an ordinary standalone ximera run lacks them.
 % REVIEW OLD: \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
@@ -328,17 +342,6 @@
 
 %% Proposed replacement:
 
-\newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
-\xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
-\newif\ifxm@trackHintDepth% Track nested hint depth.
-\xm@trackHintDepthtrue% Default: track depth.
-% Temporary option-processing state only; not a second feature interface.
-\newif\ifxm@handoutRequested% Remember handout selection during option processing.
-\xm@handoutRequestedfalse% Default: not selected.
-\let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
-\newif\iffirstinlinechoice% Track the first inline word-choice item.
-\firstinlinechoicetrue% Default: first item.
-
 %%% Options
 
 \DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}% Show hierarchical problem numbers online.
@@ -372,9 +375,7 @@
 \DeclareOption{xake}{\ClassWarningNoLine{ximera}{Obsolete xake option ignored; use the normal PDF/HTML compilation workflow}}
 % tikzexport is still used by the LuaXake pdfexport compiler as a preset,
 % not as a request to run the obsolete TikZ externalization renderer.
-\newif\ifxm@exportRequested% Select full-content export presentation, including export title roles.
-\xm@exportRequestedfalse% Default: ordinary PDF presentation.
-\DeclareOption{tikzexport}{\xm@exportRequestedtrue}% Select full-content export presentation; not the obsolete externalizer.
+\DeclareOption{tikzexport}{\xm@useOnlinePresentationPresettrue}% Select full-content export presentation; not the obsolete externalizer.
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
 % Process in declaration order so handout precedes hints/newpage.
 \ProcessOptions\relax
@@ -384,9 +385,9 @@
 % describes the print options as PDF-only; HTML must keep interactive data.
 % Explicit online switches (e.g. onlineProblemNumbers) remain independent.
 \ifonline
-  \xm@exportRequestedtrue% Export selected.
+  \xm@useOnlinePresentationPresettrue% Export selected.
 \fi
-\ifxm@exportRequested
+\ifxm@useOnlinePresentationPreset
   \xmLoadPrintstylefalse% Skip printstyle.
   \xmShowAccordionHeadingsfalse% Omit headings.
   \xmShowCorrectChoiceMarkstrue% Show marks.
@@ -442,11 +443,14 @@
 \RequirePackage{nameref}
 \RequirePackage{epstopdf}
 
-\ifonline
+% Page-label configuration is load-time only; preserve the explicit PDF option.
+\ifonline\else
+  \PassOptionsToPackage{pdfpagelabels}{hyperref}
+\fi
 \RequirePackage{hyperref}
-\else
-\RequirePackage[pdfpagelabels,colorlinks=true,allcolors=blue!30!black]{hyperref}
-\pdfstringdefDisableCommands{\def\hskip{}}%% quiets warning
+\ifonline\else
+  \hypersetup{colorlinks=true,allcolors=blue!30!black}
+  \pdfstringdefDisableCommands{\def\hskip{}}% Quiet PDF-string warnings.
 \fi
 \font\dummyft@=dummy \relax
 \def\suppress{%
@@ -1155,7 +1159,7 @@
 % REVIEW OLD: \fi
 %% Proposed replacement:
 % The same export preset selects the role strings; no separate mirrored switch.
-\ifxm@exportRequested
+\ifxm@useOnlinePresentationPreset
   \renewcommand\chapterstyle{\def\activitystyle{chapter}}
   \renewcommand\sectionstyle{\def\activitystyle{section}}
 \fi
