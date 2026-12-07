@@ -134,10 +134,7 @@
 \xmShowPracticePathstrue
 \newif\ifxmShowLearningOutcomes
 \xmShowLearningOutcomestrue
-\newif\ifxmShowNestingFrames
-\xmShowNestingFramesfalse
-\newif\ifxmUseColoredNestingFrames
-\xmUseColoredNestingFramesfalse
+% Nested PDF frames disabled pending review of nonbreakable deeply nested boxes.
 \newif\ifxmShowLinkFootnotes
 \xmShowLinkFootnotestrue
 \newif\ifxmShowPrintedAltText
@@ -154,23 +151,190 @@
 \xmUseActivitySectionNumbersfalse
 \newif\ifxmUseExpandableHints
 \xmUseExpandableHintstrue
+%% REVIEW PROPOSAL C — Class options are presets over independent switches; no mirrored legacy ifs or setter wrappers.
 %% BLOAT REVIEW B03 [KEEP]: These early tests bridge xourse's preexisting notoc/nonewpage switches. Do not remove just because an ordinary standalone ximera run lacks them.
-\@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
-\@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
+% REVIEW OLD: \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
+% REVIEW OLD: \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
 %% BLOAT REVIEW B04 [SIMPLIFY]: The legacy setter bridges through line 281 and the analogous nesting bridges are a major source of growth. Consider a small generator for one-to-one mappings; retain handout's multi-feature preset and existing direct setter semantics. Do not alias conditional meanings with let: a later newif setter would leave a stale alias.
-\newif\ifnumberedProblems
-\numberedProblemsfalse% Default to no numbers, as that was previous behavior.
-\let\xm@legacyNumberedProblemsTrue\numberedProblemstrue
-\let\xm@legacyNumberedProblemsFalse\numberedProblemsfalse
-\def\numberedProblemstrue{\xm@legacyNumberedProblemsTrue\xmShowOnlineProblemNumberstrue}
-\def\numberedProblemsfalse{\xm@legacyNumberedProblemsFalse\xmShowOnlineProblemNumbersfalse}
-\DeclareOption{onlineProblemNumbers}{\numberedProblemstrue}
-\newif\ifhandout
-\handoutfalse
-\let\xm@legacyHandoutTrue\handouttrue
-\let\xm@legacyHandoutFalse\handoutfalse
-\def\handouttrue{%
-  \xm@legacyHandoutTrue
+% REVIEW OLD: \newif\ifnumberedProblems
+% REVIEW OLD: \numberedProblemsfalse% Default to no numbers, as that was previous behavior.
+% REVIEW OLD: \let\xm@legacyNumberedProblemsTrue\numberedProblemstrue
+% REVIEW OLD: \let\xm@legacyNumberedProblemsFalse\numberedProblemsfalse
+% REVIEW OLD: \def\numberedProblemstrue{\xm@legacyNumberedProblemsTrue\xmShowOnlineProblemNumberstrue}
+% REVIEW OLD: \def\numberedProblemsfalse{\xm@legacyNumberedProblemsFalse\xmShowOnlineProblemNumbersfalse}
+% REVIEW OLD: \DeclareOption{onlineProblemNumbers}{\numberedProblemstrue}
+% REVIEW OLD: \newif\ifhandout
+% REVIEW OLD: \handoutfalse
+% REVIEW OLD: \let\xm@legacyHandoutTrue\handouttrue
+% REVIEW OLD: \let\xm@legacyHandoutFalse\handoutfalse
+% REVIEW OLD: \def\handouttrue{%
+% REVIEW OLD:   \xm@legacyHandoutTrue
+% REVIEW OLD:   \xmShowCorrectChoiceMarksfalse
+% REVIEW OLD:   \xmShowAnswersfalse
+% REVIEW OLD:   \xmDecorateGivenAnswersfalse
+% REVIEW OLD:   \xmShowSolutionsfalse
+% REVIEW OLD:   \xmShowFeedbackfalse
+% REVIEW OLD:   \xmShowPromptsfalse
+% REVIEW OLD:   \xmShowFreeResponsesfalse
+% REVIEW OLD:   \xmShowPracticePathsfalse
+% REVIEW OLD:   \xmDecorateGivenFreeResponsesfalse
+% REVIEW OLD:   \xm@syncHintPreset
+% REVIEW OLD:   \xm@syncInstructorPreset
+% REVIEW OLD:   \xm@syncProblemBreakPreset
+% REVIEW OLD: }
+% REVIEW OLD: \def\handoutfalse{%
+% REVIEW OLD:   \xm@legacyHandoutFalse
+% REVIEW OLD:   \xmShowCorrectChoiceMarkstrue
+% REVIEW OLD:   \xmShowAnswerstrue
+% REVIEW OLD:   \xmDecorateGivenAnswerstrue
+% REVIEW OLD:   \xmShowSolutionstrue
+% REVIEW OLD:   \xmShowFeedbacktrue
+% REVIEW OLD:   \xmShowPromptstrue
+% REVIEW OLD:   \xmShowFreeResponsestrue
+% REVIEW OLD:   \xmShowPracticePathstrue
+% REVIEW OLD:   \xmDecorateGivenFreeResponsestrue
+% REVIEW OLD:   \xm@syncHintPreset
+% REVIEW OLD:   \xm@syncInstructorPreset
+% REVIEW OLD:   \xm@syncProblemBreakPreset
+% REVIEW OLD: }
+% REVIEW OLD: \DeclareOption{handout}{\handouttrue}
+% REVIEW OLD: \newif\ifnoauthor
+% REVIEW OLD: \noauthorfalse
+% REVIEW OLD: \let\xm@legacyNoAuthorTrue\noauthortrue
+% REVIEW OLD: \let\xm@legacyNoAuthorFalse\noauthorfalse
+% REVIEW OLD: \def\noauthortrue{\xm@legacyNoAuthorTrue\xmShowAuthorAttributionfalse}
+% REVIEW OLD: \def\noauthorfalse{\xm@legacyNoAuthorFalse\xmShowAuthorAttributiontrue}
+% REVIEW OLD: \DeclareOption{noauthor}{\noauthortrue}
+%% BLOAT REVIEW B05 [CHECK]: Possible missing compatibility bridge: nooutcomes sets the legacy flag, but displayOutcomes tests xmShowLearningOutcomes. Check options and direct legacy setters, including export resets. An option-matrix comparison alone may not exercise actual outcome content.
+% REVIEW OLD: \newif\ifnooutcomes
+% REVIEW OLD: \nooutcomesfalse
+% REVIEW OLD: \DeclareOption{nooutcomes}{\nooutcomestrue}
+% REVIEW OLD: \newif\ifinstructornotes
+% REVIEW OLD: \instructornotesfalse
+%% BLOAT REVIEW B06 [SIMPLIFY]: Instructor preset implements opposite visibility for handout versus non-handout; the hint and page-break presets below have simpler truth tables. Consider one initial default plus conditional overrides, preserving the inverted historical noinstructornotes/instructornotes semantics.
+% REVIEW OLD: \def\xm@syncInstructorPreset{%
+% REVIEW OLD:   \ifhandout
+% REVIEW OLD:     \ifinstructornotes
+% REVIEW OLD:       \xmShowInstructorNotestrue
+% REVIEW OLD:     \else
+% REVIEW OLD:       \xmShowInstructorNotesfalse
+% REVIEW OLD:     \fi
+% REVIEW OLD:   \else
+% REVIEW OLD:     \ifinstructornotes
+% REVIEW OLD:       \xmShowInstructorNotesfalse
+% REVIEW OLD:     \else
+% REVIEW OLD:       \xmShowInstructorNotestrue
+% REVIEW OLD:     \fi
+% REVIEW OLD:   \fi
+% REVIEW OLD: }
+% REVIEW OLD: \let\xm@legacyInstructorNotesTrue\instructornotestrue
+% REVIEW OLD: \let\xm@legacyInstructorNotesFalse\instructornotesfalse
+% REVIEW OLD: \def\instructornotestrue{\xm@legacyInstructorNotesTrue\xm@syncInstructorPreset}
+% REVIEW OLD: \def\instructornotesfalse{\xm@legacyInstructorNotesFalse\xm@syncInstructorPreset}
+% REVIEW OLD: \DeclareOption{instructornotes}{\instructornotestrue}
+% REVIEW OLD: \DeclareOption{noinstructornotes}{\instructornotestrue}
+% REVIEW OLD: \newif\ifhints
+% REVIEW OLD: \hintsfalse
+% REVIEW OLD: \def\xm@syncHintPreset{%
+% REVIEW OLD:   \ifhandout
+% REVIEW OLD:     \ifhints
+% REVIEW OLD:       \xmShowHintstrue
+% REVIEW OLD:     \else
+% REVIEW OLD:       \xmShowHintsfalse
+% REVIEW OLD:     \fi
+% REVIEW OLD:   \else
+% REVIEW OLD:     \xmShowHintstrue
+% REVIEW OLD:   \fi
+% REVIEW OLD: }
+% REVIEW OLD: \let\xm@legacyHintsTrue\hintstrue
+% REVIEW OLD: \let\xm@legacyHintsFalse\hintsfalse
+% REVIEW OLD: \def\hintstrue{\xm@legacyHintsTrue\xm@syncHintPreset}
+% REVIEW OLD: \def\hintsfalse{\xm@legacyHintsFalse\xm@syncHintPreset}
+% REVIEW OLD: \DeclareOption{hints}{\hintstrue}
+% REVIEW OLD: \newif\ifnewpage
+% REVIEW OLD: \newpagefalse
+% REVIEW OLD: \def\xm@syncProblemBreakPreset{%
+% REVIEW OLD:   \ifhandout
+% REVIEW OLD:     \ifnewpage
+% REVIEW OLD:       \xmBreakAfterProblemtrue
+% REVIEW OLD:     \else
+% REVIEW OLD:       \xmBreakAfterProblemfalse
+% REVIEW OLD:     \fi
+% REVIEW OLD:   \else
+% REVIEW OLD:     \xmBreakAfterProblemfalse
+% REVIEW OLD:   \fi
+% REVIEW OLD: }
+% REVIEW OLD: \let\xm@legacyNewPageTrue\newpagetrue
+% REVIEW OLD: \let\xm@legacyNewPageFalse\newpagefalse
+% REVIEW OLD: \def\newpagetrue{\xm@legacyNewPageTrue\xm@syncProblemBreakPreset}
+% REVIEW OLD: \def\newpagefalse{\xm@legacyNewPageFalse\xm@syncProblemBreakPreset}
+% REVIEW OLD: \DeclareOption{newpage}{\newpagetrue}
+% REVIEW OLD: \newif\ifnumbers
+% REVIEW OLD: \numbersfalse
+% REVIEW OLD: \let\xm@legacyNumbersTrue\numberstrue
+% REVIEW OLD: \let\xm@legacyNumbersFalse\numbersfalse
+% REVIEW OLD: \def\numberstrue{\xm@legacyNumbersTrue\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}
+% REVIEW OLD: \def\numbersfalse{\xm@legacyNumbersFalse\xmShowActivityNumbersfalse\xmUseActivitySectionNumbersfalse}
+% REVIEW OLD: \DeclareOption{numbers}{\numberstrue}
+% REVIEW OLD: \newif\ifwordchoicegiven
+% REVIEW OLD: \wordchoicegivenfalse
+% REVIEW OLD: \let\xm@legacyWordChoiceGivenTrue\wordchoicegiventrue
+% REVIEW OLD: \let\xm@legacyWordChoiceGivenFalse\wordchoicegivenfalse
+% REVIEW OLD: \def\wordchoicegiventrue{\xm@legacyWordChoiceGivenTrue\xmShowOnlyCorrectWordChoicetrue}
+% REVIEW OLD: \def\wordchoicegivenfalse{\xm@legacyWordChoiceGivenFalse\xmShowOnlyCorrectWordChoicefalse}
+% REVIEW OLD: \DeclareOption{wordchoicegiven}{\wordchoicegiventrue}
+% REVIEW OLD: \newif\iffirstinlinechoice% Support for other wordchoice command contents.
+% REVIEW OLD: \firstinlinechoicetrue
+% REVIEW OLD: 
+% REVIEW OLD: \newif\ifxake
+% REVIEW OLD: \xakefalse
+% REVIEW OLD: \DeclareOption{xake}{\xaketrue}
+% REVIEW OLD: 
+%% BLOAT REVIEW B07 [SIMPLIFY]: The tikzexport option and HCode block immediately below LoadClass repeat seven assignments. Extract the common export preset and call it from both paths; preserve xake as an additional HCode-only setting and option processing order.
+% REVIEW OLD: \newif\iftikzexport
+% REVIEW OLD: \tikzexportfalse
+% REVIEW OLD: \DeclareOption{tikzexport}{%
+% REVIEW OLD:   \tikzexporttrue%
+% REVIEW OLD:   \xmShowAccordionHeadingsfalse%
+% REVIEW OLD:   \handoutfalse%
+% REVIEW OLD:   \numbersfalse%
+% REVIEW OLD:   \newpagefalse%
+% REVIEW OLD:   \hintsfalse%
+% REVIEW OLD:   \nooutcomesfalse%
+% REVIEW OLD: }
+% REVIEW OLD: 
+% REVIEW OLD: \DeclareOption*{%
+% REVIEW OLD:   \PassOptionsToClass{\CurrentOption}{article}%
+% REVIEW OLD: }
+% REVIEW OLD: \ProcessOptions\relax
+% REVIEW OLD: \LoadClass{article}
+% REVIEW OLD: 
+% REVIEW OLD: \ifdefined\HCode
+% REVIEW OLD:   \xaketrue%
+% REVIEW OLD:   \tikzexporttrue%
+% REVIEW OLD:   \xmShowAccordionHeadingsfalse%
+% REVIEW OLD:   \handoutfalse%
+% REVIEW OLD:   \numbersfalse%
+% REVIEW OLD:   \newpagefalse%
+% REVIEW OLD:   \hintsfalse%
+% REVIEW OLD:   \nooutcomesfalse%
+% REVIEW OLD: \fi
+%% Proposed replacement:
+\newif\ifxmUsePlainPrompts
+\newif\ifxmSkipActivityBodies
+\newif\ifxmUseExportTitleRoles
+\newif\ifxmIgnoreHiddenIntroSpace
+\newif\ifxm@trackHintDepth
+\xm@trackHintDepthtrue
+% Temporary option-processing state only; not a second feature interface.
+\newif\ifxm@handoutRequested
+\newif\ifxm@instructorToggleRequested
+\newif\iffirstinlinechoice
+\firstinlinechoicetrue
+
+\DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}
+\DeclareOption{handout}{%
+  \xm@handoutRequestedtrue
   \xmShowCorrectChoiceMarksfalse
   \xmShowAnswersfalse
   \xmDecorateGivenAnswersfalse
@@ -180,12 +344,49 @@
   \xmShowFreeResponsesfalse
   \xmShowPracticePathsfalse
   \xmDecorateGivenFreeResponsesfalse
-  \xm@syncHintPreset
-  \xm@syncInstructorPreset
-  \xm@syncProblemBreakPreset
+  \xmShowHintsfalse
+  \xmShowInstructorNotesfalse
+  \xmIgnoreHiddenIntroSpacetrue
 }
-\def\handoutfalse{%
-  \xm@legacyHandoutFalse
+\DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}
+% REVIEW: nooutcomes historically became inert when title-footnote outcomes
+% were removed. Proposed: honor the documented option for modern PDF lists.
+\DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}
+% Both historical spellings are the same toggle; apply once even if both occur.
+\DeclareOption{instructornotes}{\xm@instructorToggleRequestedtrue}
+\DeclareOption{noinstructornotes}{\xm@instructorToggleRequestedtrue}
+\DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}
+\DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}
+\DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}
+\DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}
+% xourse forwards these options rather than maintaining parallel state.
+\DeclareOption{notoc}{\xmShowBookTOCfalse}
+\DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}
+% The publishing scripts still pass xake and tikzexport. They are compiler
+% presets, NOT a request to run the obsolete TikZ externalization renderer.
+\DeclareOption{xake}{\xmUsePlainPromptstrue\xmSkipActivityBodiestrue}
+\newif\ifxm@exportRequested
+\DeclareOption{tikzexport}{\xm@exportRequestedtrue}
+\DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
+% Process in declaration order so handout precedes hints/newpage.
+\ProcessOptions\relax
+\ifxm@instructorToggleRequested
+  \ifxmShowInstructorNotes\xmShowInstructorNotesfalse\else\xmShowInstructorNotestrue\fi
+\fi
+\LoadClass{article}
+
+% Preserve the existing full-content export preset. The author manual
+% describes the print options as PDF-only; HTML must keep interactive data.
+% Explicit online switches (e.g. onlineProblemNumbers) remain independent.
+\ifdefined\HCode
+  \xmUsePlainPromptstrue
+  \xmSkipActivityBodiestrue
+  \xm@exportRequestedtrue
+\fi
+\ifxm@exportRequested
+  \xmUseExportTitleRolestrue
+  \xmLoadPrintstylefalse
+  \xmShowAccordionHeadingsfalse
   \xmShowCorrectChoiceMarkstrue
   \xmShowAnswerstrue
   \xmDecorateGivenAnswerstrue
@@ -195,131 +396,16 @@
   \xmShowFreeResponsestrue
   \xmShowPracticePathstrue
   \xmDecorateGivenFreeResponsestrue
-  \xm@syncHintPreset
-  \xm@syncInstructorPreset
-  \xm@syncProblemBreakPreset
-}
-\DeclareOption{handout}{\handouttrue}
-\newif\ifnoauthor
-\noauthorfalse
-\let\xm@legacyNoAuthorTrue\noauthortrue
-\let\xm@legacyNoAuthorFalse\noauthorfalse
-\def\noauthortrue{\xm@legacyNoAuthorTrue\xmShowAuthorAttributionfalse}
-\def\noauthorfalse{\xm@legacyNoAuthorFalse\xmShowAuthorAttributiontrue}
-\DeclareOption{noauthor}{\noauthortrue}
-%% BLOAT REVIEW B05 [CHECK]: Possible missing compatibility bridge: nooutcomes sets the legacy flag, but displayOutcomes tests xmShowLearningOutcomes. Check options and direct legacy setters, including export resets. An option-matrix comparison alone may not exercise actual outcome content.
-\newif\ifnooutcomes
-\nooutcomesfalse
-\DeclareOption{nooutcomes}{\nooutcomestrue}
-\newif\ifinstructornotes
-\instructornotesfalse
-%% BLOAT REVIEW B06 [SIMPLIFY]: Instructor preset implements opposite visibility for handout versus non-handout; the hint and page-break presets below have simpler truth tables. Consider one initial default plus conditional overrides, preserving the inverted historical noinstructornotes/instructornotes semantics.
-\def\xm@syncInstructorPreset{%
-  \ifhandout
-    \ifinstructornotes
-      \xmShowInstructorNotestrue
-    \else
-      \xmShowInstructorNotesfalse
-    \fi
-  \else
-    \ifinstructornotes
-      \xmShowInstructorNotesfalse
-    \else
-      \xmShowInstructorNotestrue
-    \fi
-  \fi
-}
-\let\xm@legacyInstructorNotesTrue\instructornotestrue
-\let\xm@legacyInstructorNotesFalse\instructornotesfalse
-\def\instructornotestrue{\xm@legacyInstructorNotesTrue\xm@syncInstructorPreset}
-\def\instructornotesfalse{\xm@legacyInstructorNotesFalse\xm@syncInstructorPreset}
-\DeclareOption{instructornotes}{\instructornotestrue}
-\DeclareOption{noinstructornotes}{\instructornotestrue}
-\newif\ifhints
-\hintsfalse
-\def\xm@syncHintPreset{%
-  \ifhandout
-    \ifhints
-      \xmShowHintstrue
-    \else
-      \xmShowHintsfalse
-    \fi
-  \else
-    \xmShowHintstrue
-  \fi
-}
-\let\xm@legacyHintsTrue\hintstrue
-\let\xm@legacyHintsFalse\hintsfalse
-\def\hintstrue{\xm@legacyHintsTrue\xm@syncHintPreset}
-\def\hintsfalse{\xm@legacyHintsFalse\xm@syncHintPreset}
-\DeclareOption{hints}{\hintstrue}
-\newif\ifnewpage
-\newpagefalse
-\def\xm@syncProblemBreakPreset{%
-  \ifhandout
-    \ifnewpage
-      \xmBreakAfterProblemtrue
-    \else
-      \xmBreakAfterProblemfalse
-    \fi
-  \else
-    \xmBreakAfterProblemfalse
-  \fi
-}
-\let\xm@legacyNewPageTrue\newpagetrue
-\let\xm@legacyNewPageFalse\newpagefalse
-\def\newpagetrue{\xm@legacyNewPageTrue\xm@syncProblemBreakPreset}
-\def\newpagefalse{\xm@legacyNewPageFalse\xm@syncProblemBreakPreset}
-\DeclareOption{newpage}{\newpagetrue}
-\newif\ifnumbers
-\numbersfalse
-\let\xm@legacyNumbersTrue\numberstrue
-\let\xm@legacyNumbersFalse\numbersfalse
-\def\numberstrue{\xm@legacyNumbersTrue\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}
-\def\numbersfalse{\xm@legacyNumbersFalse\xmShowActivityNumbersfalse\xmUseActivitySectionNumbersfalse}
-\DeclareOption{numbers}{\numberstrue}
-\newif\ifwordchoicegiven
-\wordchoicegivenfalse
-\let\xm@legacyWordChoiceGivenTrue\wordchoicegiventrue
-\let\xm@legacyWordChoiceGivenFalse\wordchoicegivenfalse
-\def\wordchoicegiventrue{\xm@legacyWordChoiceGivenTrue\xmShowOnlyCorrectWordChoicetrue}
-\def\wordchoicegivenfalse{\xm@legacyWordChoiceGivenFalse\xmShowOnlyCorrectWordChoicefalse}
-\DeclareOption{wordchoicegiven}{\wordchoicegiventrue}
-\newif\iffirstinlinechoice% Support for other wordchoice command contents.
-\firstinlinechoicetrue
-
-\newif\ifxake
-\xakefalse
-\DeclareOption{xake}{\xaketrue}
-
-%% BLOAT REVIEW B07 [SIMPLIFY]: The tikzexport option and HCode block immediately below LoadClass repeat seven assignments. Extract the common export preset and call it from both paths; preserve xake as an additional HCode-only setting and option processing order.
-\newif\iftikzexport
-\tikzexportfalse
-\DeclareOption{tikzexport}{%
-  \tikzexporttrue%
-  \xmShowAccordionHeadingsfalse%
-  \handoutfalse%
-  \numbersfalse%
-  \newpagefalse%
-  \hintsfalse%
-  \nooutcomesfalse%
-}
-
-\DeclareOption*{%
-  \PassOptionsToClass{\CurrentOption}{article}%
-}
-\ProcessOptions\relax
-\LoadClass{article}
-
-\ifdefined\HCode
-  \xaketrue%
-  \tikzexporttrue%
-  \xmShowAccordionHeadingsfalse%
-  \handoutfalse%
-  \numbersfalse%
-  \newpagefalse%
-  \hintsfalse%
-  \nooutcomesfalse%
+  \xmShowHintstrue
+  \xmShowInstructorNotestrue
+  % Preserve the historical instructor toggle in full-content export.
+  \ifxm@instructorToggleRequested\xmShowInstructorNotesfalse\fi
+  \xmBreakAfterProblemfalse
+  \xmShowActivityNumbersfalse
+  \xmUseActivitySectionNumbersfalse
+  \xmShowLearningOutcomestrue
+  \xmIgnoreHiddenIntroSpacefalse
+  \xm@trackHintDepthtrue
 \fi
 
 \RequirePackage[makeroom]{cancel}
@@ -345,47 +431,51 @@
 \RequirePackage{listings} %% is this required???
 
 \RequirePackage{xkeyval}
-\RequirePackage{tcolorbox}
-\tcbuselibrary{breakable,skins}
+% REVIEW E: frame-specific tcolorbox imports disabled with the frame module.
+% \RequirePackage{tcolorbox}
+% \tcbuselibrary{breakable,skins}
 
 \RequirePackage{currfile}
 \RequirePackage{comment}
 \RequirePackage{gettitlestring}
 \RequirePackage{nameref}
 \RequirePackage{epstopdf}
+%% REVIEW PROPOSAL B — Retire the disabled pre-TeX4ht externalizer; modern make4ht/dvisvgm handles pictures. Retain compiler option and actual PGF driver.
 %% BLOAT REVIEW B09 [REMOVE?]: An entire alternative TikZ externalization implementation is guarded by reallyneverever, which is not defined anywhere in this class. If no external consumer deliberately sets it, retire this historical experiment to Git history/docs. Do not confuse this with the live tikzexport option above.
-\ifdefined\reallyneverever
-
-\ifdefined\HCode
-  \tikzexporttrue
-\fi
-
-\iftikzexport
-  \usetikzlibrary{external}
-
-  \ifdefined\HCode
-    % in htlatex, just include the svg files
-    \def\pgfsys@imagesuffixlist{.svg}
-
-    \tikzexternalize[prefix=./,mode=graphics if exists]
-  \else
-    % in pdflatex, actually generate the svg files
-    \tikzset{
-      /tikz/external/system call={
-        pdflatex \tikzexternalcheckshellescape
-        -halt-on-error -interaction=batchmode
-        -jobname "\image" "\\PassOptionsToClass{tikzexport}{ximera}\texsource";
-        mutool draw -F svg \image.pdf > \image.svg ;     % mutool adds "1" to filename ????
-        mutool draw -o \image.svg \image.pdf ;
-        mutool draw -r 150 -c rgbalpha -o \image.png \image.pdf ;
-        ebb -x \image.png
-      }
-    }
-    \tikzexternalize[optimize=false,prefix=./]
-  \fi
-
-  \fi
-\fi
+% REVIEW OLD: \ifdefined\reallyneverever
+% REVIEW OLD: 
+% REVIEW OLD: \ifdefined\HCode
+% REVIEW OLD:   \tikzexporttrue
+% REVIEW OLD: \fi
+% REVIEW OLD: 
+% REVIEW OLD: \iftikzexport
+% REVIEW OLD:   \usetikzlibrary{external}
+% REVIEW OLD: 
+% REVIEW OLD:   \ifdefined\HCode
+% REVIEW OLD:     % in htlatex, just include the svg files
+% REVIEW OLD:     \def\pgfsys@imagesuffixlist{.svg}
+% REVIEW OLD: 
+% REVIEW OLD:     \tikzexternalize[prefix=./,mode=graphics if exists]
+% REVIEW OLD:   \else
+% REVIEW OLD:     % in pdflatex, actually generate the svg files
+% REVIEW OLD:     \tikzset{
+% REVIEW OLD:       /tikz/external/system call={
+% REVIEW OLD:         pdflatex \tikzexternalcheckshellescape
+% REVIEW OLD:         -halt-on-error -interaction=batchmode
+% REVIEW OLD:         -jobname "\image" "\\PassOptionsToClass{tikzexport}{ximera}\texsource";
+% REVIEW OLD:         mutool draw -F svg \image.pdf > \image.svg ;     % mutool adds "1" to filename ????
+% REVIEW OLD:         mutool draw -o \image.svg \image.pdf ;
+% REVIEW OLD:         mutool draw -r 150 -c rgbalpha -o \image.png \image.pdf ;
+% REVIEW OLD:         ebb -x \image.png
+% REVIEW OLD:       }
+% REVIEW OLD:     }
+% REVIEW OLD:     \tikzexternalize[optimize=false,prefix=./]
+% REVIEW OLD:   \fi
+% REVIEW OLD: 
+% REVIEW OLD:   \fi
+% REVIEW OLD: \fi
+%% Proposed replacement:
+% No replacement renderer required.
 \ifdefined\HCode
 \RequirePackage{hyperref}
 \else
@@ -557,7 +647,7 @@
 
 
 \newcommand{\xmPromptBodyFormat}{\color{gray!50!black}}
-\ifxake
+\ifxmUsePlainPrompts
         \newenvironment{prompt}{}{}
 \else
 \newcommand{\xm@promptVisibleBegin}{\bgroup\ifxmStylePrompts\xmPromptBodyFormat\fi}
@@ -672,19 +762,22 @@
   }
 
 %% BLOAT REVIEW B15 [CHECK]: hang has no active call in this class; hung is still used by instructor blocks. Check authored use of hang before retiring it. Do not delete multido simply because one decoration may be unused.
-\newcommand{\hang}{% top theorem decoration
-  \begingroup%
-  \setlength{\unitlength}{.005\linewidth}% \linewidth/200
-\begin{picture}(0,0)(1.5,0)%
-  \linethickness{1pt} \color{black!50}%
-  \put(-3,2){\line(1,0){206}}% Top line
-  \multido{\iA=2+-1,\iB=50+-10}{5}{% Top hangs
-\color{black!\iB}%
-\put(-3,\iA){\line(0,-1){1}}% Top left hang
-  }%
-\end{picture}%
-  \endgroup%
-}%
+%% REVIEW PROPOSAL G — No call to hang found in class or inspected adapters; hung remains used by instructor notes.
+% REVIEW OLD: \newcommand{\hang}{% top theorem decoration
+% REVIEW OLD:   \begingroup%
+% REVIEW OLD:   \setlength{\unitlength}{.005\linewidth}% \linewidth/200
+% REVIEW OLD: \begin{picture}(0,0)(1.5,0)%
+% REVIEW OLD:   \linethickness{1pt} \color{black!50}%
+% REVIEW OLD:   \put(-3,2){\line(1,0){206}}% Top line
+% REVIEW OLD:   \multido{\iA=2+-1,\iB=50+-10}{5}{% Top hangs
+% REVIEW OLD: \color{black!\iB}%
+% REVIEW OLD: \put(-3,\iA){\line(0,-1){1}}% Top left hang
+% REVIEW OLD:   }%
+% REVIEW OLD: \end{picture}%
+% REVIEW OLD:   \endgroup%
+% REVIEW OLD: }%
+%% Proposed replacement:
+% Retire the unused top decoration; keep the bottom decoration and multido.
 \newcommand{\hung}{% bottom theorem decoration
   \nobreak
   \begingroup%
@@ -792,7 +885,9 @@
 \newcommand{\problemEnvironmentStart}[2]{%
 \xm@enterProblemDepth%
 %% BLOAT REVIEW B20 [CHECK]: spaceatend is assigned but never read anywhere in this class. Audit external uses; the optional 2in problem argument may be an old spacing feature. Preserve accepted syntax if removing the unused assignment/parameter internally.
-\def\spaceatend{#1}%
+% REVIEW G: no reader found in generated class, HTML adapters or indexed author examples.
+% \def\spaceatend{#1}%
+% Retain the accepted problem environment argument; only remove dead assignment.
 \xmProblemListBegin%
 \item[\hskip\labelsep\xmProblemHeadingStyle\xmProblemLabelFormat{#2}\xm@processProblemNumber%
 ]%
@@ -824,78 +919,11 @@
 \createProblemEnv{exercise}{Exercise}
 \createProblemEnv{exploration}{Exploration}
 \createProblemEnv{question}{Question}
-\definecolor{xmNestingColorLevelI}{RGB}{102,255,178}
-\definecolor{xmNestingColorLevelII}{RGB}{102,178,255}
-\definecolor{xmNestingColorLevelIII}{RGB}{255,102,178}
-\definecolor{xmNestingColorLevelIV}{RGB}{178,255,102}
-\definecolor{xmBackground}{RGB}{255,255,255}
-%% BLOAT REVIEW B21 [SIMPLIFY]: These two legacy setter bridges repeat the pattern in B04. A common bridge helper could reduce repeated setup without removing independent frame/color switches.
-\newif\ifdispNest
-\dispNestfalse
-\let\xm@legacyDispNestTrue\dispNesttrue
-\let\xm@legacyDispNestFalse\dispNestfalse
-\def\dispNesttrue{\xm@legacyDispNestTrue\xmShowNestingFramestrue}
-\def\dispNestfalse{\xm@legacyDispNestFalse\xmShowNestingFramesfalse}
-\newif\ifdispNestColors
-\dispNestColorsfalse
-\let\xm@legacyDispNestColorsTrue\dispNestColorstrue
-\let\xm@legacyDispNestColorsFalse\dispNestColorsfalse
-\def\dispNestColorstrue{\xm@legacyDispNestColorsTrue\xmUseColoredNestingFramestrue}
-\def\dispNestColorsfalse{\xm@legacyDispNestColorsFalse\xmUseColoredNestingFramesfalse}
-\newcommand{\xmNestingFrameColor}{%
-  \ifnum\value{tcblayer}>4 xmNestingColorLevelIV%
-  \else xmNestingColorLevel\Roman{tcblayer}\fi}
-%% Named tcolorbox style; the public style may be appended to with
-%% \tcbset{xm nesting frame/.append style={...}} before the document.
-\newcommand{\xmNestingGrayscalePalette}{%
-  \definecolor{xmNestingColorLevelI}{RGB}{0,0,0}%
-  \definecolor{xmNestingColorLevelII}{RGB}{35,35,35}%
-  \definecolor{xmNestingColorLevelIII}{RGB}{70,70,70}%
-  \definecolor{xmNestingColorLevelIV}{RGB}{105,105,105}%
-}
-\tcbset{xm nesting frame/.style={enhanced,breakable,colframe=\xmNestingFrameColor,colback=xmBackground}}
-\AtBeginDocument{%
-  \pdfOnly{%
-    \ifxmShowNestingFrames
-      \ifxmUseColoredNestingFrames\else
-        \xmNestingGrayscalePalette
-      \fi
-%% BLOAT REVIEW B22 [DUPLICATE]: Thirty repeated tcolorboxenvironment calls mirror the theorem/problem environment inventory above. Consider a maintained shared registry or a simple loop (test expansion and ordering). Keep the environment-specific opt-in behavior; do not wrap arbitrary author environments.
-      \tcolorboxenvironment{theorem}{xm nesting frame}
-      \tcolorboxenvironment{algorithm}{xm nesting frame}
-      \tcolorboxenvironment{axiom}{xm nesting frame}
-      \tcolorboxenvironment{claim}{xm nesting frame}
-      \tcolorboxenvironment{conclusion}{xm nesting frame}
-      \tcolorboxenvironment{condition}{xm nesting frame}
-      \tcolorboxenvironment{conjecture}{xm nesting frame}
-      \tcolorboxenvironment{corollary}{xm nesting frame}
-      \tcolorboxenvironment{criterion}{xm nesting frame}
-      \tcolorboxenvironment{definition}{xm nesting frame}
-      \tcolorboxenvironment{example}{xm nesting frame}
-      \tcolorboxenvironment{explanation}{xm nesting frame}
-      \tcolorboxenvironment{fact}{xm nesting frame}
-      \tcolorboxenvironment{formula}{xm nesting frame}
-      \tcolorboxenvironment{idea}{xm nesting frame}
-      \tcolorboxenvironment{lemma}{xm nesting frame}
-      \tcolorboxenvironment{model}{xm nesting frame}
-      \tcolorboxenvironment{notation}{xm nesting frame}
-      \tcolorboxenvironment{observation}{xm nesting frame}
-      \tcolorboxenvironment{proposition}{xm nesting frame}
-      \tcolorboxenvironment{paradox}{xm nesting frame}
-      \tcolorboxenvironment{procedure}{xm nesting frame}
-      \tcolorboxenvironment{remark}{xm nesting frame}
-      \tcolorboxenvironment{summary}{xm nesting frame}
-      \tcolorboxenvironment{template}{xm nesting frame}
-      \tcolorboxenvironment{warning}{xm nesting frame}
-      \tcolorboxenvironment{problem}{xm nesting frame}
-      \tcolorboxenvironment{question}{xm nesting frame}
-      \tcolorboxenvironment{exploration}{xm nesting frame}
-      \tcolorboxenvironment{exercise}{xm nesting frame}
-    \fi
-  }%
-}
+% Nested PDF frames removed from review class; source module retained and excluded from docstrip.
 %% Paired list layout hooks for the visible auxiliary blocks. The online
 %% instructor and solution adapters still use their original trivlists.
+% REVIEW D: leave theorem/problem declarations and .4ht ConfigureEnv tags
+% unchanged; this helper shares mechanics only, not HTML identity or labels.
 \newcommand{\xmBlockListBegin}[1]{\begin{trivlist}}
 \newcommand{\xmBlockListEnd}[1]{\end{trivlist}}
 \def\xm@beginStyledBlock#1{%
@@ -913,28 +941,60 @@
   \fi
 }
 %% BLOAT REVIEW B23 [CHECK]: hintLevel is initialized to zero by newcounter and never read in this class, although increment/decrement remain. Search authored content and HTML adapters before removing the counter or trackHintDepth state. The tracking decision is made at class load, not dynamically.
+% REVIEW G: no production reader found in inspected adapters; the current
+% block-visibility regression explicitly checks that depth returns to zero.
+% Keep the counter for this review rather than silently invalidating that test.
 \newcounter{hintLevel}
-\setcounter{hintLevel}{0}
+% \setcounter{hintLevel}{0} % newcounter already initializes it.
 \newcommand{\xmHintLabelFormat}{\small\slshape\bfseries \GetTranslation{Hint}:\hspace{2ex}}
 \newcommand{\xmHintBodyFormat}{\small\slshape}
-\newcommand{\xm@hintVisibleEnd}{\xm@endStyledBlock{hint}}
-\newcommand{\xm@hintHiddenEnd}{\egroup\ignorespacesafterend}
-\newif\ifxm@trackHintDepth
-\xm@trackHintDepthtrue
-\ifhints\xm@trackHintDepthfalse\fi
-\newenvironment{hint}{
+%% REVIEW PROPOSAL D — Shared auxiliary block mechanics; preserve visible item, role, body style, end spacing and hidden-body execution.
+% REVIEW OLD: \newcommand{\xm@hintVisibleEnd}{\xm@endStyledBlock{hint}}
+% REVIEW OLD: \newcommand{\xm@hintHiddenEnd}{\egroup\ignorespacesafterend}
+%% REVIEW PROPOSAL C — Hint-depth tracking now selected by class option preset, not legacy hints flag.
+% REVIEW OLD: \newif\ifxm@trackHintDepth
+% REVIEW OLD: \xm@trackHintDepthtrue
+% REVIEW OLD: \ifhints\xm@trackHintDepthfalse\fi
+%% Proposed replacement:
+% Tracking switch declared with feature defaults above.
+% REVIEW OLD: \newenvironment{hint}{
+% REVIEW OLD:   \xm@excludeAnswerScope%
+% REVIEW OLD:   \ifxmShowHints
+% REVIEW OLD:     \let\xm@hintEnd\xm@hintVisibleEnd
+% REVIEW OLD:     \xm@beginStyledBlock{hint}\item[\hskip \labelsep\xmHintLabelFormat]
+% REVIEW OLD:     \xmHintBodyFormat
+% REVIEW OLD:   \else
+% REVIEW OLD:     \let\xm@hintEnd\xm@hintHiddenEnd
+% REVIEW OLD:     \setbox0\vbox\bgroup
+% REVIEW OLD:   \fi
+% REVIEW OLD:   \ifxm@trackHintDepth\stepcounter{hintLevel} \fi
+% REVIEW OLD: }{
+% REVIEW OLD:   \xm@hintEnd
+% REVIEW OLD:   \ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi
+% REVIEW OLD: }
+%% Proposed replacement:
+% The enclosing environment group owns the end action; hidden box and
+% nested environments must not overwrite their parent's end action.
+\newcommand{\xm@visibleAuxBlock}[4]{%
+  \def\xm@auxEnd{\xm@endStyledBlock{#1}#4}%
+  \xm@beginStyledBlock{#1}%
+  #2%
+  #3%
+}
+\newcommand{\xm@hiddenAuxBlock}[1]{%
+  \def\xm@auxEnd{\egroup#1}%
+  \setbox0\vbox\bgroup
+}
+\newenvironment{hint}{%
   \xm@excludeAnswerScope%
   \ifxmShowHints
-    \let\xm@hintEnd\xm@hintVisibleEnd
-    \xm@beginStyledBlock{hint}\item[\hskip \labelsep\xmHintLabelFormat]
-    \xmHintBodyFormat
+    \xm@visibleAuxBlock{hint}{\item[\hskip \labelsep\xmHintLabelFormat]}{\xmHintBodyFormat}{}%
   \else
-    \let\xm@hintEnd\xm@hintHiddenEnd
-    \setbox0\vbox\bgroup
+    \xm@hiddenAuxBlock{\ignorespacesafterend}%
   \fi
   \ifxm@trackHintDepth\stepcounter{hintLevel} \fi
-}{
-  \xm@hintEnd
+}{%
+  \xm@auxEnd
   \ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi
 }
 
@@ -943,7 +1003,8 @@
 \NewEnviron{abstract}{\protected@xdef\theabstract{\BODY}}
 \let\@author\@empty
 %% BLOAT REVIEW B24 [CHECK]: @emptyauthor is assigned but not read in this class. Check external dependencies. The initial defaultAuthor snapshot is also overwritten at end of class after preamble/printstyle loading; do not remove the final snapshot or local author isolation.
-\let\@emptyauthor\@author
+% REVIEW G: unused author snapshot; actual default author is captured separately.
+% \let\@emptyauthor\@author
 \def\author#1{\gdef\@author{#1}}
 \let\xm@defaultAuthor\@author
 \newcommand{\xm@setLocalAuthor}[1]{\def\@author{#1}}
@@ -1128,10 +1189,16 @@
 }
 
 %% BLOAT REVIEW B29 [REMOVE?]: The else branch of the tikzexport chapterstyle/sectionstyle adapter is empty. Remove the empty else, not the adapter.
-\iftikzexport%% allows xake to handle \chapterstyle and \sectionstye
-\renewcommand\chapterstyle{\def\activitystyle{chapter}}
-\renewcommand\sectionstyle{\def\activitystyle{section}}
-\else
+%% REVIEW PROPOSAL C/B — Preserve export title role strings; independent switch replaces overloaded TikZ flag.
+% REVIEW OLD: \iftikzexport%% allows xake to handle \chapterstyle and \sectionstye
+% REVIEW OLD: \renewcommand\chapterstyle{\def\activitystyle{chapter}}
+% REVIEW OLD: \renewcommand\sectionstyle{\def\activitystyle{section}}
+% REVIEW OLD: \else
+% REVIEW OLD: \fi
+%% Proposed replacement:
+\ifxmUseExportTitleRoles
+  \renewcommand\chapterstyle{\def\activitystyle{chapter}}
+  \renewcommand\sectionstyle{\def\activitystyle{section}}
 \fi
 
 \providecommand{\xmDefaultGraphicsPath}{/xmPictures}
@@ -1259,7 +1326,10 @@
 \fi
 %% BLOAT REVIEW B34 [CHECK]: ans@tol is assigned but not read in this class; id and the HTML-accepted option keys are not equivalent to unused functionality. Check adapters and author code before dropping any accepted keys. PDF compatibility no-op keys may be intentional.
 \define@key{answer}{given}[true]{\def\ans@given{#1}}
-\define@key{answer}{tolerance}{\def\ans@tol{#1}}
+% REVIEW G: tolerance is documented author syntax and must stay accepted.
+% PDF renderer never reads ans@tol; online answer metadata processing is separate.
+% \define@key{answer}{tolerance}{\def\ans@tol{#1}}
+\define@key{answer}{tolerance}{}
 \define@key{answer}{validator}{\ifxmCollectAnswers\edef\xm@answerValidator{\detokenize{#1}}\fi}
 \define@key{answer}{collect}{\ifxmCollectAnswers\def\xm@answerCollectMode{#1}\fi}
 \define@key{answer}{appendix}{\ifxmCollectAnswers\def\xm@answerOverride{#1}\fi}
@@ -1685,16 +1755,19 @@
 \newenvironment{multipleChoice@}[1][]{}{\xmWordChoiceClose}
 
 
-\ifdefined\HCode
-  \expandafter\@firstoftwo
-\else
-  \expandafter\@secondoftwo
-\fi
-{\def\xm@ifShowOnlyCorrectWordChoice{\ifwordchoicegiven}}
-{\def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}}
+%% REVIEW PROPOSAL C — Both backends read the same word-choice feature switch.
+% REVIEW OLD: \ifdefined\HCode
+% REVIEW OLD:   \expandafter\@firstoftwo
+% REVIEW OLD: \else
+% REVIEW OLD:   \expandafter\@secondoftwo
+% REVIEW OLD: \fi
+% REVIEW OLD: {\def\xm@ifShowOnlyCorrectWordChoice{\ifwordchoicegiven}}
+% REVIEW OLD: {\def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}}
+%% Proposed replacement:
+% No alternate legacy conditional needed.
 \newcommand{\wordChoice}[1]{%
 \let\choicetemp\choice% Assign a "choicetemp" command to duplicate choice.
-\xm@ifShowOnlyCorrectWordChoice% Select the legacy or independent presentation.
+\ifxmShowOnlyCorrectWordChoice% Author option and direct feature use share this switch.
 \let\choice\otherchoice%
 #1
 \else% If it isn't the regular "choice" command should work.
@@ -1715,9 +1788,32 @@
 
 \newcommand{\xmSolutionLabelFormat}{\bfseries \GetTranslation{Solution}:\hspace{2ex}}
 \newcommand{\xmSolutionBodyFormat}{}
-\newcommand{\xm@solutionVisibleEnd}{\xm@endStyledBlock{solution}}
-\newcommand{\xm@solutionHiddenEnd}{\egroup}
+%% REVIEW PROPOSAL D — Solution uses common helper, keeping HTML snapshot semantics verified by block-visibility fixture.
+% REVIEW OLD: \newcommand{\xm@solutionVisibleEnd}{\xm@endStyledBlock{solution}}
+% REVIEW OLD: \newcommand{\xm@solutionHiddenEnd}{\egroup}
 %% BLOAT REVIEW B45 [KEEP/CHECK]: HTML captures the conditional meaning with let while PDF uses dynamic def. The same pattern occurs for instructor notes below. This is not equivalent to a single dynamic alias when the feature is changed later; inspect HTML regression intent before simplifying.
+% REVIEW OLD: \ifdefined\HCode
+% REVIEW OLD:   \expandafter\@firstoftwo
+% REVIEW OLD: \else
+% REVIEW OLD:   \expandafter\@secondoftwo
+% REVIEW OLD: \fi
+% REVIEW OLD: {\let\xm@ifShowSolutions\ifxmShowSolutions}
+% REVIEW OLD: {\def\xm@ifShowSolutions{\ifxmShowSolutions}}
+% REVIEW OLD: \newenvironment{solution}{%
+% REVIEW OLD:   \xm@excludeAnswerScope%
+% REVIEW OLD:   \xm@ifShowSolutions
+% REVIEW OLD:     \let\xm@solutionEnd\xm@solutionVisibleEnd
+% REVIEW OLD:     \xm@beginStyledBlock{solution}
+% REVIEW OLD:     \item[\hskip \labelsep\xmSolutionLabelFormat]
+% REVIEW OLD:     \xmSolutionBodyFormat
+% REVIEW OLD:   \else
+% REVIEW OLD:     \let\xm@solutionEnd\xm@solutionHiddenEnd
+% REVIEW OLD:     \setbox0\vbox\bgroup
+% REVIEW OLD:   \fi
+% REVIEW OLD: }{\xm@solutionEnd}
+% REVIEW OLD: 
+%% BLOAT REVIEW B46 [CHECK]: PH@Command is reused as a scratch macro in validator and feedback. Consider local named scratch or direct expansion; check detokenize semantics and authored/adapter references, rather than deleting the validator interface.
+%% Proposed replacement:
 \ifdefined\HCode
   \expandafter\@firstoftwo
 \else
@@ -1728,17 +1824,12 @@
 \newenvironment{solution}{%
   \xm@excludeAnswerScope%
   \xm@ifShowSolutions
-    \let\xm@solutionEnd\xm@solutionVisibleEnd
-    \xm@beginStyledBlock{solution}
-    \item[\hskip \labelsep\xmSolutionLabelFormat]
-    \xmSolutionBodyFormat
+    \xm@visibleAuxBlock{solution}{\item[\hskip \labelsep\xmSolutionLabelFormat]}{\xmSolutionBodyFormat}{}%
   \else
-    \let\xm@solutionEnd\xm@solutionHiddenEnd
-    \setbox0\vbox\bgroup
+    \xm@hiddenAuxBlock{}%
   \fi
-}{\xm@solutionEnd}
+}{\xm@auxEnd}
 
-%% BLOAT REVIEW B46 [CHECK]: PH@Command is reused as a scratch macro in validator and feedback. Consider local named scratch or direct expansion; check detokenize semantics and authored/adapter references, rather than deleting the validator interface.
 \newcommand{\PH@Command}{}
 \newcommand{\xmValidatorFormat}[1]{\mbox{\texttt{\detokenize\expandafter{#1}}}}
 \newenvironment{validator}[1][]{
@@ -1753,57 +1844,91 @@
 }
 \newcommand{\xmFeedbackBodyFormat}{\small\slshape}
 %% BLOAT REVIEW B47 [SIMPLIFY]: Hint, solution, feedback, freeResponse and instructor blocks share visible/hidden end dispatch and boxed hidden bodies. A small common internal block helper could replace repeated mechanics. Preserve each environment's label/body styling, end-space handling, depth counter and excluded-answer scopes.
-\newcommand{\xm@feedbackVisibleEnd}{\xm@endStyledBlock{feedback}}
-\newcommand{\xm@feedbackHiddenEnd}{\egroup}
+%% REVIEW PROPOSAL D — Feedback uses common helper; retain translated condition and the separate .4ht feedback adapter.
+% REVIEW OLD: \newcommand{\xm@feedbackVisibleEnd}{\xm@endStyledBlock{feedback}}
+% REVIEW OLD: \newcommand{\xm@feedbackHiddenEnd}{\egroup}
+% REVIEW OLD: \newenvironment{feedback}[1][attempt]{%
+% REVIEW OLD:   \xm@excludeAnswerScope%
+% REVIEW OLD:   \ifxmShowFeedback
+% REVIEW OLD:     \let\xm@feedbackEnd\xm@feedbackVisibleEnd
+% REVIEW OLD:     \edef\PH@Command{\GetTranslation{#1}}%
+% REVIEW OLD:     \xm@beginStyledBlock{feedback}
+% REVIEW OLD:     \item[\hskip \labelsep\xmFeedbackLabelFormat{\PH@Command}]\xmFeedbackBodyFormat
+% REVIEW OLD:   \else
+% REVIEW OLD:     \let\xm@feedbackEnd\xm@feedbackHiddenEnd
+% REVIEW OLD:     \setbox0\vbox\bgroup
+% REVIEW OLD:   \fi
+% REVIEW OLD: }{\xm@feedbackEnd}
+% REVIEW OLD: 
+%% BLOAT REVIEW B48 [CHECK]: The boolean named given appears unused internally (freeResponse tests its argument as a boolean expression). Verify external ifthen boolean use before removal; do not change accepted true/false arguments.
+%% Proposed replacement:
 \newenvironment{feedback}[1][attempt]{%
   \xm@excludeAnswerScope%
   \ifxmShowFeedback
-    \let\xm@feedbackEnd\xm@feedbackVisibleEnd
     \edef\PH@Command{\GetTranslation{#1}}%
-    \xm@beginStyledBlock{feedback}
-    \item[\hskip \labelsep\xmFeedbackLabelFormat{\PH@Command}]\xmFeedbackBodyFormat
+    \xm@visibleAuxBlock{feedback}{\item[\hskip \labelsep\xmFeedbackLabelFormat{\PH@Command}]}{\xmFeedbackBodyFormat}{}%
   \else
-    \let\xm@feedbackEnd\xm@feedbackHiddenEnd
-    \setbox0\vbox\bgroup
+    \xm@hiddenAuxBlock{}%
   \fi
-}{\xm@feedbackEnd}
+}{\xm@auxEnd}
 
-%% BLOAT REVIEW B48 [CHECK]: The boolean named given appears unused internally (freeResponse tests its argument as a boolean expression). Verify external ifthen boolean use before removal; do not change accepted true/false arguments.
+% REVIEW G: freeResponse tests \boolean{#1}; [given] therefore refers to this
+% named boolean. It is not the answer key ans@given, which defaults false.
+% Preserve [given] until author syntax and the online counterpart are reviewed.
 \newboolean{given} %% required for freeResponse
 \setboolean{given}{true} %% could be replaced by a key=value pair later if needed
 
 \newcommand{\xmFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response}:\hspace{2ex}}
 \newcommand{\xmGivenFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}}
 \newcommand{\xmFreeResponseBodyFormat}{}
-\newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
-\newcommand{\xm@freeResponseHiddenEnd}{\egroup}
+%% REVIEW PROPOSAL D — Free response uses shared helper; preserve bare item for undecorated given responses.
+% REVIEW OLD: \newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
+% REVIEW OLD: \newcommand{\xm@freeResponseHiddenEnd}{\egroup}
 %% BLOAT REVIEW B49 [SIMPLIFY]: FreeResponse repeats visible begin and body formatting in its given/non-given branches. Compute visibility and label once or share a visible helper, preserving bare item for undecorated given content and hidden-body behavior.
+% REVIEW OLD: \newenvironment{freeResponse}[1][false]{%
+% REVIEW OLD:   \xm@excludeAnswerScope%
+% REVIEW OLD:   \ifthenelse{\boolean{#1}}{%
+% REVIEW OLD:     \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
+% REVIEW OLD:     \xm@beginStyledBlock{freeResponse}
+% REVIEW OLD:     \ifxmDecorateGivenFreeResponses
+% REVIEW OLD:       \item[\hskip \labelsep\xmGivenFreeResponseLabelFormat]
+% REVIEW OLD:     \else
+% REVIEW OLD:       \item
+% REVIEW OLD:     \fi
+% REVIEW OLD:     \xmFreeResponseBodyFormat
+% REVIEW OLD:   }{%
+% REVIEW OLD:     \ifxmShowFreeResponses
+% REVIEW OLD:       \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
+% REVIEW OLD:       \xm@beginStyledBlock{freeResponse}
+% REVIEW OLD:       \item[\hskip \labelsep\xmFreeResponseLabelFormat]
+% REVIEW OLD:       \xmFreeResponseBodyFormat
+% REVIEW OLD:     \else
+% REVIEW OLD:       \let\xm@freeResponseEnd\xm@freeResponseHiddenEnd
+% REVIEW OLD:       \setbox0\vbox\bgroup
+% REVIEW OLD:     \fi
+% REVIEW OLD:   }%
+% REVIEW OLD: }{\xm@freeResponseEnd}
+% REVIEW OLD: 
+% REVIEW OLD: 
+%% BLOAT REVIEW B50 [SIMPLIFY]: See B31 for common verbatim setup. JavaScript and JavaScriptCode currently use identical defaults but are separate public styling hooks; share defaults without removing distinct overrides.
+%% Proposed replacement:
 \newenvironment{freeResponse}[1][false]{%
   \xm@excludeAnswerScope%
   \ifthenelse{\boolean{#1}}{%
-    \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-    \xm@beginStyledBlock{freeResponse}
     \ifxmDecorateGivenFreeResponses
-      \item[\hskip \labelsep\xmGivenFreeResponseLabelFormat]
+      \xm@visibleAuxBlock{freeResponse}{\item[\hskip \labelsep\xmGivenFreeResponseLabelFormat]}{\xmFreeResponseBodyFormat}{}%
     \else
-      \item
+      \xm@visibleAuxBlock{freeResponse}{\item}{\xmFreeResponseBodyFormat}{}%
     \fi
-    \xmFreeResponseBodyFormat
   }{%
     \ifxmShowFreeResponses
-      \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-      \xm@beginStyledBlock{freeResponse}
-      \item[\hskip \labelsep\xmFreeResponseLabelFormat]
-      \xmFreeResponseBodyFormat
+      \xm@visibleAuxBlock{freeResponse}{\item[\hskip \labelsep\xmFreeResponseLabelFormat]}{\xmFreeResponseBodyFormat}{}%
     \else
-      \let\xm@freeResponseEnd\xm@freeResponseHiddenEnd
-      \setbox0\vbox\bgroup
+      \xm@hiddenAuxBlock{}%
     \fi
   }%
-}{\xm@freeResponseEnd}
+}{\xm@auxEnd}
 
-
-%% BLOAT REVIEW B50 [SIMPLIFY]: See B31 for common verbatim setup. JavaScript and JavaScriptCode currently use identical defaults but are separate public styling hooks; share defaults without removing distinct overrides.
 \newcommand{\xmCodeListingOptions}{numbers=left,frame=lines,label=Code,labelposition=topline}
 \ifdefined\HCode
 \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
@@ -1846,9 +1971,41 @@
 \newcommand{\xmInstructorNotesLabelFormat}{\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}}
 \newcommand{\xmInstructorBodyFormat}{}
 \newcommand{\xmAfterInstructorBlock}{\par\addvspace{.5ex}\nobreak\noindent\hung}
-\newcommand{\xm@instructorVisibleEnd}{ \xm@endStyledBlock{instructor}\xmAfterInstructorBlock}
-\newcommand{\xm@instructorHiddenEnd}{\egroup}
-\newcommand{\xm@instructorHiddenIntroEnd}{\egroup\ignorespacesafterend}
+%% REVIEW PROPOSAL C/D — Instructor blocks share aux mechanism; keep captured HTML visibility and hidden intro whitespace independently.
+% REVIEW OLD: \newcommand{\xm@instructorVisibleEnd}{ \xm@endStyledBlock{instructor}\xmAfterInstructorBlock}
+% REVIEW OLD: \newcommand{\xm@instructorHiddenEnd}{\egroup}
+% REVIEW OLD: \newcommand{\xm@instructorHiddenIntroEnd}{\egroup\ignorespacesafterend}
+% REVIEW OLD: \ifdefined\HCode
+% REVIEW OLD:   \expandafter\@firstoftwo
+% REVIEW OLD: \else
+% REVIEW OLD:   \expandafter\@secondoftwo
+% REVIEW OLD: \fi
+% REVIEW OLD: {\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
+% REVIEW OLD: {\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
+% REVIEW OLD: \newcommand{\xm@instructorBegin}[2]{%
+% REVIEW OLD:   \xm@excludeAnswerScope%
+% REVIEW OLD:   \xm@ifShowInstructorNotes
+% REVIEW OLD:     \let\xm@instructorEnd\xm@instructorVisibleEnd
+% REVIEW OLD:     \xm@beginStyledBlock{instructor}
+% REVIEW OLD:     \item[\hskip \labelsep#1]
+% REVIEW OLD:     \xmInstructorBodyFormat
+% REVIEW OLD:   \else
+% REVIEW OLD:     \let\xm@instructorEnd#2%
+% REVIEW OLD:     \setbox0\vbox\bgroup
+% REVIEW OLD:   \fi
+% REVIEW OLD: }
+% REVIEW OLD: \newenvironment{instructorIntro}{%
+% REVIEW OLD:   \ifhandout
+% REVIEW OLD:     \let\xm@introHiddenEnd\xm@instructorHiddenIntroEnd
+% REVIEW OLD:   \else
+% REVIEW OLD:     \let\xm@introHiddenEnd\xm@instructorHiddenEnd
+% REVIEW OLD:   \fi
+% REVIEW OLD:   \xm@instructorBegin{\xmInstructorIntroLabelFormat}{\xm@introHiddenEnd}%
+% REVIEW OLD: }{\xm@instructorEnd}
+% REVIEW OLD: \newenvironment{instructorNotes}{%
+% REVIEW OLD:   \xm@instructorBegin{\xmInstructorNotesLabelFormat}{\xm@instructorHiddenEnd}%
+% REVIEW OLD: }{\xm@instructorEnd}
+%% Proposed replacement:
 \ifdefined\HCode
   \expandafter\@firstoftwo
 \else
@@ -1859,26 +2016,21 @@
 \newcommand{\xm@instructorBegin}[2]{%
   \xm@excludeAnswerScope%
   \xm@ifShowInstructorNotes
-    \let\xm@instructorEnd\xm@instructorVisibleEnd
-    \xm@beginStyledBlock{instructor}
-    \item[\hskip \labelsep#1]
-    \xmInstructorBodyFormat
+    \xm@visibleAuxBlock{instructor}{\item[\hskip \labelsep#1]}{\xmInstructorBodyFormat}{\xmAfterInstructorBlock}%
   \else
-    \let\xm@instructorEnd#2%
-    \setbox0\vbox\bgroup
+    \xm@hiddenAuxBlock{#2}%
   \fi
 }
 \newenvironment{instructorIntro}{%
-  \ifhandout
-    \let\xm@introHiddenEnd\xm@instructorHiddenIntroEnd
+  \ifxmIgnoreHiddenIntroSpace
+    \xm@instructorBegin{\xmInstructorIntroLabelFormat}{\ignorespacesafterend}%
   \else
-    \let\xm@introHiddenEnd\xm@instructorHiddenEnd
+    \xm@instructorBegin{\xmInstructorIntroLabelFormat}{}%
   \fi
-  \xm@instructorBegin{\xmInstructorIntroLabelFormat}{\xm@introHiddenEnd}%
-}{\xm@instructorEnd}
+}{\xm@auxEnd}
 \newenvironment{instructorNotes}{%
-  \xm@instructorBegin{\xmInstructorNotesLabelFormat}{\xm@instructorHiddenEnd}%
-}{\xm@instructorEnd}
+  \xm@instructorBegin{\xmInstructorNotesLabelFormat}{}%
+}{\xm@auxEnd}
 
 \newcommand{\xmXkcdFormat}[1]{#1}
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
@@ -1996,40 +2148,7 @@
 }
 
 \newenvironment{ungraded}{}{}
-\newcommand{\clearEnv}[1]{
-    %% Syntax: \clearEnv{envName}
-    %   #1 is envName is the name of the environment you want to clear. This will (re)define the
-    %       begin and end environments, as well as the internal counter from \newtheoremenv to \relax.
-    \expandafter\let\csname #1\endcsname\relax
-    \expandafter\let\csname end#1\endcsname\relax
-    \expandafter\let\csname c@#1\endcsname\relax
-    }
-
-%% BLOAT REVIEW B58 [CHECK]: hideEnv looks like unfinished legacy code: depth@Check has no definition in this class, diagnostic text is emitted, and the saved temp macros are definitions containing csname expressions rather than let snapshots. Audit callers and expected behavior; retire or repair separately, not as a silent removal.
-\newcommand{\hideEnv}[2][]{
-    %% Syntax: \hideEnv[NewCode]{environmentName}
-
-    \expandafter\def\csname temp@#2\endcsname\csname #2\endcsname
-    \expandafter\def\csname temp@end#2\endcsname\csname end#2\endcsname
-    \expandafter\def\csname#2\endcsname{
-        \ifnum\value{depth@Check}<1
-        Suppress Should start here.
-        \suppress
-        \fi
-        \stepcounter{depth@Check}
-
-        }
-    \expandafter\def\csname end#2\endcsname{
-        \addtocounter{depth@Check}{-1}
-        \ifnum\value{depth@Check}<1
-        Suppress Should End Here.
-        \endsuppress
-        \fi
-
-    \noexpand{#1}
-    }
-    }
-
+% clearEnv and hideEnv intentionally removed: unfinished/unsupported; source modules excluded from generation.
 %%% This section builds the meta commands that support the various language implementations.
 %%% Each new language is added by adding a new file named (languageName).sty in the localization folder.
 %%%   e.g. to add french you would add a french.sty file in the localization folder.
@@ -2076,7 +2195,23 @@
         \typeout{Info: No default preamble loaded (\xmDefaultPreamble)}
     }
 \providecommand{\xmDefaultPrintstyle}{xmPrintstyle.sty}
-\iftikzexport\else   % only in PDF
+%% REVIEW PROPOSAL C/B — PDF-only guard and independent printstyle feature replace tikzexport gate.
+% REVIEW OLD: \iftikzexport\else   % only in PDF
+% REVIEW OLD:   \ifxmLoadPrintstyle
+% REVIEW OLD:     \IfFileExists{\xmDefaultPrintstyle}
+% REVIEW OLD:     {
+% REVIEW OLD:         \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
+% REVIEW OLD:         \input{\xmDefaultPrintstyle}
+% REVIEW OLD:         \makeatletter
+% REVIEW OLD:     }{
+% REVIEW OLD:         \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
+% REVIEW OLD:     }
+% REVIEW OLD:   \fi
+% REVIEW OLD: \fi
+% REVIEW OLD: 
+%% BLOAT REVIEW B61 [KEEP]: This final author snapshot is deliberately after the default preamble and printstyle. It is not interchangeable with the earlier initialization (B24); check author regressions before changing either.
+%% Proposed replacement:
+\ifdefined\HCode\else
   \ifxmLoadPrintstyle
     \IfFileExists{\xmDefaultPrintstyle}
     {
@@ -2089,7 +2224,7 @@
   \fi
 \fi
 
-%% BLOAT REVIEW B61 [KEEP]: This final author snapshot is deliberately after the default preamble and printstyle. It is not interchangeable with the earlier initialization (B24); check author regressions before changing either.
+
 \let\xm@defaultAuthor\@author
 
 %% 

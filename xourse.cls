@@ -29,20 +29,23 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\newif\ifnotoc
-\notocfalse
-\let\xm@legacyNoTocTrue\notoctrue
-\let\xm@legacyNoTocFalse\notocfalse
-\def\notoctrue{\xm@legacyNoTocTrue\ifdefined\xmShowBookTOCfalse\xmShowBookTOCfalse\fi}
-\def\notocfalse{\xm@legacyNoTocFalse\ifdefined\xmShowBookTOCtrue\xmShowBookTOCtrue\fi}
-\DeclareOption{notoc}{\notoctrue}
-\newif\ifnonewpage
-\nonewpagefalse
-\let\xm@legacyNoNewPageTrue\nonewpagetrue
-\let\xm@legacyNoNewPageFalse\nonewpagefalse
-\def\nonewpagetrue{\xm@legacyNoNewPageTrue\ifdefined\xmBreakAfterActivityfalse\xmBreakAfterActivityfalse\fi}
-\def\nonewpagefalse{\xm@legacyNoNewPageFalse\ifdefined\xmBreakAfterActivitytrue\xmBreakAfterActivitytrue\fi}
-\DeclareOption{nonewpage}{\nonewpagetrue}
+%% REVIEW PROPOSAL C — Pass documented xourse options to ximera; feature defaults and options live in one place.
+% REVIEW OLD: \newif\ifnotoc
+% REVIEW OLD: \notocfalse
+% REVIEW OLD: \let\xm@legacyNoTocTrue\notoctrue
+% REVIEW OLD: \let\xm@legacyNoTocFalse\notocfalse
+% REVIEW OLD: \def\notoctrue{\xm@legacyNoTocTrue\ifdefined\xmShowBookTOCfalse\xmShowBookTOCfalse\fi}
+% REVIEW OLD: \def\notocfalse{\xm@legacyNoTocFalse\ifdefined\xmShowBookTOCtrue\xmShowBookTOCtrue\fi}
+% REVIEW OLD: \DeclareOption{notoc}{\notoctrue}
+% REVIEW OLD: \newif\ifnonewpage
+% REVIEW OLD: \nonewpagefalse
+% REVIEW OLD: \let\xm@legacyNoNewPageTrue\nonewpagetrue
+% REVIEW OLD: \let\xm@legacyNoNewPageFalse\nonewpagefalse
+% REVIEW OLD: \def\nonewpagetrue{\xm@legacyNoNewPageTrue\ifdefined\xmBreakAfterActivityfalse\xmBreakAfterActivityfalse\fi}
+% REVIEW OLD: \def\nonewpagefalse{\xm@legacyNoNewPageFalse\ifdefined\xmBreakAfterActivitytrue\xmBreakAfterActivitytrue\fi}
+% REVIEW OLD: \DeclareOption{nonewpage}{\nonewpagetrue}
+%% Proposed replacement:
+% notoc and nonewpage handled by ximera via the normal option forwarding below.
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ximera}}
 \ProcessOptions\relax
 \LoadClass{ximera}
@@ -88,7 +91,7 @@
 \relax
 
 
-\ifxake
+\ifxmSkipActivityBodies
 \renewcommand\activity[2][]{}
 \fi
 
@@ -98,7 +101,7 @@
   \let\input\otherinput}
 \relax
 
-\ifxake
+\ifxmSkipActivityBodies
 \renewcommand\practice[2][]{}
 \fi
 
