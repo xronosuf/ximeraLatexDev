@@ -9,11 +9,11 @@
 }
 \begin{document}
 \begin{abstract}
-Independent print visibility, grouping, legacy setters and choice state.
+Independent print visibility, grouping, class presets and choice state.
 \end{abstract}
 \maketitle
 \pdfOnly{%
-  \ifhandout
+  \ifdefined\fixtureHandout
     \ifxmShowCorrectChoiceMarks
       \PackageError{choice-mark-test}{Handout preset shows marks}{}%
     \fi
@@ -57,17 +57,17 @@ Independent print visibility, grouping, legacy setters and choice state.
 \assertMarks{3}
 \pdfOnly{The word is \wordChoice{\choice[correct]{true}\choice{false}}.}
 \assertMarks{4}
-% The legacy setters retain their behavior and grouping.
-{\handouttrue
+% The independent setter retains its behavior and grouping.
+{\xmShowCorrectChoiceMarksfalse
 \begin{multipleChoice}
-\choice[correct]{Legacy hidden correct}
-\choice{Legacy hidden incorrect}
+\choice[correct]{Scoped preset hidden correct}
+\choice{Scoped preset hidden incorrect}
 \end{multipleChoice}
 \assertMarks{4}
-\handoutfalse
+\xmShowCorrectChoiceMarkstrue
 \begin{multipleChoice}
-\choice[correct]{Legacy visible correct}
-\choice{Legacy visible incorrect}
+\choice[correct]{Scoped preset visible correct}
+\choice{Scoped preset visible incorrect}
 \end{multipleChoice}
 \assertMarks{5}
 }
