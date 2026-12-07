@@ -365,9 +365,10 @@
 \DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}% Break after each problem when using handout.
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
 \DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace PDF word choices with their correct option.
-% The publishing scripts still pass xake and tikzexport. They are compiler
-% presets, NOT a request to run the obsolete TikZ externalization renderer.
-\DeclareOption{xake}{\xmShowPromptstrue\xmStylePromptsfalse}% Legacy PDF export: display prompts without special formatting.
+% Obsolete Go-xake option: accept old source without changing presentation.
+\DeclareOption{xake}{\ClassWarningNoLine{ximera}{Obsolete xake option ignored; use the normal PDF/HTML compilation workflow}}
+% tikzexport is still used by the LuaXake pdfexport compiler as a preset,
+% not as a request to run the obsolete TikZ externalization renderer.
 \newif\ifxm@exportRequested% Select full-content export presentation, including export title roles.
 \xm@exportRequestedfalse% Default: ordinary PDF presentation.
 \DeclareOption{tikzexport}{\xm@exportRequestedtrue}% Select full-content export presentation; not the obsolete externalizer.
