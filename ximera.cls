@@ -375,13 +375,13 @@
 \DeclareOption{xake}{\ClassWarningNoLine{ximera}{Obsolete xake option ignored; use the normal PDF/HTML compilation workflow}}
 % tikzexport is still used by the LuaXake pdfexport compiler as a preset,
 % not as a request to run the obsolete TikZ externalization renderer.
-\DeclareOption{tikzexport}{\xm@useOnlinePresentationPresettrue}% Select full-content export presentation; not the obsolete externalizer.
+\DeclareOption{tikzexport}{\xm@useOnlinePresentationPresettrue}% Select online presentation preset; not the obsolete externalizer.
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
 % Process in declaration order so handout precedes hints/newpage.
 \ProcessOptions\relax
 \LoadClass{article}
 
-% Preserve the existing full-content export preset. The author manual
+% Preserve the existing online presentation preset. The author manual
 % describes the print options as PDF-only; HTML must keep interactive data.
 % Explicit online switches (e.g. onlineProblemNumbers) remain independent.
 \ifonline
@@ -673,6 +673,7 @@
 
 \newwrite\outcomefile
 \immediate\openout\outcomefile=\jobname.oc
+% ximera.cfg replaces \outcome for HTML metadata/inline outcome markup.
 \newcommand{\outcome}[1]{%
   \immediate\write\outcomefile{\expandafter\unexpanded\expandafter{\preOutcomeLine #1} \expandafter\unexpanded\expandafter{\postOutcomeLine}}
 }
@@ -1127,7 +1128,7 @@
 % REVIEW OLD: \else
 % REVIEW OLD: \fi
 %% Proposed replacement:
-% The same export preset selects the role strings; no separate mirrored switch.
+% xourse.4ht consumes these role strings when emitting activity cards.
 \ifxm@useOnlinePresentationPreset
   \renewcommand\chapterstyle{\def\activitystyle{chapter}}
   \renewcommand\sectionstyle{\def\activitystyle{section}}
@@ -1152,7 +1153,8 @@
 \providecommand\xmaltprint{}
 %% use \undef\xmaltprint to NOT have \xmalt output in the PDF
 \newcommand{\xmPrintedAltTextFormat}[1]{{\footnotesize\color{gray}Alt text: #1}}
-\newcommand{\xmalt}[1]{%     %% see infra for HTML implementation;  2026, J. Kuan
+% ximera.4ht replaces this PDF alt-text presentation for HTML.
+\newcommand{\xmalt}[1]{%
   \ifxmShowPrintedAltText
     \ifdefined\xmaltprint%
       \xmPrintedAltTextFormat{#1}%
@@ -1716,7 +1718,7 @@
 }
 
 %% pretty-expandable
-%% Overwritten in .4ht, but probably also in accordion!
+% ximera.4ht supplies the HTML expandable renderer.
 \ifdefined\xmNotExpandableAsAccordion
 \newenvironment{expandable}{\xmExpandableBegin}{\xmExpandableEnd}
 \else
