@@ -14,7 +14,9 @@ for case in default legacy-presets; do
     cp "$root/tests/regression/feature-fixtures/presentation-switches.tex" .
     if [ "$case" = legacy-presets ]; then
       sed -i 's/\\documentclass{ximera}/\\documentclass[handout,newpage,noauthor,onlineProblemNumbers]{ximera}/' presentation-switches.tex
-      sed -i '/^\\documentclass/a \\def\\fixtureCombinedPreset{1}' presentation-switches.tex
+      # printf preserves literal TeX backslashes; sed's append command does not.
+      { head -n 1 presentation-switches.tex; printf '%s\n' '\def\fixtureCombinedPreset{1}'; tail -n +2 presentation-switches.tex; } > presentation-switches.tmp
+      mv presentation-switches.tmp presentation-switches.tex
     fi
     if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error presentation-switches.tex > pdf.txt 2>&1; then
       tail -n 60 pdf.txt
