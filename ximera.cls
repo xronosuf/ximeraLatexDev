@@ -95,62 +95,61 @@
 \let\m\undefined
 %% BLOAT REVIEW B02 [POLICY]: Feature defaults are intentionally explicit. The many false initializers repeat newif's default, but removing them would obscure the default configuration. Keep unless a consistent declarative feature table replaces this whole block.
 \newif\ifxmShowCorrectChoiceMarks
-\xmShowCorrectChoiceMarkstrue
+\xmShowCorrectChoiceMarkstrue% Mark correct choices in PDF lists. Default: show marks.
 \newif\ifxmShowAnswers
-\xmShowAnswerstrue
-\newif\ifxmCollectAnswers
-\xmCollectAnswersfalse
+\xmShowAnswerstrue% Fill ordinary answer blanks in PDF. Default: show answers.
+% Optional answer collection lives in ximera-answers.sty (load explicitly).
 \newif\ifxmDecorateGivenAnswers
-\xmDecorateGivenAnswerstrue
+\xmDecorateGivenAnswerstrue% Decorate given answers with a labeled box in PDF. Default: decorate.
 \newif\ifxmShowAuthorAttribution
-\xmShowAuthorAttributiontrue
+\xmShowAuthorAttributiontrue% Print activity author attribution. Default: show authors.
 \newif\ifxmBreakAfterProblem
-\xmBreakAfterProblemfalse
+\xmBreakAfterProblemfalse% Start a new PDF page after a problem. Default: keep continuous.
 \newif\ifxmShowOnlineProblemNumbers
-\xmShowOnlineProblemNumbersfalse
+\xmShowOnlineProblemNumbersfalse% Display hierarchical numbers on online problems. Default: hide numbers.
 \newif\ifxmShowHints
-\xmShowHintstrue
+\xmShowHintstrue% Display hints in PDF. Default: show hints.
 \newif\ifxmShowSolutions
-\xmShowSolutionstrue
+\xmShowSolutionstrue% Display solutions in PDF. Default: show solutions.
 \newif\ifxmShowFeedback
-\xmShowFeedbacktrue
+\xmShowFeedbacktrue% Display feedback in PDF. Default: show feedback.
 \newif\ifxmShowInstructorNotes
-\xmShowInstructorNotestrue
+\xmShowInstructorNotestrue% Display instructor introductions and notes. Default: show notes.
 \newif\ifxmShowPrompts
-\xmShowPromptstrue
+\xmShowPromptstrue% Display prompts in PDF. Default: show prompts.
 \newif\ifxmShowFreeResponses
-\xmShowFreeResponsestrue
+\xmShowFreeResponsestrue% Display nongiven free responses in PDF. Default: show responses.
 \newif\ifxmDecorateGivenFreeResponses
-\xmDecorateGivenFreeResponsestrue
+\xmDecorateGivenFreeResponsestrue% Label given free responses in PDF. Default: label responses.
 \newif\ifxmShowOnlyCorrectWordChoice
-\xmShowOnlyCorrectWordChoicefalse
+\xmShowOnlyCorrectWordChoicefalse% Print only the correct word-choice option. Default: show all choices.
 \newif\ifxmShowActivityNumbers
-\xmShowActivityNumbersfalse
+\xmShowActivityNumbersfalse% Number activity titles in PDF. Default: omit numbers.
 \newif\ifxmShowBookTOC
-\xmShowBookTOCtrue
+\xmShowBookTOCtrue% Print the book table of contents. Default: include ToC.
 \newif\ifxmBreakAfterActivity
-\xmBreakAfterActivitytrue
+\xmBreakAfterActivitytrue% Start a new PDF page after each activity. Default: break pages.
 \newif\ifxmShowPracticePaths
-\xmShowPracticePathstrue
+\xmShowPracticePathstrue% Print practice file paths in PDF. Default: show paths.
 \newif\ifxmShowLearningOutcomes
-\xmShowLearningOutcomestrue
+\xmShowLearningOutcomestrue% Display learning outcome lists. Default: show outcomes.
 % Nested PDF frames disabled pending review of nonbreakable deeply nested boxes.
 \newif\ifxmShowLinkFootnotes
-\xmShowLinkFootnotestrue
+\xmShowLinkFootnotestrue% Add URL footnotes to named PDF links. Default: add footnotes.
 \newif\ifxmShowPrintedAltText
-\xmShowPrintedAltTexttrue
+\xmShowPrintedAltTexttrue% Print image alt text when legacy gate permits. Default: print alt text.
 \newif\ifxmStylePrompts
-\xmStylePromptstrue
+\xmStylePromptstrue% Apply PDF prompt styling. Default: style prompts.
 \newif\ifxmShowAccordionHeadings
-\xmShowAccordionHeadingstrue
+\xmShowAccordionHeadingstrue% Print accordion item headings. Default: show headings.
 \newif\ifxmLoadPrintstyle
-\xmLoadPrintstyletrue
+\xmLoadPrintstyletrue% Load the automatic PDF printstyle if present. Default: load printstyle.
 \newif\ifxmShowHtmlOnlyInPdf
-\xmShowHtmlOnlyInPdffalse
+\xmShowHtmlOnlyInPdffalse% Allow HTML-only content to appear in PDF. Default: omit HTML-only content.
 \newif\ifxmUseActivitySectionNumbers
-\xmUseActivitySectionNumbersfalse
+\xmUseActivitySectionNumbersfalse% Prefix internal section numbers with activity number. Default: use ordinary numbers.
 \newif\ifxmUseExpandableHints
-\xmUseExpandableHintstrue
+\xmUseExpandableHintstrue% Render online hints as expandable content. Default: use expandable hints.
 %% REVIEW PROPOSAL C — Class options are presets over independent switches; no mirrored legacy ifs or setter wrappers.
 %% BLOAT REVIEW B03 [KEEP]: These early tests bridge xourse's preexisting notoc/nonewpage switches. Do not remove just because an ordinary standalone ximera run lacks them.
 % REVIEW OLD: \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
@@ -321,52 +320,59 @@
 % REVIEW OLD: \fi
 %% Proposed replacement:
 \newif\ifxmUsePlainPrompts
+\xmUsePlainPromptsfalse% Use plain prompt bodies in export mode. Default: use PDF prompt handling.
 \newif\ifxmSkipActivityBodies
+\xmSkipActivityBodiesfalse% Skip activity and practice body inclusion for online export. Default: include bodies.
 \newif\ifxmUseExportTitleRoles
+\xmUseExportTitleRolesfalse% Use export-specific chapter and section role strings. Default: use PDF title processors.
 \newif\ifxmIgnoreHiddenIntroSpace
+\xmIgnoreHiddenIntroSpacefalse% Discard trailing space after a hidden instructor introduction. Default: preserve normal spacing.
 \newif\ifxm@trackHintDepth
-\xm@trackHintDepthtrue
+\xm@trackHintDepthtrue% Track nested hint depth. Default: track depth.
 % Temporary option-processing state only; not a second feature interface.
 \newif\ifxm@handoutRequested
+\xm@handoutRequestedfalse% Remember handout selection during option processing. Default: not selected.
 \newif\ifxm@instructorToggleRequested
+\xm@instructorToggleRequestedfalse% Remember instructor visibility override during option processing. Default: not selected.
 \newif\iffirstinlinechoice
-\firstinlinechoicetrue
+\firstinlinechoicetrue% Track the first inline word-choice item. Default: first item.
 
-\DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}
-\DeclareOption{handout}{%
-  \xm@handoutRequestedtrue
-  \xmShowCorrectChoiceMarksfalse
-  \xmShowAnswersfalse
-  \xmDecorateGivenAnswersfalse
-  \xmShowSolutionsfalse
-  \xmShowFeedbackfalse
-  \xmShowPromptsfalse
-  \xmShowFreeResponsesfalse
-  \xmShowPracticePathsfalse
-  \xmDecorateGivenFreeResponsesfalse
-  \xmShowHintsfalse
-  \xmShowInstructorNotesfalse
-  \xmIgnoreHiddenIntroSpacetrue
+\DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}% Show hierarchical problem numbers online.
+\DeclareOption{handout}{% PDF-only handout presentation; HTML export keeps interactive content.
+  \xm@handoutRequestedtrue% Handout selected.
+  \xmShowCorrectChoiceMarksfalse% Hide marks.
+  \xmShowAnswersfalse% Hide answers.
+  \xmDecorateGivenAnswersfalse% Print plainly.
+  \xmShowSolutionsfalse% Hide solutions.
+  \xmShowFeedbackfalse% Hide feedback.
+  \xmShowPromptsfalse% Hide prompts.
+  \xmShowFreeResponsesfalse% Hide responses.
+  \xmShowPracticePathsfalse% Hide paths.
+  \xmDecorateGivenFreeResponsesfalse% Omit label.
+  \xmShowHintsfalse% Hide hints.
+  \xmShowInstructorNotesfalse% Hide notes.
+  \xmIgnoreHiddenIntroSpacetrue% Discard trailing space.
 }
-\DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}
+\DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}% Omit printed author attribution.
 % REVIEW: nooutcomes historically became inert when title-footnote outcomes
 % were removed. Proposed: honor the documented option for modern PDF lists.
-\DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}
+\DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
 % Both historical spellings are the same toggle; apply once even if both occur.
-\DeclareOption{instructornotes}{\xm@instructorToggleRequestedtrue}
-\DeclareOption{noinstructornotes}{\xm@instructorToggleRequestedtrue}
-\DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}
-\DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}
-\DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}
-\DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}
+\DeclareOption{instructornotes}{\xm@instructorToggleRequestedtrue}% Toggle instructor visibility relative to the preset.
+\DeclareOption{noinstructornotes}{\xm@instructorToggleRequestedtrue}% Alternate spelling of the instructor visibility toggle.
+\DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}% Show hints; retain the existing hint-depth preset.
+\DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}% Break after each problem when using handout.
+\DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
+\DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace PDF word choices with their correct option.
 % xourse forwards these options rather than maintaining parallel state.
-\DeclareOption{notoc}{\xmShowBookTOCfalse}
-\DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}
+\DeclareOption{notoc}{\xmShowBookTOCfalse}% Omit the printed book table of contents.
+\DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}% Keep book activities on consecutive pages.
 % The publishing scripts still pass xake and tikzexport. They are compiler
 % presets, NOT a request to run the obsolete TikZ externalization renderer.
-\DeclareOption{xake}{\xmUsePlainPromptstrue\xmSkipActivityBodiestrue}
+\DeclareOption{xake}{\xmUsePlainPromptstrue\xmSkipActivityBodiestrue}% Use plain prompts and skip full activity/practice bodies for export.
 \newif\ifxm@exportRequested
-\DeclareOption{tikzexport}{\xm@exportRequestedtrue}
+\xm@exportRequestedfalse% Remember export preset selection during option processing. Default: not selected.
+\DeclareOption{tikzexport}{\xm@exportRequestedtrue}% Select full-content export presentation; not the obsolete externalizer.
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
 % Process in declaration order so handout precedes hints/newpage.
 \ProcessOptions\relax
@@ -379,33 +385,33 @@
 % describes the print options as PDF-only; HTML must keep interactive data.
 % Explicit online switches (e.g. onlineProblemNumbers) remain independent.
 \ifdefined\HCode
-  \xmUsePlainPromptstrue
-  \xmSkipActivityBodiestrue
-  \xm@exportRequestedtrue
+  \xmUsePlainPromptstrue% Use plain prompts.
+  \xmSkipActivityBodiestrue% Skip bodies.
+  \xm@exportRequestedtrue% Export selected.
 \fi
 \ifxm@exportRequested
-  \xmUseExportTitleRolestrue
-  \xmLoadPrintstylefalse
-  \xmShowAccordionHeadingsfalse
-  \xmShowCorrectChoiceMarkstrue
-  \xmShowAnswerstrue
-  \xmDecorateGivenAnswerstrue
-  \xmShowSolutionstrue
-  \xmShowFeedbacktrue
-  \xmShowPromptstrue
-  \xmShowFreeResponsestrue
-  \xmShowPracticePathstrue
-  \xmDecorateGivenFreeResponsestrue
-  \xmShowHintstrue
-  \xmShowInstructorNotestrue
+  \xmUseExportTitleRolestrue% Use export roles.
+  \xmLoadPrintstylefalse% Skip printstyle.
+  \xmShowAccordionHeadingsfalse% Omit headings.
+  \xmShowCorrectChoiceMarkstrue% Show marks.
+  \xmShowAnswerstrue% Show answers.
+  \xmDecorateGivenAnswerstrue% Decorate.
+  \xmShowSolutionstrue% Show solutions.
+  \xmShowFeedbacktrue% Show feedback.
+  \xmShowPromptstrue% Show prompts.
+  \xmShowFreeResponsestrue% Show responses.
+  \xmShowPracticePathstrue% Show paths.
+  \xmDecorateGivenFreeResponsestrue% Label responses.
+  \xmShowHintstrue% Show hints.
+  \xmShowInstructorNotestrue% Show notes.
   % Preserve the historical instructor toggle in full-content export.
   \ifxm@instructorToggleRequested\xmShowInstructorNotesfalse\fi
-  \xmBreakAfterProblemfalse
-  \xmShowActivityNumbersfalse
-  \xmUseActivitySectionNumbersfalse
-  \xmShowLearningOutcomestrue
-  \xmIgnoreHiddenIntroSpacefalse
-  \xm@trackHintDepthtrue
+  \xmBreakAfterProblemfalse% Keep continuous.
+  \xmShowActivityNumbersfalse% Omit numbers.
+  \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
+  \xmShowLearningOutcomestrue% Show outcomes.
+  \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
+  \xm@trackHintDepthtrue% Track depth.
 \fi
 
 \RequirePackage[makeroom]{cancel}
@@ -846,41 +852,10 @@
 %%%%%% Configure various problem environment commands
 %% BLOAT REVIEW B19 [DUPLICATE]: This is the sole Make@Counter call in the class; migrate to MakeCounter if B10 is accepted.
 \Make@Counter{problem@Depth}
-%% Location tracking does not reset existing problem or title counters.
-\newif\ifxm@answerScopeExcluded
-\def\xm@answerLocation{0}
-\def\xm@answerProblemID{}
-\def\xm@answerProblemNumber{}
-\def\xm@excludeAnswerScope{\xm@answerScopeExcludedtrue}
-\ifdefined\HCode
+%% Optional appendix integration points. Inert without ximera-answers.sty.
 \def\xm@setAnswerLocation#1{}
 \def\xm@beginAnswerProblem{}
-\else
-\newcount\xm@answerProblemSerial
-\newcount\xm@answerDepthIndex
-\def\xm@setAnswerLocation#1{\xdef\xm@answerLocation{#1}}
-\def\xm@beginAnswerProblem{%
-  \let\xm@answerProblemID\@empty
-  \ifxmCollectAnswers
-    \ifxm@answerScopeExcluded\else
-      \global\advance\xm@answerProblemSerial\@ne
-      \edef\xm@answerProblemID{\number\xm@answerProblemSerial}%
-      \expandafter\gdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{0}%
-      \edef\xm@answerProblemNumber{\number\c@depthICount}%
-      \xm@answerDepthIndex=2\relax
-      \@whilenum\xm@answerDepthIndex<\numexpr\value{problem@Depth}+1\relax\do{%
-        \edef\xm@answerProblemNumber{\xm@answerProblemNumber.\number\csname c@depth\@Roman\xm@answerDepthIndex Count\endcsname}%
-        \advance\xm@answerDepthIndex\@ne
-      }%
-    \fi
-  \fi
-}
-\def\xm@nextAnswerOrdinal{%
-  \expandafter\xdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{%
-    \number\numexpr\csname xm@answerOrdinal@\xm@answerProblemID\endcsname+1\relax}%
-  \edef\xm@answerOrdinal{\csname xm@answerOrdinal@\xm@answerProblemID\endcsname}%
-}
-\fi
+\def\xm@excludeAnswerScope{}
 %%%% Configure environments start content
 \newcommand{\problemEnvironmentStart}[2]{%
 \xm@enterProblemDepth%
@@ -1095,7 +1070,7 @@
 %% Practice inclusion is a semantic role independent of the inherited
 %% chapter/section title counter policy. The default renderer is unchanged.
 \newif\ifxm@insidePractice
-\xm@insidePracticefalse
+\xm@insidePracticefalse% Track whether the current inclusion is practice. Default: not inside practice.
 \newcommand{\xmPracticeTitleFormat}[4]{#4}
 \def\xm@renderRoleTitle#1#2#3#4{%
   \ifxm@insidePractice
@@ -1330,18 +1305,12 @@
 % PDF renderer never reads ans@tol; online answer metadata processing is separate.
 % \define@key{answer}{tolerance}{\def\ans@tol{#1}}
 \define@key{answer}{tolerance}{}
-\define@key{answer}{validator}{\ifxmCollectAnswers\edef\xm@answerValidator{\detokenize{#1}}\fi}
-\define@key{answer}{collect}{\ifxmCollectAnswers\def\xm@answerCollectMode{#1}\fi}
-\define@key{answer}{appendix}{\ifxmCollectAnswers\def\xm@answerOverride{#1}\fi}
-%% BLOAT REVIEW B35 [SIMPLIFY]: Collection-specific key reset and replacement initialization execute even with collection off. Consider gating reset work on the feature, but ensure old replacement tokens cannot leak between answers and all key handlers remain accepted in HTML/PDF.
-\def\xm@resetAnswerCollectionKeys{%
-  \def\xm@answerValidator{}%
-  \def\xm@answerCollectMode{auto}%
-  \def\xm@answerInputFormat{}%
-  \let\xm@answerOverride\@undefined
-}
+\define@key{answer}{validator}{}
+% Accept appendix-specific author keys harmlessly without the optional package.
+\define@key{answer}{collect}{}
+\define@key{answer}{appendix}{}
 \define@key{answer}{id}{\def\ans@id{#1}}
-\define@key{answer}{format}{\ifxmCollectAnswers\def\xm@answerInputFormat{#1}\fi}
+\define@key{answer}{format}{}
 \define@key{answer}{onlinenoinput}[false]{}
 \define@key{answer}{onlineshowanswerbutton}[false]{}
 \setkeys{answer}{id=,given=false,onlinenoinput=false,onlineshowanswerbutton=false}
@@ -1369,309 +1338,32 @@
 \let\defaultAnswerFormat\answerFormatBlue
 \let\givenAnswerFormat\answerFormatBoxedGiven
 
-%% BLOAT REVIEW B36 [KEEP]: Answer collection is a substantial new subsystem. The Sage guards, backend definition strategy and cache sequencing are intentional, backed by the recent replay/uncached tests. Moving this implementation to a separate package could reduce the generated class size, but is modularization rather than elimination.
-%% PDF answer records are written immediately in the original scope.
-%% Definitions are read on both backends; only PDF installs file hooks or
-%% invokes the collector. Do not skip definitions containing conditionals
-%% (notably SageTeX's ifST@paused) before those conditionals exist.
-\newwrite\xm@answerStream
-\newif\ifxm@answerStreamOpen
-\newif\ifxm@answerStreamSealed
-\newif\ifxm@answerReplay
-\def\xm@answerStringFormat{string}
-%% Public hook: normalize the resolved token-list macro in its original scope.
-%% The default is intentionally inert; courses can translate their own notation.
-\newcommand{\xmAnswerNormalizeTokens}[1]{}
-\newcount\xm@answerRecordCount
-\def\xmAnswerAppendixTitle{Answers to Selected Problems}
-\def\xmAnswerAppendixColumns{4}
-\def\xmAnswerAppendixHeading{\section*{\xmAnswerAppendixTitle}}
-\def\xmAnswerAppendixBegin{%
-  \@ifpackageloaded{multicol}{\begin{multicols}{\xmAnswerAppendixColumns}}{}%
-}
-\def\xmAnswerAppendixEnd{\@ifpackageloaded{multicol}{\end{multicols}}{}}
-\long\def\xmAnswerAppendixEntryFormat#1#2{%
-  \par\noindent\textbf{#1}\par\nobreak\noindent#2\par\smallskip
-}
-\long\def\xmAnswerAppendixValueFormat#1{\ensuremath{#1}}
-\def\xmAnswerAppendixLabelFormat#1#2#3{#1: #2 (#3)}
-\long\def\xmAnswerRecord#1#2#3#4{%
-  \xmAnswerAppendixEntryFormat{\xmAnswerAppendixLabelFormat{#1}{#2}{#3}}{\xmAnswerAppendixValueFormat{#4}}%
-}
-%% BLOAT REVIEW B37 [CHECK]: Stream open and sealed flags plus count implement lazy opening, zero-record handling and prevention of writes after the appendix. The repeated sealed assignment in printAppendix is needed when no stream was opened. Consider a single explicit state model only if it retains all three conditions, including repeated appendix calls.
-\def\xm@openAnswerStream{%
-  \ifxm@answerStreamOpen\else
-    \immediate\openout\xm@answerStream=\jobname.xmanswers\relax
-    \global\xm@answerStreamOpentrue
-  \fi
-}
-\def\xm@closeAnswerStream{%
-  \ifxm@answerStreamOpen
-    \immediate\closeout\xm@answerStream
-    \global\xm@answerStreamOpenfalse
-    \global\xm@answerStreamSealedtrue
-  \fi
-}
-\ifdefined\HCode\else
-\AtBeginDocument{%
-  \ifxmCollectAnswers
-    \xm@openAnswerStream
-    \xm@installAnswerRootReplayGuard
-  \fi
-}
-\AtEndDocument{\xm@closeAnswerStream}
-\fi
-\long\def\xm@writeAnswerRecord#1{%
-  \ifxm@answerStreamSealed
-    \PackageWarning{ximera}{Answer collection after appendix ignored}%
-  \else
-    \xm@openAnswerStream
-    \immediate\write\xm@answerStream{\string\xmAnswerRecord{\xm@answerLocation}{\xm@answerProblemNumber}{\xm@answerOrdinal}{\unexpanded{#1}}}%
-    \global\advance\xm@answerRecordCount\@ne
-  \fi
-}
-%% The file belongs to this compilation; never input a stale file.
-\def\xmPrintAnswerAppendix{%
-  \xm@closeAnswerStream
-  \global\xm@answerStreamSealedtrue
-  \ifnum\xm@answerRecordCount>\z@
-    \par\begingroup
-    \xmAnswerAppendixHeading
-    \xmAnswerAppendixBegin
-    \@input{\jobname.xmanswers}%
-    \xmAnswerAppendixEnd
-    \par\endgroup
-  \fi
-}
-\def\xmDeclareCollectableValidator#1{%
-  \expandafter\def\csname xm@collectValidator@\detokenize{#1}\endcsname{1}%
-}
-\xmDeclareCollectableValidator{factorCheck}
-%% Only supported mathematical notation is written. Expansion is limited
-%% to the authored mathematical expression; Sage is deliberately inert here.
-%% BLOAT REVIEW B38 [CHECK]: The large supported-command regex is deliberate validation, not arbitrary repeated code. If simplifying, consider a documented extensible allowlist instead of expanding unknown tokens unrestricted; preserve token boundary rules and rejected unsafe expressions.
-\ExplSyntaxOn
-\tl_new:N \l__xm_answer_check_tl
-\cs_new_protected:Npn \xm_answer_check:nnn #1#2#3
-  {
-    \tl_set:Nx \l__xm_answer_check_tl { \tl_to_str:n {#1} }
-    \regex_replace_all:nnN
-      { \\ (?: frac|dfrac|tfrac|sqrt|pi|left|right|big|Big|bigg|Bigg|bigl|bigr|Bigl|Bigr|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|exp|text|textrm|textnormal|mathrm|mathit|mathbf|mathbb|mathcal|infty|cdot|times|div|pm|mp|leq|geq|le|ge|neq|ne|approx|sim|equiv|operatorname|ldots|cdots|dots|alpha|beta|gamma|delta|epsilon|varepsilon|theta|vartheta|lambda|mu|sigma|phi|varphi|omega|Delta|Sigma|Omega|Gamma|Theta|Phi|Lambda|cup|cap|setminus|emptyset|varnothing|in|notin|subset|subseteq|forall|exists|mid|lvert|rvert|langle|rangle|vert|Vert|overline|underline|bar|hat|vec|angle|circ|degree|lim|sum|prod|int|partial|nabla|rightarrow|leftarrow|to|quad|qquad|colon|mod|bmod|pmod|binom|dbinom|tbinom|displaystyle|textstyle|scriptstyle|scriptscriptstyle|mathord|mathrel|mathop|limits|nolimits|arccot|arg|min|max|gcd|lceil|rceil|lfloor|rfloor|textbf|textit|texttt|enspace|not|perp|parallel|propto|ell|Re|Im) \s } {} \l__xm_answer_check_tl
-    \regex_replace_all:nnN { \\ [\{\},!;:\|_\x{24}\x{25}] } {} \l__xm_answer_check_tl
-    \exp_args:NnV \regex_match:nnTF { \\ | [\x{23}\x{25}\x{26}\x{24}] | \^\^ } \l__xm_answer_check_tl
-      {#3}{#2}
-  }
-\cs_new_eq:NN \xm@checkAnswerTokens \xm_answer_check:nnn
-%% String input can also have numeric outcomes (including fractions).
-%% Plain characters become upright text; mathematical tokens stay in math
-%% mode inside the text wrapper so mixed numeric/string generators remain safe.
-\cs_new_protected:Npn \xm@formatStringAnswer
-  {
-    \tl_set:Nx \l__xm_answer_check_tl { \tl_to_str:V \xm@resolvedAnswer }
-    \exp_args:NnV \regex_match:nnTF
-      { \\ | [\{\}\^_] } \l__xm_answer_check_tl
-      { \tl_set:Nx \xm@resolvedAnswer
-          { \exp_not:N \text { \exp_not:N \ensuremath { \exp_not:V \xm@resolvedAnswer } } } }
-      { \tl_set:Nx \xm@resolvedAnswer
-          { \exp_not:N \text { \exp_not:V \xm@resolvedAnswer } } }
-  }
-%% Recognize only an entire single Sage inline call. Composite expressions
-%% containing Sage are intentionally omitted until their sequencing is tested.
-\cs_new_protected:Npn \xm_answer_direct_sage:nnn #1#2#3
-  {
-    \int_compare:nNnTF { \tl_count:n {#1} } = {2}
-      {
-        \tl_if_head_eq_meaning:nNTF {#1} \sage {#2}
-          { \tl_if_head_eq_meaning:nNTF {#1} \sagestr {#2}{#3} }
-      } {#3}
-  }
-\cs_new_eq:NN \xm@directSageTF \xm_answer_direct_sage:nnn
-\ExplSyntaxOff
-%% Replays have no local answer ordinal and are not new candidates.
-%% Diagnose only the first construction, even when its Sage cache is absent.
-\def\xm@answerWarning#1{%
-  \ifxm@answerReplay\else
-    \PackageWarning{ximera}{#1 at location \xm@answerLocation,
-      problem \xm@answerProblemNumber, answer \xm@answerOrdinal}%
-  \fi
-}
-\def\xm@writeResolvedAnswer{%
-  \ifxm@answerReplay\else
-    \xmAnswerNormalizeTokens\xm@resolvedAnswer
-    \expandafter\xm@checkAnswerTokens\expandafter{\xm@resolvedAnswer}{%
-      \ifx\xm@answerInputFormat\xm@answerStringFormat
-        \xm@formatStringAnswer
-      \fi
-      \expandafter\xm@writeAnswerRecord\expandafter{\xm@resolvedAnswer}%
-    }{\xm@answerWarning{Unsupported answer expression omitted}}%
-  \fi
-}
-%% The label is extracted without executing its mathematical tokens.
-\long\def\xm@extractSageAnswer#1#2\@nil{\def\xm@cachedAnswer{#1}}
-\def\xm@resolveDirectSageAnswer{%
-  \edef\xm@cachedAnswerLabel{@sageinline\theST@inline}%
-  \let\xm@cachedAnswer\@undefined
-  \ifST@paused\else
-    \ifcsname r@\xm@cachedAnswerLabel\endcsname
-      \expandafter\expandafter\expandafter\xm@extractSageAnswer
-        \csname r@\xm@cachedAnswerLabel\endcsname\@nil
-    \fi
-  \fi
-  %% Consume the original Sage call once, including its script write and
-  %% counter advancement, even if the inline renderer discards the answer.
-  \setbox\z@\hbox{$\m@th\xm@resolvedAnswer$}%
-  \ifdefined\xm@cachedAnswer
-    \let\xm@answerReplacementLocal\xm@cachedAnswer
-    \let\protect\noexpand
-    \edef\xm@resolvedAnswer{\xm@cachedAnswer}%
-    \let\protect\xm@savedAnswerProtect
-    \xm@writeResolvedAnswer
-  \else
-    \ifST@paused
-      \def\xm@answerReplacementLocal{\text{(SageTeX is paused)}}%
-    \else
-      \def\xm@answerReplacementLocal{\text{??}}%
-    \fi
-    \xm@answerWarning{Missing or paused Sage answer omitted; complete the SageTeX build}%
-  \fi
-}
-%% #1=1 for the original answer, 0 for a separate appendix override.
-%% Overrides cannot introduce a new Sage invocation.
-%% BLOAT REVIEW B39 [KEEP]: Saving/restoring Sage and protect is necessary to prevent extra Sage calls during expansion and to preserve original rendering. The nested #1/defined tests could select a common fallback, but do not remove cache, paused-state or replacement safeguards without real Sage tests.
-\long\def\xm@serializeAnswer#1#2{%
-  \begingroup
-  \let\xm@savedAnswerProtect\protect
-  \let\xm@savedSage\sage \let\xm@savedSageStr\sagestr
-  \let\xm@savedSagePlot\sageplot \let\xm@savedSTsage\ST@sage
-  \let\protect\noexpand
-  \let\sage\relax \let\sagestr\relax \let\sageplot\relax \let\ST@sage\relax
-  \edef\xm@resolvedAnswer{#2}%
-  \let\protect\xm@savedAnswerProtect
-  \let\sage\xm@savedSage \let\sagestr\xm@savedSageStr
-  \let\sageplot\xm@savedSagePlot \let\ST@sage\xm@savedSTsage
-  \let\xm@answerReplacementLocal\@undefined
-  \ifnum#1=1\relax
-    \ifdefined\ST@sage
-      \expandafter\xm@directSageTF\expandafter{\xm@resolvedAnswer}%
-        {\xm@resolveDirectSageAnswer}{\xm@writeResolvedAnswer}%
-    \else
-      \xm@writeResolvedAnswer
-    \fi
-  \else
-    \xm@writeResolvedAnswer
-  \fi
-  \ifdefined\xm@answerReplacementLocal
-    \edef\xm@finishAnswerSerialization{%
-      \endgroup
-      \def\noexpand\xm@answerInlineReplacement{\unexpanded\expandafter{\xm@answerReplacementLocal}}%
-    }%
-  \else
-    \def\xm@finishAnswerSerialization{\endgroup}%
-  \fi
-  \xm@finishAnswerSerialization
-}
-\def\xm@collectModeFalse{false}
-\def\xm@collectModeTrue{true}
-\def\xm@collectModeAuto{auto}
-%% BLOAT REVIEW B40 [SIMPLIFY]: Eligibility repeats serializeAnswer1 in three successful branches. Consider choosing eligibility first and invoking serialization once; maintain override precedence, given behavior, validator allowlist, and replay consumption.
-\long\def\xm@collectEligibleAnswer#1{%
-  \ifx\xm@answerCollectMode\xm@collectModeFalse
-  \else
-    \ifdefined\xm@answerOverride
-      \xm@serializeAnswer0{\xm@answerOverride}%
-    \else
-      \ifx\xm@answerCollectMode\xm@collectModeTrue
-        \xm@serializeAnswer1{#1}%
-      \else
-        \ifx\xm@answerCollectMode\xm@collectModeAuto\else
-          \xm@answerWarning{Unknown collect key value; using auto}%
-        \fi
-        \ifthenelse{\boolean{\ans@given}}{}{%
-          \ifx\xm@answerValidator\@empty
-            \xm@serializeAnswer1{#1}%
-          \else
-            \ifcsname xm@collectValidator@\expandafter\detokenize\expandafter{\xm@answerValidator}\endcsname
-              \xm@serializeAnswer1{#1}%
-            \fi
-          \fi
-        }%
-      \fi
-    \fi
-  \fi
-}
-%% AMS indexed roots construct the same radicand in four math styles.
-%% Keep the first encounter's ordinal and record, but still consume each
-%% original Sage invocation in the other branches to preserve its cache.
-%% The flag is local to the mathchoice branch and inherited by nested roots.
-\def\xm@installAnswerRootReplayGuard{%
-  \let\xm@savedAnswerRoot\r@@t
-  \def\r@@t##1##2{%
-    \ifxmCollectAnswers
-      \ifx##1\displaystyle\else\xm@answerReplaytrue\fi
-    \fi
-    \xm@savedAnswerRoot{##1}{##2}%
-  }%
-}
-%% BLOAT REVIEW B41 [DUPLICATE]: replayEligibleAnswer is an exact let alias to collectEligibleAnswer and has one call. Consider a single call after conditionally advancing the ordinal only for non-replays; retain replay-aware warnings and record suppression. Check external patching of the internal alias.
-\let\xm@replayEligibleAnswer\xm@collectEligibleAnswer
-\long\def\xm@collectAnswer#1{%
-  \ifxmCollectAnswers
-    \ifxm@answerScopeExcluded\else
-      \ifmeasuring@\else
-        \ifx\xm@answerProblemID\@empty\else
-          \ifxm@answerReplay
-            \xm@replayEligibleAnswer{#1}%
-          \else
-            \xm@nextAnswerOrdinal
-            \xm@collectEligibleAnswer{#1}%
-          \fi
-        \fi
-      \fi
-    \fi
-  \fi
-}
-%% BLOAT REVIEW B42 [KEEP]: HTML stubs prevent PDF-only collector behavior. Do not remove them merely because collection normally defaults false; they protect HTML when a shared preamble enables collection. Preserve the adapter boundary.
-\ifdefined\HCode
-\def\xmPrintAnswerAppendix{}
-\def\xmDeclareCollectableValidator#1{}
-\long\def\xm@collectAnswer#1{}
-\fi
-
-\long\def\xm@renderAnswer#1{%
-\ifthenelse{\boolean{\ans@given}}
-{% Start then statement
-\ifxmDecorateGivenAnswers
-\givenAnswerFormat{#1} %% in case the argument helps formatting
-\else
-#1
-\fi
-}% End then statement
-{% Start else statement
-\ifxmShowAnswers
-\defaultAnswerFormat{#1} %% in case the argument helps formatting
-\else
-\handoutAnswerFormat{#1} %% in case the argument helps formatting
-\fi
-}% End else statement
-}
+%% Ordinary answer implementation restored from pre-appendix commit f4d92a6.
 \newcommand{\answer}[2][]{%
-\ifmmode%
-\xm@resetAnswerCollectionKeys%
-\setkeys{answer}{#1}%
-\recordvariable{\ans@id}
-\let\xm@answerInlineReplacement\@undefined
-\xm@collectAnswer{#2}%
-\ifdefined\xm@answerInlineReplacement
-  \expandafter\xm@renderAnswer\expandafter{\xm@answerInlineReplacement}%
-\else
-  \xm@renderAnswer{#2}%
-\fi
-\else%
-\GenericError{\space\space\space\space}% Throw an error based on... something? -- Jason
-{Attempt to use \@backslashchar answer outside of math mode}
-{See https://github.com/ximeraProject/ximeraLatex for explanation.}
-{Need to use either inline or display math.}%
-\fi
+	\ifmmode%
+		\setkeys{answer}{#1}%
+		\recordvariable{\ans@id}
+		\ifthenelse{\boolean{\ans@given}}
+			{% Start then statement
+			\ifxmDecorateGivenAnswers
+				\givenAnswerFormat{#2} %% in case the argument helps formatting
+			\else
+				#2
+			\fi
+			}% End then statement
+			{% Start else statement
+			\ifxmShowAnswers
+				\defaultAnswerFormat{#2} %% in case the argument helps formatting
+			\else
+				\handoutAnswerFormat{#2} %% in case the argument helps formatting
+			\fi
+			}% End else statement
+	\else%
+		\GenericError{\space\space\space\space}% Throw an error based on... something? -- Jason
+		{Attempt to use \@backslashchar answer outside of math mode}
+		{See https://github.com/ximeraProject/ximeraLatex for explanation.}
+		{Need to use either inline or display math.}%
+	\fi
 }
 \define@key{choice}{value}[]{\def\choice@value{#1}}
 \define@boolkey{choice}{correct}[true]{\def\choice@correct{#1}}

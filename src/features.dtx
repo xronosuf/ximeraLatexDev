@@ -4,65 +4,66 @@
 %    \begin{macrocode}
 %<*classXimera>
 \newif\ifxmShowCorrectChoiceMarks
-\xmShowCorrectChoiceMarkstrue
+\xmShowCorrectChoiceMarkstrue% Mark correct choices in PDF lists. Default: show marks.
 \newif\ifxmShowAnswers
-\xmShowAnswerstrue
+\xmShowAnswerstrue% Fill ordinary answer blanks in PDF. Default: show answers.
+% REVIEW: moves to ximera-answers.sty when the remaining .dtx extraction is approved.
 \newif\ifxmCollectAnswers
-\xmCollectAnswersfalse
+\xmCollectAnswersfalse% Collect selected problem answers into a PDF appendix. Default: do not collect.
 \newif\ifxmDecorateGivenAnswers
-\xmDecorateGivenAnswerstrue
+\xmDecorateGivenAnswerstrue% Decorate given answers with a labeled box in PDF. Default: decorate.
 \newif\ifxmShowAuthorAttribution
-\xmShowAuthorAttributiontrue
+\xmShowAuthorAttributiontrue% Print activity author attribution. Default: show authors.
 \newif\ifxmBreakAfterProblem
-\xmBreakAfterProblemfalse
+\xmBreakAfterProblemfalse% Start a new PDF page after a problem. Default: keep continuous.
 \newif\ifxmShowOnlineProblemNumbers
-\xmShowOnlineProblemNumbersfalse
+\xmShowOnlineProblemNumbersfalse% Display hierarchical numbers on online problems. Default: hide numbers.
 \newif\ifxmShowHints
-\xmShowHintstrue
+\xmShowHintstrue% Display hints in PDF. Default: show hints.
 \newif\ifxmShowSolutions
-\xmShowSolutionstrue
+\xmShowSolutionstrue% Display solutions in PDF. Default: show solutions.
 \newif\ifxmShowFeedback
-\xmShowFeedbacktrue
+\xmShowFeedbacktrue% Display feedback in PDF. Default: show feedback.
 \newif\ifxmShowInstructorNotes
-\xmShowInstructorNotestrue
+\xmShowInstructorNotestrue% Display instructor introductions and notes. Default: show notes.
 \newif\ifxmShowPrompts
-\xmShowPromptstrue
+\xmShowPromptstrue% Display prompts in PDF. Default: show prompts.
 \newif\ifxmShowFreeResponses
-\xmShowFreeResponsestrue
+\xmShowFreeResponsestrue% Display nongiven free responses in PDF. Default: show responses.
 \newif\ifxmDecorateGivenFreeResponses
-\xmDecorateGivenFreeResponsestrue
+\xmDecorateGivenFreeResponsestrue% Label given free responses in PDF. Default: label responses.
 \newif\ifxmShowOnlyCorrectWordChoice
-\xmShowOnlyCorrectWordChoicefalse
+\xmShowOnlyCorrectWordChoicefalse% Print only the correct word-choice option. Default: show all choices.
 \newif\ifxmShowActivityNumbers
-\xmShowActivityNumbersfalse
+\xmShowActivityNumbersfalse% Number activity titles in PDF. Default: omit numbers.
 \newif\ifxmShowBookTOC
-\xmShowBookTOCtrue
+\xmShowBookTOCtrue% Print the book table of contents. Default: include ToC.
 \newif\ifxmBreakAfterActivity
-\xmBreakAfterActivitytrue
+\xmBreakAfterActivitytrue% Start a new PDF page after each activity. Default: break pages.
 \newif\ifxmShowPracticePaths
-\xmShowPracticePathstrue
+\xmShowPracticePathstrue% Print practice file paths in PDF. Default: show paths.
 \newif\ifxmShowLearningOutcomes
-\xmShowLearningOutcomestrue
+\xmShowLearningOutcomestrue% Display learning outcome lists. Default: show outcomes.
 % PENDING REVIEW FOR BUGS: frame module disabled in ximera.dtx/ximera.ins.
 % \newif\ifxmShowNestingFrames
 % \xmShowNestingFramesfalse
 % \newif\ifxmUseColoredNestingFrames
 % \xmUseColoredNestingFramesfalse
 \newif\ifxmShowLinkFootnotes
-\xmShowLinkFootnotestrue
+\xmShowLinkFootnotestrue% Add URL footnotes to named PDF links. Default: add footnotes.
 \newif\ifxmShowPrintedAltText
-\xmShowPrintedAltTexttrue
+\xmShowPrintedAltTexttrue% Print image alt text when legacy gate permits. Default: print alt text.
 \newif\ifxmStylePrompts
-\xmStylePromptstrue
+\xmStylePromptstrue% Apply PDF prompt styling. Default: style prompts.
 \newif\ifxmShowAccordionHeadings
-\xmShowAccordionHeadingstrue
+\xmShowAccordionHeadingstrue% Print accordion item headings. Default: show headings.
 \newif\ifxmLoadPrintstyle
-\xmLoadPrintstyletrue
+\xmLoadPrintstyletrue% Load the automatic PDF printstyle if present. Default: load printstyle.
 \newif\ifxmShowHtmlOnlyInPdf
-\xmShowHtmlOnlyInPdffalse
+\xmShowHtmlOnlyInPdffalse% Allow HTML-only content to appear in PDF. Default: omit HTML-only content.
 \newif\ifxmUseActivitySectionNumbers
-\xmUseActivitySectionNumbersfalse
+\xmUseActivitySectionNumbersfalse% Prefix internal section numbers with activity number. Default: use ordinary numbers.
 \newif\ifxmUseExpandableHints
-\xmUseExpandableHintstrue
+\xmUseExpandableHintstrue% Render online hints as expandable content. Default: use expandable hints.
 %</classXimera>
 %    \end{macrocode}

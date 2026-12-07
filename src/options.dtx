@@ -10,7 +10,7 @@
 \let\xm@legacyNumberedProblemsFalse\numberedProblemsfalse
 \def\numberedProblemstrue{\xm@legacyNumberedProblemsTrue\xmShowOnlineProblemNumberstrue}
 \def\numberedProblemsfalse{\xm@legacyNumberedProblemsFalse\xmShowOnlineProblemNumbersfalse}
-\DeclareOption{onlineProblemNumbers}{\numberedProblemstrue}
+\DeclareOption{onlineProblemNumbers}{\numberedProblemstrue}% Show hierarchical problem numbers online.
 %    \end{macrocode}
 %    \begin{macrocode}
 %</classXimera>
@@ -57,7 +57,7 @@
   \xm@syncInstructorPreset
   \xm@syncProblemBreakPreset
 }
-\DeclareOption{handout}{\handouttrue}
+\DeclareOption{handout}{\handouttrue}% Printable student copy; switches below change PDF presentation, not online interactive content.
 %    \end{macrocode}
 %
 %    By default, authors are listed at the bottom of the first page of a document. This option will supress the listing of the authors.
@@ -68,14 +68,14 @@
 \let\xm@legacyNoAuthorFalse\noauthorfalse
 \def\noauthortrue{\xm@legacyNoAuthorTrue\xmShowAuthorAttributionfalse}
 \def\noauthorfalse{\xm@legacyNoAuthorFalse\xmShowAuthorAttributiontrue}
-\DeclareOption{noauthor}{\noauthortrue}
+\DeclareOption{noauthor}{\noauthortrue}% Omit printed author attribution.
 %    \end{macrocode}
 %
 %    Obsolete option for the former title-footnote outcome mechanism. It remains accepted but does not control modern outcome lists.
 %    \begin{macrocode}
 \newif\ifnooutcomes
 \nooutcomesfalse
-\DeclareOption{nooutcomes}{\nooutcomestrue}
+\DeclareOption{nooutcomes}{\nooutcomestrue}% Hide learning outcome lists in PDF.
 %    \end{macrocode}
 %
 % \begin{macro}{instructornotes}
@@ -102,13 +102,13 @@
 \let\xm@legacyInstructorNotesFalse\instructornotesfalse
 \def\instructornotestrue{\xm@legacyInstructorNotesTrue\xm@syncInstructorPreset}
 \def\instructornotesfalse{\xm@legacyInstructorNotesFalse\xm@syncInstructorPreset}
-\DeclareOption{instructornotes}{\instructornotestrue}
+\DeclareOption{instructornotes}{\instructornotestrue}% Toggle instructor visibility relative to the preset.
 %    \end{macrocode}
 % \end{macro}
 % \begin{macro}{noinstructornotes}
 %    This option will turn off (and on) notes written for the instructor.
 %    \begin{macrocode}
-\DeclareOption{noinstructornotes}{\instructornotestrue}
+\DeclareOption{noinstructornotes}{\instructornotestrue}% Alternate spelling of the instructor visibility toggle.
 %    \end{macrocode}
 % \end{macro}
 %
@@ -132,7 +132,7 @@
 \let\xm@legacyHintsFalse\hintsfalse
 \def\hintstrue{\xm@legacyHintsTrue\xm@syncHintPreset}
 \def\hintsfalse{\xm@legacyHintsFalse\xm@syncHintPreset}
-\DeclareOption{hints}{\hintstrue}
+\DeclareOption{hints}{\hintstrue}% Show hints; retain the existing hint-depth preset.
 %    \end{macrocode}
 % \end{macro}
 %
@@ -156,7 +156,7 @@
 \let\xm@legacyNewPageFalse\newpagefalse
 \def\newpagetrue{\xm@legacyNewPageTrue\xm@syncProblemBreakPreset}
 \def\newpagefalse{\xm@legacyNewPageFalse\xm@syncProblemBreakPreset}
-\DeclareOption{newpage}{\newpagetrue}
+\DeclareOption{newpage}{\newpagetrue}% Break after each problem when using handout.
 %    \end{macrocode}
 % \end{macro}
 %
@@ -169,7 +169,7 @@
 \let\xm@legacyNumbersFalse\numbersfalse
 \def\numberstrue{\xm@legacyNumbersTrue\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}
 \def\numbersfalse{\xm@legacyNumbersFalse\xmShowActivityNumbersfalse\xmUseActivitySectionNumbersfalse}
-\DeclareOption{numbers}{\numberstrue}
+\DeclareOption{numbers}{\numberstrue}% Number PDF activity titles and prefix internal section numbers.
 %    \end{macrocode}
 % \end{macro}
 %
@@ -182,7 +182,7 @@
 \let\xm@legacyWordChoiceGivenFalse\wordchoicegivenfalse
 \def\wordchoicegiventrue{\xm@legacyWordChoiceGivenTrue\xmShowOnlyCorrectWordChoicetrue}
 \def\wordchoicegivenfalse{\xm@legacyWordChoiceGivenFalse\xmShowOnlyCorrectWordChoicefalse}
-\DeclareOption{wordchoicegiven}{\wordchoicegiventrue}
+\DeclareOption{wordchoicegiven}{\wordchoicegiventrue}% Replace PDF word choices with their correct option.
 \newif\iffirstinlinechoice% Support for other wordchoice command contents.
 \firstinlinechoicetrue
 %    \end{macrocode}
@@ -191,11 +191,11 @@
 
 \newif\ifxake
 \xakefalse
-\DeclareOption{xake}{\xaketrue}
+\DeclareOption{xake}{\xaketrue}% Use plain prompts and skip full activity/practice bodies for export.
 
 \newif\iftikzexport
 \tikzexportfalse
-\DeclareOption{tikzexport}{%
+\DeclareOption{tikzexport}{% Export presentation preset; historical option name.
   \tikzexporttrue%
   \xmShowAccordionHeadingsfalse%
   \handoutfalse%
