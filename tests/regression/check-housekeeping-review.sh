@@ -13,6 +13,7 @@ cat > book.tex <<'TEX'
 \documentclass[notoc,nonewpage]{xourse}
 \title{Collection fixture}
 \author{Alice}
+\renewcommand{\xmPracticeTitleFormat}[4]{\typeout{PRACTICE-RENDER-#1}#4}
 \makeatletter
 \newcommand{\assertauthor}[1]{%
   \edef\fixtureExpectedAuthor{#1}%
@@ -24,7 +25,9 @@ cat > book.tex <<'TEX'
 \assertauthor{Alice}
 \maketitle
 \assertauthor{Alice}
+\chapterstyle
 \activity{inherited.tex}
+\sectionstyle
 \activity{override.tex}
 \assertauthor{Alice}
 \practice{practice.tex}
@@ -65,10 +68,14 @@ cat > diagnostic.tex <<'TEX'
 \newcommand{\assertcount}[1]{\ifnum\value{diagnosticCount}=#1\relax\else
   \PackageError{housekeeping-fixture}{Unexpected diagnostic count}{}\fi}
 \ifonline
+  \typeout{HOUSEKEEPING-BACKEND-HTML}
+  \ifdefined\HCode\else\PackageError{housekeeping-fixture}{HTML backend without HCode}{}\fi
   \htmlOnly{\stepcounter{diagnosticCount}}
   \assertcount{1}
   \pdfOnly{\PackageError{housekeeping-fixture}{PDF command in HTML}{}}
 \else
+  \typeout{HOUSEKEEPING-BACKEND-PDF}
+  \ifdefined\HCode\PackageError{housekeeping-fixture}{HCode in PDF backend}{}\fi
   \htmlOnly{\stepcounter{diagnosticCount}}
   \assertcount{0}
   {\xmShowHtmlOnlyInPdftrue
@@ -86,7 +93,24 @@ cat > diagnostic.tex <<'TEX'
 \typeout{HOUSEKEEPING-DIAGNOSTIC-COMPLETE}
 \end{document}
 TEX
-for doc in book diagnostic; do
+cat > rendering.tex <<'TEX'
+\documentclass{ximera}
+\title{Rendering fixture}
+\outcome{HousekeepingOutcomeMarker}
+\renewcommand{\outcomeHeader}{HousekeepingOutcomeHeading}
+\newcommand{\fixtureLink}{\link[NamedStoredLink]{https://example.org/stored}}
+\begin{document}
+\begin{abstract}Fixture.\end{abstract}
+\maketitle
+\displayOutcomes
+\link{https://example.org/plain}
+\link*{https://example.org/plainstar}
+\fixtureLink
+\link*[NamedStarLink]{https://example.org/star}
+\typeout{HOUSEKEEPING-RENDERING-COMPLETE}
+\end{document}
+TEX
+for doc in book diagnostic rendering; do
   if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error "$doc.tex" > "$doc.pdf.txt" 2>&1; then
     tail -n 60 "$doc.pdf.txt"
     exit 1
@@ -94,6 +118,10 @@ for doc in book diagnostic; do
 done
 grep -q HOUSEKEEPING-BOOK-COMPLETE book.pdf.txt
 grep -q HOUSEKEEPING-DIAGNOSTIC-COMPLETE diagnostic.pdf.txt
+grep -q HOUSEKEEPING-BACKEND-PDF diagnostic.pdf.txt
+grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.pdf.txt
+test "$(grep -c '^PRACTICE-RENDER-section' book.pdf.txt)" = 1
+test "$(grep -c '^PRACTICE-RENDER-' book.pdf.txt)" = 1
 test "$(grep -c '^BODY-inherited' book.pdf.txt)" = 2
 grep -q '^BODY-override' book.pdf.txt
 grep -q '^BODY-practice' book.pdf.txt
@@ -103,7 +131,7 @@ for aux in *.oc *.ids; do
   if [ -f "$aux" ]; then cp "$aux" html/; fi
 done
 cd html
-for doc in book diagnostic; do
+for doc in book diagnostic rendering; do
   if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s "$doc.tex" 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > "$doc.html.txt" 2>&1; then
     tail -n 60 "$doc.html.txt"
     exit 1
@@ -111,6 +139,8 @@ for doc in book diagnostic; do
 done
 grep -q HOUSEKEEPING-BOOK-COMPLETE book.html.txt
 grep -q HOUSEKEEPING-DIAGNOSTIC-COMPLETE diagnostic.html.txt
+grep -q HOUSEKEEPING-BACKEND-HTML diagnostic.html.txt
+grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.html.txt
 if grep -Eq '^BODY-(inherited|override|practice)' book.html.txt; then
   echo "Unexpected child body inclusion during HTML compilation"
   exit 1
@@ -131,8 +161,40 @@ p.feed(Path("book.html").read_text(encoding="utf-8"))
 expected = ["inherited.tex", "override.tex", "practice.tex", "inherited.tex"]
 if [a.get("href") for a in p.cards] != expected:
     raise SystemExit(f"Unexpected cards: {p.cards!r}")
-if "practice" not in p.cards[2].get("class", "").split():
-    raise SystemExit("Missing practice card role")
-print("PASS: ordered HTML activity/practice cards without child body inclusion")
+for card, role in zip(p.cards, ["chapter", "section", "practice", "section"]):
+    if role not in card.get("class", "").split():
+        raise SystemExit(f"Missing {role} card role: {card!r}")
+print("PASS: ordered HTML activity/practice cards and roles without child body inclusion")
+class Rendering(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = {}
+        self.outcome_classes = []
+        self.data = []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "a" and a.get("href", "").startswith("https://example.org/"):
+            self.links[a["href"]] = a.get("target")
+        if tag == "div":
+            self.outcome_classes.extend(c for c in a.get("class", "").split() if c in {"outcomeHead", "outcomeContent"})
+    def handle_data(self, data):
+        self.data.append(data)
+r = Rendering()
+r.feed(Path("rendering.html").read_text(encoding="utf-8"))
+expected_links = {
+    "https://example.org/plain": "_blank",
+    "https://example.org/plainstar": None,
+    "https://example.org/stored": "_blank",
+    "https://example.org/star": None,
+}
+if r.links != expected_links:
+    raise SystemExit(f"Unexpected HTML links: {r.links!r}")
+if r.outcome_classes != ["outcomeHead", "outcomeContent"]:
+    raise SystemExit(f"Unexpected outcome containers: {r.outcome_classes!r}")
+data = "".join("".join(r.data).split())
+for marker in ("HousekeepingOutcomeMarker", "HousekeepingOutcomeHeading", "NamedStoredLink", "NamedStarLink"):
+    if marker not in data:
+        raise SystemExit(f"Missing HTML rendering marker: {marker}")
+print("PASS: link signatures, targets, and outcome rendering")
 PY
 echo "Housekeeping fixture passed: $out"
