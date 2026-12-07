@@ -42,7 +42,7 @@ for name, notes in [
     ("author-noauthor", []),
 ]:
     pdf_case(root / f"{name}.pdf", notes, ["1"])
-pdf_case(root / "author-book.pdf", ["Ximera regression fixture"], ["1", "2", "3", "4"])
+pdf_case(root / "author-book.pdf", ["Book Owner", "Ximera regression fixture", "Book Owner"], ["1", "2", "3", "4"])
 pdf_case(root / "shared-default" / "author-book.pdf",
          ["Shared Course Author", "Ximera regression fixture", "Shared Course Author"],
          ["1", "2", "3", "4"])
