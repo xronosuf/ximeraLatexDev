@@ -328,8 +328,6 @@
 %% Proposed replacement:
 \newif\ifxmUsePlainPrompts% Use unformatted, always-visible prompt environments in export mode.
 \xmUsePlainPromptsfalse% Default: use PDF prompt handling.
-\newif\ifxmUseExportTitleRoles% Use export-specific chapter and section role strings. 
-\xmUseExportTitleRolesfalse%Default: use PDF title processors.
 \newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
 \xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
 \newif\ifxm@trackHintDepth% Track nested hint depth.
@@ -372,8 +370,8 @@
 % The publishing scripts still pass xake and tikzexport. They are compiler
 % presets, NOT a request to run the obsolete TikZ externalization renderer.
 \DeclareOption{xake}{\xmUsePlainPromptstrue}% Legacy export option: use plain prompts.
-\newif\ifxm@exportRequested
-\xm@exportRequestedfalse% Remember export preset selection during option processing. Default: not selected.
+\newif\ifxm@exportRequested% Select full-content export presentation, including export title roles.
+\xm@exportRequestedfalse% Default: ordinary PDF presentation.
 \DeclareOption{tikzexport}{\xm@exportRequestedtrue}% Select full-content export presentation; not the obsolete externalizer.
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
 % Process in declaration order so handout precedes hints/newpage.
@@ -391,7 +389,6 @@
   \xm@exportRequestedtrue% Export selected.
 \fi
 \ifxm@exportRequested
-  \xmUseExportTitleRolestrue% Use export roles.
   \xmLoadPrintstylefalse% Skip printstyle.
   \xmShowAccordionHeadingsfalse% Omit headings.
   \xmShowCorrectChoiceMarkstrue% Show marks.
@@ -1167,7 +1164,8 @@
 % REVIEW OLD: \else
 % REVIEW OLD: \fi
 %% Proposed replacement:
-\ifxmUseExportTitleRoles
+% The same export preset selects the role strings; no separate mirrored switch.
+\ifxm@exportRequested
   \renewcommand\chapterstyle{\def\activitystyle{chapter}}
   \renewcommand\sectionstyle{\def\activitystyle{section}}
 \fi
@@ -1526,8 +1524,11 @@
 }{}
 \newcommand{\xmFeedbackLabelFormat}[1]{%
   \small\slshape\bfseries \GetTranslation{Feedback}%
-  \ifonlineTF{(\texttt{\expandafter\detokenize\expandafter{#1}})}%
-             {(\expandafter\texttt{#1})}:%
+  \ifonline
+    (\texttt{\expandafter\detokenize\expandafter{#1}})%
+  \else
+    (\expandafter\texttt{#1})%
+  \fi:%
   \hspace{2ex}%
 }
 \newcommand{\xmFeedbackBodyFormat}{\small\slshape}
