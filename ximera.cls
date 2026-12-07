@@ -94,62 +94,63 @@
 \let\v\undefined
 \let\m\undefined
 %% BLOAT REVIEW B02 [POLICY]: Feature defaults are intentionally explicit. The many false initializers repeat newif's default, but removing them would obscure the default configuration. Keep unless a consistent declarative feature table replaces this whole block.
-\newif\ifxmShowCorrectChoiceMarks
-\xmShowCorrectChoiceMarkstrue% Mark correct choices in PDF lists. Default: show marks.
-\newif\ifxmShowAnswers
-\xmShowAnswerstrue% Fill ordinary answer blanks in PDF. Default: show answers.
+\newif\ifxmShowCorrectChoiceMarks% Mark correct choices in PDF lists. 
+\xmShowCorrectChoiceMarkstrue% Default: show marks.
+\newif\ifxmShowAnswers% Fill ordinary answer blanks in PDF. 
+\xmShowAnswerstrue% Default: show answers.
 % Optional answer collection lives in ximera-answers.sty (load explicitly).
-\newif\ifxmDecorateGivenAnswers
-\xmDecorateGivenAnswerstrue% Decorate given answers with a labeled box in PDF. Default: decorate.
-\newif\ifxmShowAuthorAttribution
-\xmShowAuthorAttributiontrue% Print activity author attribution. Default: show authors.
-\newif\ifxmBreakAfterProblem
-\xmBreakAfterProblemfalse% Start a new PDF page after a problem. Default: keep continuous.
-\newif\ifxmShowOnlineProblemNumbers
-\xmShowOnlineProblemNumbersfalse% Display hierarchical numbers on online problems. Default: hide numbers.
-\newif\ifxmShowHints
-\xmShowHintstrue% Display hints in PDF. Default: show hints.
-\newif\ifxmShowSolutions
-\xmShowSolutionstrue% Display solutions in PDF. Default: show solutions.
-\newif\ifxmShowFeedback
-\xmShowFeedbacktrue% Display feedback in PDF. Default: show feedback.
-\newif\ifxmShowInstructorNotes
-\xmShowInstructorNotestrue% Display instructor introductions and notes. Default: show notes.
-\newif\ifxmShowPrompts
-\xmShowPromptstrue% Display prompts in PDF. Default: show prompts.
-\newif\ifxmShowFreeResponses
-\xmShowFreeResponsestrue% Display nongiven free responses in PDF. Default: show responses.
-\newif\ifxmDecorateGivenFreeResponses
-\xmDecorateGivenFreeResponsestrue% Label given free responses in PDF. Default: label responses.
-\newif\ifxmShowOnlyCorrectWordChoice
-\xmShowOnlyCorrectWordChoicefalse% Print only the correct word-choice option. Default: show all choices.
-\newif\ifxmShowActivityNumbers
-\xmShowActivityNumbersfalse% Number activity titles in PDF. Default: omit numbers.
-\newif\ifxmShowBookTOC
-\xmShowBookTOCtrue% Print the book table of contents. Default: include ToC.
-\newif\ifxmBreakAfterActivity
-\xmBreakAfterActivitytrue% Start a new PDF page after each activity. Default: break pages.
-\newif\ifxmShowPracticePaths
-\xmShowPracticePathstrue% Print practice file paths in PDF. Default: show paths.
-\newif\ifxmShowLearningOutcomes
-\xmShowLearningOutcomestrue% Display learning outcome lists. Default: show outcomes.
+\newif\ifxmDecorateGivenAnswers% Decorate given answers with a labeled box in PDF.
+\xmDecorateGivenAnswerstrue% Default: decorate.
+\newif\ifxmShowAuthorAttribution% Print activity author attribution.
+\xmShowAuthorAttributiontrue% Default: show authors.
+\newif\ifxmBreakAfterProblem% Start a new PDF page after a problem.
+\xmBreakAfterProblemfalse% Default: keep continuous.
+\newif\ifxmShowOnlineProblemNumbers% Display (hierarchical) numbers on online problems.
+\xmShowOnlineProblemNumbersfalse% Default: hide numbers.
+\newif\ifxmShowHints% Display hints in PDF.
+\xmShowHintstrue% Default: show hints.
+\newif\ifxmShowSolutions% Display solutions in PDF.
+\xmShowSolutionstrue% Default: show solutions.
+\newif\ifxmShowFeedback% Display feedback in PDF.
+\xmShowFeedbacktrue% Default: show feedback.
+\newif\ifxmShowInstructorNotes% Display instructor introductions and notes.
+\xmShowInstructorNotestrue% Default: show notes.
+\newif\ifxmShowPrompts% Display prompts (from the prompt environment) in PDF.
+\xmShowPromptstrue% Default: show prompts.
+\newif\ifxmShowFreeResponses% Display nongiven free responses in PDF.
+\xmShowFreeResponsestrue% Default: show responses.
+\newif\ifxmDecorateGivenFreeResponses% Label given free responses in PDF.
+\xmDecorateGivenFreeResponsestrue% Default: label responses.
+\newif\ifxmShowOnlyCorrectWordChoice% Print only the correct word-choice option.
+\xmShowOnlyCorrectWordChoicefalse% Default: show all choices.
+\newif\ifxmShowActivityNumbers% Number activity titles in PDF.
+\xmShowActivityNumbersfalse% Default: omit numbers.
+%%%  Remove this from the ximera.cls as it belongs in the xourse.cls: \newif\ifxmShowBookTOC% Print the table of contents (for a book pdf).
+%%%  Remove this from the ximera.cls as it belongs in the xourse.cls: \xmShowBookTOCtrue% Default: include ToC.
+\newif\ifxmBreakAfterActivity% Start a new PDF page after each activity.
+\xmBreakAfterActivitytrue% Default: break pages.
+\newif\ifxmShowPracticePaths% Print practice file paths in PDF.
+\xmShowPracticePathstrue% Default: show paths.
+\newif\ifxmShowLearningOutcomes% Display learning outcome lists.
+\xmShowLearningOutcomestrue% Default: show outcomes.
 % Nested PDF frames disabled pending review of nonbreakable deeply nested boxes.
-\newif\ifxmShowLinkFootnotes
-\xmShowLinkFootnotestrue% Add URL footnotes to named PDF links. Default: add footnotes.
-\newif\ifxmShowPrintedAltText
-\xmShowPrintedAltTexttrue% Print image alt text when legacy gate permits. Default: print alt text.
-\newif\ifxmStylePrompts
-\xmStylePromptstrue% Apply PDF prompt styling. Default: style prompts.
-\newif\ifxmShowAccordionHeadings
-\xmShowAccordionHeadingstrue% Print accordion item headings. Default: show headings.
-\newif\ifxmLoadPrintstyle
-\xmLoadPrintstyletrue% Load the automatic PDF printstyle if present. Default: load printstyle.
-\newif\ifxmShowHtmlOnlyInPdf
-\xmShowHtmlOnlyInPdffalse% Allow HTML-only content to appear in PDF. Default: omit HTML-only content.
-\newif\ifxmUseActivitySectionNumbers
-\xmUseActivitySectionNumbersfalse% Prefix internal section numbers with activity number. Default: use ordinary numbers.
-\newif\ifxmUseExpandableHints
-\xmUseExpandableHintstrue% Render online hints as expandable content. Default: use expandable hints.
+\newif\ifxmShowLinkFootnotes% Add URL footnotes to named PDF links.
+\xmShowLinkFootnotestrue% Default: add footnotes.
+\newif\ifxmShowPrintedAltText% Print image alt text when legacy gate permits.
+\xmShowPrintedAltTexttrue% Default: print alt text.
+\newif\ifxmStylePrompts% Apply PDF prompt (via prompts environment) styling.
+\xmStylePromptstrue% Default: style prompts.
+\newif\ifxmShowAccordionHeadings% Print accordion item headings.
+\xmShowAccordionHeadingstrue% Default: show headings.
+\newif\ifxmLoadPrintstyle% Load the automatic PDF printstyle if present.
+\xmLoadPrintstyletrue% Default: load printstyle.
+\newif\ifxmShowHtmlOnlyInPdf% Allow HTML-only content to appear in PDF.
+\xmShowHtmlOnlyInPdffalse% Default: omit HTML-only content.
+\newif\ifxmUseActivitySectionNumbers% Prefix internal section numbers with activity number.
+\xmUseActivitySectionNumbersfalse% Default: use ordinary numbers.
+\newif\ifxmUseExpandableHints% Render online hints as expandable content.
+\xmUseExpandableHintstrue% Default: use expandable hints.
+
 %% REVIEW PROPOSAL C — Class options are presets over independent switches; no mirrored legacy ifs or setter wrappers.
 %% BLOAT REVIEW B03 [KEEP]: These early tests bridge xourse's preexisting notoc/nonewpage switches. Do not remove just because an ordinary standalone ximera run lacks them.
 % REVIEW OLD: \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
@@ -319,23 +320,23 @@
 % REVIEW OLD:   \nooutcomesfalse%
 % REVIEW OLD: \fi
 %% Proposed replacement:
-\newif\ifxmUsePlainPrompts
-\xmUsePlainPromptsfalse% Use plain prompt bodies in export mode. Default: use PDF prompt handling.
-\newif\ifxmSkipActivityBodies
-\xmSkipActivityBodiesfalse% Skip activity and practice body inclusion for online export. Default: include bodies.
-\newif\ifxmUseExportTitleRoles
-\xmUseExportTitleRolesfalse% Use export-specific chapter and section role strings. Default: use PDF title processors.
-\newif\ifxmIgnoreHiddenIntroSpace
-\xmIgnoreHiddenIntroSpacefalse% Discard trailing space after a hidden instructor introduction. Default: preserve normal spacing.
-\newif\ifxm@trackHintDepth
-\xm@trackHintDepthtrue% Track nested hint depth. Default: track depth.
+\newif\ifxmUsePlainPrompts% Use plain prompt (via prompts environment) bodies in export mode.
+\xmUsePlainPromptsfalse% Default: use PDF prompt handling.
+\newif\ifxmSkipActivityBodies% Skip activity and practice body inclusion for online export.
+\xmSkipActivityBodiesfalse% Default: include bodies.
+\newif\ifxmUseExportTitleRoles% Use export-specific chapter and section role strings. 
+\xmUseExportTitleRolesfalse%Default: use PDF title processors.
+\newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
+\xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
+\newif\ifxm@trackHintDepth% Track nested hint depth.
+\xm@trackHintDepthtrue% Default: track depth.
 % Temporary option-processing state only; not a second feature interface.
-\newif\ifxm@handoutRequested
-\xm@handoutRequestedfalse% Remember handout selection during option processing. Default: not selected.
-\newif\ifxm@instructorToggleRequested
-\xm@instructorToggleRequestedfalse% Remember instructor visibility override during option processing. Default: not selected.
-\newif\iffirstinlinechoice
-\firstinlinechoicetrue% Track the first inline word-choice item. Default: first item.
+\newif\ifxm@handoutRequested% Remember handout selection during option processing.
+\xm@handoutRequestedfalse% Default: not selected.
+\newif\ifxm@instructorToggleRequested% Remember instructor visibility override during option processing.
+\xm@instructorToggleRequestedfalse% Default: not selected.
+\newif\iffirstinlinechoice% Track the first inline word-choice item.
+\firstinlinechoicetrue% Default: first item.
 
 \DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}% Show hierarchical problem numbers online.
 \DeclareOption{handout}{% PDF-only handout presentation; HTML export keeps interactive content.
