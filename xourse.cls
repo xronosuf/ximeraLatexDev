@@ -56,8 +56,12 @@
 \ProcessOptions\relax
 \LoadClass{ximera}
 
+%% Inclusion is already grouped. Inherit the live collection author and
+%% make any explicit activity author assignment local to that group.
+\newcommand{\xm@setIncludedAuthor}[1]{\def\@author{#1}}
 \newcommand{\skip@preamble}{%
-    \xm@beginActivityAuthor%
+    % REVIEW OLD: \xm@beginActivityAuthor
+    \let\author\xm@setIncludedAuthor%
     \let\document\relax\let\enddocument\relax%
     \newenvironment{document}{\let\input\otherinput}{}%
     \renewcommand{\documentclass}[2][subfiles]{}}
