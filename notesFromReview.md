@@ -332,3 +332,19 @@ Jason found the following six global assignments in ximera.cls:
 
 Prefer article's inherited defaults rather than imposing Ximera-specific print layout in the core class. Remove these assignments unless a concrete functional dependency is demonstrated. Existing layout can be reproduced in an optional printstyle if desired; do not silently introduce a mandatory default printstyle or move the same hardcoded assignments into another always-loaded core module. The source scan finds no other direct use of these six lengths in the current class/xourse/HTML adapter except local parskip reset within suppress (unrelated, retain). The main page style uses titlesec/pagestyles custom running title and page number, so check headheight against actual header requirements before removing its override; retain a narrowly justified functional minimum only if necessary. Verify page layout in ordinary article sizes/options, xourse, custom printstyles and HTML/TikZ image conversion; HTML compilation currently also receives these global assignments, so check for effects on TeX4ht layout-sensitive output. Changes to stock PDF dimensions/paragraph appearance and pagination are intentional if approved, not regressions to mask globally. Do not alter independent local environment spacing or running-header logic in this task. During eventual dtx synchronization remove corresponding source assignments. No implementation changes yet.
 
+## 20. Simplify onlyHtml/onlineOnly environment begin helper (B12)
+
+Jason approves the B12 simplification. Replace xm@htmlOnlyVisibleBegin, xm@htmlOnlyHiddenBegin and the temporary xm@htmlOnlyBegin alias with one shared begin helper, using branch selection that closes the conditional before opening the group or box:
+
+    \newcommand{\xm@htmlOnlyEnvBegin}{%
+      \ifxmShowHtmlOnlyInPdf
+        \expandafter\@firstoftwo
+      \else
+        \expandafter\@secondoftwo
+      \fi
+      {\bgroup\xmHtmlOnlyBodyFormat}%
+      {\setbox0\vbox\bgroup}%
+    }
+
+Retain both onlyHtml and onlineOnly environment definitions with this shared begin helper and \egroup as their end. Preserve strict backend detection, diagnostic toggle (including local overrides), formatting hook, existing legacy gate pending any separate policy decision, and the hidden box's execution/side effects. This is a simplification only, not a visibility or body-processing behavior change. Test ordinary PDF hiding, diagnostic PDF visibility, grouping/nesting and HTML behavior; eventually synchronize src/only.dtx. No implementation changes yet.
+
