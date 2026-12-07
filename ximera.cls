@@ -138,13 +138,13 @@
 \xmShowLinkFootnotestrue% Default: add footnotes.
 \newif\ifxmShowPrintedAltText% Print image alt text when legacy gate permits.
 \xmShowPrintedAltTexttrue% Default: print alt text.
-\newif\ifxmStylePrompts% Apply PDF prompt (via prompts environment) styling.
+\newif\ifxmStylePrompts% Apply special PDF formatting to visible prompt environments.
 \xmStylePromptstrue% Default: style prompts.
 \newif\ifxmShowAccordionHeadings% Print accordion item headings.
 \xmShowAccordionHeadingstrue% Default: show headings.
 \newif\ifxmLoadPrintstyle% Load the automatic PDF printstyle if present.
 \xmLoadPrintstyletrue% Default: load printstyle.
-\xmShowHtmlOnlyInPdffalse% Diagnostic only: temporarily allow HTML-only content in PDF (globally or locally). 
+\newif\ifxmShowHtmlOnlyInPdf% Diagnostic only: temporarily allow HTML-only content in PDF (globally or locally).
 \xmShowHtmlOnlyInPdffalse% Default: omit; not for permanent use.
 \newif\ifxmUseActivitySectionNumbers% Prefix internal section numbers with activity number.
 \xmUseActivitySectionNumbersfalse% Default: use ordinary numbers.
@@ -320,10 +320,8 @@
 % REVIEW OLD:   \nooutcomesfalse%
 % REVIEW OLD: \fi
 %% Proposed replacement:
-\newif\ifxmUsePlainPrompts% Use plain prompt (via prompts environment) bodies in export mode.
+\newif\ifxmUsePlainPrompts% Use unformatted, always-visible prompt environments in export mode.
 \xmUsePlainPromptsfalse% Default: use PDF prompt handling.
-\newif\ifxmSkipActivityBodies% Skip activity and practice body inclusion for online export.
-\xmSkipActivityBodiesfalse% Default: include bodies.
 \newif\ifxmUseExportTitleRoles% Use export-specific chapter and section role strings. 
 \xmUseExportTitleRolesfalse%Default: use PDF title processors.
 \newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
@@ -366,11 +364,10 @@
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
 \DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace PDF word choices with their correct option.
 % xourse forwards these options rather than maintaining parallel state.
-\DeclareOption{notoc}{\xmShowBookTOCfalse}% Omit the printed book table of contents.
 \DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}% Keep book activities on consecutive pages.
 % The publishing scripts still pass xake and tikzexport. They are compiler
 % presets, NOT a request to run the obsolete TikZ externalization renderer.
-\DeclareOption{xake}{\xmUsePlainPromptstrue\xmSkipActivityBodiestrue}% Use plain prompts and skip full activity/practice bodies for export.
+\DeclareOption{xake}{\xmUsePlainPromptstrue}% Legacy export option: use plain prompts.
 \newif\ifxm@exportRequested
 \xm@exportRequestedfalse% Remember export preset selection during option processing. Default: not selected.
 \DeclareOption{tikzexport}{\xm@exportRequestedtrue}% Select full-content export presentation; not the obsolete externalizer.
@@ -387,7 +384,6 @@
 % Explicit online switches (e.g. onlineProblemNumbers) remain independent.
 \ifdefined\HCode
   \xmUsePlainPromptstrue% Use plain prompts.
-  \xmSkipActivityBodiestrue% Skip bodies.
   \xm@exportRequestedtrue% Export selected.
 \fi
 \ifxm@exportRequested
