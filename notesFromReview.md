@@ -461,3 +461,9 @@ For the present housekeeping pass only:
 
 Notes only; no implementation changes or new runtime verification.
 
+### Extend the presentation-hook model to text-displaying environments
+
+Jason extends section 26's styling model to all environments that visibly render textual content. Inventory each environment and its existing presentation hooks; use a consistent minimal set of outer before/after hooks and paired body begin/end hooks wherever applicable. Include number and title styling hooks only where the environment has the corresponding semantic component (numbering and optional or required title, respectively). Do not invent numbering or titles for unnumbered/untitled environments merely for symmetry. Preserve visibility policy, grouping, nesting, default appearance, and backend-specific behavior; avoid hooks for purely structural or invisible environments unless a concrete presentation need is established.
+
+In particular, hints should have the same five logical styling endpoints as problems: \xmBeforeHintStyle, \xmHintNumberStyle, \xmHintBodyBegin, \xmHintBodyEnd, and \xmAfterHintStyle (provisional names following section 26). No title hook for hints. Audit the existing hint numbering/label semantics and section 27's hintLevel findings before defining the number hook's interface; do not create a competing numbering algorithm or redesign hint hierarchy, disclosure, or timing as part of this styling work. Keep online rendering/markup and CSS contracts intact. Consolidate existing auxiliary-block styling hooks rather than layering redundant APIs on top of them; migrate actual printstyle consumers and test visible/hidden, nested, and multipage cases. Notes only, implementation deferred to the next appropriate review batch.
+
