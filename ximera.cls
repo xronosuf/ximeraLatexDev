@@ -926,12 +926,7 @@
   \let\maketitle\xm@dispatchTitle
 }
 
-%% BLOAT REVIEW B28 [CHECK]: This conditional secnumdepth assignment is unconditionally overwritten by setcounter{secnumdepth}{2} below before author content. Decide which behavior was intended; removing dead setup preserves current behavior, while removing the later assignment changes numbering.
-\ifxmUseActivitySectionNumbers
-\setcounter{secnumdepth}{2}
-\else
-\setcounter{secnumdepth}{-2}
-\fi
+% The switch changes the numbering scheme, not heading visibility.
 \let\xm@baseThesection\thesection
 \let\xm@baseThesubsection\thesubsection
 \renewcommand{\thesection}{\ifxmUseActivitySectionNumbers\arabic{titlenumber}.\arabic{section}\else\xm@baseThesection\fi}
@@ -939,6 +934,7 @@
 
 \def\activitystyle{}
 \newcounter{sectiontitlenumber}
+% Default presentation depths; printstyle can override these native counters.
 \setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{2}
 \newcommand\chapterstyle{%
@@ -973,7 +969,6 @@
 }{}
 \newcommand{\alt}[1]{}       %% Deprecated
 
-%% BLOAT REVIEW B30 [POLICY]: Legacy xmaltprint existence and xmShowPrintedAltText are two gates for the same output. Consolidate only after deciding whether undefining xmaltprint must remain supported; similar issue for link footnotes below.
 \providecommand\xmaltprint{}
 %% use \undef\xmaltprint to NOT have \xmalt output in the PDF
 % Style hook for printed image alternative text.
@@ -1083,7 +1078,7 @@
 \newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
 \fi
 \define@key{answer}{given}[true]{\def\ans@given{#1}}
-% PDF renderer never reads ans@tol; online answer metadata processing is separate.
+% Accept answer options used by the HTML backend without PDF-only assignments.
 \define@key{answer}{tolerance}{}
 \define@key{answer}{validator}{}
 % Accept appendix-specific author keys harmlessly without the optional package.
@@ -1091,9 +1086,10 @@
 \define@key{answer}{appendix}{}
 \define@key{answer}{id}{\def\ans@id{#1}}
 \define@key{answer}{format}{}
+% Online-only options remain valid in PDF; the HTML backend handles them.
 \define@key{answer}{onlinenoinput}[false]{}
 \define@key{answer}{onlineshowanswerbutton}[false]{}
-\setkeys{answer}{id=,given=false,onlinenoinput=false,onlineshowanswerbutton=false}
+\setkeys{answer}{id=,given=false}
 
 % Style hook for fixed answer-line width.
 \newcommand{\answerFormatLength}{2cm}
