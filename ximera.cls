@@ -1593,7 +1593,12 @@
       \providecommand{\GetTranslation}[1]{#1}% Without Babel, use the authored English label.
    }%
 }
-\def\input@path{{./}{../}{../../}{../../../}}    % Mmm, do we need to reset it to the previous value ?
+
+%% Search parent directories so that activities compiled independently
+%  can locate shared course files using the same input paths as when
+%  they are compiled as part of a xourse.
+\def\input@path{{./}{../}{../../}{../../../}}
+
 %% BLOAT REVIEW B60 [SIMPLIFY]: Default preamble and printstyle loading repeat existence check, log, input and makeatletter. A shared loader with distinct labels and existing guards could reduce duplication. Keep load order and explicit opt-out.
 \providecommand{\xmDefaultPreamble}{xmPreamble.tex}
 \IfFileExists{\xmDefaultPreamble}
