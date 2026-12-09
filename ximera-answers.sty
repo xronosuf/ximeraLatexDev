@@ -24,7 +24,6 @@
 \def\xm@beginAnswerProblem{}
 \else
 \newcount\xm@answerProblemSerial
-\newcount\xm@answerDepthIndex
 \def\xm@setAnswerLocation#1{\xdef\xm@answerLocation{#1}}
 \def\xm@beginAnswerProblem{%
   \let\xm@answerProblemID\@empty
@@ -33,12 +32,12 @@
       \global\advance\xm@answerProblemSerial\@ne
       \edef\xm@answerProblemID{\number\xm@answerProblemSerial}%
       \expandafter\gdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{0}%
-      \edef\xm@answerProblemNumber{\number\c@depthICount}%
-      \xm@answerDepthIndex=2\relax
-      \@whilenum\xm@answerDepthIndex<\numexpr\value{problem@Depth}+1\relax\do{%
-        \edef\xm@answerProblemNumber{\xm@answerProblemNumber.\number\csname c@depth\@Roman\xm@answerDepthIndex Count\endcsname}%
-        \advance\xm@answerDepthIndex\@ne
-      }%
+      \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
+        \edef\xm@answerProblemNumber{\xm@readProblemNumber}%
+      \else
+        \let\xm@answerProblemID\@empty
+        \PackageWarning{ximera-answers}{No hierarchical number for this problem; skipping its answers}%
+      \fi
     \fi
   \fi
 }
