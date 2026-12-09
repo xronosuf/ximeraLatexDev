@@ -310,26 +310,20 @@
 % Taxonomy metadata; leave amsmath's equation \tag unchanged.
 \newcommand{\xmTag}[1]{}
 % Inline math presentation; leave standard operators and nested styles intact.
-% Style hook for inline mathematics.
-\newcommand{\xmInlineMathStyle}{\displaystyle}
+\newcommand{\xmInlineMathStyle}{\displaystyle}% Style hook for inline mathematics.
 \everymath{\xmInlineMathStyle}
 %% Preserve amsthm's definition-style semantics, including numbered and
 %% unnumbered environments, optional notes, references and list handling.
 %% Only the PDF style is changed; the HTML adapter retains definition style.
 % All theorem hooks receive the environment role; number/title hooks also
 % receive the corresponding number or optional title.
-% Style hook for before theorem-like environments (including definitions) layout.
-\newcommand{\xmBeforeTheoremStyle}[1]{}
+\newcommand{\xmBeforeTheoremStyle}[1]{}% Style hook for before theorem-like environments (including definitions) layout.
 % Style hook for theorem-like heading numbers (role, native number, counter name).
 \newcommand{\xmTheoremNumberStyle}[3]{\@upn{#2}}% role, native number, counter name
-% Style hook for optional theorem-like titles.
-\newcommand{\xmTheoremTitleStyle}[2]{{\fontseries\mddefault\upshape(#2)}}
-% Style hook for at the start of theorem-like environments (including definitions) body content.
-\newcommand{\xmTheoremBodyBegin}[1]{\normalfont}
-% Style hook for at the end of theorem-like environments (including definitions) body content.
-\newcommand{\xmTheoremBodyEnd}[1]{}
-% Style hook for after theorem-like environments (including definitions) layout.
-\newcommand{\xmAfterTheoremStyle}[1]{}
+\newcommand{\xmTheoremTitleStyle}[2]{{\fontseries\mddefault\upshape(#2)}}% Style hook for optional theorem-like titles.
+\newcommand{\xmTheoremBodyBegin}[1]{\normalfont}% Style hook for at the start of theorem-like environments (including definitions) body content.
+\newcommand{\xmTheoremBodyEnd}[1]{}% Style hook for at the end of theorem-like environments (including definitions) body content.
+\newcommand{\xmAfterTheoremStyle}[1]{}% Style hook for after theorem-like environments (including definitions) layout.
 \def\th@xmdefinition{\normalfont\thm@headfont{\bfseries}}
 % Preserve amsthm's optional-argument parsing, counters, labels, deferred
 % heading and list layout. Only the Ximera PDF theorem style runs the hooks.
@@ -446,16 +440,11 @@
 \renewcommand{\theenumii}{\textup{(\roman{enumii})}}
 \renewcommand{\labelenumii}{\theenumii}
 \renewcommand{\qedsymbol}{$\blacksquare$}
-% Style hook for before proof layout.
-\newcommand{\xmBeforeProofStyle}{}
-% Style hook for proof heading.
-\newcommand{\xmProofTitleStyle}[1]{\itshape \bfseries #1{}\hspace{2ex}}
-% Style hook for at the start of proof body content.
-\newcommand{\xmProofBodyBegin}{}
-% Style hook for at the end of proof body content.
-\newcommand{\xmProofBodyEnd}{}
-% Style hook for after proof layout.
-\newcommand{\xmAfterProofStyle}{}
+\newcommand{\xmBeforeProofStyle}{}% Style hook for before proof layout.
+\newcommand{\xmProofTitleStyle}[1]{\itshape \bfseries #1{}\hspace{2ex}}% Style hook for proof heading.
+\newcommand{\xmProofBodyBegin}{}% Style hook for at the start of proof body content.
+\newcommand{\xmProofBodyEnd}{}% Style hook for at the end of proof body content.
+\newcommand{\xmAfterProofStyle}{}% Style hook for after proof layout.
 \ifonline\else
    \renewenvironment{proof}[1][\proofname]{%
       \xmBeforeProofStyle%
@@ -468,14 +457,10 @@
 \fi
 
 
-% Style hook for before visible styled prompt layout.
-\newcommand{\xmBeforePromptStyle}{}
-% Style hook for at the start of visible styled prompt body content.
-\newcommand{\xmPromptBodyBegin}{\color{gray!50!black}}
-% Style hook for at the end of visible styled prompt body content.
-\newcommand{\xmPromptBodyEnd}{}
-% Style hook for after visible styled prompt layout.
-\newcommand{\xmAfterPromptStyle}{}
+\newcommand{\xmBeforePromptStyle}{}% Style hook for before visible styled prompt layout.
+\newcommand{\xmPromptBodyBegin}{\color{gray!50!black}}% Style hook for at the start of visible styled prompt body content.
+\newcommand{\xmPromptBodyEnd}{}% Style hook for at the end of visible styled prompt body content.
+\newcommand{\xmAfterPromptStyle}{}% Style hook for after visible styled prompt layout.
 % HTML prompts are transparent; the PDF renderer uses the ordinary feature switches.
 \ifonline
    \newenvironment{prompt}{}{}
@@ -499,8 +484,7 @@
       \xm@promptBegin
    }{\xm@promptEnd}
 \fi
-% Style hook for HTML-only content in diagnostic PDFs.
-\newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}
+\newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}% Style hook for HTML-only content in diagnostic PDFs.
 \ifonline
    \newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
    \newenvironment{onlyHtml}{\bgroup}{\egroup}
@@ -632,16 +616,11 @@
       .\expandafter\xm@readProblemNumberAtDepth\expandafter{\number\numexpr#1+1\relax}%
    \fi
 }
-% Style hook for before problem-like environments layout.
-\newcommand{\xmBeforeProblemStyle}{}
-% Style hook for displayed hierarchical problem number.
-\newcommand{\xmProblemNumberStyle}{\xmReadProblemNumber}
-% Style hook for at the start of problem-like environments body content.
-\newcommand{\xmProblemBodyBegin}{\slshape}
-% Style hook for at the end of problem-like environments body content.
-\newcommand{\xmProblemBodyEnd}{}
-% Style hook for after problem-like environments layout.
-\newcommand{\xmAfterProblemStyle}{}
+\newcommand{\xmBeforeProblemStyle}{}% Style hook for before problem-like environments layout.
+\newcommand{\xmProblemNumberStyle}{\xmReadProblemNumber}% Style hook for displayed hierarchical problem number.
+\newcommand{\xmProblemBodyBegin}{\slshape}% Style hook for at the start of problem-like environments body content.
+\newcommand{\xmProblemBodyEnd}{}% Style hook for at the end of problem-like environments body content.
+\newcommand{\xmAfterProblemStyle}{}% Style hook for after problem-like environments layout.
 %%%%%% Configure various problem environment commands
 \MakeCounter{problem@Depth}
 
@@ -697,17 +676,12 @@
    \setbox0\vbox\bgroup
 }
 
-% Style hook for before visible hint layout.
-\newcommand{\xmBeforeHintStyle}{}
+\newcommand{\xmBeforeHintStyle}{}% Style hook for before visible hint layout.
 % The current PDF hint heading has no numeric component.
-% Style hook for translated hint heading (currently unnumbered).
-\newcommand{\xmHintNumberStyle}[1]{\small\slshape\bfseries #1:\hspace{2ex}}
-% Style hook for at the start of visible hint body content.
-\newcommand{\xmHintBodyBegin}{\small\slshape}
-% Style hook for at the end of visible hint body content.
-\newcommand{\xmHintBodyEnd}{}
-% Style hook for after visible hint layout.
-\newcommand{\xmAfterHintStyle}{}
+\newcommand{\xmHintNumberStyle}[1]{\small\slshape\bfseries #1:\hspace{2ex}}% Style hook for translated hint heading (currently unnumbered).
+\newcommand{\xmHintBodyBegin}{\small\slshape}% Style hook for at the start of visible hint body content.
+\newcommand{\xmHintBodyEnd}{}% Style hook for at the end of visible hint body content.
+\newcommand{\xmAfterHintStyle}{}% Style hook for after visible hint layout.
 \newenvironment{hint}{%
    \ifxmShowHints
       \xm@visibleAuxBlock{\xmBeforeHintStyle}%
@@ -744,8 +718,7 @@
 \def\author#1{\gdef\@author{#1}}
 
 % Format only the printed author text, not the surrounding label or title.
-% Style hook for author text within its local rendering group.
-\newcommand{\xmAuthorTextStyle}{}
+\newcommand{\xmAuthorTextStyle}{}% Style hook for author text within its local rendering group.
 \newcommand{\xmRenderAuthorText}[1]{%
    \begingroup
       % LaTeX's standard \and opens a new author tabular; here it is plain text.
@@ -754,8 +727,7 @@
       #1%
    \endgroup
 }
-% Style hook for printed author attribution including its label.
-\newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}
+\newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}% Style hook for printed author attribution including its label.
 \newcommand{\xm@printAuthorAttribution}{%
    \pdfOnly{%
       \ifxmShowAuthorAttribution
@@ -786,10 +758,8 @@
 \setcounter{titlenumber}{0}
 
 %% Page marks are evaluated at shipout, retaining the legacy numbering flag.
-% Style hook for running page header title.
-\newcommand{\xmRunningTitleFormat}[3]{\textsl{#1#2#3}}
-% Style hook for running page number.
-\newcommand{\xmRunningPageFormat}[1]{#1}
+\newcommand{\xmRunningTitleFormat}[3]{\textsl{#1#2#3}}% Style hook for running page header title.
+\newcommand{\xmRunningPageFormat}[1]{#1}% Style hook for running page number.
 \def\xm@runningTitle{%
    \ifxmShowActivityNumbers
       \xmRunningTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}%
@@ -827,32 +797,20 @@
 % Style hook for printed practice file path.
 \def\xmPracticePathFormat#1{\texttt{\detokenize{#1}}}
 %% Title renderers accept metadata and a number, not counter/ToC operations.
-% Style hook for activity pretitle.
-\newcommand{\xmActivityPretitleFormat}[1]{{\flushleft\large\bfseries #1\par\vspace{-1em}}}
-% Style hook for activity title.
-\newcommand{\xmActivityTitleFormat}[3]{{\flushleft\LARGE\bfseries {#1}{#2}#3 \par }}
+\newcommand{\xmActivityPretitleFormat}[1]{{\flushleft\large\bfseries #1\par\vspace{-1em}}}% Style hook for activity pretitle.
+\newcommand{\xmActivityTitleFormat}[3]{{\flushleft\LARGE\bfseries {#1}{#2}#3 \par }}% Style hook for activity title.
 
-% Style hook for chapter pretitle.
-\newcommand{\xmChapterPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
-% Style hook for chapter title.
-\newcommand{\xmChapterTitleFormat}[2]{{\flushleft\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}
-% Style hook for section pretitle.
-\newcommand{\xmSectionPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
-% Style hook for section title.
-\newcommand{\xmSectionTitleFormat}[2]{{\flushleft\Large\sffamily\bfseries#1\hspace{1em}#2 \par}}
-% Style hook for printed title abstract.
-\newcommand{\xmTitleAbstractFormat}[1]{\vskip .6em\noindent\textit#1}
-% Style hook for spacing after the title abstract.
-\newcommand{\xmAfterTitleAbstract}{\par\vspace{2em}}
-% Style hook for activity table-of-contents entry.
-\newcommand{\xmActivityToCFormat}[2]{\if\relax\detokenize{#1}\relax#2\else#1~#2\fi}
-% Style hook for chapter table-of-contents entry.
-\newcommand{\xmChapterToCFormat}[2]{\textbf{#1\hspace{1em}#2}}
-% Style hook for section table-of-contents entry.
-\newcommand{\xmSectionToCFormat}[2]{#1\hspace{1em}#2}
+\newcommand{\xmChapterPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}% Style hook for chapter pretitle.
+\newcommand{\xmChapterTitleFormat}[2]{{\flushleft\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}% Style hook for chapter title.
+\newcommand{\xmSectionPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}% Style hook for section pretitle.
+\newcommand{\xmSectionTitleFormat}[2]{{\flushleft\Large\sffamily\bfseries#1\hspace{1em}#2 \par}}% Style hook for section title.
+\newcommand{\xmTitleAbstractFormat}[1]{\vskip .6em\noindent\textit#1}% Style hook for printed title abstract.
+\newcommand{\xmAfterTitleAbstract}{\par\vspace{2em}}% Style hook for spacing after the title abstract.
+\newcommand{\xmActivityToCFormat}[2]{\if\relax\detokenize{#1}\relax#2\else#1~#2\fi}% Style hook for activity table-of-contents entry.
+\newcommand{\xmChapterToCFormat}[2]{\textbf{#1\hspace{1em}#2}}% Style hook for chapter table-of-contents entry.
+\newcommand{\xmSectionToCFormat}[2]{#1\hspace{1em}#2}% Style hook for section table-of-contents entry.
 
-% Style hook for practice title rendering.
-\newcommand{\xmPracticeTitleFormat}[4]{#4}
+\newcommand{\xmPracticeTitleFormat}[4]{#4}% Style hook for practice title rendering.
 % Default title renderer; xourse locally selects practice rendering when needed.
 \def\xm@renderRoleTitle#1#2#3#4{#4}
 
@@ -887,10 +845,8 @@
    \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
 }
 %% Named heading implementations, installed at the historical section-title boundary.
-% Style hook for internal section headings under the legacy section role.
-\newcommand{\xmSectionRoleHeadingStyle}{\normalfont\large\bfseries}
-% Style hook for internal subsection headings under the legacy section role.
-\newcommand{\xmSectionRoleSubheadingStyle}{\normalfont\normalsize\bfseries}
+\newcommand{\xmSectionRoleHeadingStyle}{\normalfont\large\bfseries}% Style hook for internal section headings under the legacy section role.
+\newcommand{\xmSectionRoleSubheadingStyle}{\normalfont\normalsize\bfseries}% Style hook for internal subsection headings under the legacy section role.
 \def\xm@sectionRoleSection{\@startsection{subsection}{2}{\z@}%
       {-3.25ex\@plus -1ex \@minus -.2ex}%
       {1.5ex \@plus .2ex}%
@@ -960,10 +916,8 @@
    {../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
    {../../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
 }
-% Style hook for default image width.
-\newcommand{\xmDefaultImageWidth}{3in}
-% Style hook for printed image layout.
-\newcommand{\xmImageFormat}[2]{\begin{center}\resizebox{#1}{!}{#2}\end{center}}
+\newcommand{\xmDefaultImageWidth}{3in}% Style hook for default image width.
+\newcommand{\xmImageFormat}[2]{\begin{center}\resizebox{#1}{!}{#2}\end{center}}% Style hook for printed image layout.
 \NewDocumentEnvironment{image}{O{\xmDefaultImageWidth} +b}{%
    \xmImageFormat{#1}{#2}%
 }{}
@@ -971,8 +925,7 @@
 
 \providecommand\xmaltprint{}
 %% use \undef\xmaltprint to NOT have \xmalt output in the PDF
-% Style hook for printed image alternative text.
-\newcommand{\xmPrintedAltTextFormat}[1]{{\footnotesize\color{gray}Alt text: #1}}
+\newcommand{\xmPrintedAltTextFormat}[1]{{\footnotesize\color{gray}Alt text: #1}}% Style hook for printed image alternative text.
 % ximera.4ht replaces this PDF alt-text presentation for HTML.
 \newcommand{\xmalt}[1]{%
    \ifxmShowPrintedAltText
@@ -988,8 +941,7 @@
    \expandafter\let\expandafter\xm@listingOptions\csname xm#1ListingOptions\endcsname
    \expandafter\fvset\expandafter{\xm@listingOptions}%
 }
-% Style hook for JavaScript listings.
-\newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}% Style hook for JavaScript listings.
 \ifonline
    \DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \else
@@ -997,35 +949,28 @@
 \fi
 
 
-% Style hook for printed inline JavaScript.
-\newcommand{\xmInlineJavaScriptFormat}[1]{\mbox{\texttt{\detokenize{#1}}}}
+\newcommand{\xmInlineJavaScriptFormat}[1]{\mbox{\texttt{\detokenize{#1}}}}% Style hook for printed inline JavaScript.
 \def\js#1{\xmInlineJavaScriptFormat{#1}}
 
 
 \define@key{interactive}{id}{\def\interactive@id{#1}}
 \setkeys{interactive}{id=}
 
-% Style hook for printed interactive resource links.
-\newcommand{\xmResourceLinkFormat}[3]{#3}
-% Style hook for printed generic interactive representation.
-\newcommand{\xmInteractiveFormat}[2]{Interactive}
+\newcommand{\xmResourceLinkFormat}[3]{#3}% Style hook for printed interactive resource links.
+\newcommand{\xmInteractiveFormat}[2]{Interactive}% Style hook for printed generic interactive representation.
 \newcommand{\includeinteractive}[2][]{
    \setkeys*{interactive}{#1}%
    \ifthenelse{\equal{\interactive@id}{}}{}{\recordvariable{\interactive@id}}
    \xmInteractiveFormat{#1}{#2}
 }
 
-% Style hook for printed GeoGebra representation.
-\newcommand{\xmGeoGebraFormat}[3]{\xmResourceLinkFormat{geogebra}{https://www.geogebra.org/m/#1}{GeoGebra link: \url{https://www.geogebra.org/m/#1}}}
+\newcommand{\xmGeoGebraFormat}[3]{\xmResourceLinkFormat{geogebra}{https://www.geogebra.org/m/#1}{GeoGebra link: \url{https://www.geogebra.org/m/#1}}}% Style hook for printed GeoGebra representation.
 \newcommand{\geogebra}[3]{\xmGeoGebraFormat{#1}{#2}{#3}}
-% Style hook for printed Doenet representation.
-\newcommand{\xmDoenetFormat}[3]{\xmResourceLinkFormat{doenet}{https://beta.doenet.org/activityViewer/#1}{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}}
+\newcommand{\xmDoenetFormat}[3]{\xmResourceLinkFormat{doenet}{https://beta.doenet.org/activityViewer/#1}{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}}% Style hook for printed Doenet representation.
 \newcommand{\doenet}[3]{\xmDoenetFormat{#1}{#2}{#3}}%
-% Style hook for printed Desmos representation.
-\newcommand{\xmDesmosFormat}[3]{\xmResourceLinkFormat{desmos}{https://www.desmos.com/calculator/#1}{Desmos link: \url{https://www.desmos.com/calculator/#1}}}
+\newcommand{\xmDesmosFormat}[3]{\xmResourceLinkFormat{desmos}{https://www.desmos.com/calculator/#1}{Desmos link: \url{https://www.desmos.com/calculator/#1}}}% Style hook for printed Desmos representation.
 \newcommand{\desmos}[3]{\xmDesmosFormat{#1}{#2}{#3}}
-% Style hook for printed Desmos 3D representation.
-\newcommand{\xmDesmosThreeDFormat}[3]{\xmResourceLinkFormat{desmosThreeD}{https://www.desmos.com/3d/#1}{Desmos3D link: \url{https://www.desmos.com/3d/#1}}}
+\newcommand{\xmDesmosThreeDFormat}[3]{\xmResourceLinkFormat{desmosThreeD}{https://www.desmos.com/3d/#1}{Desmos3D link: \url{https://www.desmos.com/3d/#1}}}% Style hook for printed Desmos 3D representation.
 \newcommand{\desmosThreeD}[3]{\xmDesmosThreeDFormat{#1}{#2}{#3}}
 % Style hook for printed Google Sheets representation.
 \newcommand{\xmGoogleSheetFormat}[5]{%
@@ -1034,21 +979,15 @@
 \newcommand{\googleSheet}[5]{\xmGoogleSheetFormat{#1}{#2}{#3}{#4}{#5}}
 
 
-% Style hook for printed graph representation.
-\newcommand{\xmGraphFormat}[2]{\text{Graph of $#2$}}
+\newcommand{\xmGraphFormat}[2]{\text{Graph of $#2$}}% Style hook for printed graph representation.
 \newcommand{\graph}[2][]{\xmGraphFormat{#1}{#2}}
 
 
-% Style hook before printed Hallmos content.
-\newcommand{\xmBeforeHallmosStyle}{}
-% Style hook at the start of printed Hallmos body content.
-\newcommand{\xmHallmosBodyBegin}{\par\noindent}
-% Style hook at the end of printed Hallmos body content.
-\newcommand{\xmHallmosBodyEnd}{\par}
-% Style hook after printed Hallmos content.
-\newcommand{\xmAfterHallmosStyle}{}
-% Style hook for printed Hallmos rendering.
-\newcommand{\xmHallmosFormat}[2]{\xmBeforeHallmosStyle\xmHallmosBodyBegin #2\xmHallmosBodyEnd\xmAfterHallmosStyle}
+\newcommand{\xmBeforeHallmosStyle}{}% Style hook before printed Hallmos content.
+\newcommand{\xmHallmosBodyBegin}{\par\noindent}% Style hook at the start of printed Hallmos body content.
+\newcommand{\xmHallmosBodyEnd}{\par}% Style hook at the end of printed Hallmos body content.
+\newcommand{\xmAfterHallmosStyle}{}% Style hook after printed Hallmos content.
+\newcommand{\xmHallmosFormat}[2]{\xmBeforeHallmosStyle\xmHallmosBodyBegin #2\xmHallmosBodyEnd\xmAfterHallmosStyle}% Style hook for printed Hallmos rendering.
 \newcommand{\hallmos}[2][]{\xmHallmosFormat{#1}{#2}}
 \newenvironment{hallmosEnv}[1][]{\xmBeforeHallmosStyle\xmHallmosBodyBegin}{\xmHallmosBodyEnd\xmAfterHallmosStyle}
 %% \link[name]{url}   (opens in new tab)
@@ -1056,8 +995,7 @@
 %%  In PDF  \link[name]{url} uses \href but adds a Footnote with the url
 %%  The footnote is not added after  \let\xmLinkHasFootnote\undefined
 \def\xmLinkHasFootnote{1}
-% Style hook for link footnote text.
-\newcommand{\xmLinkFootnoteText}[2]{See #1 at \url{#2}}
+\newcommand{\xmLinkFootnoteText}[2]{See #1 at \url{#2}}% Style hook for link footnote text.
 
 % PDF implementation; ximera.4ht supplies the HTML renderer.
 % Argument specification {s o m}:
@@ -1073,8 +1011,7 @@
 }
 
 
-% Style hook for printed YouTube representation.
-\newcommand{\xmYouTubeFormat}[1]{\xmResourceLinkFormat{youtube}{https://www.youtube.com/watch?v=#1}{YouTube link: \url{https://www.youtube.com/watch?v=#1}}}
+\newcommand{\xmYouTubeFormat}[1]{\xmResourceLinkFormat{youtube}{https://www.youtube.com/watch?v=#1}{YouTube link: \url{https://www.youtube.com/watch?v=#1}}}% Style hook for printed YouTube representation.
 \newcommand{\youtube}[1]{\xmYouTubeFormat{#1}}
 
 \ifonline
@@ -1098,45 +1035,28 @@
 \define@key{answer}{onlineshowanswerbutton}[false]{}
 \setkeys{answer}{id=,given=false}
 
-% Style hook for fixed answer-line width.
-\newcommand{\answerFormatLength}{2cm}
+\newcommand{\answerFormatLength}{2cm}% Style hook for fixed answer-line width.
 %% Presentation values; existing named answer renderers remain the public
 %% selection interface. These are evaluated at each use.
-% Style hook for answer-line thickness.
-\newcommand{\xmAnswerRuleThickness}{0.4pt}
-% Style hook for flexible answer-box scale.
-\newcommand{\xmAnswerFlexibleScale}{2}
-% Style hook for visible answer color.
-\newcommand{\xmAnswerColor}{blue}
-% Style hook for given-answer annotation.
-\newcommand{\xmGivenAnswerAnnotation}{\scriptstyle\mathrm{given}}
-% Style hook for dotted answer placeholder.
-\newcommand{\xmAnswerDots}{\ldots\ldots}
+\newcommand{\xmAnswerRuleThickness}{0.4pt}% Style hook for answer-line thickness.
+\newcommand{\xmAnswerFlexibleScale}{2}% Style hook for flexible answer-box scale.
+\newcommand{\xmAnswerColor}{blue}% Style hook for visible answer color.
+\newcommand{\xmGivenAnswerAnnotation}{\scriptstyle\mathrm{given}}% Style hook for given-answer annotation.
+\newcommand{\xmAnswerDots}{\ldots\ldots}% Style hook for dotted answer placeholder.
 
-% Style hook for dotted answer renderer.
-\newcommand{\answerFormatDots}[1]{\xmAnswerDots}
-% Style hook for fixed-width answer-line renderer.
-\newcommand{\answerFormatLine}[1]{\protect\rule{\answerFormatLength}{\xmAnswerRuleThickness}}
-% Style hook for content-width answer-line renderer.
-\newcommand{\answerFormatFlexibleLine}[1]{\protect\rule{\widthof{$#1$}*\xmAnswerFlexibleScale}{\xmAnswerRuleThickness}}
-% Style hook for content-width blank answer box.
-\newcommand{\answerFormatFlexibleBox}[1]{\fbox{\scalebox{\xmAnswerFlexibleScale}{\phantom{$#1$}}}}
+\newcommand{\answerFormatDots}[1]{\xmAnswerDots}% Style hook for dotted answer renderer.
+\newcommand{\answerFormatLine}[1]{\protect\rule{\answerFormatLength}{\xmAnswerRuleThickness}}% Style hook for fixed-width answer-line renderer.
+\newcommand{\answerFormatFlexibleLine}[1]{\protect\rule{\widthof{$#1$}*\xmAnswerFlexibleScale}{\xmAnswerRuleThickness}}% Style hook for content-width answer-line renderer.
+\newcommand{\answerFormatFlexibleBox}[1]{\fbox{\scalebox{\xmAnswerFlexibleScale}{\phantom{$#1$}}}}% Style hook for content-width blank answer box.
 
-% Style hook for plain answer renderer.
-\newcommand{\answerFormatPlain}[1]{\ensuremath{#1}}
-% Style hook for colored answer renderer.
-\newcommand{\answerFormatBlue}[1]{\color{\xmAnswerColor}\ensuremath{#1}}
-% Style hook for boxed answer renderer.
-\newcommand{\answerFormatBoxed}[1]{\fbox{\ensuremath{#1}}}
-% Style hook for boxed given-answer renderer.
-\newcommand{\answerFormatBoxedGiven}[1]{\underset{\xmGivenAnswerAnnotation}{\fbox{\ensuremath{#1}}}}
+\newcommand{\answerFormatPlain}[1]{\ensuremath{#1}}% Style hook for plain answer renderer.
+\newcommand{\answerFormatBlue}[1]{\color{\xmAnswerColor}\ensuremath{#1}}% Style hook for colored answer renderer.
+\newcommand{\answerFormatBoxed}[1]{\fbox{\ensuremath{#1}}}% Style hook for boxed answer renderer.
+\newcommand{\answerFormatBoxedGiven}[1]{\underset{\xmGivenAnswerAnnotation}{\fbox{\ensuremath{#1}}}}% Style hook for boxed given-answer renderer.
 
-% Style hook for handout answer renderer selection.
-\let\handoutAnswerFormat\answerFormatDots
-% Style hook for default answer renderer selection.
-\let\defaultAnswerFormat\answerFormatBlue
-% Style hook for given-answer renderer selection.
-\let\givenAnswerFormat\answerFormatBoxedGiven
+\let\handoutAnswerFormat\answerFormatDots% Style hook for handout answer renderer selection.
+\let\defaultAnswerFormat\answerFormatBlue% Style hook for default answer renderer selection.
+\let\givenAnswerFormat\answerFormatBoxedGiven% Style hook for given-answer renderer selection.
 
 %% Ordinary answer implementation restored from pre-appendix commit f4d92a6.
 \newcommand{\answer}[2][]{%
@@ -1173,38 +1093,22 @@
 \setkeys{choice}{correct=false,value=}
 \setkeys{multipleChoice}{id=}
 \setkeys{otherchoice}{correct=false,value=}
-% Style hook for correct-choice symbol.
-\newcommand{\xmCorrectChoiceMark}{\checkmark}
-% Style hook for correct-choice mark in lists.
-\newcommand{\xmChoiceListMarkFormat}{\,\xmCorrectChoiceMark\,}
-% Style hook for correct-choice mark inline.
-\newcommand{\xmChoiceInlineMarkFormat}{\xmCorrectChoiceMark\ignorespaces}
-% Style hook for choice item content.
-\newcommand{\xmChoiceItemFormat}[1]{#1}
-% Style hook for before multiple choice layout.
-\newcommand{\xmBeforeMultipleChoiceStyle}{}
-% Style hook for at the start of multiple choice body content.
-\newcommand{\xmMultipleChoiceBodyBegin}{}
-% Style hook for at the end of multiple choice body content.
-\newcommand{\xmMultipleChoiceBodyEnd}{}
-% Style hook for after multiple choice layout.
-\newcommand{\xmAfterMultipleChoiceStyle}{}
-% Style hook for before select-all layout.
-\newcommand{\xmBeforeSelectAllStyle}{}
-% Style hook for at the start of select-all body content.
-\newcommand{\xmSelectAllBodyBegin}{}
-% Style hook for at the end of select-all body content.
-\newcommand{\xmSelectAllBodyEnd}{}
-% Style hook for after select-all layout.
-\newcommand{\xmAfterSelectAllStyle}{}
-% Style hook for opening word-choice delimiter.
-\newcommand{\xmWordChoiceOpen}{(\hspace{-.25em} }
-% Style hook for separator between word choices.
-\newcommand{\xmWordChoiceSeparator}{/ }
-% Style hook for spacing after a word-choice item.
-\newcommand{\xmWordChoiceAfterItem}{\hspace{-.25em}\ignorespaces}
-% Style hook for closing word-choice delimiter.
-\newcommand{\xmWordChoiceClose}{)}
+\newcommand{\xmCorrectChoiceMark}{\checkmark}% Style hook for correct-choice symbol.
+\newcommand{\xmChoiceListMarkFormat}{\,\xmCorrectChoiceMark\,}% Style hook for correct-choice mark in lists.
+\newcommand{\xmChoiceInlineMarkFormat}{\xmCorrectChoiceMark\ignorespaces}% Style hook for correct-choice mark inline.
+\newcommand{\xmChoiceItemFormat}[1]{#1}% Style hook for choice item content.
+\newcommand{\xmBeforeMultipleChoiceStyle}{}% Style hook for before multiple choice layout.
+\newcommand{\xmMultipleChoiceBodyBegin}{}% Style hook for at the start of multiple choice body content.
+\newcommand{\xmMultipleChoiceBodyEnd}{}% Style hook for at the end of multiple choice body content.
+\newcommand{\xmAfterMultipleChoiceStyle}{}% Style hook for after multiple choice layout.
+\newcommand{\xmBeforeSelectAllStyle}{}% Style hook for before select-all layout.
+\newcommand{\xmSelectAllBodyBegin}{}% Style hook for at the start of select-all body content.
+\newcommand{\xmSelectAllBodyEnd}{}% Style hook for at the end of select-all body content.
+\newcommand{\xmAfterSelectAllStyle}{}% Style hook for after select-all layout.
+\newcommand{\xmWordChoiceOpen}{(\hspace{-.25em} }% Style hook for opening word-choice delimiter.
+\newcommand{\xmWordChoiceSeparator}{/ }% Style hook for separator between word choices.
+\newcommand{\xmWordChoiceAfterItem}{\hspace{-.25em}\ignorespaces}% Style hook for spacing after a word-choice item.
+\newcommand{\xmWordChoiceClose}{)}% Style hook for closing word-choice delimiter.
 \newcommand{\xm@finishChoice}[1]{%
    \ifthenelse{\boolean{\choice@correct}}{%
       \ifxmShowCorrectChoiceMarks
@@ -1303,14 +1207,10 @@
 
 
 
-% Style hook for before visible solution layout.
-\newcommand{\xmBeforeSolutionStyle}{}
-% Style hook for at the start of visible solution body content.
-\newcommand{\xmSolutionBodyBegin}{}
-% Style hook for at the end of visible solution body content.
-\newcommand{\xmSolutionBodyEnd}{}
-% Style hook for after visible solution layout.
-\newcommand{\xmAfterSolutionStyle}{}
+\newcommand{\xmBeforeSolutionStyle}{}% Style hook for before visible solution layout.
+\newcommand{\xmSolutionBodyBegin}{}% Style hook for at the start of visible solution body content.
+\newcommand{\xmSolutionBodyEnd}{}% Style hook for at the end of visible solution body content.
+\newcommand{\xmAfterSolutionStyle}{}% Style hook for after visible solution layout.
 
 \ifonline
    \expandafter\@firstoftwo
@@ -1341,19 +1241,12 @@
 %    \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
 %    \xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
 % }{}
-% Style hook for before visible feedback layout.
-\newcommand{\xmBeforeFeedbackStyle}{}
-% Style hook for displayed feedback condition.
-\newcommand{\xmFeedbackTitleStyle}[1]{(\expandafter\texttt{#1}):\hspace{2ex}}
-% Style hook for at the start of visible feedback body content.
-\newcommand{\xmFeedbackBodyBegin}{\small\slshape}
-% Style hook for at the end of visible feedback body content.
-\newcommand{\xmFeedbackBodyEnd}{}
-% Style hook for after visible feedback layout.
-\newcommand{\xmAfterFeedbackStyle}{}
+\newcommand{\xmBeforeFeedbackStyle}{}% Style hook for before visible feedback layout.
+\newcommand{\xmFeedbackTitleStyle}[1]{(\expandafter\texttt{#1}):\hspace{2ex}}% Style hook for displayed feedback condition.
+\newcommand{\xmFeedbackBodyBegin}{\small\slshape}% Style hook for at the start of visible feedback body content.
+\newcommand{\xmFeedbackBodyEnd}{}% Style hook for at the end of visible feedback body content.
+\newcommand{\xmAfterFeedbackStyle}{}% Style hook for after visible feedback layout.
 
-%% BLOAT REVIEW B48 [CHECK]: The boolean named given appears unused internally (freeResponse tests its argument as a boolean expression). Verify external ifthen boolean use before removal; do not change accepted true/false arguments.
-%% Proposed replacement:
 \newenvironment{feedback}[1][attempt]{%
    \ifxmShowFeedback
       \edef\xm@feedbackCondition{\GetTranslation{#1}}%
@@ -1365,20 +1258,15 @@
    \fi
 }{\xm@auxEnd}
 
-% Preserve [given] until author syntax and the online counterpart are reviewed.
-\newboolean{given} %% required for freeResponse
-\setboolean{given}{true} %% could be replaced by a key=value pair later if needed
+% Legacy public ifthen Boolean retained until external author dependencies are audited.
+\newboolean{given}
+\setboolean{given}{true}
 
-% Style hook for before visible free response layout.
-\newcommand{\xmBeforeFreeResponseStyle}{}
-% Style hook for at the start of visible free response body content.
-\newcommand{\xmFreeResponseBodyBegin}{}
-% Style hook for at the end of visible free response body content.
-\newcommand{\xmFreeResponseBodyEnd}{}
-% Style hook for after visible free response layout.
-\newcommand{\xmAfterFreeResponseStyle}{}
+\newcommand{\xmBeforeFreeResponseStyle}{}% Style hook for before visible free response layout.
+\newcommand{\xmFreeResponseBodyBegin}{}% Style hook for at the start of visible free response body content.
+\newcommand{\xmFreeResponseBodyEnd}{}% Style hook for at the end of visible free response body content.
+\newcommand{\xmAfterFreeResponseStyle}{}% Style hook for after visible free response layout.
 
-%% Proposed replacement:
 % Default given status is configurable; each response has its own local key state.
 \newif\ifxmFreeResponseDefaultGiven
 \xmFreeResponseDefaultGiventrue
@@ -1422,38 +1310,30 @@
    \fi
 }{\xm@auxEnd}
 
-% Style hook for code listings.
-\newcommand{\xmCodeListingOptions}{numbers=left,frame=lines,label=Code,labelposition=topline}
+\newcommand{\xmCodeListingOptions}{numbers=left,frame=lines,label=Code,labelposition=topline}% Style hook for code listings.
 \ifonline
    \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
 \else
    \DefineVerbatimEnvironment{code}{Verbatim}{xmListingOptions=Code}
 \fi
-% Style hook for Python listings.
-\newcommand{\xmPythonListingOptions}{numbers=left,frame=lines,label=Python,labelposition=topline}
+\newcommand{\xmPythonListingOptions}{numbers=left,frame=lines,label=Python,labelposition=topline}% Style hook for Python listings.
 \ifonline
    \DefineVerbatimEnvironment{python}{Verbatim}{numbers=left,frame=lines,label=Python,labelposition=topline}
 \else
    \DefineVerbatimEnvironment{python}{Verbatim}{xmListingOptions=Python}
 \fi
-% Style hook for JavaScript code listings.
-\newcommand{\xmJavaScriptCodeListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\newcommand{\xmJavaScriptCodeListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}% Style hook for JavaScript code listings.
 \ifonline
    \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \else
    \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
 \fi
 
-% Style hook for dialogue speaker labels.
-\newcommand{\xmDialogueLabelFormat}[1]{\hspace{\labelsep}\textbf{#1:}}
-% Style hook for before dialogue layout.
-\newcommand{\xmBeforeDialogueStyle}{}
-% Style hook for at the start of dialogue body content.
-\newcommand{\xmDialogueBodyBegin}{}
-% Style hook for at the end of dialogue body content.
-\newcommand{\xmDialogueBodyEnd}{}
-% Style hook for after dialogue layout.
-\newcommand{\xmAfterDialogueStyle}{}
+\newcommand{\xmDialogueLabelFormat}[1]{\hspace{\labelsep}\textbf{#1:}}% Style hook for dialogue speaker labels.
+\newcommand{\xmBeforeDialogueStyle}{}% Style hook for before dialogue layout.
+\newcommand{\xmDialogueBodyBegin}{}% Style hook for at the start of dialogue body content.
+\newcommand{\xmDialogueBodyEnd}{}% Style hook for at the end of dialogue body content.
+\newcommand{\xmAfterDialogueStyle}{}% Style hook for after dialogue layout.
 \newenvironment{dialogue}{%
    \xmBeforeDialogueStyle%
    \renewcommand\descriptionlabel[1]{\xmDialogueLabelFormat{##1}}
@@ -1465,22 +1345,14 @@
    \xmAfterDialogueStyle%
 }
 
-% Style hook for before visible instructor introduction layout.
-\newcommand{\xmBeforeInstructorIntroStyle}{}
-% Style hook for at the start of visible instructor introduction body content.
-\newcommand{\xmInstructorIntroBodyBegin}{}
-% Style hook for at the end of visible instructor introduction body content.
-\newcommand{\xmInstructorIntroBodyEnd}{}
-% Style hook for after visible instructor introduction layout.
-\newcommand{\xmAfterInstructorIntroStyle}{\par\addvspace{.5ex}\nobreak\noindent\hung}
-% Style hook for before visible instructor notes layout.
-\newcommand{\xmBeforeInstructorNotesStyle}{}
-% Style hook for at the start of visible instructor notes body content.
-\newcommand{\xmInstructorNotesBodyBegin}{}
-% Style hook for at the end of visible instructor notes body content.
-\newcommand{\xmInstructorNotesBodyEnd}{}
-% Style hook for after visible instructor notes layout.
-\let\xmAfterInstructorNotesStyle\xmAfterInstructorIntroStyle
+\newcommand{\xmBeforeInstructorIntroStyle}{}% Style hook for before visible instructor introduction layout.
+\newcommand{\xmInstructorIntroBodyBegin}{}% Style hook for at the start of visible instructor introduction body content.
+\newcommand{\xmInstructorIntroBodyEnd}{}% Style hook for at the end of visible instructor introduction body content.
+\newcommand{\xmAfterInstructorIntroStyle}{\par\addvspace{.5ex}\nobreak\noindent\hung}% Style hook for after visible instructor introduction layout.
+\newcommand{\xmBeforeInstructorNotesStyle}{}% Style hook for before visible instructor notes layout.
+\newcommand{\xmInstructorNotesBodyBegin}{}% Style hook for at the start of visible instructor notes body content.
+\newcommand{\xmInstructorNotesBodyEnd}{}% Style hook for at the end of visible instructor notes body content.
+\let\xmAfterInstructorNotesStyle\xmAfterInstructorIntroStyle% Style hook for after visible instructor notes layout.
 
 \ifonline
    \expandafter\@firstoftwo
@@ -1516,13 +1388,12 @@
       {\xmBeforeInstructorNotesStyle}{\xmInstructorNotesBodyBegin}{\xmInstructorNotesBodyEnd}{\xmAfterInstructorNotesStyle}%
 }{\xm@auxEnd}
 
-% Style hook for XKCD fallback content.
-\newcommand{\xmXkcdFormat}[1]{#1}
+\newcommand{\xmXkcdFormat}[1]{#1}% Style hook for XKCD fallback content.
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
 
-%% BLOAT REVIEW B53 [DUPLICATE]: These two colorlet definitions are repeated verbatim after the MathJax export setup. No intervening class code explicitly consumes these colors; check package/adapter side effects before retaining just one pair.
-\colorlet{textColor}{black} % since textColor is referenced below
-\colorlet{background}{white} % since background is referenced below
+% Legacy color aliases retained for external author compatibility pending dependency audit.
+\colorlet{textColor}{black}
+\colorlet{background}{white}
 
 %% pretty-foldable
 % Style hook for before foldable layout.
