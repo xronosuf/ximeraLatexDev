@@ -619,3 +619,30 @@ Jason rejects the proposed shared helper for vendor-specific resource renderers.
 
 For Hallmos and the other interactive-resource style hooks, replace misleading "fallback" terminology in comments with "printed ... content", "printed ... representation", or "printed ... rendering" as appropriate. The PDF representation is an intentional output format, not a failure fallback. Current ximera.4ht separately redefines \hallmos and hallmosEnv to emit the Hallmos embed script and figure/blockquote markup; the class typesets the supplied body as ordinary printed content. Revise the five Hallmos hook comments to describe before printed content, start/end of printed body content, after printed content, and printed rendering, respectively. Apply equivalent terminology to other interactive-resource hook comments where applicable; do not indiscriminately rename genuine fallback mechanisms. No macro renaming, renderer changes, or shared helper. Comments-only cleanup in the next batch.
 
+## 40. B33 — link argument documentation and legacy footnote gate consolidation (approved pending audit)
+
+Jason approves documenting the native LaTeX document-command argument specification used by \link in both the PDF definition (ximera.cls) and HTML override (ximera.4ht). Add concise developer-facing comments explaining:
+
+    % Argument specification {s o m}:
+    % s (#1): optional star, tested with \IfBooleanTF.
+    % o (#2): optional bracketed link text, tested with \IfNoValueTF.
+    % m (#3): mandatory destination URL in braces.
+    % In HTML, the star selects same-tab navigation; unstarred opens a new tab.
+    % In PDF, the star is accepted for compatibility but does not affect rendering.
+    % If link text is omitted, display the URL itself.
+
+Tailor the last comments to the relevant backend and retain the existing public syntax. Distinguish an omitted optional argument from explicitly empty brackets. The active HTML implementation already separates the opening anchor's target choice from the text choice and shared closing tag, so B33's HTML duplication concern is resolved; do not add a helper or alter Hurl, target attributes, or URL handling.
+
+Apply the same policy as B30 (section 38) to the PDF link-footnote gate: ultimately remove \def\xmLinkHasFootnote{1}, the legacy suppression comment, and the nested \ifdefined\xmLinkHasFootnote check, leaving \ifxmShowLinkFootnotes as the sole visibility switch. Retain its current default and \xmLinkFootnoteText style hook. The intended PDF implementation is:
+
+    \NewDocumentCommand{\link}{s o m}{%
+      \IfNoValueTF{#2}
+        {\url{#3}}
+        {\href{#3}{#2}%
+         \ifxmShowLinkFootnotes
+           \footnote{\xmLinkFootnoteText{#2}{#3}}%
+         \fi}%
+    }
+
+Extend the exact-control-sequence audit in sections 37–38 to \xmLinkHasFootnote, particularly \let\xmLinkHasFootnote\undefined (with syntax/spacing variations), \undef, definitions, existence checks, and documentation recommending legacy usage. Same repository/ref/file scope and evidence/access-limit reporting requirements as the \alt and \xmaltprint audits. Identify and resolve actual dependencies before retiring the legacy gate; prefer migration to \xmShowLinkFootnotesfalse (or true to restore visibility), checking scope and timing, over another permanent compatibility mechanism. Do not edit external repositories without approval. Verify all four link signatures, omitted versus explicitly empty link text, PDF footnote visibility and style, local switch scope, and HTML target/text behavior. Remove obsolete B33 and REVIEW OLD scaffolding when implementing the approved cleanup. Notes only now; audit and implementation deferred to the next batch.
+
