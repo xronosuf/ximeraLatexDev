@@ -29,16 +29,10 @@
   \let\xm@answerProblemID\@empty
   \ifxmCollectAnswers
     \ifxm@answerScopeExcluded\else
-      % A legacy replacement of problemNumber may not advance the counters.
-      % Do not record an ambiguous/stale number or call the replacement again.
-      \ifx\problemNumber\xm@legacyProblemNumber
-        \global\advance\xm@answerProblemSerial\@ne
-        \edef\xm@answerProblemID{\number\xm@answerProblemSerial}%
-        \expandafter\gdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{0}%
-        \edef\xm@answerProblemNumber{\xm@readProblemNumber}%
-      \else
-        \PackageWarning{ximera-answers}{Custom problemNumber replacement; use xmProblemNumberStyle to collect numbered answers}%
-      \fi
+      \global\advance\xm@answerProblemSerial\@ne
+      \edef\xm@answerProblemID{\number\xm@answerProblemSerial}%
+      \expandafter\gdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{0}%
+      \edef\xm@answerProblemNumber{\xmReadProblemNumber}%
     \fi
   \fi
 }
