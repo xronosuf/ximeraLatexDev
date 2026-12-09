@@ -968,9 +968,9 @@
 \newcommand{\xmDefaultImageWidth}{3in}
 % Style hook for printed image layout.
 \newcommand{\xmImageFormat}[2]{\begin{center}\resizebox{#1}{!}{#2}\end{center}}
-\NewEnviron{image}[1][\xmDefaultImageWidth]{%
-  \xmImageFormat{#1}{\BODY}%
-}
+\NewDocumentEnvironment{image}{O{\xmDefaultImageWidth} +b}{%
+  \xmImageFormat{#1}{#2}%
+}{}
 \newcommand{\alt}[1]{}       %% Deprecated
 
 %% BLOAT REVIEW B30 [POLICY]: Legacy xmaltprint existence and xmShowPrintedAltText are two gates for the same output. Consolidate only after deciding whether undefining xmaltprint must remain supported; similar issue for link footnotes below.
