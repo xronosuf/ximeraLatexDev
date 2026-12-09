@@ -146,6 +146,34 @@ cat > rendering.tex <<'TEX'
 \typeout{HOUSEKEEPING-RENDERING-COMPLETE}
 \end{document}
 TEX
+# Native image body capture must keep the PDF width argument and must be
+# replaced by the streaming HTML renderer, not run the printstyle hook online.
+cat > image-review.tex <<'TEX'
+\documentclass{ximera}
+\title{Image review fixture}
+\let\fixtureImageFormat\xmImageFormat
+\renewcommand{\xmImageFormat}[2]{%
+  \typeout{FIXTURE-IMAGE-WIDTH:#1}%
+  \fixtureImageFormat{#1}{#2}%
+}
+\begin{document}
+\begin{image}
+DefaultImageMarker $x^2$
+\alt{LegacyDefaultImageLabel}
+\end{image}
+\begin{image}[2in]
+CustomImageMarker
+\alt{LegacyCustomImageLabel}
+\end{image}
+\xmalt{SupportedAltTextMarker}
+\ifonline\else
+  % These are valid author options even though PDF ignores their values.
+  $\answer[onlinenoinput,onlineshowanswerbutton]{7}$
+  $\answer[onlinenoinput=false,onlineshowanswerbutton=true]{8}$
+\fi
+\typeout{HOUSEKEEPING-IMAGE-COMPLETE}
+\end{document}
+TEX
 cat > legacy-prompt.tex <<'TEX'
 \documentclass[handout,xake]{ximera}
 \title{Retired xake option fixture}
@@ -163,7 +191,7 @@ LegacyPromptMarker
 \typeout{HOUSEKEEPING-LEGACY-PROMPT-COMPLETE}
 \end{document}
 TEX
-for doc in book diagnostic rendering legacy-prompt; do
+for doc in book diagnostic rendering legacy-prompt image-review; do
   if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error "$doc.tex" > "$doc.pdf.txt" 2>&1; then
     tail -n 60 "$doc.pdf.txt"
     exit 1
@@ -190,6 +218,19 @@ print("PASS: HTML-only environment visibility, local scope and hidden side effec
 PY
 grep -q HOUSEKEEPING-BACKEND-PDF diagnostic.pdf.txt
 grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.pdf.txt
+grep -q HOUSEKEEPING-IMAGE-COMPLETE image-review.pdf.txt
+test "$(grep -c '^FIXTURE-IMAGE-WIDTH:3in$' image-review.pdf.txt)" = 1
+test "$(grep -c '^FIXTURE-IMAGE-WIDTH:2in$' image-review.pdf.txt)" = 1
+python3 - <<'PY'
+import shutil, subprocess
+cmd = ["pdftotext", "image-review.pdf", "-"] if shutil.which("pdftotext") else ["mutool", "draw", "-F", "txt", "-o", "-", "image-review.pdf"]
+s = "".join(subprocess.check_output(cmd, text=True).split())
+for marker in ("DefaultImageMarker", "CustomImageMarker", "SupportedAltTextMarker"):
+    assert marker in s, (marker, s)
+for marker in ("LegacyDefaultImageLabel", "LegacyCustomImageLabel"):
+    assert marker not in s, (marker, s)
+print("PASS: native PDF image body capture, default and explicit widths, accepted online-only answer keys")
+PY
 test "$(grep -c '^HOUSEKEEPING-BOOK-AUTHOR-STYLE$' book.pdf.txt)" = 1
 test "$(grep -c '^HOUSEKEEPING-ACTIVITY-AUTHOR-STYLE$' rendering.pdf.txt)" = 1
 python3 - <<'PY'
@@ -244,6 +285,17 @@ cat > title-review.tex <<'TEX'
 \makeatletter
 \rmfamily
 \edef\fixtureExpectedFamily{\f@family}
+% The native heading-depth defaults remain independent of activity prefixes.
+\ifnum\value{secnumdepth}=2\else\errmessage{Unexpected section numbering depth}\fi
+\ifnum\value{tocdepth}=2\else\errmessage{Unexpected ToC depth}\fi
+\let\fixtureOriginalTitle\maketitle
+\let\fixtureOriginalProcessor\xm@titleProcessor
+{\def\maketitle{Author override}
+ \chapterstyle
+ \ifx\maketitle\xm@dispatchTitle\else\errmessage{Title dispatcher was not restored}\fi
+}
+\ifx\maketitle\fixtureOriginalTitle\else\errmessage{Title selection escaped its group}\fi
+\ifx\xm@titleProcessor\fixtureOriginalProcessor\else\errmessage{Title processor selection escaped its group}\fi
 {\title{ActivityTitleMarker}
  \begin{abstract}ActivityAbstractMarker.\end{abstract}
  \xmShowActivityNumbersfalse
@@ -412,7 +464,7 @@ for aux in *.oc *.ids; do
   if [ -f "$aux" ]; then cp "$aux" html/; fi
 done
 cd html
-for doc in book diagnostic rendering legacy-prompt abstract-missing abstract-empty abstract-nonempty; do
+for doc in book diagnostic rendering legacy-prompt image-review abstract-missing abstract-empty abstract-nonempty; do
   if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s "$doc.tex" 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > "$doc.html.txt" 2>&1; then
     tail -n 60 "$doc.html.txt"
     exit 1
@@ -423,6 +475,38 @@ grep -q HOUSEKEEPING-BOOK-COMPLETE book.log
 grep -q HOUSEKEEPING-DIAGNOSTIC-COMPLETE diagnostic.log
 grep -q HOUSEKEEPING-BACKEND-HTML diagnostic.log
 grep -q HOUSEKEEPING-RENDERING-COMPLETE rendering.log
+grep -q HOUSEKEEPING-IMAGE-COMPLETE image-review.log
+if grep -q '^FIXTURE-IMAGE-WIDTH:' image-review.log; then
+  echo "PDF image style hook ran online"; exit 1
+fi
+python3 - <<'PY'
+from html.parser import HTMLParser
+from pathlib import Path
+class Images(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.images = []
+        self.ids = []
+        self.data = []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "image-environment" in a.get("class", "").split():
+            self.images.append(a)
+        if "id" in a:
+            self.ids.append(a["id"])
+    def handle_data(self, data):
+        self.data.append(data)
+p = Images()
+p.feed(Path("image-review.html").read_text(encoding="utf-8"))
+assert len(p.images) == 2, p.images
+# Keep legacy support until the separate compatibility audit is complete.
+labels = [a.get("aria-labelledby") for a in p.images]
+assert all(x and p.ids.count(x) == 1 for x in labels) and len(set(labels)) == 2, labels
+data = "".join("".join(p.data).split())
+for marker in ("DefaultImageMarker", "CustomImageMarker", "SupportedAltTextMarker", "LegacyDefaultImageLabel", "LegacyCustomImageLabel"):
+    assert marker in data, (marker, data)
+print("PASS: HTML image override, body content and preserved legacy labels")
+PY
 if grep -Eq '^HOUSEKEEPING-(BOOK|ACTIVITY)-AUTHOR-STYLE$' book.log rendering.log; then
   echo "PDF author styling ran during HTML metadata emission"; exit 1
 fi
