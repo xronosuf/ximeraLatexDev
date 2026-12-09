@@ -70,19 +70,28 @@
 \def\xm@answerStringFormat{string}
 %% Public hook: normalize the resolved token-list macro in its original scope.
 %% The default is intentionally inert; courses can translate their own notation.
+% Serialization hook for normalizing serialized answer tokens before record formatting.
 \newcommand{\xmAnswerNormalizeTokens}[1]{}
 \newcount\xm@answerRecordCount
+% Style hook for answer appendix heading text.
 \def\xmAnswerAppendixTitle{Answers to Selected Problems}
+% Style hook for answer appendix column count.
 \def\xmAnswerAppendixColumns{4}
+% Style hook for answer appendix heading layout.
 \def\xmAnswerAppendixHeading{\section*{\xmAnswerAppendixTitle}}
+% Style hook for opening answer appendix layout.
 \def\xmAnswerAppendixBegin{%
   \@ifpackageloaded{multicol}{\begin{multicols}{\xmAnswerAppendixColumns}}{}%
 }
+% Style hook for closing answer appendix layout.
 \def\xmAnswerAppendixEnd{\@ifpackageloaded{multicol}{\end{multicols}}{}}
+% Style hook for individual answer appendix entries.
 \long\def\xmAnswerAppendixEntryFormat#1#2{%
   \par\noindent\textbf{#1}\par\nobreak\noindent#2\par\smallskip
 }
+% Style hook for answer appendix value.
 \long\def\xmAnswerAppendixValueFormat#1{\ensuremath{#1}}
+% Style hook for answer appendix location, problem and ordinal labels.
 \def\xmAnswerAppendixLabelFormat#1#2#3{#1: #2 (#3)}
 \long\def\xmAnswerRecord#1#2#3#4{%
   \xmAnswerAppendixEntryFormat{\xmAnswerAppendixLabelFormat{#1}{#2}{#3}}{\xmAnswerAppendixValueFormat{#4}}%
@@ -364,5 +373,44 @@
 {Need to use either inline or display math.}%
 \fi
 }
+\fi
+
+%% Install appendix integration only when the package is loaded in PDF mode.
+%% Title locations and problem identities must be read after counter advancement.
+\ifonline\else
+  \RequirePackage{etoolbox}
+  \newcommand{\xm@answerPatchError}[1]{%
+    \PackageError{ximera-answers}{Unable to install answer integration in \string#1}%
+      {The Ximera implementation may have changed. Check the optional answer package.}%
+  }
+  \patchcmd{\xm@processActivityTitle}
+    {\addtocounter{titlenumber}{1}}
+    {\addtocounter{titlenumber}{1}\xm@setAnswerLocation{\thetitlenumber}}
+    {}{\xm@answerPatchError{\xm@processActivityTitle}}
+  \patchcmd{\xm@processChapterTitle}
+    {\addtocounter{titlenumber}{1}}
+    {\addtocounter{titlenumber}{1}\xm@setAnswerLocation{\thetitlenumber}}
+    {}{\xm@answerPatchError{\xm@processChapterTitle}}
+  \patchcmd{\xm@processSectionTitle}
+    {\setcounter{sectiontitlenumber}{\value{section}}}
+    {\setcounter{sectiontitlenumber}{\value{section}}\xm@setAnswerLocation{\thetitlenumber.\thesectiontitlenumber}}
+    {}{\xm@answerPatchError{\xm@processSectionTitle}}
+  \patchcmd{\problemEnvironmentStart}
+    {\xmProblemBodyBegin}
+    {\xm@beginAnswerProblem\xmProblemBodyBegin}
+    {}{\xm@answerPatchError{\problemEnvironmentStart}}
+  % Suppression is a command pair: exclude only after its group opens.
+  \patchcmd{\suppress}
+    {\begingroup\par}
+    {\begingroup\par\xm@excludeAnswerScope}
+    {}{\xm@answerPatchError{\suppress}}
+  % Native begin hooks run inside each environment's group, before its
+  % visibility branch, so hidden and nested auxiliary content is excluded.
+  \AddToHook{env/hint/begin}{\xm@excludeAnswerScope}
+  \AddToHook{env/solution/begin}{\xm@excludeAnswerScope}
+  \AddToHook{env/feedback/begin}{\xm@excludeAnswerScope}
+  \AddToHook{env/freeResponse/begin}{\xm@excludeAnswerScope}
+  \pretocmd{\xm@instructorBegin}{\xm@excludeAnswerScope}
+    {}{\xm@answerPatchError{\xm@instructorBegin}}
 \fi
 \endinput

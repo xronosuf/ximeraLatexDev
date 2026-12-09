@@ -275,7 +275,6 @@
 \font\dummyft@=dummy \relax
 \def\suppress{%
   \begingroup\par
-  \xm@excludeAnswerScope%
   \parskip\z@
   \offinterlineskip
   \baselineskip=\z@skip
@@ -645,10 +644,6 @@
 \newcommand{\xmAfterProblemStyle}{}
 %%%%%% Configure various problem environment commands
 \MakeCounter{problem@Depth}
-%% Optional appendix integration points. Inert without ximera-answers.sty.
-\def\xm@setAnswerLocation#1{}
-\def\xm@beginAnswerProblem{}
-\def\xm@excludeAnswerScope{}
 
 %%%% Configure environments start content
 \newcommand{\problemEnvironmentStart}[2]{%
@@ -658,7 +653,6 @@
 \xmBeforeProblemStyle%
 \begin{trivlist}%
 \item[\hskip\labelsep\sffamily\bfseries\GetTranslation{#2} \xmProblemNumberStyle]%
-\xm@beginAnswerProblem%
 \xmProblemBodyBegin
 }
 %%%%% Configure environments end content %%%%%%
@@ -715,7 +709,6 @@
 % Style hook for after visible hint layout.
 \newcommand{\xmAfterHintStyle}{}
 \newenvironment{hint}{%
-  \xm@excludeAnswerScope%
   \ifxmShowHints
     \xm@visibleAuxBlock{\xmBeforeHintStyle}%
       {\item[\hskip \labelsep\xmHintNumberStyle{\GetTranslation{Hint}}]}%
@@ -848,7 +841,6 @@
 
 \def\xm@processActivityTitle{%
   \addtocounter{titlenumber}{1}%
-  \xm@setAnswerLocation{\thetitlenumber}%
   \xmActivityPretitleFormat{\@pretitle}\space
   \ifxmShowActivityNumbers
     \xm@renderRoleTitle{activity}{\thetitlenumber}{\@title}{\xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}}%
@@ -863,7 +855,6 @@
   \aftergroup\@afterheading}
 \def\xm@processChapterTitle{%
   \addtocounter{titlenumber}{1}%
-  \xm@setAnswerLocation{\thetitlenumber}%
   \xmChapterPretitleFormat{\@pretitle}%
   \xm@renderRoleTitle{chapter}{\thetitlenumber}{\@title}{\xmChapterTitleFormat{\thetitlenumber}{\@title}}%
   {\xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}}%
@@ -886,7 +877,6 @@
 \def\xm@processSectionTitle{%
   \addtocounter{section}{1}
   \setcounter{sectiontitlenumber}{\value{section}}
-  \xm@setAnswerLocation{\thetitlenumber.\thesectiontitlenumber}%
   \xmSectionPretitleFormat{\@pretitle}%
   \xm@renderRoleTitle{section}{\thetitlenumber.\thesectiontitlenumber}{\@title}{\xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
   {\xmTitleAbstractFormat{\theabstract}\setcounter{subsection}{0}}%
@@ -898,12 +888,13 @@
 %% The public command dispatches to the selected role. A role selection also
 %% restores the dispatcher if an author or the book cover replaced maketitle,
 %% as the legacy chapterstyle/sectionstyle commands did.
-\let\xm@titleProcessor\xm@processActivityTitle
+% Keep the selected processor late-bound so later preamble customizations apply.
+\def\xm@titleProcessor{\xm@processActivityTitle}
 \def\xm@dispatchTitle{\xm@titleProcessor}
 \let\maketitle\xm@dispatchTitle
 %% BLOAT REVIEW B27 [REMOVE?]: The ifx check only avoids assigning maketitle to the dispatcher when it already has that meaning. An unconditional let is simpler and normally equivalent in the same scope; verify local/global grouping and legacy author overrides.
 \def\xm@selectTitleProcessor#1{%
-  \let\xm@titleProcessor#1%
+  \def\xm@titleProcessor{#1}%
   \ifx\maketitle\xm@dispatchTitle\else\let\maketitle\xm@dispatchTitle\fi
 }
 
@@ -1352,7 +1343,6 @@
 % REVIEW OLD: {\let\xm@ifShowSolutions\ifxmShowSolutions}
 % REVIEW OLD: {\def\xm@ifShowSolutions{\ifxmShowSolutions}}
 % REVIEW OLD: \newenvironment{solution}{%
-% REVIEW OLD:   \xm@excludeAnswerScope%
 % REVIEW OLD:   \xm@ifShowSolutions
 % REVIEW OLD:     \let\xm@solutionEnd\xm@solutionVisibleEnd
 % REVIEW OLD:     \xm@beginStyledBlock{solution}
@@ -1374,7 +1364,6 @@
 {\let\xm@ifShowSolutions\ifxmShowSolutions}
 {\def\xm@ifShowSolutions{\ifxmShowSolutions}}
 \newenvironment{solution}{%
-  \xm@excludeAnswerScope%
   \xm@ifShowSolutions
     \ifonline
       \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}{}{}{}%
@@ -1410,7 +1399,6 @@
 % REVIEW OLD: \newcommand{\xm@feedbackVisibleEnd}{\xm@endStyledBlock{feedback}}
 % REVIEW OLD: \newcommand{\xm@feedbackHiddenEnd}{\egroup}
 % REVIEW OLD: \newenvironment{feedback}[1][attempt]{%
-% REVIEW OLD:   \xm@excludeAnswerScope%
 % REVIEW OLD:   \ifxmShowFeedback
 % REVIEW OLD:     \let\xm@feedbackEnd\xm@feedbackVisibleEnd
 % REVIEW OLD:     \edef\PH@Command{\GetTranslation{#1}}%
@@ -1425,7 +1413,6 @@
 %% BLOAT REVIEW B48 [CHECK]: The boolean named given appears unused internally (freeResponse tests its argument as a boolean expression). Verify external ifthen boolean use before removal; do not change accepted true/false arguments.
 %% Proposed replacement:
 \newenvironment{feedback}[1][attempt]{%
-  \xm@excludeAnswerScope%
   \ifxmShowFeedback
     \edef\PH@Command{\GetTranslation{#1}}%
     \xm@visibleAuxBlock{\xmBeforeFeedbackStyle}%
@@ -1455,7 +1442,6 @@
 % REVIEW OLD: \newcommand{\xm@freeResponseHiddenEnd}{\egroup}
 %% BLOAT REVIEW B49 [SIMPLIFY]: FreeResponse repeats visible begin and body formatting in its given/non-given branches. Compute visibility and label once or share a visible helper, preserving bare item for undecorated given content and hidden-body behavior.
 % REVIEW OLD: \newenvironment{freeResponse}[1][false]{%
-% REVIEW OLD:   \xm@excludeAnswerScope%
 % REVIEW OLD:   \ifthenelse{\boolean{#1}}{%
 % REVIEW OLD:     \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
 % REVIEW OLD:     \xm@beginStyledBlock{freeResponse}
@@ -1482,7 +1468,6 @@
 %% BLOAT REVIEW B50 [SIMPLIFY]: See B31 for common verbatim setup. JavaScript and JavaScriptCode currently use identical defaults but are separate public styling hooks; share defaults without removing distinct overrides.
 %% Proposed replacement:
 \newenvironment{freeResponse}[1][false]{%
-  \xm@excludeAnswerScope%
   \ifthenelse{\boolean{#1}}{%
     \ifxmDecorateGivenFreeResponses
       \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
@@ -1583,7 +1568,6 @@
 % REVIEW OLD: {\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
 % REVIEW OLD: {\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
 % REVIEW OLD: \newcommand{\xm@instructorBegin}[2]{%
-% REVIEW OLD:   \xm@excludeAnswerScope%
 % REVIEW OLD:   \xm@ifShowInstructorNotes
 % REVIEW OLD:     \let\xm@instructorEnd\xm@instructorVisibleEnd
 % REVIEW OLD:     \xm@beginStyledBlock{instructor}
@@ -1614,7 +1598,6 @@
 {\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
 {\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
 \newcommand{\xm@instructorBegin}[6]{%
-  \xm@excludeAnswerScope%
   \xm@ifShowInstructorNotes
     \ifonline
       \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
