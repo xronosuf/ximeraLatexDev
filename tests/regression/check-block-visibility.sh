@@ -102,8 +102,10 @@ show_notes = sys.argv[1] not in ("explicit-hide", "handout-hide", "legacy-hide",
 for marker in ("PresetIntroMarker","PresetNotesMarker","OnlineNotesMarker"):
     if (marker in s) != show_notes:
         raise SystemExit(f"Wrong HTML visibility for {marker}: expected {show_notes}")
-if p.feedback != ["correct","attempt","fixtureCondition","correct"]:
+if p.feedback != ["correct","attempt","script","correct"]:
     raise SystemExit(f"Unexpected HTML feedback conditions: {p.feedback!r}")
+if "returntrue;" not in s:
+    raise SystemExit("Custom feedback JavaScript condition missing")
 if "VisibleHintMarker" in s:
     raise SystemExit("PDF-only probe leaked into HTML")
 print("PASS: HTML interactive content and feedback conditions")
