@@ -702,18 +702,20 @@
 \RenewDocumentEnvironment{abstract}{+b}{% Uses the native LaTeX "+b" mechanism to capture the body contents, instead of the more fragile Environ Package mechanism.
   \protected@xdef\theabstract{#1}%
 }{}
+% Author metadata defaults to empty. Xourse inherits it through grouped inclusion.
 \let\@author\@empty
-%% BLOAT REVIEW B24 [CHECK]: @emptyauthor is assigned but not read in this class. Check external dependencies. The initial defaultAuthor snapshot is also overwritten at end of class after preamble/printstyle loading; do not remove the final snapshot or local author isolation.
-% REVIEW G: unused author snapshot; actual default author is captured separately.
-% \let\@emptyauthor\@author
 \def\author#1{\gdef\@author{#1}}
-%% Collection author inheritance is handled by grouped inclusion in xourse.cls.
-% REVIEW OLD: \let\xm@defaultAuthor\@author
-% REVIEW OLD: \newcommand{\xm@setLocalAuthor}[1]{\def\@author{#1}}
-% REVIEW OLD: \newcommand{\xm@beginActivityAuthor}{%
-% REVIEW OLD:   \let\@author\xm@defaultAuthor
-% REVIEW OLD:   \let\author\xm@setLocalAuthor
-% REVIEW OLD: }
+
+% Format only the printed author text, not the surrounding label or title.
+\newcommand{\xmAuthorTextStyle}{}
+\newcommand{\xmRenderAuthorText}[1]{%
+  \begingroup
+  % LaTeX's standard \and opens a new author tabular; here it is plain text.
+  \def\and{and }%
+  \xmAuthorTextStyle
+  #1%
+  \endgroup
+}
 \newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}
 \newcommand{\xm@printAuthorAttribution}{%
   \pdfOnly{%
@@ -726,7 +728,7 @@
           \splitmaxdepth\dp\strutbox\floatingpenalty\@MM
           \hsize\columnwidth\@parboxrestore
           \color@begingroup
-          \noindent\rule\z@\footnotesep\xmAuthorAttributionFormat{\@author}%
+          \noindent\rule\z@\footnotesep\xmAuthorAttributionFormat{\xmRenderAuthorText{\@author}}%
           \@finalstrut\strutbox\par
           \color@endgroup
         }%
@@ -734,7 +736,6 @@
     \fi
   }%
 }
-\def\and{and }
 
 \let\title\relax
 \newcommand{\title}[1][]{{\protected@xdef\@pretitle{#1}}\protected@xdef\@title}
@@ -1725,7 +1726,6 @@
 \fi
 
 
-% REVIEW OLD: \let\xm@defaultAuthor\@author
 
 %% 
 %% Copyright (C) 2024 by Bart Snapp <bart.snapp@gmail.com> and Jim Fowler <kisonecat@gmail.com>
