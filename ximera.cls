@@ -583,14 +583,12 @@
 
 
 \MakeCounter{problem}
-%% Shared counter primitives for the two backend adapters. Preserve the
-%% historical spaces emitted when a depth counter is first created.
+% Create the current depth counter if needed, without typesetting anything.
 \def\xm@ensureProblemDepthCounter{%
-\ifcsname c@depth\Roman{problem@Depth}Count\endcsname%
-\else
-\expandafter\newcounter{depth\Roman{problem@Depth}Count}
-\space% newcounter initializes to zero; retain label glue.
-\fi
+  \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
+  \else
+    \newcounter{depth\Roman{problem@Depth}Count}%
+  \fi
 }
 \def\xm@leaveProblemDepth{%
   \edef\xm@childDepthCounter{depth\@Roman{\numexpr\value{problem@Depth}+1\relax}Count}%
