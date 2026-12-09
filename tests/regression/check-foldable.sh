@@ -55,7 +55,7 @@ for marker in ("BodyOne","BodyTwo","BodyNested","OuterBody","BodyThree","BodyFou
     assert marker in pdf, marker
 print("PASS: independent state, titles, classes, nesting, IDs and all PDF bodies")
 PY
-for args in 'title=One, Two' 'unknown=value' 'initial=maybe' 'class={unsafe" onclick=x}' 'initial=open,initial=closed' 'class=one,class=two'; do
+for args in 'title=One, Two' 'unknown=value' 'initial=maybe' 'class={unsafe" onclick=x}' 'initial=open,initial=closed' 'class=one,class=two' 'class={a\\foo}' 'initial=' 'title=,title=again'; do
   printf '%s\n' '\documentclass{ximera}' '\begin{document}' "\begin{foldable}[$args]Body\end{foldable}" '\end{document}' > invalid.tex
   if pdflatex -halt-on-error -interaction=nonstopmode invalid.tex > invalid.txt 2>&1; then
     echo "Unexpected success: $args"; exit 1

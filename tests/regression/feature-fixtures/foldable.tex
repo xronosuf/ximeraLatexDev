@@ -17,5 +17,12 @@
 \begin{foldable}[title={Examples, a=b}]\asserttitle{Examples, a=b} BodyFour.\end{foldable}
 {\xmFoldableDefaultOpenfalse\begin{foldable}\assertclosed BodyFive.\end{foldable}\begin{foldable}[initial=open]\assertopen BodySix.\end{foldable}}
 \begin{foldable}\assertopen\asserttitle{} BodySeven.\end{foldable}
+\makeatletter
+% Direct parser probes, scoped so they do not alter the rendered blocks.
+{\xm@foldableOptions{title=}\asserttitle{}\xm@foldableTitleTF{}{\errmessage{Empty title not blank}}}
+{\xm@foldableOptions{title={ }}\xm@foldableTitleTF{}{\errmessage{Space-only title not blank}}}
+{\xm@foldableOptions{title={\textit{Math} $x^2$}, class=Abc_9- XYZ}\def\expected{\textit{Math} $x^2$}\ifx\expected\xm@foldableTitle\else\errmessage{Authored title tokens changed}\fi\assertclass{Abc_9- XYZ}}
+{\xm@foldableOptions{class=}\assertclass{}}
+\makeatother
 \typeout{FOLDABLE-FIXTURE-PASS}
 \end{document}

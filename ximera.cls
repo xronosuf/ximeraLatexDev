@@ -253,6 +253,7 @@
 \RequirePackage{listings}
 
 \RequirePackage{xkeyval}
+\RequirePackage{kvsetkeys}% Bare-title and key-value entries in foldable.
 
 \RequirePackage{currfile}
 \RequirePackage{comment}
@@ -1401,66 +1402,110 @@
 \newcommand{\xmFoldableBodyEnd}{}% End of PDF body.
 \newcommand{\xmAfterFoldableStyle}{}% After the PDF block.
 \newcommand{\xmFoldableDefaultTitle}{Additional content}% Online label when no title is supplied.
-\ExplSyntaxOn
-\tl_new:N \l__xm_foldable_title_tl
-\tl_new:N \l__xm_foldable_class_tl
-\bool_new:N \l__xm_foldable_title_seen_bool
-\bool_new:N \l__xm_foldable_initial_seen_bool
-\bool_new:N \l__xm_foldable_class_seen_bool
-\cs_new_protected:Npn \__xm_foldable_error:n #1
-  { \PackageError{ximera}{Foldable:~#1}{Use~initial=open/closed,~title=...,~class=...,~or~a~bare~title.} }
-\cs_new_protected:Npn \__xm_foldable_title:n #1
-  {
-    \bool_if:NTF \l__xm_foldable_title_seen_bool
-      { \__xm_foldable_error:n {Duplicate~title} }
-      {
-        \bool_set_true:N \l__xm_foldable_title_seen_bool
-        \tl_set:Nn \l__xm_foldable_title_tl {#1}
-      }
-  }
-\cs_new_protected:Npn \__xm_foldable_key:nn #1#2
-  {
-    \str_case:nnF {#1}
-      {
-        {title}{\__xm_foldable_title:n {#2}}
-        {initial}{
-          \bool_if:NTF \l__xm_foldable_initial_seen_bool
-            { \__xm_foldable_error:n {Duplicate~initial~key} }
-            {
-              \bool_set_true:N \l__xm_foldable_initial_seen_bool
-              \str_case:nnF {#2}
-                {{open}{\xm@foldableOpentrue}{closed}{\xm@foldableOpenfalse}}
-                {\__xm_foldable_error:n {initial~must~be~open~or~closed}}
-            }
-        }
-        {class}{
-          \bool_if:NTF \l__xm_foldable_class_seen_bool
-            {\__xm_foldable_error:n {Duplicate~class~key}}
-            {
-              \bool_set_true:N \l__xm_foldable_class_seen_bool
-              \regex_match:nnTF {\A[A-Za-z0-9_\-\x{20}]*\Z} {#2}
-                {\tl_set:Nn \l__xm_foldable_class_tl {#2}}
-                {\__xm_foldable_error:n {class~must~contain~only~letters,~digits,~spaces,~hyphens~and~underscores}}
-            }
-        }
-      }
-      {\__xm_foldable_error:n {Unknown~key~'\tl_to_str:n {#1}'}}
-  }
-\cs_new_protected:Npn \xm@foldableOptions #1
-  {
-    \tl_clear:N \l__xm_foldable_title_tl
-    \tl_clear:N \l__xm_foldable_class_tl
-    \bool_set_false:N \l__xm_foldable_title_seen_bool
-    \bool_set_false:N \l__xm_foldable_initial_seen_bool
-    \bool_set_false:N \l__xm_foldable_class_seen_bool
-    \ifxmFoldableDefaultOpen \xm@foldableOpentrue \else \xm@foldableOpenfalse \fi
-    \keyval_parse:NNn \__xm_foldable_title:n \__xm_foldable_key:nn {#1}
-  }
-\cs_new:Npn \xm@foldableTitle {\tl_use:N \l__xm_foldable_title_tl}
-\cs_new:Npn \xm@foldableClass {\tl_use:N \l__xm_foldable_class_tl}
-\cs_new_protected:Npn \xm@foldableTitleTF
-  {\tl_if_blank:VTF \l__xm_foldable_title_tl}
-\ExplSyntaxOff
+% Standard LaTeX2e key definitions and kvsetkeys entry parser.
+\newif\ifxm@foldableTitleSeen
+\newif\ifxm@foldableInitialSeen
+\newif\ifxm@foldableClassSeen
+\newif\ifxm@foldableTitleBlank
+\newif\ifxm@foldableClassValid
+\newcommand{\xm@foldableTitle}{}
+\newcommand{\xm@foldableClass}{}
+\newcommand{\xm@foldableError}[1]{%
+   \PackageError{ximera}{Foldable: #1}{Use initial=open/closed, title=..., class=..., or a bare title.}%
+}
+\newcommand{\xm@foldableSetTitle}[1]{%
+   \ifxm@foldableTitleSeen
+      \xm@foldableError{Duplicate title}%
+   \else
+      \xm@foldableTitleSeentrue
+      \def\xm@foldableTitle{#1}%
+      % Check for a blank title without expanding its authored content.
+      \edef\xm@foldableTitleCheck{\detokenize{#1}\space}%
+      \edef\xm@foldableTitleCheck{\expandafter\zap@space\xm@foldableTitleCheck \@empty}%
+      \ifx\xm@foldableTitleCheck\@empty
+         \xm@foldableTitleBlanktrue
+      \else
+         \xm@foldableTitleBlankfalse
+      \fi
+   \fi
+}
+\define@key{xmFoldable}{title}{\xm@foldableSetTitle{#1}}
+\define@key{xmFoldable}{initial}{%
+   \ifxm@foldableInitialSeen
+      \xm@foldableError{Duplicate initial key}%
+   \else
+      \xm@foldableInitialSeentrue
+      \def\xm@foldableState{#1}%
+      \def\xm@foldableOpenValue{open}%
+      \def\xm@foldableClosedValue{closed}%
+      \ifx\xm@foldableState\xm@foldableOpenValue
+         \xm@foldableOpentrue
+      \else\ifx\xm@foldableState\xm@foldableClosedValue
+         \xm@foldableOpenfalse
+      \else
+         \xm@foldableError{initial must be open or closed}%
+      \fi\fi
+   \fi
+}
+% Permit only literal ASCII class-name characters and spaces, without
+% expanding author macros. The standard token loop skips space tokens.
+\newcommand{\xm@foldableCheckClass}[1]{%
+   \xm@foldableClassValidtrue
+   \edef\xm@foldableClassString{\detokenize{#1}}%
+   \expandafter\@tfor\expandafter\xm@foldableChar\expandafter:\expandafter=\xm@foldableClassString\do{%
+      \count@=\expandafter`\xm@foldableChar\relax
+      \@tempswafalse
+      \ifnum\count@>47 \ifnum\count@<58 \@tempswatrue\fi\fi % 0-9
+      \ifnum\count@>64 \ifnum\count@<91 \@tempswatrue\fi\fi % A-Z
+      \ifnum\count@>96 \ifnum\count@<123 \@tempswatrue\fi\fi % a-z
+      \ifnum\count@=45 \@tempswatrue\fi % hyphen
+      \ifnum\count@=95 \@tempswatrue\fi % underscore
+      \if@tempswa\else\xm@foldableClassValidfalse\fi
+   }%
+}
+\define@key{xmFoldable}{class}{%
+   \ifxm@foldableClassSeen
+      \xm@foldableError{Duplicate class key}%
+   \else
+      \xm@foldableClassSeentrue
+      \xm@foldableCheckClass{#1}%
+      \ifxm@foldableClassValid
+         \def\xm@foldableClass{#1}%
+      \else
+         \xm@foldableError{class must contain only letters, digits, spaces, hyphens and underscores}%
+      \fi
+   \fi
+}
+% kvsetkeys reports a bare entry via \kv@value=\relax. Dispatch explicit
+% keys directly to their xkeyval handlers; no second parse or expansion.
+\newcommand{\xm@foldableParseEntry}[2]{%
+   \ifx\kv@value\relax
+      \xm@foldableSetTitle{#1}%
+   \else
+      \ifcsname KV@xmFoldable@\detokenize{#1}\endcsname
+         \csname KV@xmFoldable@\detokenize{#1}\endcsname{#2}%
+      \else
+         \xm@foldableError{Unknown key '\detokenize{#1}'}%
+      \fi
+   \fi
+}
+\newcommand{\xm@foldableOptions}[1]{%
+   \let\xm@foldableTitle\@empty
+   \let\xm@foldableClass\@empty
+   \xm@foldableTitleSeenfalse
+   \xm@foldableInitialSeenfalse
+   \xm@foldableClassSeenfalse
+   \xm@foldableTitleBlanktrue
+   \ifxmFoldableDefaultOpen\xm@foldableOpentrue\else\xm@foldableOpenfalse\fi
+   \kv@parse{#1}{\xm@foldableParseEntry}%
+}
+\newcommand{\xm@foldableTitleTF}{%
+   \ifxm@foldableTitleBlank
+      \expandafter\@firstoftwo
+   \else
+      \expandafter\@secondoftwo
+   \fi
+}
 \newenvironment{foldable}[1][]{%
    \xm@foldableOptions{#1}%
    \xmBeforeFoldableStyle%
