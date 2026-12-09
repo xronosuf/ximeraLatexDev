@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+out="$(mktemp -d -t ximera-numbering-style.XXXXXXXX)"
+echo "Numbering and style fixture outputs: $out"
+export TEXINPUTS="$root:$root/src/localization//:"
+for f in ximera.cls ximera.4ht xourse.cls xourse.4ht ximera.cfg ximera-answers.sty; do
+  test "$(realpath "$(kpsewhich "$f")")" = "$root/$f"
+done
+cd "$out"
+cat > numbering.tex <<'EOF'
+\documentclass[onlineProblemNumbers]{ximera}
+\usepackage{ximera-answers}
+\title{Shared hierarchical numbering}
+\xmCollectAnswerstrue
+\xmShowAnswersfalse
+\newcounter{fixtureBefore}
+\newcounter{fixtureBegin}
+\newcounter{fixtureEnd}
+\newcounter{fixtureAfter}
+\newcounter{fixtureNumber}
+\newcounter{fixtureTitle}
+\makeatletter
+\newcommand{\checkNumber}[2]{%
+  \edef\actual{\xm@readProblemNumber}\def\expected{#1}%
+  \ifx\actual\expected\else\errmessage{Expected #1, got \actual}\fi
+  \edef\actual{\xmReadProblemNumberWith{\Roman}}\def\expected{#2}%
+  \ifx\actual\expected\else\errmessage{Expected #2, got \actual}\fi
+}
+\makeatother
+\newcommand{\checkCount}[2]{%
+  \ifnum\value{#1}=#2\relax\else\errmessage{Wrong #1 count}\fi
+}
+\begin{document}
+\begin{abstract}One counter system for both backends and the optional appendix.\end{abstract}
+\maketitle
+\begin{problem}[3in]
+\pdfOnly{\checkNumber{1}{I}} TopMarker $ \answer{101}$.
+\begin{question}
+\pdfOnly{\checkNumber{1.1}{I.I}} LevelTwo $ \answer{102}$.
+\begin{exercise}
+\pdfOnly{\checkNumber{1.1.1}{I.I.I}} LevelThree $ \answer{103}$.
+\begin{exploration}
+\pdfOnly{\checkNumber{1.1.1.1}{I.I.I.I}} LevelFour $ \answer{104}$.
+\begin{problem}
+\pdfOnly{\checkNumber{1.1.1.1.1}{I.I.I.I.I}} LevelFive $ \answer{105}$.
+\begin{question}
+\pdfOnly{\checkNumber{1.1.1.1.1.1}{I.I.I.I.I.I}} LevelSix $ \answer{106}$.
+\end{question}
+\end{problem}
+\end{exploration}
+\end{exercise}
+\end{question}
+\begin{exercise}
+\pdfOnly{\checkNumber{1.2}{I.II}} SiblingMarker $ \answer{107}$.
+\end{exercise}
+\pdfOnly{\checkNumber{1}{I}} ParentAgain $ \answer{109}$.
+\end{problem}
+\begin{exploration}
+\pdfOnly{\checkNumber{2}{II}} TopSiblingMarker $ \answer{108}$.
+\end{exploration}
+\pdfOnly{%
+  {% A legacy label replacement must not advance the hierarchical counter
+   % or allow an ambiguous answer record.
+    \renewcommand{\problemNumber}{LegacyNumberMarker}%
+    \begin{problem}LegacyBodyMarker $ \answer{999}$.\end{problem}%
+  }%
+  {%
+    \renewcommand{\xmBeforeProblemStyle}{\stepcounter{fixtureBefore}}%
+    \renewcommand{\xmProblemNumberStyle}[1]{\stepcounter{fixtureNumber}\xmReadProblemNumberWith{\Roman}}%
+    \renewcommand{\xmProblemBodyBegin}{\stepcounter{fixtureBegin}\begingroup\slshape}%
+    \renewcommand{\xmProblemBodyEnd}{\endgroup\stepcounter{fixtureEnd}}%
+    \renewcommand{\xmAfterProblemStyle}{\stepcounter{fixtureAfter}}%
+    \begin{problem}\checkNumber{3}{III} RomanBodyMarker $ \answer{110}$.\end{problem}%
+  }%
+  \checkCount{fixtureBefore}{1}\checkCount{fixtureNumber}{1}%
+  \checkCount{fixtureBegin}{1}\checkCount{fixtureEnd}{1}\checkCount{fixtureAfter}{1}%
+  \setcounter{fixtureBefore}{0}\setcounter{fixtureNumber}{0}%
+  \setcounter{fixtureBegin}{0}\setcounter{fixtureEnd}{0}\setcounter{fixtureAfter}{0}%
+  {%
+    \renewcommand{\xmBeforeTheoremStyle}[1]{\stepcounter{fixtureBefore}}%
+    \renewcommand{\xmTheoremNumberStyle}[3]{\stepcounter{fixtureNumber}\Roman{#3}}%
+    \renewcommand{\xmTheoremTitleStyle}[2]{\stepcounter{fixtureTitle}\textup{(#2)}}%
+    \renewcommand{\xmTheoremBodyBegin}[1]{\stepcounter{fixtureBegin}\begingroup\normalfont}%
+    \renewcommand{\xmTheoremBodyEnd}[1]{\endgroup\stepcounter{fixtureEnd}}%
+    \renewcommand{\xmAfterTheoremStyle}[1]{\stepcounter{fixtureAfter}}%
+    \begin{definition}[TheoremTitleMarker]\label{fixture:def} TitledBodyMarker.
+      \begin{explanation}UnnumberedBodyMarker.\end{explanation}
+      AfterNestedMarker.
+    \end{definition}
+    \begin{definition}UntitledBodyMarker.\end{definition}
+  }%
+  \checkCount{fixtureBefore}{3}\checkCount{fixtureNumber}{2}\checkCount{fixtureTitle}{1}%
+  \checkCount{fixtureBegin}{3}\checkCount{fixtureEnd}{3}\checkCount{fixtureAfter}{3}%
+  Reference: \ref{fixture:def}.
+}
+\xmPrintAnswerAppendix
+\typeout{NUMBERING-STYLE-COMPLETE}
+\end{document}
+EOF
+compile() {
+  for pass in 1 2; do
+    if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error "$1.tex" > "$1-pdf-$pass.txt" 2>&1; then
+      tail -n 100 "$1-pdf-$pass.txt"; exit 1
+    fi
+  done
+}
+compile numbering
+grep -q NUMBERING-STYLE-COMPLETE numbering-pdf-2.txt
+python3 - <<'PY'
+from pathlib import Path
+import shutil, subprocess
+def record(loc,num,ordinal,value):
+    return rf"\xmAnswerRecord{{{loc}}}{{{num}}}{{{ordinal}}}{{{value}}}"
+actual = ["".join(s.split()) for s in Path("numbering.xmanswers").read_text().splitlines() if s.strip()]
+nums = ["1","1.1","1.1.1","1.1.1.1","1.1.1.1.1","1.1.1.1.1.1","1.2"]
+expected = [record(1,n,1,v) for n,v in zip(nums,range(101,108))]
+expected += [record(1,1,2,109),record(1,2,1,108),record(1,3,1,110)]
+assert actual == expected, (actual,expected)
+cmd = ["pdftotext","numbering.pdf","-"] if shutil.which("pdftotext") else ["mutool","draw","-F","txt","-o","-","numbering.pdf"]
+s = "".join(subprocess.check_output(cmd,text=True).split())
+for marker in ("ProblemIII","DefinitionI","TheoremTitleMarker","UnnumberedBodyMarker","LegacyNumberMarker","AfterNestedMarker"):
+    assert marker in s, marker
+assert "3in" not in s
+print("PASS: recursive PDF numbers, Roman styling, native theorem hooks, exact appendix records and legacy overrides")
+PY
+for variant in enabled disabled; do
+  mkdir "$variant"
+  (
+    cd "$variant"
+    cp ../numbering.tex .
+    for f in ../numbering.oc ../numbering.ids; do
+      if [ -f "$f" ]; then cp "$f" .; fi
+    done
+    if [ "$variant" = disabled ]; then
+      sed -i 's/\\documentclass\[onlineProblemNumbers\]{ximera}/\\documentclass{ximera}/' numbering.tex
+    fi
+    if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s numbering.tex 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > html.txt 2>&1; then
+      tail -n 100 html.txt; exit 1
+    fi
+    test ! -e numbering.xmanswers
+    python3 - "$variant" <<'PY'
+from html.parser import HTMLParser
+from pathlib import Path
+import sys
+class Probe(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.nums=[]; self.ids=[]; self.data=[]
+    def handle_starttag(self, tag, attrs):
+        a=dict(attrs); classes=set(a.get("class","").split())
+        if tag=="div" and "problem-environment" in classes and classes & {"problem","question","exercise","exploration"}:
+            self.nums.append(a.get("numbered")); self.ids.append(a.get("id"))
+    def handle_data(self,data):
+        self.data.append(data)
+p=Probe(); p.feed(Path("numbering.html").read_text())
+nums=["1","1.1","1.1.1","1.1.1.1","1.1.1.1.1","1.1.1.1.1.1","1.2","2"]
+expected=[" "+n for n in nums] if sys.argv[1]=="enabled" else [""]*len(nums)
+assert p.nums==expected,(p.nums,expected)
+assert all(p.ids) and len(set(p.ids))==len(nums),p.ids
+assert "3in" not in "".join(p.data)
+print("PASS: "+sys.argv[1]+" HTML numbering attributes and independent problem IDs")
+PY
+  )
+done
+cat > book.tex <<'EOF'
+\documentclass[notoc,nonewpage]{xourse}
+\usepackage{ximera-answers}
+\usepackage{etoolbox}
+\title{Chapter reset fixture}
+\xmCollectAnswerstrue
+\makeatletter
+\pretocmd{\xm@processChapterTitle}{%
+  \ifcsname c@depthICount\endcsname\setcounter{depthICount}{0}\fi
+}{}{\errmessage{Cannot patch chapter reset}}
+\makeatother
+\begin{document}
+\maketitle
+\chapterstyle
+\activity{chapter-one}
+\sectionstyle
+\activity{section-one}
+\chapterstyle
+\activity{chapter-two}
+\xmPrintAnswerAppendix
+\end{document}
+EOF
+for entry in chapter-one:201 section-one:202 chapter-two:203; do
+  name="${entry%%:*}"
+  value="${entry#*:}"
+  cat > "$name.tex" <<EOF
+\\documentclass{ximera}
+\\title{$name}
+\\begin{document}
+\\maketitle
+\\begin{problem}Answer: \$\\answer{$value}\$.\\end{problem}
+\\end{document}
+EOF
+done
+compile book
+python3 - <<'PY'
+from pathlib import Path
+actual = ["".join(s.split()) for s in Path("book.xmanswers").read_text().splitlines() if s.strip()]
+expected=[r"\xmAnswerRecord{1}{1}{1}{201}",r"\xmAnswerRecord{1.1}{2}{1}{202}",r"\xmAnswerRecord{2}{1}{1}{203}"]
+assert actual==expected,(actual,expected)
+print("PASS: PDF chapter reset, continued numbering across activities and independent appendix records")
+PY
+echo "Numbering and style fixtures passed: $out"
