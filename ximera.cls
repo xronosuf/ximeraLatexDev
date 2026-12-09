@@ -997,7 +997,7 @@
 \fi
 
 
-% Style hook for inline JavaScript fallback.
+% Style hook for printed inline JavaScript.
 \newcommand{\xmInlineJavaScriptFormat}[1]{\mbox{\texttt{\detokenize{#1}}}}
 \def\js#1{\xmInlineJavaScriptFormat{#1}}
 
@@ -1007,7 +1007,7 @@
 
 % Style hook for printed interactive resource links.
 \newcommand{\xmResourceLinkFormat}[3]{#3}
-% Style hook for generic interactive fallback.
+% Style hook for printed generic interactive representation.
 \newcommand{\xmInteractiveFormat}[2]{Interactive}
 \newcommand{\includeinteractive}[2][]{
 \setkeys*{interactive}{#1}%
@@ -1015,39 +1015,39 @@
 \xmInteractiveFormat{#1}{#2}
 }
 
-% Style hook for GeoGebra fallback.
+% Style hook for printed GeoGebra representation.
 \newcommand{\xmGeoGebraFormat}[3]{\xmResourceLinkFormat{geogebra}{https://www.geogebra.org/m/#1}{GeoGebra link: \url{https://www.geogebra.org/m/#1}}}
 \newcommand{\geogebra}[3]{\xmGeoGebraFormat{#1}{#2}{#3}}
-% Style hook for Doenet fallback.
+% Style hook for printed Doenet representation.
 \newcommand{\xmDoenetFormat}[3]{\xmResourceLinkFormat{doenet}{https://beta.doenet.org/activityViewer/#1}{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}}
 \newcommand{\doenet}[3]{\xmDoenetFormat{#1}{#2}{#3}}%
-% Style hook for Desmos fallback.
+% Style hook for printed Desmos representation.
 \newcommand{\xmDesmosFormat}[3]{\xmResourceLinkFormat{desmos}{https://www.desmos.com/calculator/#1}{Desmos link: \url{https://www.desmos.com/calculator/#1}}}
 \newcommand{\desmos}[3]{\xmDesmosFormat{#1}{#2}{#3}}
-% Style hook for Desmos 3D fallback.
+% Style hook for printed Desmos 3D representation.
 \newcommand{\xmDesmosThreeDFormat}[3]{\xmResourceLinkFormat{desmosThreeD}{https://www.desmos.com/3d/#1}{Desmos3D link: \url{https://www.desmos.com/3d/#1}}}
 \newcommand{\desmosThreeD}[3]{\xmDesmosThreeDFormat{#1}{#2}{#3}}
-% Style hook for Google Sheets fallback.
+% Style hook for printed Google Sheets representation.
 \newcommand{\xmGoogleSheetFormat}[5]{%
   \xmResourceLinkFormat{googleSheet}{https://docs.google.com/spreadsheets/d/#1}{Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}}%
 }
 \newcommand{\googleSheet}[5]{\xmGoogleSheetFormat{#1}{#2}{#3}{#4}{#5}}
 
 
-% Style hook for graph fallback.
+% Style hook for printed graph representation.
 \newcommand{\xmGraphFormat}[2]{\text{Graph of $#2$}}
 \newcommand{\graph}[2][]{\xmGraphFormat{#1}{#2}}
 
 
-% Style hook for before Hallmos text fallback layout.
+% Style hook before printed Hallmos content.
 \newcommand{\xmBeforeHallmosStyle}{}
-% Style hook for at the start of Hallmos text fallback body content.
+% Style hook at the start of printed Hallmos body content.
 \newcommand{\xmHallmosBodyBegin}{\par\noindent}
-% Style hook for at the end of Hallmos text fallback body content.
+% Style hook at the end of printed Hallmos body content.
 \newcommand{\xmHallmosBodyEnd}{\par}
-% Style hook for after Hallmos text fallback layout.
+% Style hook after printed Hallmos content.
 \newcommand{\xmAfterHallmosStyle}{}
-% Style hook for Hallmos fallback rendering.
+% Style hook for printed Hallmos rendering.
 \newcommand{\xmHallmosFormat}[2]{\xmBeforeHallmosStyle\xmHallmosBodyBegin #2\xmHallmosBodyEnd\xmAfterHallmosStyle}
 \newcommand{\hallmos}[2][]{\xmHallmosFormat{#1}{#2}}
 \newenvironment{hallmosEnv}[1][]{\xmBeforeHallmosStyle\xmHallmosBodyBegin}{\xmHallmosBodyEnd\xmAfterHallmosStyle}
@@ -1059,6 +1059,13 @@
 % Style hook for link footnote text.
 \newcommand{\xmLinkFootnoteText}[2]{See #1 at \url{#2}}
 
+% PDF implementation; ximera.4ht supplies the HTML renderer.
+% Argument specification {s o m}:
+% s (#1): optional star, tested with \IfBooleanTF in the HTML adapter.
+% o (#2): optional bracketed link text, tested with \IfNoValueTF.
+% m (#3): mandatory destination URL in braces.
+% Omitted link text displays the URL itself; empty brackets are explicit text.
+% The star is accepted but has no effect on PDF rendering.
 \NewDocumentCommand{\link}{s o m}{%
   \IfNoValueTF{#2}%
     {\url{#3}}%
@@ -1066,7 +1073,7 @@
 }
 
 
-% Style hook for YouTube fallback.
+% Style hook for printed YouTube representation.
 \newcommand{\xmYouTubeFormat}[1]{\xmResourceLinkFormat{youtube}{https://www.youtube.com/watch?v=#1}{YouTube link: \url{https://www.youtube.com/watch?v=#1}}}
 \newcommand{\youtube}[1]{\xmYouTubeFormat{#1}}
 

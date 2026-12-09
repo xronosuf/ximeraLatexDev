@@ -188,7 +188,7 @@
 
 \newcounter{imagealt}
 \setcounter{imagealt}{0}
-\renewenvironment{image}[1][]{\stepcounter{imagealt}%
+\RenewDocumentEnvironment{image}{O{}}{\stepcounter{imagealt}%
   \ifvmode \IgnorePar\fi \EndP%
   \HCode{<div class="image-environment" role="img" aria-labelledby="image-alt-\arabic{imagealt}">}%
 }{\HCode{</div>}}
@@ -449,6 +449,12 @@
 \fi
 
 %% HTML rendering for the public link command. The class supplies its PDF form.
+% Argument specification {s o m}:
+% s (#1): optional star, tested with \IfBooleanTF.
+% o (#2): optional bracketed link text, tested with \IfNoValueTF.
+% m (#3): mandatory destination URL in braces.
+% Omitted link text displays the URL itself; empty brackets are explicit text.
+% The star selects same-tab navigation; unstarred opens a new tab.
 \RenewDocumentCommand{\link}{s o m}{%
   \IfBooleanTF{#1}{\HCode{<a href="#3">}}{\HCode{<a href="#3" target="_blank">}}%
   \IfNoValueTF{#2}{\Hurl{#3}}{#2}%
