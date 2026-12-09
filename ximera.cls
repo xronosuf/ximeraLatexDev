@@ -75,7 +75,6 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% BLOAT REVIEW B01 [SIMPLIFY]: The decorative log banner defines and then undefines eight short control sequences, including names normally used for accents. Consider a grouped banner or a single typeout; check whether any original definitions must be preserved.
 \let\m\message
 \def\w{\m{::}}\def\t{\m{:::}}\def\s{\m{ }}\def\n{\m{^^J}}\def\u{::'}\def\d{'::}\def\v{:::::}
 \n
@@ -101,7 +100,6 @@
   \onlinefalse
 \fi
 
-%% BLOAT REVIEW B02 [POLICY]: Feature defaults are intentionally explicit. The many false initializers repeat newif's default, but removing them would obscure the default configuration. Keep unless a consistent declarative feature table replaces this whole block.
 \newif\ifxmShowCorrectChoiceMarks% Mark correct choices in PDF lists. 
 \xmShowCorrectChoiceMarkstrue% Default: show marks.
 \newif\ifxmShowAnswers% Fill ordinary answer blanks in PDF. 
@@ -133,13 +131,10 @@
 \xmShowOnlyCorrectWordChoicefalse% Default: show all choices.
 \newif\ifxmShowActivityNumbers% Number activity titles in PDF.
 \xmShowActivityNumbersfalse% Default: omit numbers.
-%%%  Remove this from the ximera.cls as it belongs in the xourse.cls: \newif\ifxmShowBookTOC% Print the table of contents (for a book pdf).
-%%%  Remove this from the ximera.cls as it belongs in the xourse.cls: \xmShowBookTOCtrue% Default: include ToC.
 \newif\ifxmShowPracticePaths% Print practice file paths in PDF.
 \xmShowPracticePathstrue% Default: show paths.
 \newif\ifxmShowLearningOutcomes% Display learning outcome lists.
 \xmShowLearningOutcomestrue% Default: show outcomes.
-% Nested PDF frames disabled pending review of nonbreakable deeply nested boxes.
 \newif\ifxmShowLinkFootnotes% Add URL footnotes to named PDF links.
 \xmShowLinkFootnotestrue% Default: add footnotes.
 \newif\ifxmShowPrintedAltText% Print image alt text when legacy gate permits.
@@ -168,177 +163,6 @@
 \let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
 \newif\iffirstinlinechoice% Track the first inline word-choice item.
 \firstinlinechoicetrue% Default: first item.
-
-%% REVIEW PROPOSAL C — Class options are presets over independent switches; no mirrored legacy ifs or setter wrappers.
-%% BLOAT REVIEW B03 [KEEP]: These early tests bridge xourse's preexisting notoc/nonewpage switches. Do not remove just because an ordinary standalone ximera run lacks them.
-% REVIEW OLD: \@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
-% REVIEW OLD: \@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
-%% BLOAT REVIEW B04 [SIMPLIFY]: The legacy setter bridges through line 281 and the analogous nesting bridges are a major source of growth. Consider a small generator for one-to-one mappings; retain handout's multi-feature preset and existing direct setter semantics. Do not alias conditional meanings with let: a later newif setter would leave a stale alias.
-% REVIEW OLD: \newif\ifnumberedProblems
-% REVIEW OLD: \numberedProblemsfalse% Default to no numbers, as that was previous behavior.
-% REVIEW OLD: \let\xm@legacyNumberedProblemsTrue\numberedProblemstrue
-% REVIEW OLD: \let\xm@legacyNumberedProblemsFalse\numberedProblemsfalse
-% REVIEW OLD: \def\numberedProblemstrue{\xm@legacyNumberedProblemsTrue\xmShowOnlineProblemNumberstrue}
-% REVIEW OLD: \def\numberedProblemsfalse{\xm@legacyNumberedProblemsFalse\xmShowOnlineProblemNumbersfalse}
-% REVIEW OLD: \DeclareOption{onlineProblemNumbers}{\numberedProblemstrue}
-% REVIEW OLD: \newif\ifhandout
-% REVIEW OLD: \handoutfalse
-% REVIEW OLD: \let\xm@legacyHandoutTrue\handouttrue
-% REVIEW OLD: \let\xm@legacyHandoutFalse\handoutfalse
-% REVIEW OLD: \def\handouttrue{%
-% REVIEW OLD:   \xm@legacyHandoutTrue
-% REVIEW OLD:   \xmShowCorrectChoiceMarksfalse
-% REVIEW OLD:   \xmShowAnswersfalse
-% REVIEW OLD:   \xmDecorateGivenAnswersfalse
-% REVIEW OLD:   \xmShowSolutionsfalse
-% REVIEW OLD:   \xmShowFeedbackfalse
-% REVIEW OLD:   \xmShowPromptsfalse
-% REVIEW OLD:   \xmShowFreeResponsesfalse
-% REVIEW OLD:   \xmShowPracticePathsfalse
-% REVIEW OLD:   \xmDecorateGivenFreeResponsesfalse
-% REVIEW OLD:   \xm@syncHintPreset
-% REVIEW OLD:   \xm@syncInstructorPreset
-% REVIEW OLD:   \xm@syncProblemBreakPreset
-% REVIEW OLD: }
-% REVIEW OLD: \def\handoutfalse{%
-% REVIEW OLD:   \xm@legacyHandoutFalse
-% REVIEW OLD:   \xmShowCorrectChoiceMarkstrue
-% REVIEW OLD:   \xmShowAnswerstrue
-% REVIEW OLD:   \xmDecorateGivenAnswerstrue
-% REVIEW OLD:   \xmShowSolutionstrue
-% REVIEW OLD:   \xmShowFeedbacktrue
-% REVIEW OLD:   \xmShowPromptstrue
-% REVIEW OLD:   \xmShowFreeResponsestrue
-% REVIEW OLD:   \xmShowPracticePathstrue
-% REVIEW OLD:   \xmDecorateGivenFreeResponsestrue
-% REVIEW OLD:   \xm@syncHintPreset
-% REVIEW OLD:   \xm@syncInstructorPreset
-% REVIEW OLD:   \xm@syncProblemBreakPreset
-% REVIEW OLD: }
-% REVIEW OLD: \DeclareOption{handout}{\handouttrue}
-% REVIEW OLD: \newif\ifnoauthor
-% REVIEW OLD: \noauthorfalse
-% REVIEW OLD: \let\xm@legacyNoAuthorTrue\noauthortrue
-% REVIEW OLD: \let\xm@legacyNoAuthorFalse\noauthorfalse
-% REVIEW OLD: \def\noauthortrue{\xm@legacyNoAuthorTrue\xmShowAuthorAttributionfalse}
-% REVIEW OLD: \def\noauthorfalse{\xm@legacyNoAuthorFalse\xmShowAuthorAttributiontrue}
-% REVIEW OLD: \DeclareOption{noauthor}{\noauthortrue}
-%% BLOAT REVIEW B05 [CHECK]: Possible missing compatibility bridge: nooutcomes sets the legacy flag, but displayOutcomes tests xmShowLearningOutcomes. Check options and direct legacy setters, including export resets. An option-matrix comparison alone may not exercise actual outcome content.
-% REVIEW OLD: \newif\ifnooutcomes
-% REVIEW OLD: \nooutcomesfalse
-% REVIEW OLD: \DeclareOption{nooutcomes}{\nooutcomestrue}
-% REVIEW OLD: \newif\ifinstructornotes
-% REVIEW OLD: \instructornotesfalse
-% REVIEW OLD B06: Historical preset-relative instructor inversion superseded by explicit show/hide options below.
-% REVIEW OLD: \def\xm@syncInstructorPreset{%
-% REVIEW OLD:   \ifhandout
-% REVIEW OLD:     \ifinstructornotes
-% REVIEW OLD:       \xmShowInstructorNotestrue
-% REVIEW OLD:     \else
-% REVIEW OLD:       \xmShowInstructorNotesfalse
-% REVIEW OLD:     \fi
-% REVIEW OLD:   \else
-% REVIEW OLD:     \ifinstructornotes
-% REVIEW OLD:       \xmShowInstructorNotesfalse
-% REVIEW OLD:     \else
-% REVIEW OLD:       \xmShowInstructorNotestrue
-% REVIEW OLD:     \fi
-% REVIEW OLD:   \fi
-% REVIEW OLD: }
-% REVIEW OLD: \let\xm@legacyInstructorNotesTrue\instructornotestrue
-% REVIEW OLD: \let\xm@legacyInstructorNotesFalse\instructornotesfalse
-% REVIEW OLD: \def\instructornotestrue{\xm@legacyInstructorNotesTrue\xm@syncInstructorPreset}
-% REVIEW OLD: \def\instructornotesfalse{\xm@legacyInstructorNotesFalse\xm@syncInstructorPreset}
-% REVIEW OLD: \DeclareOption{instructornotes}{\instructornotestrue}
-% REVIEW OLD: \DeclareOption{noinstructornotes}{\instructornotestrue}
-% REVIEW OLD: \newif\ifhints
-% REVIEW OLD: \hintsfalse
-% REVIEW OLD: \def\xm@syncHintPreset{%
-% REVIEW OLD:   \ifhandout
-% REVIEW OLD:     \ifhints
-% REVIEW OLD:       \xmShowHintstrue
-% REVIEW OLD:     \else
-% REVIEW OLD:       \xmShowHintsfalse
-% REVIEW OLD:     \fi
-% REVIEW OLD:   \else
-% REVIEW OLD:     \xmShowHintstrue
-% REVIEW OLD:   \fi
-% REVIEW OLD: }
-% REVIEW OLD: \let\xm@legacyHintsTrue\hintstrue
-% REVIEW OLD: \let\xm@legacyHintsFalse\hintsfalse
-% REVIEW OLD: \def\hintstrue{\xm@legacyHintsTrue\xm@syncHintPreset}
-% REVIEW OLD: \def\hintsfalse{\xm@legacyHintsFalse\xm@syncHintPreset}
-% REVIEW OLD: \DeclareOption{hints}{\hintstrue}
-% REVIEW OLD: \newif\ifnewpage
-% REVIEW OLD: \newpagefalse
-% REVIEW OLD: \def\xm@syncProblemBreakPreset{%
-% REVIEW OLD:   \ifhandout
-% REVIEW OLD:     \ifnewpage
-% REVIEW OLD:       \xmBreakAfterProblemtrue
-% REVIEW OLD:     \else
-% REVIEW OLD:       \xmBreakAfterProblemfalse
-% REVIEW OLD:     \fi
-% REVIEW OLD:   \else
-% REVIEW OLD:     \xmBreakAfterProblemfalse
-% REVIEW OLD:   \fi
-% REVIEW OLD: }
-% REVIEW OLD: \let\xm@legacyNewPageTrue\newpagetrue
-% REVIEW OLD: \let\xm@legacyNewPageFalse\newpagefalse
-% REVIEW OLD: \def\newpagetrue{\xm@legacyNewPageTrue\xm@syncProblemBreakPreset}
-% REVIEW OLD: \def\newpagefalse{\xm@legacyNewPageFalse\xm@syncProblemBreakPreset}
-% REVIEW OLD: \DeclareOption{newpage}{\newpagetrue}
-% REVIEW OLD: \newif\ifnumbers
-% REVIEW OLD: \numbersfalse
-% REVIEW OLD: \let\xm@legacyNumbersTrue\numberstrue
-% REVIEW OLD: \let\xm@legacyNumbersFalse\numbersfalse
-% REVIEW OLD: \def\numberstrue{\xm@legacyNumbersTrue\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}
-% REVIEW OLD: \def\numbersfalse{\xm@legacyNumbersFalse\xmShowActivityNumbersfalse\xmUseActivitySectionNumbersfalse}
-% REVIEW OLD: \DeclareOption{numbers}{\numberstrue}
-% REVIEW OLD: \newif\ifwordchoicegiven
-% REVIEW OLD: \wordchoicegivenfalse
-% REVIEW OLD: \let\xm@legacyWordChoiceGivenTrue\wordchoicegiventrue
-% REVIEW OLD: \let\xm@legacyWordChoiceGivenFalse\wordchoicegivenfalse
-% REVIEW OLD: \def\wordchoicegiventrue{\xm@legacyWordChoiceGivenTrue\xmShowOnlyCorrectWordChoicetrue}
-% REVIEW OLD: \def\wordchoicegivenfalse{\xm@legacyWordChoiceGivenFalse\xmShowOnlyCorrectWordChoicefalse}
-% REVIEW OLD: \DeclareOption{wordchoicegiven}{\wordchoicegiventrue}
-% REVIEW OLD: \newif\iffirstinlinechoice% Support for other wordchoice command contents.
-% REVIEW OLD: \firstinlinechoicetrue
-% REVIEW OLD: 
-% REVIEW OLD: \newif\ifxake
-% REVIEW OLD: \xakefalse
-% REVIEW OLD: \DeclareOption{xake}{\xaketrue}
-% REVIEW OLD: 
-%% BLOAT REVIEW B07 [SIMPLIFY]: The tikzexport option and HCode block immediately below LoadClass repeat seven assignments. Extract the common export preset and call it from both paths; preserve xake as an additional HCode-only setting and option processing order.
-% REVIEW OLD: \newif\iftikzexport
-% REVIEW OLD: \tikzexportfalse
-% REVIEW OLD: \DeclareOption{tikzexport}{%
-% REVIEW OLD:   \tikzexporttrue%
-% REVIEW OLD:   \xmShowAccordionHeadingsfalse%
-% REVIEW OLD:   \handoutfalse%
-% REVIEW OLD:   \numbersfalse%
-% REVIEW OLD:   \newpagefalse%
-% REVIEW OLD:   \hintsfalse%
-% REVIEW OLD:   \nooutcomesfalse%
-% REVIEW OLD: }
-% REVIEW OLD: 
-% REVIEW OLD: \DeclareOption*{%
-% REVIEW OLD:   \PassOptionsToClass{\CurrentOption}{article}%
-% REVIEW OLD: }
-% REVIEW OLD: \ProcessOptions\relax
-% REVIEW OLD: \LoadClass{article}
-% REVIEW OLD: 
-% REVIEW OLD: \ifdefined\HCode
-% REVIEW OLD:   \xaketrue%
-% REVIEW OLD:   \tikzexporttrue%
-% REVIEW OLD:   \xmShowAccordionHeadingsfalse%
-% REVIEW OLD:   \handoutfalse%
-% REVIEW OLD:   \numbersfalse%
-% REVIEW OLD:   \newpagefalse%
-% REVIEW OLD:   \hintsfalse%
-% REVIEW OLD:   \nooutcomesfalse%
-% REVIEW OLD: \fi
-
-%% Proposed replacement:
 
 %%% Options
 
@@ -429,8 +253,7 @@
 \RequirePackage{amsthm}%  Included to have access to math typeset.
 \RequirePackage{xifthen}% http://ctan.org/pkg/xifthen
 \RequirePackage{multido}% http://ctan.org/pkg/multido
-%% BLOAT REVIEW B08 [CHECK]: Package audit: listings is not used by an active class definition here, but authored lstlisting content and TeX4ht support may depend on it. Audit actual courses and backend adapters before removing. Similarly check direct versus transitive needs for titling, titletoc, gettitlestring, nameref and epstopdf; do not remove solely because this file has no direct call.
-\RequirePackage{listings} %% is this required???
+\RequirePackage{listings}
 
 \RequirePackage{xkeyval}
 
@@ -490,7 +313,6 @@
 % Inline math presentation; leave standard operators and nested styles intact.
 \newcommand{\xmInlineMathStyle}{\displaystyle}
 \everymath{\xmInlineMathStyle}
-%% BLOAT REVIEW B11 [KEEP]: The theorem hooks add code but retain native amsthm behavior rather than rebuilding environments. These are intentional styling APIs, not redundant defaults; evaluate API granularity separately from correctness.
 %% Preserve amsthm's definition-style semantics, including numbered and
 %% unnumbered environments, optional notes, references and list handling.
 %% Only the PDF style is changed; the HTML adapter retains definition style.
@@ -702,7 +524,6 @@
   }
 \fi
 
-%% BLOAT REVIEW B13 [CHECK]: ifonlineTF currently concatenates htmlOnly and pdfOnly rather than choosing strictly one branch. With xmShowHtmlOnlyInPdf enabled it executes both in PDF. Keep the public API, but decide whether this is intended before consolidating online predicates.
 \providecommand{\ifonlineTF}[2]{\htmlOnly{#1}\pdfOnly{#2}}
 \newcommand{\preOutcomeLine}{\item }
 \newcommand{\postOutcomeLine}{}
@@ -710,14 +531,6 @@
 \newcommand{\postOutcomeBlock}{\end{itemize} So go forth and learn!}
 
 \newcommand{\outcomeHeader}{Goals for this Section}
-% REVIEW OLD: \ifonline
-% REVIEW OLD:   \let\xm@outcomeHtmlOnly\@firstofone
-% REVIEW OLD: \else
-% REVIEW OLD:   \let\xm@outcomeHtmlOnly\@gobble
-% REVIEW OLD: \fi
-% REVIEW OLD: \xm@outcomeHtmlOnly{
-% REVIEW OLD:   \newcommand{\outcomeBlock}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
-% REVIEW OLD: }
 % ximera.4ht defines \xm@outcomeHtmlBegin and replaces the begin/end hooks.
 % Keep the HTML outcomeBlock customization point available before the author
 % preamble; its adapter implementation is installed before rendering.
@@ -734,31 +547,6 @@
   \immediate\write\outcomefile{\expandafter\unexpanded\expandafter{\preOutcomeLine #1} \expandafter\unexpanded\expandafter{\postOutcomeLine}}
 }
 
-%% BLOAT REVIEW B14 [DUPLICATE]: The two successful outcome file lookup branches duplicate the same five rendering operations. Extract one renderer taking the found path; preserve lookup precedence and closeout behavior. Separately investigate whether jobname versus currfile naming is correct for combined books.
-% REVIEW OLD: \newcommand{\displayOutcomes}[1][]{%
-% REVIEW OLD:   \immediate\closeout\outcomefile
-% REVIEW OLD:   \ifxmShowLearningOutcomes
-% REVIEW OLD:   \IfFileExists{\currfiledir\currfilebase.oc}{
-% REVIEW OLD:     \xm@outcomeHtmlOnly{\outcomeBlock}
-% REVIEW OLD:       \expandafter\preOutcomeBlock
-% REVIEW OLD:       \input{\currfiledir\currfilebase.oc}
-% REVIEW OLD:       \postOutcomeBlock
-% REVIEW OLD:       \xm@outcomeHtmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
-% REVIEW OLD:     }
-% REVIEW OLD:     {
-% REVIEW OLD:     \IfFileExists{\currfilebase.oc}{
-% REVIEW OLD:       \xm@outcomeHtmlOnly{\outcomeBlock}
-% REVIEW OLD:         \expandafter\preOutcomeBlock
-% REVIEW OLD:         \input{\currfilebase.oc}
-% REVIEW OLD:         \postOutcomeBlock
-% REVIEW OLD:         \xm@outcomeHtmlOnly{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
-% REVIEW OLD:       }
-% REVIEW OLD:       {
-% REVIEW OLD:         No outcome file found.
-% REVIEW OLD:       }
-% REVIEW OLD:     }
-% REVIEW OLD:   \fi
-% REVIEW OLD:   }
 \newcommand{\xm@renderOutcomes}[1]{%
   \xm@outcomeBegin
   \expandafter\preOutcomeBlock
@@ -777,23 +565,6 @@
   \fi
 }
 
-%% BLOAT REVIEW B15 [CHECK]: hang has no active call in this class; hung is still used by instructor blocks. Check authored use of hang before retiring it. Do not delete multido simply because one decoration may be unused.
-%% REVIEW PROPOSAL G — No call to hang found in class or inspected adapters; hung remains used by instructor notes.
-% REVIEW OLD: \newcommand{\hang}{% top theorem decoration
-% REVIEW OLD:   \begingroup%
-% REVIEW OLD:   \setlength{\unitlength}{.005\linewidth}% \linewidth/200
-% REVIEW OLD: \begin{picture}(0,0)(1.5,0)%
-% REVIEW OLD:   \linethickness{1pt} \color{black!50}%
-% REVIEW OLD:   \put(-3,2){\line(1,0){206}}% Top line
-% REVIEW OLD:   \multido{\iA=2+-1,\iB=50+-10}{5}{% Top hangs
-% REVIEW OLD: \color{black!\iB}%
-% REVIEW OLD: \put(-3,\iA){\line(0,-1){1}}% Top left hang
-% REVIEW OLD:   }%
-% REVIEW OLD: \end{picture}%
-% REVIEW OLD:   \endgroup%
-% REVIEW OLD: }%
-%% Proposed replacement:
-% Retire the unused top decoration; keep the bottom decoration and multido.
 \newcommand{\hung}{% bottom theorem decoration
   \nobreak
   \begingroup%
@@ -811,12 +582,9 @@
 }%
 
 
-%% BLOAT REVIEW B16 [SIMPLIFY]: There are two implementations of hierarchical number traversal: readProblemNumber and beginAnswerProblem below. Consider one pure numeric identifier routine shared by both; retain historical visible label glue and legacy problemNumber overrides, which must not advance counters during collection.
-%\MakeCounter{Iteration@probCnt}%% Removed as per new system that avoids the forloop.
 \MakeCounter{problem}
 %% Shared counter primitives for the two backend adapters. Preserve the
 %% historical spaces emitted when a depth counter is first created.
-%% BLOAT REVIEW B17 [CHECK]: newcounter initializes its value to zero, so the explicit setcounter immediately after creation is a candidate for removal. Existing regression comment warns about emitted spaces; keep exact visible glue and verify PDF/HTML numbering.
 \def\xm@ensureProblemDepthCounter{%
 \ifcsname c@depth\Roman{problem@Depth}Count\endcsname%
 \else
@@ -824,9 +592,6 @@
 \space% newcounter initializes to zero; retain label glue.
 \fi
 }
-%\def\xm@stepProblemNumber{\expandafter\stepcounter{depth\Roman{problem@Depth}Count} }%% Removed as per simplification
-%\def\xm@enterProblemDepth{\stepcounter{problem@Depth}}%% Removed as per simplification
-%% BLOAT REVIEW B18 [SIMPLIFY]: leaveProblemDepth increments depth, resets the child counter if positive, then subtracts two. Consider computing the child depth once or using a direct child-reset helper. The existence guard is necessary; positive-only reset may preserve negative values, so verify that invariant before dropping the value test.
 \def\xm@leaveProblemDepth{%
   \edef\xm@childDepthCounter{depth\@Roman{\numexpr\value{problem@Depth}+1\relax}Count}%
   \ifcsname c@\xm@childDepthCounter\endcsname
@@ -875,20 +640,10 @@
 \def\xm@beginAnswerProblem{}
 \def\xm@excludeAnswerScope{}
 
-
-
-
-
-
-
 %%%% Configure environments start content
 \newcommand{\problemEnvironmentStart}[2]{%
 \stepcounter{problem@Depth}%
-%% BLOAT REVIEW B20 [CHECK]: spaceatend is assigned but never read anywhere in this class. Audit external uses; the optional 2in problem argument may be an old spacing feature. Preserve accepted syntax if removing the unused assignment/parameter internally.
-% REVIEW G: no reader found in generated class, HTML adapters or indexed author examples.
-% \def\spaceatend{#1}%
 
-% Retain the accepted problem environment argument; only remove dead assignment.
 \xmBeforeProblemStyle%
 \begin{trivlist}%
 \item[\hskip\labelsep\sffamily\bfseries\GetTranslation{#2} \xm@processProblemNumber%
@@ -908,7 +663,8 @@
 }
 %% Add a simple command that handles all the problem creation aspects:
 \newcommand{\createProblemEnv}[2]{% This is a nice command to define a new problem-like environment for a content-author.
-\newenvironment{#1}[1][2in]%
+% Historical optional spacing argument is accepted but has no layout effect.
+\newenvironment{#1}[1][]%
 {%Env start code
 \problemEnvironmentStart{#1}{#2}
 }
