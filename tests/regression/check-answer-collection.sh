@@ -27,7 +27,7 @@ EOF
 \documentclass{xourse}
 \makeatletter
 \def\expectedAuthor{Shared preamble author}
-\ifx\xm@defaultAuthor\expectedAuthor\else
+\ifx\@author\expectedAuthor\else
   \errmessage{Shared preamble author was not captured}
 \fi
 \makeatother
