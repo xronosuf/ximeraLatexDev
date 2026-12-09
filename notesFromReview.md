@@ -671,3 +671,16 @@ Isolated actual local pdflatex/make4ht probe /tmp/ximera-image-legacy-probe.7lNK
 
 Jason approves leaving multipleChoice and selectAll independent. Their PDF list mechanics and default styling are similar, but a shared begin/end helper would introduce positional arguments and indirection with little or no net code reduction. Retain all eight independent before/body-begin/body-end/after style hooks, each environment's existing defaults, translated heading, optional argument syntax, multipleChoice ID/key handling and recording, list glue, and independent HTML adapters. Leave multipleChoice@ (the internal inline word-choice environment) untouched. Do not introduce shared helpers or dynamic hook-name dispatch for B44. Remove only the resolved B44 review annotation during the next cleanup batch; no functional changes.
 
+## 44. Comment styling preference — concise inline annotations
+
+Jason prefers short comments describing a single self-contained line of code to appear at the end of that line, especially consecutive style-hook declarations. For example, replace:
+
+    % Style hook for before visible solution layout.
+    \newcommand{\xmBeforeSolutionStyle}{}
+
+with:
+
+    \newcommand{\xmBeforeSolutionStyle}{}% Style hook for before visible solution layout.
+
+Apply this preference to short, line-specific descriptions where doing so improves the association between the annotation and the code. Keep longer explanations, comments introducing or explaining multiline definitions, and conceptual/architectural comments on separate preceding lines. BLOAT REVIEW and other substantive review comments are examples of the latter, even if their subject happens to be a single line. Do not indiscriminately move all one-line comments inline or collapse multiline explanations. Use judgment about readability and excessive line length; no rigid column alignment or wrapping requirement. Preserve the established three-space structural indentation. In TeX, moving a comment onto a formerly uncommented code line can suppress its end-of-line space; verify tokenization and whitespace semantics before moving it, and retain the original comment placement where an inline annotation would alter behavior. Do not add or remove executable tokens to force a formatting preference. Apply in a future cleanup batch, initially in ximera.cls and carry the convention into the corresponding dtx sources at final synchronization. No immediate code/comment rearrangement in this notes-only commit.
+
