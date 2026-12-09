@@ -64,6 +64,12 @@ author to print the file and know where to find the parts.
   - Perhaps by default, all Xourse files appear on the top page, but if modified with `\documentclass[hidden]{xourse}, they would no longer appear
   - A separate, perhaps password protected page with ALL content on it.
 
+- Public MathJax definition export interface (future feature, not implemented)
+  - Provide an author-facing command such as \xmExportToMathJax{...} that writes definitions to the .xmjax sidecar during HTML compilation and does nothing during PDF compilation. Preserve the supplied tokens without expanding their contents.
+  - Hide output-stream management behind this interface so authors do not need to use \myfile or test \HCode themselves. For example, a course color helper could call \definecolor{#1}{RGB}{#2} for LaTeX and \xmExportToMathJax{\definecolor{#1}{RGB}{#2}} for MathJax.
+  - Audit existing direct uses of \myfile before renaming it to a private stream (e.g. \xm@mathJaxExportStream) and allocating it only for online compilation. Consider routing the existing automatic macro/operator exports through the same helper, preserving export order and behavior.
+  - The export interface does not imply support for arbitrary LaTeX: document luaxake's filtering and the target MathJax syntax. Test literal token preservation, custom RGB definitions, ordinary macro/operator exports, PDF no-op behavior, and baked HTML. Migrate the MAC1140 course color helper when the interface is available.
+
 # A Non-Official ToDo List
  * verify and remove all OLD_xxx branches
  * Cleanup/solve the Issues
