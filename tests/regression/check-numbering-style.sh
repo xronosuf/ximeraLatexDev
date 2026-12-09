@@ -206,6 +206,7 @@ for entry in chapter-one:201 section-one:202 chapter-two:203; do
 \\documentclass{ximera}
 \\title{$name}
 \\begin{document}
+\\begin{abstract}Chapter reset fixture.\\end{abstract}
 \\maketitle
 \\begin{problem}Answer: \$\\answer{$value}\$.\\end{problem}
 \\end{document}
