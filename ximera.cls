@@ -1377,35 +1377,6 @@
 % Style hook for after visible free response layout.
 \newcommand{\xmAfterFreeResponseStyle}{}
 
-%% REVIEW PROPOSAL D — Free response uses shared helper; preserve bare item for undecorated given responses.
-% REVIEW OLD: \newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
-% REVIEW OLD: \newcommand{\xm@freeResponseHiddenEnd}{\egroup}
-%% BLOAT REVIEW B49 [SIMPLIFY]: FreeResponse repeats visible begin and body formatting in its given/non-given branches. Compute visibility and label once or share a visible helper, preserving bare item for undecorated given content and hidden-body behavior.
-% REVIEW OLD: \newenvironment{freeResponse}[1][false]{%
-% REVIEW OLD:   \ifthenelse{\boolean{#1}}{%
-% REVIEW OLD:     \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-% REVIEW OLD:     \xm@beginStyledBlock{freeResponse}
-% REVIEW OLD:     \ifxmDecorateGivenFreeResponses
-% REVIEW OLD:       \item[\hskip \labelsep\xmGivenFreeResponseLabelFormat]
-% REVIEW OLD:     \else
-% REVIEW OLD:       \item
-% REVIEW OLD:     \fi
-% REVIEW OLD:     \xmFreeResponseBodyFormat
-% REVIEW OLD:   }{%
-% REVIEW OLD:     \ifxmShowFreeResponses
-% REVIEW OLD:       \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-% REVIEW OLD:       \xm@beginStyledBlock{freeResponse}
-% REVIEW OLD:       \item[\hskip \labelsep\xmFreeResponseLabelFormat]
-% REVIEW OLD:       \xmFreeResponseBodyFormat
-% REVIEW OLD:     \else
-% REVIEW OLD:       \let\xm@freeResponseEnd\xm@freeResponseHiddenEnd
-% REVIEW OLD:       \setbox0\vbox\bgroup
-% REVIEW OLD:     \fi
-% REVIEW OLD:   }%
-% REVIEW OLD: }{\xm@freeResponseEnd}
-% REVIEW OLD: 
-% REVIEW OLD: 
-%% BLOAT REVIEW B50 [SIMPLIFY]: See B31 for common verbatim setup. JavaScript and JavaScriptCode currently use identical defaults but are separate public styling hooks; share defaults without removing distinct overrides.
 %% Proposed replacement:
 \newenvironment{freeResponse}[1][false]{%
    \ifthenelse{\boolean{#1}}{%
@@ -1449,15 +1420,7 @@
 \else
    \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
 \fi
-%% BLOAT REVIEW B51 [REMOVE?]: These are commented historical cfg/docstrip examples, not executable class content. Remove from the generated class if no longer useful; preserve relevant documentation in the dtx or docs.
-%%% On the web, translate verbatim and lstlisting blocks into |<pre>|
-%%% elements.
-%%%    \begin{macrocode}
-%%%<*cfgXimera>
-%%\ConfigureEnv{verbatim}{\ifvmode\IgnorePar\fi\EndP\HCode{<pre style="white-space: pre; background-color: lightgray;" >}}{\ifvmode\IgnorePar\fi\EndP\HCode{</pre>}}{}{}
-%%\ConfigureEnv{lstlisting}{\ifvmode\IgnorePar\fi\EndP\HCode{<pre>}}{\ifvmode\IgnorePar\fi\EndP\HCode{</pre>}}{}{}
-%%%</cfgXimera>
-%%%    \end{macrocode}
+
 % Style hook for dialogue speaker labels.
 \newcommand{\xmDialogueLabelFormat}[1]{\hspace{\labelsep}\textbf{#1:}}
 % Style hook for before dialogue layout.
@@ -1479,7 +1442,6 @@
    \xmAfterDialogueStyle%
 }
 
-%% BLOAT REVIEW B52 [SIMPLIFY]: Instructor labels and blocks already share an internal begin routine. Further generalization should use the same helper as B47 only if the special hanging decoration and intro end whitespace remain unchanged.
 % Style hook for before visible instructor introduction layout.
 \newcommand{\xmBeforeInstructorIntroStyle}{}
 % Style hook for at the start of visible instructor introduction body content.
@@ -1496,40 +1458,7 @@
 \newcommand{\xmInstructorNotesBodyEnd}{}
 % Style hook for after visible instructor notes layout.
 \let\xmAfterInstructorNotesStyle\xmAfterInstructorIntroStyle
-%% REVIEW PROPOSAL C/D — Instructor blocks share aux mechanism; keep captured HTML visibility and hidden intro whitespace independently.
-% REVIEW OLD: \newcommand{\xm@instructorVisibleEnd}{ \xm@endStyledBlock{instructor}\xmAfterInstructorBlock}
-% REVIEW OLD: \newcommand{\xm@instructorHiddenEnd}{\egroup}
-% REVIEW OLD: \newcommand{\xm@instructorHiddenIntroEnd}{\egroup\ignorespacesafterend}
-% REVIEW OLD: \ifdefined\HCode
-% REVIEW OLD:   \expandafter\@firstoftwo
-% REVIEW OLD: \else
-% REVIEW OLD:   \expandafter\@secondoftwo
-% REVIEW OLD: \fi
-% REVIEW OLD: {\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
-% REVIEW OLD: {\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
-% REVIEW OLD: \newcommand{\xm@instructorBegin}[2]{%
-% REVIEW OLD:   \xm@ifShowInstructorNotes
-% REVIEW OLD:     \let\xm@instructorEnd\xm@instructorVisibleEnd
-% REVIEW OLD:     \xm@beginStyledBlock{instructor}
-% REVIEW OLD:     \item[\hskip \labelsep#1]
-% REVIEW OLD:     \xmInstructorBodyFormat
-% REVIEW OLD:   \else
-% REVIEW OLD:     \let\xm@instructorEnd#2%
-% REVIEW OLD:     \setbox0\vbox\bgroup
-% REVIEW OLD:   \fi
-% REVIEW OLD: }
-% REVIEW OLD: \newenvironment{instructorIntro}{%
-% REVIEW OLD:   \ifhandout
-% REVIEW OLD:     \let\xm@introHiddenEnd\xm@instructorHiddenIntroEnd
-% REVIEW OLD:   \else
-% REVIEW OLD:     \let\xm@introHiddenEnd\xm@instructorHiddenEnd
-% REVIEW OLD:   \fi
-% REVIEW OLD:   \xm@instructorBegin{\xmInstructorIntroLabelFormat}{\xm@introHiddenEnd}%
-% REVIEW OLD: }{\xm@instructorEnd}
-% REVIEW OLD: \newenvironment{instructorNotes}{%
-% REVIEW OLD:   \xm@instructorBegin{\xmInstructorNotesLabelFormat}{\xm@instructorHiddenEnd}%
-% REVIEW OLD: }{\xm@instructorEnd}
-%% Proposed replacement:
+
 \ifonline
    \expandafter\@firstoftwo
 \else
