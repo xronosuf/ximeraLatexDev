@@ -64,7 +64,9 @@
 \newcounter{identification}
 \setcounter{identification}{0}
 \newcommand{\ConfigureQuestionEnv}[2]{%
-\renewenvironment{#1}{}{}
+% Accept the historical optional spacing argument on problem-like
+% environments, but not on the separate legacy hint renderer.
+\ifthenelse{\equal{#1}{hint}}{\renewenvironment{#1}{}{}}{\renewenvironment{#1}[1][]{}{}}%
   \ConfigureEnv{#1}
   {
     \stepcounter{problem@Depth}%
