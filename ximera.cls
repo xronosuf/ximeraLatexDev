@@ -601,38 +601,28 @@
   \fi
   \addtocounter{problem@Depth}{-1}%
 }
-%% PDF label processing keeps the historical glue in the label box.
-\def\xm@advanceProblemNumber{ \xm@ensureProblemDepthCounter\par\stepcounter{depth\Roman{problem@Depth}Count} }
-%% Return the current hierarchical problem number without modifying counters.
-\def\xm@readProblemNumber{\xmReadProblemNumberWith{\arabic}}
-% Read the same number with a formatter for each counter, e.g. \Roman.
-% The formatter receives the counter name; it must not change counters.
-\newcommand{\xmReadProblemNumberWith}[1]{%
-  \xm@readProblemNumberAtDepth{1}{#1}%
+% Select the displayed counter format at a particular nesting depth.
+% Unconfigured depths use decimal numbers. Formats take a counter name.
+\newcommand{\xmSetProblemNumberFormat}[2]{%
+  \expandafter\def\csname xm@problemNumberFormat@\number\numexpr#1\relax\endcsname{#2}%
 }
-\def\xm@readProblemNumberAtDepth#1#2{%
-  #2{depth\@Roman{#1}Count}%
+% Read the current number without advancing any counters.
+\newcommand{\xmReadProblemNumber}{\xm@readProblemNumberAtDepth{1}}
+\def\xm@readProblemNumberAtDepth#1{%
+  \ifcsname xm@problemNumberFormat@#1\endcsname
+    \csname xm@problemNumberFormat@#1\endcsname{depth\@Roman{#1}Count}%
+  \else
+    \arabic{depth\@Roman{#1}Count}%
+  \fi
   \ifnum#1<\c@problem@Depth
-    .\expandafter\xm@readProblemNumberAtDepth\expandafter{%
-      \number\numexpr#1+1\relax}{#2}%
+    .\expandafter\xm@readProblemNumberAtDepth\expandafter{\number\numexpr#1+1\relax}%
   \fi
 }
-%% Legacy direct calls still advance the counter. The default label
-%% processor advances independently of the number formatting hook.
-\newcommand{\problemNumber}{\xm@advanceProblemNumber\xm@readProblemNumber}
-\let\xm@legacyProblemNumber\problemNumber
 \newcommand{\xmBeforeProblemStyle}{}
-\newcommand{\xmProblemNumberStyle}[1]{#1}
+\newcommand{\xmProblemNumberStyle}{\xmReadProblemNumber}
 \newcommand{\xmProblemBodyBegin}{\slshape}
 \newcommand{\xmProblemBodyEnd}{}
 \newcommand{\xmAfterProblemStyle}{}
-\def\xm@processProblemNumber{%
-\ifx\problemNumber\xm@legacyProblemNumber
-\xm@advanceProblemNumber\xmProblemNumberStyle{\xm@readProblemNumber}%
-\else
-\problemNumber
-\fi
-}
 %%%%%% Configure various problem environment commands
 \MakeCounter{problem@Depth}
 %% Optional appendix integration points. Inert without ximera-answers.sty.
@@ -643,11 +633,11 @@
 %%%% Configure environments start content
 \newcommand{\problemEnvironmentStart}[2]{%
 \stepcounter{problem@Depth}%
-
+\xm@ensureProblemDepthCounter
+\stepcounter{depth\Roman{problem@Depth}Count}%
 \xmBeforeProblemStyle%
 \begin{trivlist}%
-\item[\hskip\labelsep\sffamily\bfseries\GetTranslation{#2} \xm@processProblemNumber%
-]%
+\item[\hskip\labelsep\sffamily\bfseries\GetTranslation{#2} \xmProblemNumberStyle]%
 \xm@beginAnswerProblem%
 \xmProblemBodyBegin
 }
