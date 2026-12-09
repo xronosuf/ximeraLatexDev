@@ -57,8 +57,13 @@
 \NewEnviron{html}{\HCode{\BODY}}
 % Render the abstract directly; ximera.cfg supplies its HTML container.
 \renewenvironment{abstract}{}{}
-\Configure{@HEAD}{\HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}}
-\def\and{and }
+% Author metadata is plain text, not a typeset author block.
+\Configure{@HEAD}{%
+  \begingroup
+  \def\and{and }%
+  \HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}%
+  \endgroup
+}
 
 \renewcommand{\maketitle}{}
 
