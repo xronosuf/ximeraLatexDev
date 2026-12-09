@@ -45,7 +45,6 @@ Existing xmNestingFrameColor and named palette remain the frame styling interfac
 
 \xmLinkFootnoteText{link text}{url} controls named-link footnote content, not link or footnote creation. \xmPrintedAltTextFormat{description} controls the visible printed alternative text (including default font and color).
 
-\xmAccordionItemHeadingFormat{title} defaults to paragraph; it is a PDF heading renderer, not the HTML accordion header.
 
 \xmHtmlOnlyBodyFormat is the zero-argument PDF review formatter, default red!50!black; defined in both backends for shared-preamble customization, called only by the PDF review renderer.
 
@@ -122,11 +121,8 @@ The PDF theorem style retains amsthm counter/ref/optional-note processing; the H
 | \xmImageFormat | 2: effective width, body; centered resizebox, body once |
 | \xmDialogueLabelFormat | 1: speaker; bold label with colon and labelsep |
 | \xmDialogueBegin, \xmDialogueEnd | 0: matched description pair |
-| \xmFoldableBegin, \xmFoldableEnd, \xmExpandableBegin, \xmExpandableEnd | 0: empty; existing dialect/signatures preserved |
-| \xmUnfoldableFormat | 1: body; identity |
-| \xmAccordionBegin, \xmAccordionEnd, \xmAccordionItemBegin, \xmAccordionItemEnd | 0: empty; existing heading hook retained |
-| \xmLeashBegin | 1: authored height; empty |
-| \xmLeashEnd | 0: empty |
+| \xmBeforeFoldableStyle, \xmFoldableBodyBegin, \xmFoldableBodyEnd, \xmAfterFoldableStyle | 0: empty PDF layout hooks |
+| \xmFoldableTitleStyle | 1: authored title; defaults to a bold paragraph, called only for a nonempty title |
 | \xmBetweenActivities | 0: par and topsep; continuous activity layout only |
 
 Book cover, practice path and between-activity hooks now initialize before automatic printstyle loading. Author-supplied image bodies may have side effects; do not duplicate them. Alt text remains independent.
@@ -152,7 +148,7 @@ Generic resource roles are youtube, desmos, desmosThreeD, geogebra, doenet, goog
 
 ### Native controls and intentionally unchanged modules
 - Use standard geometry, font commands, setlength, enumitem/setlist, titlesec/titleformat/titlespacing, titletoc, titleps, fboxrule/fboxsep, qedsymbol and hyperref/hypersetup rather than redundant wrappers for ordinary page layout, part/section headings, lists, proof marker and link/footnote appearance.
-- Existing outcome, author, hint, solution, feedback, response, instructor, link-note, alt-text, prompt and accordion heading hooks remain independent of visibility.
+- Existing outcome, author, hint, solution, feedback, response, instructor, link-note, alt-text, prompt and foldable title hooks remain independent of visibility.
 - HTML styling remains CSS-driven; existing CSS classes and xmCSS provide the interface. Do not change HTML structure to change appearance.
 - Metadata, localization, presets, loaders, counters, grading semantics, validators, Sage execution, suppression and export are not presentation code. Graded/ungraded remain no-op PDF roles. Answer collection remains deferred.
 
@@ -163,3 +159,6 @@ At 21a86d9 the corrected styling implementation passed the complete strict 27-ca
 
 ## Selected-answer appendix hooks (candidate)
 \begin{multicols} is used only when the author loads multicol; default otherwise is a single column. The default title is Answers to Selected Problems. \xmAnswerAppendixTitle and \xmAnswerAppendixColumns (4) are values. \xmAnswerAppendixHeading, \xmAnswerAppendixBegin, \xmAnswerAppendixEnd are zero-argument rendering hooks. Keep begin/end paired. \xmAnswerAppendixLabelFormat{title context}{hierarchical problem number}{answer ordinal} defaults to context: problem (ordinal); \xmAnswerAppendixEntryFormat{formatted label}{formatted value} defaults to a bold label followed by the expression in a paragraph; \xmAnswerAppendixValueFormat{math tokens} defaults to \ensuremath. All evaluate at replay time and may be redefined with normal LaTeX commands. \xmAnswerRecord{context}{problem}{ordinal}{resolved value} is the file replay record, not an authoring command. The former experimental box snapshot format is superseded. No default automatic column spanning or oversized-answer handling; author may select fewer columns or override entry layout. Compact book formatting, long-equation line breaking, tagged PDF and standalone answer-key workflows remain to be verified. No changes to online styling.
+
+### Canonical foldable (review-stage implementation)
+The only general-purpose disclosure environment is `foldable`. PDF hooks are `\xmBeforeFoldableStyle`, `\xmFoldableTitleStyle{title}`, `\xmFoldableBodyBegin`, `\xmFoldableBodyEnd`, and `\xmAfterFoldableStyle`. They never control online visibility. All bodies print regardless of initial state. Default title formatting is a bold paragraph; no box or mandatory decoration. The empty title has no PDF heading. Online markup is native details/summary, with `xm-disclosure` on details and `xm-disclosure-content` plus optional authored classes on the body. The untitled online label is configurable via `\xmFoldableDefaultTitle` (default Additional content). Keep legacy runtime selectors off the outer element. Instructor bottom decoration now resides in its own existing style hook rather than a public hung command.
