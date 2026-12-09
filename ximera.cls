@@ -160,8 +160,6 @@
 %%% Additional presentation switches and internal state
 \newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
 \xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
-\newif\ifxm@trackHintDepth% Track nested hint depth.
-\xm@trackHintDepthtrue% Default: track depth.
 % Temporary option-processing state only; not a second feature interface.
 \newif\ifxm@handoutRequested% Remember handout selection during option processing.
 \xm@handoutRequestedfalse% Default: not selected.
@@ -367,7 +365,7 @@
 \DeclareOption{instructornotes=show}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
 \DeclareOption{instructornotes=hide}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}
 \DeclareOption{noinstructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}% Legacy spelling for hide.
-\DeclareOption{hints}{\xmShowHintstrue\xm@trackHintDepthfalse}% Show hints; retain the existing hint-depth preset.
+\DeclareOption{hints}{\xmShowHintstrue}% Show hints.
 \DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}% Page break after each problem when using handout.
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
 \DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace word choices with their correct option (including the historical HTML class-option behavior).
@@ -406,7 +404,6 @@
   \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
   \xmShowLearningOutcomestrue% Show outcomes.
   \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
-  \xm@trackHintDepthtrue% Track depth.
 \fi
 
 % Apply explicit instructor visibility after all presets.
@@ -907,65 +904,12 @@
 \createProblemEnv{exercise}{Exercise}
 \createProblemEnv{exploration}{Exploration}
 \createProblemEnv{question}{Question}
-% Nested PDF frames removed from review class; source module retained and excluded from docstrip.
-%% Paired list layout hooks for the visible auxiliary blocks. The online
-%% instructor and solution adapters still use their original trivlists.
-% REVIEW D: leave theorem/problem declarations and .4ht ConfigureEnv tags
-% unchanged; this helper shares mechanics only, not HTML identity or labels.
-\newcommand{\xmBlockListBegin}[1]{\begin{trivlist}}
-\newcommand{\xmBlockListEnd}[1]{\end{trivlist}}
-\def\xm@beginStyledBlock#1{%
-  \ifonline
-    \begin{trivlist}%
-  \else
-    \xmBlockListBegin{#1}%
-  \fi
-}
-\def\xm@endStyledBlock#1{%
-  \ifonline
-    \end{trivlist}%
-  \else
-    \xmBlockListEnd{#1}%
-  \fi
-}
-%% BLOAT REVIEW B23 [CHECK]: hintLevel is initialized to zero by newcounter and never read in this class, although increment/decrement remain. Search authored content and HTML adapters before removing the counter or trackHintDepth state. The tracking decision is made at class load, not dynamically.
-% REVIEW G: no production reader found in inspected adapters; the current
-% block-visibility regression explicitly checks that depth returns to zero.
-% Keep the counter for this review rather than silently invalidating that test.
-\newcounter{hintLevel}
-% \setcounter{hintLevel}{0} % newcounter already initializes it.
-\newcommand{\xmHintLabelFormat}{\small\slshape\bfseries \GetTranslation{Hint}:\hspace{2ex}}
-\newcommand{\xmHintBodyFormat}{\small\slshape}
-%% REVIEW PROPOSAL D — Shared auxiliary block mechanics; preserve visible item, role, body style, end spacing and hidden-body execution.
-% REVIEW OLD: \newcommand{\xm@hintVisibleEnd}{\xm@endStyledBlock{hint}}
-% REVIEW OLD: \newcommand{\xm@hintHiddenEnd}{\egroup\ignorespacesafterend}
-%% REVIEW PROPOSAL C — Hint-depth tracking now selected by class option preset, not legacy hints flag.
-% REVIEW OLD: \newif\ifxm@trackHintDepth
-% REVIEW OLD: \xm@trackHintDepthtrue
-% REVIEW OLD: \ifhints\xm@trackHintDepthfalse\fi
-%% Proposed replacement:
-% Tracking switch declared with feature defaults above.
-% REVIEW OLD: \newenvironment{hint}{
-% REVIEW OLD:   \xm@excludeAnswerScope%
-% REVIEW OLD:   \ifxmShowHints
-% REVIEW OLD:     \let\xm@hintEnd\xm@hintVisibleEnd
-% REVIEW OLD:     \xm@beginStyledBlock{hint}\item[\hskip \labelsep\xmHintLabelFormat]
-% REVIEW OLD:     \xmHintBodyFormat
-% REVIEW OLD:   \else
-% REVIEW OLD:     \let\xm@hintEnd\xm@hintHiddenEnd
-% REVIEW OLD:     \setbox0\vbox\bgroup
-% REVIEW OLD:   \fi
-% REVIEW OLD:   \ifxm@trackHintDepth\stepcounter{hintLevel} \fi
-% REVIEW OLD: }{
-% REVIEW OLD:   \xm@hintEnd
-% REVIEW OLD:   \ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi
-% REVIEW OLD: }
-%% Proposed replacement:
-% The enclosing environment group owns the end action; hidden box and
-% nested environments must not overwrite their parent's end action.
-\newcommand{\xm@visibleAuxBlock}[4]{%
-  \def\xm@auxEnd{\xm@endStyledBlock{#1}#4}%
-  \xm@beginStyledBlock{#1}%
+% Visible auxiliary text blocks share a layout, but not styling or visibility.
+% The enclosing environment group owns its end action, even when nested.
+\newcommand{\xm@visibleAuxBlock}[5]{%
+  \def\xm@auxEnd{#4\end{trivlist}#5}%
+  #1%
+  \begin{trivlist}%
   #2%
   #3%
 }
@@ -973,18 +917,23 @@
   \def\xm@auxEnd{\egroup#1}%
   \setbox0\vbox\bgroup
 }
+
+\newcommand{\xmBeforeHintStyle}{}
+% The current PDF hint heading has no numeric component.
+\newcommand{\xmHintNumberStyle}[1]{\small\slshape\bfseries #1:\hspace{2ex}}
+\newcommand{\xmHintBodyBegin}{\small\slshape}
+\newcommand{\xmHintBodyEnd}{}
+\newcommand{\xmAfterHintStyle}{}
 \newenvironment{hint}{%
   \xm@excludeAnswerScope%
   \ifxmShowHints
-    \xm@visibleAuxBlock{hint}{\item[\hskip \labelsep\xmHintLabelFormat]}{\xmHintBodyFormat}{}%
+    \xm@visibleAuxBlock{\xmBeforeHintStyle}%
+      {\item[\hskip \labelsep\xmHintNumberStyle{\GetTranslation{Hint}}]}%
+      {\xmHintBodyBegin}{\xmHintBodyEnd}{\xmAfterHintStyle}%
   \else
     \xm@hiddenAuxBlock{\ignorespacesafterend}%
   \fi
-  \ifxm@trackHintDepth\stepcounter{hintLevel} \fi
-}{%
-  \xm@auxEnd
-  \ifxm@trackHintDepth\addtocounter{hintLevel}{-1} \fi
-}
+}{\xm@auxEnd}
 
 \let\abstract\relax
 \let\endabstract\relax
@@ -1511,8 +1460,10 @@
 
 
 
-\newcommand{\xmSolutionLabelFormat}{\bfseries \GetTranslation{Solution}:\hspace{2ex}}
-\newcommand{\xmSolutionBodyFormat}{}
+\newcommand{\xmBeforeSolutionStyle}{}
+\newcommand{\xmSolutionBodyBegin}{}
+\newcommand{\xmSolutionBodyEnd}{}
+\newcommand{\xmAfterSolutionStyle}{}
 %% REVIEW PROPOSAL D — Solution uses common helper, keeping HTML snapshot semantics verified by block-visibility fixture.
 % REVIEW OLD: \newcommand{\xm@solutionVisibleEnd}{\xm@endStyledBlock{solution}}
 % REVIEW OLD: \newcommand{\xm@solutionHiddenEnd}{\egroup}
@@ -1549,7 +1500,13 @@
 \newenvironment{solution}{%
   \xm@excludeAnswerScope%
   \xm@ifShowSolutions
-    \xm@visibleAuxBlock{solution}{\item[\hskip \labelsep\xmSolutionLabelFormat]}{\xmSolutionBodyFormat}{}%
+    \ifonline
+      \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}{}{}{}%
+    \else
+      \xm@visibleAuxBlock{\xmBeforeSolutionStyle}%
+        {\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}%
+        {\xmSolutionBodyBegin}{\xmSolutionBodyEnd}{\xmAfterSolutionStyle}%
+    \fi
   \else
     \xm@hiddenAuxBlock{}%
   \fi
@@ -1561,14 +1518,11 @@
 \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
 \xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
 }{}
-\newcommand{\xmFeedbackLabelFormat}[1]{%
-  \small\slshape\bfseries \GetTranslation{Feedback}%
-  \ifonline\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
-    {(\texttt{\expandafter\detokenize\expandafter{#1}})}%
-    {(\expandafter\texttt{#1})}:%
-  \hspace{2ex}%
-}
-\newcommand{\xmFeedbackBodyFormat}{\small\slshape}
+\newcommand{\xmBeforeFeedbackStyle}{}
+\newcommand{\xmFeedbackTitleStyle}[1]{(\expandafter\texttt{#1}):\hspace{2ex}}
+\newcommand{\xmFeedbackBodyBegin}{\small\slshape}
+\newcommand{\xmFeedbackBodyEnd}{}
+\newcommand{\xmAfterFeedbackStyle}{}
 %% BLOAT REVIEW B47 [SIMPLIFY]: Hint, solution, feedback, freeResponse and instructor blocks share visible/hidden end dispatch and boxed hidden bodies. A small common internal block helper could replace repeated mechanics. Preserve each environment's label/body styling, end-space handling, depth counter and excluded-answer scopes.
 %% REVIEW PROPOSAL D — Feedback uses common helper; retain translated condition and the separate .4ht feedback adapter.
 % REVIEW OLD: \newcommand{\xm@feedbackVisibleEnd}{\xm@endStyledBlock{feedback}}
@@ -1592,7 +1546,9 @@
   \xm@excludeAnswerScope%
   \ifxmShowFeedback
     \edef\PH@Command{\GetTranslation{#1}}%
-    \xm@visibleAuxBlock{feedback}{\item[\hskip \labelsep\xmFeedbackLabelFormat{\PH@Command}]}{\xmFeedbackBodyFormat}{}%
+    \xm@visibleAuxBlock{\xmBeforeFeedbackStyle}%
+      {\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Feedback}\xmFeedbackTitleStyle{\PH@Command}]}%
+      {\xmFeedbackBodyBegin}{\xmFeedbackBodyEnd}{\xmAfterFeedbackStyle}%
   \else
     \xm@hiddenAuxBlock{}%
   \fi
@@ -1604,9 +1560,10 @@
 \newboolean{given} %% required for freeResponse
 \setboolean{given}{true} %% could be replaced by a key=value pair later if needed
 
-\newcommand{\xmFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response}:\hspace{2ex}}
-\newcommand{\xmGivenFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}}
-\newcommand{\xmFreeResponseBodyFormat}{}
+\newcommand{\xmBeforeFreeResponseStyle}{}
+\newcommand{\xmFreeResponseBodyBegin}{}
+\newcommand{\xmFreeResponseBodyEnd}{}
+\newcommand{\xmAfterFreeResponseStyle}{}
 %% REVIEW PROPOSAL D — Free response uses shared helper; preserve bare item for undecorated given responses.
 % REVIEW OLD: \newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
 % REVIEW OLD: \newcommand{\xm@freeResponseHiddenEnd}{\egroup}
@@ -1642,13 +1599,18 @@
   \xm@excludeAnswerScope%
   \ifthenelse{\boolean{#1}}{%
     \ifxmDecorateGivenFreeResponses
-      \xm@visibleAuxBlock{freeResponse}{\item[\hskip \labelsep\xmGivenFreeResponseLabelFormat]}{\xmFreeResponseBodyFormat}{}%
+      \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
+        {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}]}%
+        {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
     \else
-      \xm@visibleAuxBlock{freeResponse}{\item}{\xmFreeResponseBodyFormat}{}%
+      \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}{\item}%
+        {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
     \fi
   }{%
     \ifxmShowFreeResponses
-      \xm@visibleAuxBlock{freeResponse}{\item[\hskip \labelsep\xmFreeResponseLabelFormat]}{\xmFreeResponseBodyFormat}{}%
+      \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
+        {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response}:\hspace{2ex}]}%
+        {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
     \else
       \xm@hiddenAuxBlock{}%
     \fi
@@ -1693,10 +1655,14 @@
 }
 
 %% BLOAT REVIEW B52 [SIMPLIFY]: Instructor labels and blocks already share an internal begin routine. Further generalization should use the same helper as B47 only if the special hanging decoration and intro end whitespace remain unchanged.
-\newcommand{\xmInstructorIntroLabelFormat}{\bfseries \GetTranslation{Instructor Introduction}:\hspace{2ex}}
-\newcommand{\xmInstructorNotesLabelFormat}{\bfseries \GetTranslation{Instructor Notes}:\hspace{2ex}}
-\newcommand{\xmInstructorBodyFormat}{}
-\newcommand{\xmAfterInstructorBlock}{\par\addvspace{.5ex}\nobreak\noindent\hung}
+\newcommand{\xmBeforeInstructorIntroStyle}{}
+\newcommand{\xmInstructorIntroBodyBegin}{}
+\newcommand{\xmInstructorIntroBodyEnd}{}
+\newcommand{\xmAfterInstructorIntroStyle}{\par\addvspace{.5ex}\nobreak\noindent\hung}
+\newcommand{\xmBeforeInstructorNotesStyle}{}
+\newcommand{\xmInstructorNotesBodyBegin}{}
+\newcommand{\xmInstructorNotesBodyEnd}{}
+\let\xmAfterInstructorNotesStyle\xmAfterInstructorIntroStyle
 %% REVIEW PROPOSAL C/D — Instructor blocks share aux mechanism; keep captured HTML visibility and hidden intro whitespace independently.
 % REVIEW OLD: \newcommand{\xm@instructorVisibleEnd}{ \xm@endStyledBlock{instructor}\xmAfterInstructorBlock}
 % REVIEW OLD: \newcommand{\xm@instructorHiddenEnd}{\egroup}
@@ -1739,23 +1705,32 @@
 \fi
 {\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
 {\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
-\newcommand{\xm@instructorBegin}[2]{%
+\newcommand{\xm@instructorBegin}[6]{%
   \xm@excludeAnswerScope%
   \xm@ifShowInstructorNotes
-    \xm@visibleAuxBlock{instructor}{\item[\hskip \labelsep#1]}{\xmInstructorBodyFormat}{\xmAfterInstructorBlock}%
+    \ifonline
+      \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
+        {}{}{\par\addvspace{.5ex}\nobreak\noindent\hung}%
+    \else
+      \xm@visibleAuxBlock{#3}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
+        {#4}{#5}{#6}%
+    \fi
   \else
     \xm@hiddenAuxBlock{#2}%
   \fi
 }
 \newenvironment{instructorIntro}{%
   \ifxmIgnoreHiddenIntroSpace
-    \xm@instructorBegin{\xmInstructorIntroLabelFormat}{\ignorespacesafterend}%
+    \let\xm@introHiddenEnd\ignorespacesafterend
   \else
-    \xm@instructorBegin{\xmInstructorIntroLabelFormat}{}%
+    \let\xm@introHiddenEnd\relax
   \fi
+  \xm@instructorBegin{Instructor Introduction}{\xm@introHiddenEnd}%
+    {\xmBeforeInstructorIntroStyle}{\xmInstructorIntroBodyBegin}{\xmInstructorIntroBodyEnd}{\xmAfterInstructorIntroStyle}%
 }{\xm@auxEnd}
 \newenvironment{instructorNotes}{%
-  \xm@instructorBegin{\xmInstructorNotesLabelFormat}{}%
+  \xm@instructorBegin{Instructor Notes}{}%
+    {\xmBeforeInstructorNotesStyle}{\xmInstructorNotesBodyBegin}{\xmInstructorNotesBodyEnd}{\xmAfterInstructorNotesStyle}%
 }{\xm@auxEnd}
 
 \newcommand{\xmXkcdFormat}[1]{#1}
