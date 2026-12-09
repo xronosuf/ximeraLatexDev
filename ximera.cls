@@ -1399,11 +1399,11 @@
 \newcommand{\xmAfterFoldableStyle}{}% After the PDF block.
 \newcommand{\xmFoldableDefaultTitle}{Additional content}% Online label when no title is supplied.
 % Standard LaTeX2e key definitions and kvsetkeys entry parser.
-\newif\ifxm@foldableTitleSeen
-\newif\ifxm@foldableInitialSeen
-\newif\ifxm@foldableClassSeen
-\newif\ifxm@foldableTitleBlank
-\newif\ifxm@foldableClassValid
+\newif\ifxm@foldableTitleSeen% Internal parser state: title already supplied; detect duplicate titles.
+\newif\ifxm@foldableInitialSeen% Internal parser state: initial state already supplied; detect duplicate initial keys.
+\newif\ifxm@foldableClassSeen% Internal parser state: CSS class already supplied; detect duplicate class keys.
+\newif\ifxm@foldableTitleBlank% Internal parser state: title is empty or whitespace-only; select title or fallback.
+\newif\ifxm@foldableClassValid% Internal parser state: CSS class string passes character validation.
 \newcommand{\xm@foldableTitle}{}
 \newcommand{\xm@foldableClass}{}
 \newcommand{\xm@foldableError}[1]{%
