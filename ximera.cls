@@ -785,7 +785,7 @@
 %% Title renderers accept metadata and a number, not counter/ToC operations.
 \newcommand{\xmActivityPretitleFormat}[1]{{\flushleft\large\bfseries #1\par\vspace{-1em}}}
 \newcommand{\xmActivityTitleFormat}[3]{{\flushleft\LARGE\bfseries {#1}{#2}#3 \par }}
-%% BLOAT REVIEW B25 [SIMPLIFY]: Chapter and section pretitle renderers currently have identical definitions; consider delegating to one shared default while preserving both public customization points and independent overrides.
+
 \newcommand{\xmChapterPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
 \newcommand{\xmChapterTitleFormat}[2]{{\flushleft\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}
 \newcommand{\xmSectionPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
@@ -795,22 +795,11 @@
 \newcommand{\xmActivityToCFormat}[2]{\if\relax\detokenize{#1}\relax#2\else#1~#2\fi}
 \newcommand{\xmChapterToCFormat}[2]{\textbf{#1\hspace{1em}#2}}
 \newcommand{\xmSectionToCFormat}[2]{#1\hspace{1em}#2}
-%% Practice inclusion is a semantic role independent of the inherited
-%% chapter/section title counter policy. The default renderer is unchanged.
-% REVIEW OLD: \newif\ifxm@insidePractice
-% REVIEW OLD: \xm@insidePracticefalse% Track whether the current inclusion is practice. Default: not inside practice.
-% REVIEW OLD: \newcommand{\xmPracticeTitleFormat}[4]{#4}
-% REVIEW OLD: \def\xm@renderRoleTitle#1#2#3#4{%
-% REVIEW OLD:   \ifxm@insidePractice
-% REVIEW OLD:     \xmPracticeTitleFormat{#1}{#2}{#3}{#4}%
-% REVIEW OLD:   \else
-% REVIEW OLD:     #4%
-% REVIEW OLD:   \fi
-% REVIEW OLD: }
+
 \newcommand{\xmPracticeTitleFormat}[4]{#4}
 % Default title renderer; xourse locally selects practice rendering when needed.
 \def\xm@renderRoleTitle#1#2#3#4{#4}
-%% BLOAT REVIEW B26 [SIMPLIFY]: Activity/chapter/section processors share pretitle, title, abstract spacing, ToC and location responsibilities. Extract shared operations only where counter resets, grouping, author behavior, and heading rebinding match. The pending explicit-book-structure work is a good reason not to over-refactor title semantics here.
+
 \def\xm@processActivityTitle{%
   \addtocounter{titlenumber}{1}%
   \xm@setAnswerLocation{\thetitlenumber}%
