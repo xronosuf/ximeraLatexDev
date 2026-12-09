@@ -74,7 +74,7 @@
 %% restoration of the captured activity title command.
 \def\xm@processBookTitle{ %
 \pagestyle{empty}
-\xmBookTitleFormat{\@title}{\@author}{\@date}%
+\xmBookTitleFormat{\@title}{\xmRenderAuthorText{\@author}}{\@date}%
 \clearpage
 % REVIEW OLD: \ifxmShowBookTOC
 \ifxmShowXourseTOC
