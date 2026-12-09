@@ -7,8 +7,8 @@ Check prompt collection, free response presentation and independent numbering.
 \end{abstract}
 \maketitle
 \begin{prompt}PresetPromptMarker.\end{prompt}
-\begin{freeResponse}PresetResponseMarker.\end{freeResponse}
-\begin{freeResponse}[true]PresetGivenMarker.\end{freeResponse}
+\begin{freeResponse}[given=false]PresetResponseMarker.\end{freeResponse}
+\begin{freeResponse}PresetGivenMarker.\end{freeResponse}
 PresetWord: \wordChoice{\choice[correct]{PresetCorrectMarker}\choice{PresetIncorrectMarker}}.
 
 \pdfOnly{%
@@ -26,7 +26,14 @@ PresetWord: \wordChoice{\choice[correct]{PresetCorrectMarker}\choice{PresetIncor
     \PackageError{response-fixture}{Hidden prompt executed}{}%
   \fi
   \xmShowFreeResponsesfalse
-  \begin{freeResponse}
+  {\xmFreeResponseDefaultGivenfalse
+   \begin{freeResponse}HiddenDefaultMarker.\end{freeResponse}
+   \begin{freeResponse}[given=true]OverrideGivenMarker.\end{freeResponse}
+   \begin{freeResponse}[given]BareGivenMarker.\end{freeResponse}
+   \begin{freeResponse}[given]OuterGivenMarker.\begin{freeResponse}[false]HiddenLegacyFalseMarker.\end{freeResponse}OuterGivenEndMarker.\end{freeResponse}
+   \begin{freeResponse}HiddenAfterOverrideMarker.\end{freeResponse}}
+  \begin{freeResponse}RestoredDefaultMarker.\end{freeResponse}
+  \begin{freeResponse}[given=false]
   HiddenResponseMarker.\stepcounter{fixtureExecution}\xmShowFreeResponsestrue
   \end{freeResponse}
   \ifnum\value{fixtureExecution}=1\relax\else
@@ -40,10 +47,10 @@ PresetWord: \wordChoice{\choice[correct]{PresetCorrectMarker}\choice{PresetIncor
   \begin{freeResponse}[true]PlainGivenMarker.\end{freeResponse}
   \renewcommand{\xmBeforeFreeResponseStyle}{\par\textbf{OrdinaryLabelMarker}\par}%
   \xmShowFreeResponsestrue
-  \begin{freeResponse}
+  \begin{freeResponse}[given=false]
   VisibleResponseMarker.
   \xmShowFreeResponsesfalse
-  \begin{freeResponse}HiddenNestedResponseMarker.\end{freeResponse}
+  \begin{freeResponse}[given=false]HiddenNestedResponseMarker.\end{freeResponse}
   \end{freeResponse}
   \xmShowOnlyCorrectWordChoicetrue
   Only: \wordChoice{\choice[correct]{OnlyCorrectMarker}\choice{OnlyIncorrectMarker}}.
@@ -60,7 +67,7 @@ PresetWord: \wordChoice{\choice[correct]{PresetCorrectMarker}\choice{PresetIncor
 \xmShowFreeResponsesfalse
 \xmShowOnlyCorrectWordChoicetrue
 \begin{prompt}OnlinePromptMarker.\end{prompt}
-\begin{freeResponse}OnlineResponseMarker.\end{freeResponse}
+\begin{freeResponse}[given=false]OnlineResponseMarker.\end{freeResponse}
 Online: \wordChoice{\choice[correct]{OnlineCorrectMarker}\choice{OnlineIncorrectMarker}}.
 EndMarker.
 \typeout{RESPONSE-FIXTURE-COMPLETE}

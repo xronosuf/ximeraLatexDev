@@ -31,12 +31,12 @@ else:
     raise SystemExit("PDF text extractor not available")
 s = "".join(subprocess.check_output(cmd, text=True, encoding="utf-8").split())
 visible = ["PresetGivenMarker", "PresetCorrectMarker", "VisiblePromptMarker",
-           "DecoratedGivenMarker", "PlainGivenMarker", "GivenLabelMarker",
+           "DecoratedGivenMarker", "PlainGivenMarker", "OverrideGivenMarker", "BareGivenMarker", "OuterGivenMarker", "OuterGivenEndMarker", "RestoredDefaultMarker", "GivenLabelMarker",
            "OrdinaryLabelMarker", "VisibleResponseMarker", "OnlyCorrectMarker",
            "AllCorrectMarker", "AllIncorrectMarker", "2NumberedTitleMarker",
            "UnnumberedTitleMarker", "OnlineCorrectMarker", "EndMarker"]
 hidden = ["HiddenPromptMarker", "HiddenNestedPromptMarker", "HiddenResponseMarker",
-          "HiddenNestedResponseMarker", "OnlyIncorrectMarker", "3UnnumberedTitleMarker",
+          "HiddenNestedResponseMarker", "HiddenDefaultMarker", "HiddenLegacyFalseMarker", "HiddenAfterOverrideMarker", "OnlyIncorrectMarker", "3UnnumberedTitleMarker",
           "OnlinePromptMarker", "OnlineResponseMarker", "OnlineIncorrectMarker"]
 for marker in ("PresetPromptMarker","PresetResponseMarker","PresetIncorrectMarker","1InitialTitleMarker"):
     # Initial title is numbered only for the numbers preset.
@@ -89,7 +89,7 @@ for marker in ("PresetIncorrectMarker", "OnlineIncorrectMarker"):
     if (marker in s) == explicit:
         raise SystemExit(f"Incorrect HTML visibility for {marker}: explicit wordchoicegiven={explicit}")
 expected = [] if explicit else [True, False, True, False]
-if p.choice != expected or p.free != 3:
+if "given=false" in s or "[true]" in s or p.choice != expected or p.free != 3:
     raise SystemExit(f"Unexpected HTML choice/free-response markup: {p.choice}, {p.free}")
 print("PASS: HTML prompt, free-response and choice behavior independent of print switches")
 PY

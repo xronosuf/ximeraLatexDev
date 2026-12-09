@@ -1379,8 +1379,30 @@
 \newcommand{\xmAfterFreeResponseStyle}{}
 
 %% Proposed replacement:
-\newenvironment{freeResponse}[1][false]{%
-   \ifthenelse{\boolean{#1}}{%
+% Default given status is configurable; each response has its own local key state.
+\newif\ifxmFreeResponseDefaultGiven
+\xmFreeResponseDefaultGiventrue
+\newif\ifxm@freeResponseGiven
+\define@key{freeResponse}{given}[true]{%
+   \ifthenelse{\equal{#1}{true}}{\xm@freeResponseGiventrue}{%
+      \ifthenelse{\equal{#1}{false}}{\xm@freeResponseGivenfalse}{%
+         \PackageError{ximera}{Invalid freeResponse given value: #1}{Use given=true or given=false.}%
+      }%
+   }%
+}
+\define@key{freeResponse}{true}[]{\xm@freeResponseGiventrue}
+\define@key{freeResponse}{false}[]{\xm@freeResponseGivenfalse}
+\newcommand{\xm@freeResponseOptions}[1]{%
+   \ifxmFreeResponseDefaultGiven
+      \xm@freeResponseGiventrue
+   \else
+      \xm@freeResponseGivenfalse
+   \fi
+   \setkeys{freeResponse}{#1}%
+}
+\newenvironment{freeResponse}[1][]{%
+   \xm@freeResponseOptions{#1}%
+   \ifxm@freeResponseGiven
       \ifxmDecorateGivenFreeResponses
          \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
             {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}]}%
@@ -1389,7 +1411,7 @@
          \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}{\item}%
             {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
       \fi
-   }{%
+   \else
       \ifxmShowFreeResponses
          \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
             {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response}:\hspace{2ex}]}%
@@ -1397,7 +1419,7 @@
       \else
          \xm@hiddenAuxBlock{}%
       \fi
-   }%
+   \fi
 }{\xm@auxEnd}
 
 % Style hook for code listings.
