@@ -844,22 +844,26 @@
   \xmActivityPretitleFormat{\@pretitle}\space
   \ifxmShowActivityNumbers
     \xm@renderRoleTitle{activity}{\thetitlenumber}{\@title}{\xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}}%
+    \space\phantomsection
+    \addcontentsline{toc}{section}{\xmActivityToCFormat{\thetitlenumber}{\@title}}%
   \else
     \xm@renderRoleTitle{activity}{}{\@title}{\xmActivityTitleFormat{}{\hspace{0em}}{\@title}}%
-  \fi\space
-  \phantomsection%
-  \ifxmShowActivityNumbers\addcontentsline{toc}{section}{\xmActivityToCFormat{\thetitlenumber}{\@title}}\else\addcontentsline{toc}{section}{\xmActivityToCFormat{}{\@title}}\fi
-  \xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\xmAfterTitleAbstract
+    \space\phantomsection
+    \addcontentsline{toc}{section}{\xmActivityToCFormat{}{\@title}}%
+  \fi
+  {\xmTitleAbstractFormat{\theabstract}\par}%
+  \setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}%
+  \xmAfterTitleAbstract
   \xm@printAuthorAttribution
-  \aftergroup\@afterindentfalse
-  \aftergroup\@afterheading}
+}
 \def\xm@processChapterTitle{%
   \addtocounter{titlenumber}{1}%
   \xmChapterPretitleFormat{\@pretitle}%
   \xm@renderRoleTitle{chapter}{\thetitlenumber}{\@title}{\xmChapterTitleFormat{\thetitlenumber}{\@title}}%
-  {\xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}}%
-  \xmAfterTitleAbstract
   \phantomsection\addcontentsline{toc}{section}{\xmChapterToCFormat{\thetitlenumber}{\@title}}%
+  {\xmTitleAbstractFormat{\theabstract}\par}%
+  \setcounter{problem}{0}\setcounter{section}{0}%
+  \xmAfterTitleAbstract
 }
 %% Named heading implementations, installed at the historical section-title boundary.
 % Style hook for internal section headings under the legacy section role.
@@ -879,9 +883,10 @@
   \setcounter{sectiontitlenumber}{\value{section}}
   \xmSectionPretitleFormat{\@pretitle}%
   \xm@renderRoleTitle{section}{\thetitlenumber.\thesectiontitlenumber}{\@title}{\xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
-  {\xmTitleAbstractFormat{\theabstract}\setcounter{subsection}{0}}%
-  \xmAfterTitleAbstract
   \phantomsection\addcontentsline{toc}{section}{\xmSectionToCFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
+  {\xmTitleAbstractFormat{\theabstract}\par}%
+  \setcounter{subsection}{0}%
+  \xmAfterTitleAbstract
   \let\section\xm@sectionRoleSection
   \let\subsection\xm@sectionRoleSubsection
 }
