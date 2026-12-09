@@ -29,14 +29,15 @@
   \let\xm@answerProblemID\@empty
   \ifxmCollectAnswers
     \ifxm@answerScopeExcluded\else
-      \global\advance\xm@answerProblemSerial\@ne
-      \edef\xm@answerProblemID{\number\xm@answerProblemSerial}%
-      \expandafter\gdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{0}%
-      \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
+      % A legacy replacement of problemNumber may not advance the counters.
+      % Do not record an ambiguous/stale number or call the replacement again.
+      \ifx\problemNumber\xm@legacyProblemNumber
+        \global\advance\xm@answerProblemSerial\@ne
+        \edef\xm@answerProblemID{\number\xm@answerProblemSerial}%
+        \expandafter\gdef\csname xm@answerOrdinal@\xm@answerProblemID\endcsname{0}%
         \edef\xm@answerProblemNumber{\xm@readProblemNumber}%
       \else
-        \let\xm@answerProblemID\@empty
-        \PackageWarning{ximera-answers}{No hierarchical number for this problem; skipping its answers}%
+        \PackageWarning{ximera-answers}{Custom problemNumber replacement; use xmProblemNumberStyle to collect numbered answers}%
       \fi
     \fi
   \fi
