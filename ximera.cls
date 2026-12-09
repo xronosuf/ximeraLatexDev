@@ -725,11 +725,11 @@
 \cs_new_protected:Npn \xm@abstractIfBlankTF #1
 {
    \group_begin:
-   \tl_set:Nn \l_tmpa_tl {#1}
-   \tl_remove_all:Nn \l_tmpa_tl {\par}
-   \tl_if_blank:VTF \l_tmpa_tl
-      { \group_end: \use_i:nn }
-      { \group_end: \use_ii:nn }
+      \tl_set:Nn \l_tmpa_tl {#1}
+      \tl_remove_all:Nn \l_tmpa_tl {\par}
+      \tl_if_blank:VTF \l_tmpa_tl
+         { \group_end: \use_i:nn }
+         { \group_end: \use_ii:nn }
 }
 \ExplSyntaxOff
 % Store the body for the PDF title renderer, even after the abstract
@@ -1160,7 +1160,7 @@
          }% End else statement
    \else%
       \GenericError{\space\space\space\space}% Throw an error if the answer isn't in mathmode.
-      {Attempt to use \@backslashchar answer outside of math mode}
+         {Attempt to use \@backslashchar answer outside of math mode}
          {See https://github.com/ximeraProject/ximeraLatex for explanation.}
          {Need to use either inline or display math.}%
    \fi
