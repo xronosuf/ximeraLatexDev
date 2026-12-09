@@ -599,3 +599,17 @@ Jason clarifies the intended direction: \xmalt is the supported alternative-text
 
 B29 adjacent review: the active online-presentation preset adapter already has no empty else branch. Remove stale B29/REVIEW OLD scaffolding in next cleanup while preserving adapter and useful xourse.4ht consumer comment; no semantic change.
 
+## 38. B30 — consolidate printed alternative-text visibility (approved pending audit)
+
+Jason approves removing the legacy \xmaltprint existence gate and retaining \ifxmShowPrintedAltText as the sole PDF alternative-text visibility switch, subject to the compatibility audit below. Remove \providecommand\xmaltprint{}, the obsolete comment recommending \undef\xmaltprint, and the nested \ifdefined\xmaltprint check. Keep \xmPrintedAltTextFormat unchanged, and simplify the PDF \xmalt definition to:
+
+    \newcommand{\xmalt}[1]{%
+      \ifxmShowPrintedAltText
+        \xmPrintedAltTextFormat{#1}%
+      \fi
+    }
+
+Preserve the current feature default, styling hook, author-facing \xmalt syntax, and independent HTML rendering. Remove the B30 review annotation once resolved.
+
+Extend the Section 37 audit to the exact control sequence \xmaltprint, including \undef\xmaltprint (with or without braces/whitespace), other definitions/undefinitions and existence checks, and documentation recommending legacy usage. Use the same scope: XimeraProject manuals, First Steps, new project/components and associated server/rendering repositories, all accessible XronosUF-owned repositories, and all relevant ximeraLatexDev class, adapter, cfg, package, dtx, example, test, documentation and build files/branches. Distinguish real usage from comments, definitions, and historical examples; report repository/ref/path evidence and any search/access limitations. Where actual legacy suppression is used, identify migration to \xmShowPrintedAltTextfalse (and \xmShowPrintedAltTexttrue for restoration where relevant), preserving scope and timing; resolve those dependencies before removing support. Update documentation accordingly. Prefer migrating uses rather than introducing another permanent compatibility gate; do not modify external repositories or remove supported syntax prematurely. Verify PDF visibility on/off, local scoping and unchanged HTML behavior. Notes only for now; audit and implementation pending for the next fix batch.
+
