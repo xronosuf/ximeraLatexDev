@@ -65,8 +65,8 @@
 %% 
 \NeedsTeXFormat{LaTeX2e}[1999/12/01]
 \ProvidesClass{ximera}
- [2024/05/12 v1.5.1
- Simultaneously write print and online interactive materials]
+   [2024/05/12 v1.5.1
+   Simultaneously write print and online interactive materials]
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -95,9 +95,9 @@
 %% Single authoritative compilation-backend check; distinct from content visibility.
 \newif\ifonline
 \ifdefined\HCode
-  \onlinetrue
+   \onlinetrue
 \else
-  \onlinefalse
+   \onlinefalse
 \fi
 
 \newif\ifxmShowCorrectChoiceMarks% Mark correct choices in PDF lists. 
@@ -168,19 +168,19 @@
 
 \DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}% Show hierarchical problem numbers online.
 \DeclareOption{handout}{% PDF-only handout presentation; HTML export keeps interactive content.
-  \xm@handoutRequestedtrue% Handout selected.
-  \xmShowCorrectChoiceMarksfalse% Hide marks.
-  \xmShowAnswersfalse% Hide answers.
-  \xmDecorateGivenAnswersfalse% Print plainly.
-  \xmShowSolutionsfalse% Hide solutions.
-  \xmShowFeedbackfalse% Hide feedback.
-  \xmShowPromptsfalse% Hide prompts.
-  \xmShowFreeResponsesfalse% Hide responses.
-  \xmShowPracticePathsfalse% Hide paths.
-  \xmDecorateGivenFreeResponsesfalse% Omit label.
-  \xmShowHintsfalse% Hide hints.
-  \xmShowInstructorNotesfalse% Hide notes.
-  \xmIgnoreHiddenIntroSpacetrue% Discard trailing space.
+   \xm@handoutRequestedtrue% Handout selected.
+   \xmShowCorrectChoiceMarksfalse% Hide marks.
+   \xmShowAnswersfalse% Hide answers.
+   \xmDecorateGivenAnswersfalse% Print plainly.
+   \xmShowSolutionsfalse% Hide solutions.
+   \xmShowFeedbackfalse% Hide feedback.
+   \xmShowPromptsfalse% Hide prompts.
+   \xmShowFreeResponsesfalse% Hide responses.
+   \xmShowPracticePathsfalse% Hide paths.
+   \xmDecorateGivenFreeResponsesfalse% Omit label.
+   \xmShowHintsfalse% Hide hints.
+   \xmShowInstructorNotesfalse% Hide notes.
+   \xmIgnoreHiddenIntroSpacetrue% Discard trailing space.
 }
 \DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}% Omit printed author attribution.
 \DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
@@ -207,27 +207,27 @@
 % describes the print options as PDF-only; HTML must keep interactive data.
 % Explicit online switches (e.g. onlineProblemNumbers) remain independent.
 \ifonline
-  \xm@useOnlinePresentationPresettrue% Export selected.
+   \xm@useOnlinePresentationPresettrue% Export selected.
 \fi
 \ifxm@useOnlinePresentationPreset
-  \xmLoadPrintstylefalse% Skip printstyle.
-  \xmShowAccordionHeadingsfalse% Omit headings.
-  \xmShowCorrectChoiceMarkstrue% Show marks.
-  \xmShowAnswerstrue% Show answers.
-  \xmDecorateGivenAnswerstrue% Decorate.
-  \xmShowSolutionstrue% Show solutions.
-  \xmShowFeedbacktrue% Show feedback.
-  \xmShowPromptstrue% Show prompts.
-  \xmShowFreeResponsestrue% Show responses.
-  \xmShowPracticePathstrue% Show paths.
-  \xmDecorateGivenFreeResponsestrue% Label responses.
-  \xmShowHintstrue% Show hints.
-  \xmShowInstructorNotestrue% Show notes.
-  \xmBreakAfterProblemfalse% Keep continuous.
-  \xmShowActivityNumbersfalse% Omit numbers.
-  \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
-  \xmShowLearningOutcomestrue% Show outcomes.
-  \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
+   \xmLoadPrintstylefalse% Skip printstyle.
+   \xmShowAccordionHeadingsfalse% Omit headings.
+   \xmShowCorrectChoiceMarkstrue% Show marks.
+   \xmShowAnswerstrue% Show answers.
+   \xmDecorateGivenAnswerstrue% Decorate.
+   \xmShowSolutionstrue% Show solutions.
+   \xmShowFeedbacktrue% Show feedback.
+   \xmShowPromptstrue% Show prompts.
+   \xmShowFreeResponsestrue% Show responses.
+   \xmShowPracticePathstrue% Show paths.
+   \xmDecorateGivenFreeResponsestrue% Label responses.
+   \xmShowHintstrue% Show hints.
+   \xmShowInstructorNotestrue% Show notes.
+   \xmBreakAfterProblemfalse% Keep continuous.
+   \xmShowActivityNumbersfalse% Omit numbers.
+   \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
+   \xmShowLearningOutcomestrue% Show outcomes.
+   \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
 \fi
 
 % Apply explicit instructor visibility after all presets.
@@ -265,40 +265,40 @@
 
 % Page-label configuration is load-time only; preserve the explicit PDF option.
 \ifonline\else
-  \PassOptionsToPackage{pdfpagelabels}{hyperref}
+   \PassOptionsToPackage{pdfpagelabels}{hyperref}
 \fi
 \RequirePackage{hyperref}
 \ifonline\else
-  \hypersetup{colorlinks=true,allcolors=blue!30!black}
-  \pdfstringdefDisableCommands{\def\hskip{}}% Quiet PDF-string warnings.
+   \hypersetup{colorlinks=true,allcolors=blue!30!black}
+   \pdfstringdefDisableCommands{\def\hskip{}}% Quiet PDF-string warnings.
 \fi
 \font\dummyft@=dummy \relax
 \def\suppress{%
-  \begingroup\par
-  \parskip\z@
-  \offinterlineskip
-  \baselineskip=\z@skip
-  \lineskip=\z@skip
-  \lineskiplimit=\maxdimen
-  \dummyft@
-  \count@\sixt@@n
-  \loop\ifnum\count@ >\z@
-    \advance\count@\m@ne
-    \textfont\count@\dummyft@
-    \scriptfont\count@\dummyft@
-    \scriptscriptfont\count@\dummyft@
-  \repeat
-  \let\selectfont\relax
-  \let\mathversion\@gobble
-  \let\getanddefine@fonts\@gobbletwo
-  \tracinglostchars\z@
-  \frenchspacing
-  \hbadness\@M}
+   \begingroup\par
+   \parskip\z@
+   \offinterlineskip
+   \baselineskip=\z@skip
+   \lineskip=\z@skip
+   \lineskiplimit=\maxdimen
+   \dummyft@
+   \count@\sixt@@n
+   \loop\ifnum\count@ >\z@
+      \advance\count@\m@ne
+      \textfont\count@\dummyft@
+      \scriptfont\count@\dummyft@
+      \scriptscriptfont\count@\dummyft@
+   \repeat
+   \let\selectfont\relax
+   \let\mathversion\@gobble
+   \let\getanddefine@fonts\@gobbletwo
+   \tracinglostchars\z@
+   \frenchspacing
+   \hbadness\@M}
 \def\endsuppress{\par\endgroup}
 % Create a counter if necessary, then reset it.
 \newcommand{\MakeCounter}[1]{%
-  \@ifundefined{c@#1}{\newcounter{#1}}{}%
-  \setcounter{#1}{0}%
+   \@ifundefined{c@#1}{\newcounter{#1}}{}%
+   \setcounter{#1}{0}%
 }
 
 % Inherit article's page geometry and paragraph spacing; customize in printstyle.
@@ -334,113 +334,113 @@
 % Preserve amsthm's optional-argument parsing, counters, labels, deferred
 % heading and list layout. Only the Ximera PDF theorem style runs the hooks.
 \ifonline\else
-  \let\xm@theoremRole\@empty
-  \let\xm@amsthmStart\@thm
-  \let\xm@amsthmHeading\@begintheorem
-  \let\xm@amsthmEnd\@endtheorem
-  \def\@thm#1#2#3{%
-    \let\xm@theoremRole\@empty
-    \in@{\th@xmdefinition}{#1}%
-    \ifin@
-      \edef\xm@theoremRole{\@currenvir}%
-      \def\xm@theoremCounter{#2}%
-      \xmBeforeTheoremStyle{\xm@theoremRole}%
-    \fi
-    \xm@amsthmStart{#1}{#2}{#3}%
-  }
-  \def\@begintheorem#1#2[#3]{%
-    \ifx\xm@theoremRole\@empty
-      \xm@amsthmHeading{#1}{#2}[#3]%
-    \else
-      % amsthm boxes the heading here; restore the native heading
-      % definitions immediately so nested non-Ximera styles cannot inherit ours.
-      \let\xm@savedThmHead\thmhead
-      \let\xm@savedSwappedHead\swappedhead
-      \def\thmhead##1##2##3{%
-        \thmname{##1}\thmnumber{\@ifnotempty{##1}{ }\xmTheoremNumberStyle{\xm@theoremRole}{##2}{\xm@theoremCounter}}%
-        \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
-      }%
-      \def\swappedhead##1##2##3{%
-        \thmnumber{\xmTheoremNumberStyle{\xm@theoremRole}{##2}{\xm@theoremCounter}}%
-        \thmname{\@ifnotempty{##2}{~}##1}%
-        \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
-      }%
-      \xm@amsthmHeading{#1}{#2}[#3]%
-      \let\thmhead\xm@savedThmHead
-      \let\swappedhead\xm@savedSwappedHead
-      \xmTheoremBodyBegin{\xm@theoremRole}%
-    \fi
-    \ignorespaces
-  }
-  \def\@endtheorem{%
-    \ifx\xm@theoremRole\@empty\else
-      \xmTheoremBodyEnd{\xm@theoremRole}%
-    \fi
-    \xm@amsthmEnd
-    \ifx\xm@theoremRole\@empty\else
-      \xmAfterTheoremStyle{\xm@theoremRole}%
-    \fi
-  }
+   \let\xm@theoremRole\@empty
+   \let\xm@amsthmStart\@thm
+   \let\xm@amsthmHeading\@begintheorem
+   \let\xm@amsthmEnd\@endtheorem
+   \def\@thm#1#2#3{%
+      \let\xm@theoremRole\@empty
+      \in@{\th@xmdefinition}{#1}%
+      \ifin@
+         \edef\xm@theoremRole{\@currenvir}%
+         \def\xm@theoremCounter{#2}%
+         \xmBeforeTheoremStyle{\xm@theoremRole}%
+      \fi
+      \xm@amsthmStart{#1}{#2}{#3}%
+   }
+   \def\@begintheorem#1#2[#3]{%
+      \ifx\xm@theoremRole\@empty
+         \xm@amsthmHeading{#1}{#2}[#3]%
+      \else
+         % amsthm boxes the heading here; restore the native heading
+         % definitions immediately so nested non-Ximera styles cannot inherit ours.
+         \let\xm@savedThmHead\thmhead
+         \let\xm@savedSwappedHead\swappedhead
+         \def\thmhead##1##2##3{%
+            \thmname{##1}\thmnumber{\@ifnotempty{##1}{ }\xmTheoremNumberStyle{\xm@theoremRole}{##2}{\xm@theoremCounter}}%
+            \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
+         }%
+         \def\swappedhead##1##2##3{%
+            \thmnumber{\xmTheoremNumberStyle{\xm@theoremRole}{##2}{\xm@theoremCounter}}%
+            \thmname{\@ifnotempty{##2}{~}##1}%
+            \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
+         }%
+         \xm@amsthmHeading{#1}{#2}[#3]%
+         \let\thmhead\xm@savedThmHead
+         \let\swappedhead\xm@savedSwappedHead
+         \xmTheoremBodyBegin{\xm@theoremRole}%
+      \fi
+      \ignorespaces
+   }
+   \def\@endtheorem{%
+      \ifx\xm@theoremRole\@empty\else
+         \xmTheoremBodyEnd{\xm@theoremRole}%
+      \fi
+      \xm@amsthmEnd
+      \ifx\xm@theoremRole\@empty\else
+         \xmAfterTheoremStyle{\xm@theoremRole}%
+      \fi
+   }
 \fi
 
 \ifonline
-  \theoremstyle{definition}%
+   \theoremstyle{definition}%
 \else
-  \theoremstyle{xmdefinition}%
+   \theoremstyle{xmdefinition}%
 \fi
 
 
-      \newtheorem{theorem}{\GetTranslation{Theorem}}
+\newtheorem{theorem}{\GetTranslation{Theorem}}
 
-      \newtheorem{algorithm}{\GetTranslation{Algorithm}}
+\newtheorem{algorithm}{\GetTranslation{Algorithm}}
 
-      \newtheorem{axiom}{\GetTranslation{Axiom}}
+\newtheorem{axiom}{\GetTranslation{Axiom}}
 
-      \newtheorem{claim}{\GetTranslation{Claim}}
+\newtheorem{claim}{\GetTranslation{Claim}}
 
-      \newtheorem{conclusion}{\GetTranslation{Conclusion}}
+\newtheorem{conclusion}{\GetTranslation{Conclusion}}
 
-      \newtheorem{condition}{\GetTranslation{Condition}}
+\newtheorem{condition}{\GetTranslation{Condition}}
 
-      \newtheorem{conjecture}{\GetTranslation{Conjecture}}
+\newtheorem{conjecture}{\GetTranslation{Conjecture}}
 
-      \newtheorem{corollary}{\GetTranslation{Corollary}}
+\newtheorem{corollary}{\GetTranslation{Corollary}}
 
-      \newtheorem{criterion}{\GetTranslation{Criterion}}
+\newtheorem{criterion}{\GetTranslation{Criterion}}
 
-      \newtheorem{definition}{\GetTranslation{Definition}}
+\newtheorem{definition}{\GetTranslation{Definition}}
 
-      \newtheorem{example}{\GetTranslation{Example}}
+\newtheorem{example}{\GetTranslation{Example}}
 
-      \newtheorem*{explanation}{\GetTranslation{Explanation}}
+\newtheorem*{explanation}{\GetTranslation{Explanation}}
 
-      \newtheorem{fact}{\GetTranslation{Fact}}
+\newtheorem{fact}{\GetTranslation{Fact}}
 
-      \newtheorem{lemma}{\GetTranslation{Lemma}}
+\newtheorem{lemma}{\GetTranslation{Lemma}}
 
-      \newtheorem{formula}{\GetTranslation{Formula}}
+\newtheorem{formula}{\GetTranslation{Formula}}
 
-      \newtheorem{idea}{\GetTranslation{Idea}}
+\newtheorem{idea}{\GetTranslation{Idea}}
 
-      \newtheorem{notation}{\GetTranslation{Notation}}
+\newtheorem{notation}{\GetTranslation{Notation}}
 
-      \newtheorem{model}{\GetTranslation{Model}}
+\newtheorem{model}{\GetTranslation{Model}}
 
-      \newtheorem{observation}{\GetTranslation{Observation}}
+\newtheorem{observation}{\GetTranslation{Observation}}
 
-      \newtheorem{proposition}{\GetTranslation{Proposition}}
+\newtheorem{proposition}{\GetTranslation{Proposition}}
 
-      \newtheorem{paradox}{\GetTranslation{Paradox}}
+\newtheorem{paradox}{\GetTranslation{Paradox}}
 
-      \newtheorem{procedure}{\GetTranslation{Procedure}}
+\newtheorem{procedure}{\GetTranslation{Procedure}}
 
-      \newtheorem{remark}{\GetTranslation{Remark}}
+\newtheorem{remark}{\GetTranslation{Remark}}
 
-      \newtheorem{summary}{\GetTranslation{Summary}}
+\newtheorem{summary}{\GetTranslation{Summary}}
 
-      \newtheorem{template}{\GetTranslation{Template}}
+\newtheorem{template}{\GetTranslation{Template}}
 
-      \newtheorem{warning}{\GetTranslation{Warning}}
+\newtheorem{warning}{\GetTranslation{Warning}}
 \renewcommand{\theenumi}{\textup{(\alph{enumi})}}
 \renewcommand{\labelenumi}{\theenumi}
 \renewcommand{\theenumii}{\textup{(\roman{enumii})}}
@@ -457,14 +457,14 @@
 % Style hook for after proof layout.
 \newcommand{\xmAfterProofStyle}{}
 \ifonline\else
-  \renewenvironment{proof}[1][\proofname]{%
-    \xmBeforeProofStyle%
-    \begin{trivlist}\item[\hskip \labelsep \xmProofTitleStyle{#1}]%
-    \xmProofBodyBegin%
-  }{%
-    \qed\xmProofBodyEnd%
-    \end{trivlist}\xmAfterProofStyle%
-  }
+   \renewenvironment{proof}[1][\proofname]{%
+      \xmBeforeProofStyle%
+      \begin{trivlist}\item[\hskip \labelsep \xmProofTitleStyle{#1}]%
+      \xmProofBodyBegin%
+   }{%
+      \qed\xmProofBodyEnd%
+      \end{trivlist}\xmAfterProofStyle%
+   }
 \fi
 
 
@@ -478,66 +478,66 @@
 \newcommand{\xmAfterPromptStyle}{}
 % HTML prompts are transparent; the PDF renderer uses the ordinary feature switches.
 \ifonline
-  \newenvironment{prompt}{}{}
+   \newenvironment{prompt}{}{}
 \else
-  \newcommand{\xm@promptStyledBegin}{\xmBeforePromptStyle\bgroup\xmPromptBodyBegin}
-  \newcommand{\xm@promptStyledEnd}{\xmPromptBodyEnd\egroup\xmAfterPromptStyle}
-  \newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
-  \newenvironment{prompt}{%
-    \ifxmShowPrompts
-      \ifxmStylePrompts
-        \let\xm@promptBegin\xm@promptStyledBegin
-        \let\xm@promptEnd\xm@promptStyledEnd
+   \newcommand{\xm@promptStyledBegin}{\xmBeforePromptStyle\bgroup\xmPromptBodyBegin}
+   \newcommand{\xm@promptStyledEnd}{\xmPromptBodyEnd\egroup\xmAfterPromptStyle}
+   \newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
+   \newenvironment{prompt}{%
+      \ifxmShowPrompts
+         \ifxmStylePrompts
+            \let\xm@promptBegin\xm@promptStyledBegin
+            \let\xm@promptEnd\xm@promptStyledEnd
+         \else
+            \let\xm@promptBegin\bgroup
+            \let\xm@promptEnd\egroup
+         \fi
       \else
-        \let\xm@promptBegin\bgroup
-        \let\xm@promptEnd\egroup
+         \let\xm@promptBegin\xm@promptHiddenBegin
+         \let\xm@promptEnd\ignorespacesafterend
       \fi
-    \else
-      \let\xm@promptBegin\xm@promptHiddenBegin
-      \let\xm@promptEnd\ignorespacesafterend
-    \fi
-    \xm@promptBegin
-  }{\xm@promptEnd}
+      \xm@promptBegin
+   }{\xm@promptEnd}
 \fi
 % Style hook for HTML-only content in diagnostic PDFs.
 \newcommand{\xmHtmlOnlyBodyFormat}{\color{red!50!black}}
 \ifonline
-  \newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
-  \newenvironment{onlyHtml}{\bgroup}{\egroup}
-  \newenvironment{onlineOnly}{\bgroup}{\egroup}
+   \newenvironment{onlyPdf}{\setbox0\vbox\bgroup}{\egroup}
+   \newenvironment{onlyHtml}{\bgroup}{\egroup}
+   \newenvironment{onlineOnly}{\bgroup}{\egroup}
 \else
-  \newenvironment{onlyPdf}{\bgroup}{\egroup}
-  \ifdefined\xmPrintHtmlOnlyAlsoInPdf
-    \xmShowHtmlOnlyInPdftrue
-  \fi
-  % Finish branch selection before opening the group or hidden box.
-  \newcommand{\xm@htmlOnlyEnvBegin}{%
-    \ifxmShowHtmlOnlyInPdf
-      \expandafter\@firstoftwo
-    \else
-      \expandafter\@secondoftwo
-    \fi
-    {\bgroup\xmHtmlOnlyBodyFormat}%
-    {\setbox0\vbox\bgroup}%
-  }
-  \newenvironment{onlyHtml}{\xm@htmlOnlyEnvBegin}{\egroup}
-  \newenvironment{onlineOnly}{\xm@htmlOnlyEnvBegin}{\egroup}
+   \newenvironment{onlyPdf}{\bgroup}{\egroup}
+   \ifdefined\xmPrintHtmlOnlyAlsoInPdf
+      \xmShowHtmlOnlyInPdftrue
+   \fi
+   % Finish branch selection before opening the group or hidden box.
+   \newcommand{\xm@htmlOnlyEnvBegin}{%
+      \ifxmShowHtmlOnlyInPdf
+         \expandafter\@firstoftwo
+      \else
+         \expandafter\@secondoftwo
+      \fi
+      {\bgroup\xmHtmlOnlyBodyFormat}%
+      {\setbox0\vbox\bgroup}%
+   }
+   \newenvironment{onlyHtml}{\xm@htmlOnlyEnvBegin}{\egroup}
+   \newenvironment{onlineOnly}{\xm@htmlOnlyEnvBegin}{\egroup}
 \fi
 
 
 \ifonline
-  \newcommand{\pdfOnly}[1]{}
-  \newcommand{\htmlOnly}[1]{#1}
+   \newcommand{\pdfOnly}[1]{}
+   \newcommand{\htmlOnly}[1]{#1}
 \else
-  \newcommand{\pdfOnly}[1]{#1}
-  \newcommand{\htmlOnly}[1]{%
-    \ifxmShowHtmlOnlyInPdf
-      \expandafter\@firstofone
-    \else
-      \expandafter\@gobble
-    \fi
-    {\bgroup\xmHtmlOnlyBodyFormat#1\egroup}%
-  }
+   \newcommand{\pdfOnly}[1]{#1}
+   \newcommand{\htmlOnly}[1]{%
+      \ifxmShowHtmlOnlyInPdf
+         \expandafter\@firstofone
+      \else
+         \expandafter\@gobble
+      \fi
+      {\bgroup\xmHtmlOnlyBodyFormat#1\egroup}%
+   }
 \fi
 
 \providecommand{\ifonlineTF}[2]{\htmlOnly{#1}\pdfOnly{#2}}
@@ -553,84 +553,84 @@
 \newcommand{\xm@outcomeBegin}{}
 \newcommand{\xm@outcomeEnd}{}
 \ifonline
-  \providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
+   \providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
 \fi
 
 \newwrite\outcomefile
 \immediate\openout\outcomefile=\jobname.oc
 % ximera.cfg replaces \outcome for HTML metadata/inline outcome markup.
 \newcommand{\outcome}[1]{%
-  \immediate\write\outcomefile{\expandafter\unexpanded\expandafter{\preOutcomeLine #1} \expandafter\unexpanded\expandafter{\postOutcomeLine}}
+   \immediate\write\outcomefile{\expandafter\unexpanded\expandafter{\preOutcomeLine #1} \expandafter\unexpanded\expandafter{\postOutcomeLine}}
 }
 
 \newcommand{\xm@renderOutcomes}[1]{%
-  \xm@outcomeBegin
-  \expandafter\preOutcomeBlock
-  \input{#1}%
-  \postOutcomeBlock
-  \xm@outcomeEnd
+   \xm@outcomeBegin
+   \expandafter\preOutcomeBlock
+   \input{#1}%
+   \postOutcomeBlock
+   \xm@outcomeEnd
 }
 \newcommand{\displayOutcomes}[1][]{%
-  \immediate\closeout\outcomefile
-  \ifxmShowLearningOutcomes
-    \IfFileExists{\currfiledir\currfilebase.oc}%
-      {\xm@renderOutcomes{\currfiledir\currfilebase.oc}}%
-      {\IfFileExists{\currfilebase.oc}%
-        {\xm@renderOutcomes{\currfilebase.oc}}%
-        {No outcome file found.}}%
-  \fi
+   \immediate\closeout\outcomefile
+   \ifxmShowLearningOutcomes
+      \IfFileExists{\currfiledir\currfilebase.oc}%
+         {\xm@renderOutcomes{\currfiledir\currfilebase.oc}}%
+         {\IfFileExists{\currfilebase.oc}%
+            {\xm@renderOutcomes{\currfilebase.oc}}%
+            {No outcome file found.}}%
+   \fi
 }
 
 \newcommand{\hung}{% bottom theorem decoration
-  \nobreak
-  \begingroup%
-\setlength{\unitlength}{.005\linewidth}% \linewidth/200
-\begin{picture}(0,0)(1.5,0)%
-  \linethickness{1pt} \color{black!50}%
-  \put(60,0){\line(1,0){143}}% Bottom line
-  \multido{\iA=0+1,\iB=50+-10}{5}{% Bottom hangs
-\color{black!\iB}%
-\put(203,\iA){\line(0,1){1}}% Bottom right hang
-\put(\iB,0){\line(60,0){10}}% Left fade out
-  }%
-\end{picture}%
-  \endgroup%
+   \nobreak
+   \begingroup%
+      \setlength{\unitlength}{.005\linewidth}% \linewidth/200
+      \begin{picture}(0,0)(1.5,0)%
+         \linethickness{1pt} \color{black!50}%
+         \put(60,0){\line(1,0){143}}% Bottom line
+         \multido{\iA=0+1,\iB=50+-10}{5}{% Bottom hangs
+            \color{black!\iB}%
+            \put(203,\iA){\line(0,1){1}}% Bottom right hang
+            \put(\iB,0){\line(60,0){10}}% Left fade out
+         }%
+      \end{picture}%
+   \endgroup%
 }%
 
 
 \MakeCounter{problem}
 % Create the current depth counter if needed, without typesetting anything.
 \def\xm@ensureProblemDepthCounter{%
-  \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
-  \else
-    \newcounter{depth\Roman{problem@Depth}Count}%
-  \fi
+   \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
+   \else
+      \newcounter{depth\Roman{problem@Depth}Count}%
+   \fi
 }
 \def\xm@leaveProblemDepth{%
-  \edef\xm@childDepthCounter{depth\@Roman{\numexpr\value{problem@Depth}+1\relax}Count}%
-  \ifcsname c@\xm@childDepthCounter\endcsname
-    \ifnum\value{\xm@childDepthCounter}>0\relax
-      \setcounter{\xm@childDepthCounter}{0}%
-    \fi
-  \fi
-  \addtocounter{problem@Depth}{-1}%
+   \edef\xm@childDepthCounter{depth\@Roman{\numexpr\value{problem@Depth}+1\relax}Count}%
+   \ifcsname c@\xm@childDepthCounter\endcsname
+      \ifnum\value{\xm@childDepthCounter}>0\relax
+         \setcounter{\xm@childDepthCounter}{0}%
+      \fi
+   \fi
+   \addtocounter{problem@Depth}{-1}%
 }
 % Select the displayed counter format at a particular nesting depth.
 % Unconfigured depths use decimal numbers. Formats take a counter name.
 \newcommand{\xmSetProblemNumberFormat}[2]{%
-  \expandafter\def\csname xm@problemNumberFormat@\number\numexpr#1\relax\endcsname{#2}%
+   \expandafter\def\csname xm@problemNumberFormat@\number\numexpr#1\relax\endcsname{#2}%
 }
 % Read the current number without advancing any counters.
 \newcommand{\xmReadProblemNumber}{\xm@readProblemNumberAtDepth{1}}
 \def\xm@readProblemNumberAtDepth#1{%
-  \ifcsname xm@problemNumberFormat@#1\endcsname
-    \csname xm@problemNumberFormat@#1\endcsname{depth\@Roman{#1}Count}%
-  \else
-    \arabic{depth\@Roman{#1}Count}%
-  \fi
-  \ifnum#1<\c@problem@Depth
-    .\expandafter\xm@readProblemNumberAtDepth\expandafter{\number\numexpr#1+1\relax}%
-  \fi
+   \ifcsname xm@problemNumberFormat@#1\endcsname
+      \csname xm@problemNumberFormat@#1\endcsname{depth\@Roman{#1}Count}%
+   \else
+      \arabic{depth\@Roman{#1}Count}%
+   \fi
+   \ifnum#1<\c@problem@Depth
+      .\expandafter\xm@readProblemNumberAtDepth\expandafter{\number\numexpr#1+1\relax}%
+   \fi
 }
 % Style hook for before problem-like environments layout.
 \newcommand{\xmBeforeProblemStyle}{}
@@ -647,34 +647,34 @@
 
 %%%% Configure environments start content
 \newcommand{\problemEnvironmentStart}[2]{%
-\stepcounter{problem@Depth}%
-\xm@ensureProblemDepthCounter
-\stepcounter{depth\Roman{problem@Depth}Count}%
-\xmBeforeProblemStyle%
-\begin{trivlist}%
-\item[\hskip\labelsep\sffamily\bfseries\GetTranslation{#2} \xmProblemNumberStyle]%
-\xmProblemBodyBegin
+   \stepcounter{problem@Depth}%
+   \xm@ensureProblemDepthCounter
+   \stepcounter{depth\Roman{problem@Depth}Count}%
+   \xmBeforeProblemStyle%
+   \begin{trivlist}%
+   \item[\hskip\labelsep\sffamily\bfseries\GetTranslation{#2} \xmProblemNumberStyle]%
+   \xmProblemBodyBegin
 }
 %%%%% Configure environments end content %%%%%%
 \newcommand{\problemEnvironmentEnd}{%
-\xmProblemBodyEnd%
-\xm@leaveProblemDepth
-\end{trivlist}%
-\xmAfterProblemStyle%
-\ifxmBreakAfterProblem
-  \newpage
-\fi
+   \xmProblemBodyEnd%
+   \xm@leaveProblemDepth
+   \end{trivlist}%
+   \xmAfterProblemStyle%
+   \ifxmBreakAfterProblem
+      \newpage
+   \fi
 }
 %% Add a simple command that handles all the problem creation aspects:
 \newcommand{\createProblemEnv}[2]{% This is a nice command to define a new problem-like environment for a content-author.
-% Historical optional spacing argument is accepted but has no layout effect.
-\newenvironment{#1}[1][]%
-{%Env start code
-\problemEnvironmentStart{#1}{#2}
-}
-{%Env end code
-\problemEnvironmentEnd
-}
+   % Historical optional spacing argument is accepted but has no layout effect.
+   \newenvironment{#1}[1][]%
+   {%Env start code
+      \problemEnvironmentStart{#1}{#2}
+   }
+   {%Env end code
+      \problemEnvironmentEnd
+   }
 }
 
 %%%% Now populate the old environment names
@@ -686,15 +686,15 @@
 % Visible auxiliary text blocks share a layout, but not styling or visibility.
 % The enclosing environment group owns its end action, even when nested.
 \newcommand{\xm@visibleAuxBlock}[5]{%
-  \def\xm@auxEnd{#4\end{trivlist}#5}%
-  #1%
-  \begin{trivlist}%
-  #2%
-  #3%
+   \def\xm@auxEnd{#4\end{trivlist}#5}%
+   #1%
+   \begin{trivlist}%
+   #2%
+   #3%
 }
 \newcommand{\xm@hiddenAuxBlock}[1]{%
-  \def\xm@auxEnd{\egroup#1}%
-  \setbox0\vbox\bgroup
+   \def\xm@auxEnd{\egroup#1}%
+   \setbox0\vbox\bgroup
 }
 
 % Style hook for before visible hint layout.
@@ -709,13 +709,13 @@
 % Style hook for after visible hint layout.
 \newcommand{\xmAfterHintStyle}{}
 \newenvironment{hint}{%
-  \ifxmShowHints
-    \xm@visibleAuxBlock{\xmBeforeHintStyle}%
-      {\item[\hskip \labelsep\xmHintNumberStyle{\GetTranslation{Hint}}]}%
-      {\xmHintBodyBegin}{\xmHintBodyEnd}{\xmAfterHintStyle}%
-  \else
-    \xm@hiddenAuxBlock{\ignorespacesafterend}%
-  \fi
+   \ifxmShowHints
+      \xm@visibleAuxBlock{\xmBeforeHintStyle}%
+         {\item[\hskip \labelsep\xmHintNumberStyle{\GetTranslation{Hint}}]}%
+         {\xmHintBodyBegin}{\xmHintBodyEnd}{\xmAfterHintStyle}%
+   \else
+      \xm@hiddenAuxBlock{\ignorespacesafterend}%
+   \fi
 }{\xm@auxEnd}
 
 % Abstracts are optional. Ignore whitespace and empty paragraphs when
@@ -723,21 +723,21 @@
 \let\theabstract\@empty
 \ExplSyntaxOn
 \cs_new_protected:Npn \xm@abstractIfBlankTF #1
-  {
-    \group_begin:
-      \tl_set:Nn \l_tmpa_tl {#1}
-      \tl_remove_all:Nn \l_tmpa_tl {\par}
-      \tl_if_blank:VTF \l_tmpa_tl
-        { \group_end: \use_i:nn }
-        { \group_end: \use_ii:nn }
-  }
+{
+   \group_begin:
+   \tl_set:Nn \l_tmpa_tl {#1}
+   \tl_remove_all:Nn \l_tmpa_tl {\par}
+   \tl_if_blank:VTF \l_tmpa_tl
+      { \group_end: \use_i:nn }
+      { \group_end: \use_ii:nn }
+}
 \ExplSyntaxOff
 % Store the body for the PDF title renderer, even after the abstract
 % environment's own group closes. Xourse resets/restores it per inclusion.
 \RenewDocumentEnvironment{abstract}{+b}{%
-  \xm@abstractIfBlankTF{#1}
-    {\global\let\theabstract\@empty}
-    {\protected@xdef\theabstract{#1}}%
+   \xm@abstractIfBlankTF{#1}
+      {\global\let\theabstract\@empty}
+      {\protected@xdef\theabstract{#1}}%
 }{}
 % Author metadata defaults to empty. Xourse inherits it through grouped inclusion.
 \let\@author\@empty
@@ -747,33 +747,33 @@
 % Style hook for author text within its local rendering group.
 \newcommand{\xmAuthorTextStyle}{}
 \newcommand{\xmRenderAuthorText}[1]{%
-  \begingroup
-  % LaTeX's standard \and opens a new author tabular; here it is plain text.
-  \def\and{and }%
-  \xmAuthorTextStyle
-  #1%
-  \endgroup
+   \begingroup
+      % LaTeX's standard \and opens a new author tabular; here it is plain text.
+      \def\and{and }%
+      \xmAuthorTextStyle
+      #1%
+   \endgroup
 }
 % Style hook for printed author attribution including its label.
 \newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}
 \newcommand{\xm@printAuthorAttribution}{%
-  \pdfOnly{%
-    \ifxmShowAuthorAttribution
-      \ifx\@author\@empty\else
-        \insert\footins{%
-          \reset@font\footnotesize
-          \interlinepenalty\interfootnotelinepenalty
-          \splittopskip\footnotesep
-          \splitmaxdepth\dp\strutbox\floatingpenalty\@MM
-          \hsize\columnwidth\@parboxrestore
-          \color@begingroup
-          \noindent\rule\z@\footnotesep\xmAuthorAttributionFormat{\xmRenderAuthorText{\@author}}%
-          \@finalstrut\strutbox\par
-          \color@endgroup
-        }%
+   \pdfOnly{%
+      \ifxmShowAuthorAttribution
+         \ifx\@author\@empty\else
+            \insert\footins{%
+               \reset@font\footnotesize
+               \interlinepenalty\interfootnotelinepenalty
+               \splittopskip\footnotesep
+               \splitmaxdepth\dp\strutbox\floatingpenalty\@MM
+               \hsize\columnwidth\@parboxrestore
+               \color@begingroup
+                  \noindent\rule\z@\footnotesep\xmAuthorAttributionFormat{\xmRenderAuthorText{\@author}}%
+                  \@finalstrut\strutbox\par
+               \color@endgroup
+            }%
+         \fi
       \fi
-    \fi
-  }%
+   }%
 }
 
 \let\title\relax
@@ -791,35 +791,35 @@
 % Style hook for running page number.
 \newcommand{\xmRunningPageFormat}[1]{#1}
 \def\xm@runningTitle{%
-  \ifxmShowActivityNumbers
-    \xmRunningTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}%
-  \else
-    \xmRunningTitleFormat{}{}{\@title}%
-  \fi
+   \ifxmShowActivityNumbers
+      \xmRunningTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}%
+   \else
+      \xmRunningTitleFormat{}{}{\@title}%
+   \fi
 }
 \newpagestyle{main}{
-\sethead[\xm@runningTitle][][] % even
-{}{}{\xm@runningTitle} % odd
-\setfoot[\xmRunningPageFormat{\thepage}][][] % even
-{}{}{\xmRunningPageFormat{\thepage}} % odd
+   \sethead[\xm@runningTitle][][] % even
+      {}{}{\xm@runningTitle} % odd
+   \setfoot[\xmRunningPageFormat{\thepage}][][] % even
+      {}{}{\xmRunningPageFormat{\thepage}} % odd
 }
 \pagestyle{main}
 %% Define book-specific presentation hooks before the shared preamble and
 %% automatic printstyle are loaded. Xourse owns the semantic operations.
 % Style hook for collection cover page.
 \def\xmBookTitleFormat#1#2#3{%
-\begin{center}
-~\\ %puts space at top of page to move title down.
-\vskip .25\textheight
-\hrulefill\\
-\vskip 1em
-\bfseries{\Huge #1} \\
-\hrulefill\\
-\vskip 3em
-{\Large #2}
-\vskip 2em
-{\large #3}
-\end{center}
+   \begin{center}
+      ~\\ %puts space at top of page to move title down.
+      \vskip .25\textheight
+      \hrulefill\\
+      \vskip 1em
+      \bfseries{\Huge #1} \\
+      \hrulefill\\
+      \vskip 3em
+      {\Large #2}
+      \vskip 2em
+      {\large #3}
+   \end{center}
 }
 %% Called only when the feature requests continuous activity layout.
 % Style hook for spacing between activities in continuous layout.
@@ -857,34 +857,34 @@
 \def\xm@renderRoleTitle#1#2#3#4{#4}
 
 \def\xm@processActivityTitle{%
-  \addtocounter{titlenumber}{1}%
-  \xmActivityPretitleFormat{\@pretitle}\space
-  \ifxmShowActivityNumbers
-    \xm@renderRoleTitle{activity}{\thetitlenumber}{\@title}{\xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}}%
-    \space\phantomsection
-    \addcontentsline{toc}{section}{\xmActivityToCFormat{\thetitlenumber}{\@title}}%
-  \else
-    \xm@renderRoleTitle{activity}{}{\@title}{\xmActivityTitleFormat{}{\hspace{0em}}{\@title}}%
-    \space\phantomsection
-    \addcontentsline{toc}{section}{\xmActivityToCFormat{}{\@title}}%
-  \fi
-  \ifx\theabstract\@empty\else
-    {\xmTitleAbstractFormat{\theabstract}\par}%
-  \fi
-  \setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}%
-  \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
-  \xm@printAuthorAttribution
+   \addtocounter{titlenumber}{1}%
+   \xmActivityPretitleFormat{\@pretitle}\space
+   \ifxmShowActivityNumbers
+      \xm@renderRoleTitle{activity}{\thetitlenumber}{\@title}{\xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}}%
+      \space\phantomsection
+      \addcontentsline{toc}{section}{\xmActivityToCFormat{\thetitlenumber}{\@title}}%
+   \else
+      \xm@renderRoleTitle{activity}{}{\@title}{\xmActivityTitleFormat{}{\hspace{0em}}{\@title}}%
+      \space\phantomsection
+      \addcontentsline{toc}{section}{\xmActivityToCFormat{}{\@title}}%
+   \fi
+   \ifx\theabstract\@empty\else
+      {\xmTitleAbstractFormat{\theabstract}\par}%
+   \fi
+   \setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}%
+   \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
+   \xm@printAuthorAttribution
 }
 \def\xm@processChapterTitle{%
-  \addtocounter{titlenumber}{1}%
-  \xmChapterPretitleFormat{\@pretitle}%
-  \xm@renderRoleTitle{chapter}{\thetitlenumber}{\@title}{\xmChapterTitleFormat{\thetitlenumber}{\@title}}%
-  \phantomsection\addcontentsline{toc}{section}{\xmChapterToCFormat{\thetitlenumber}{\@title}}%
-  \ifx\theabstract\@empty\else
-    {\xmTitleAbstractFormat{\theabstract}\par}%
-  \fi
-  \setcounter{problem}{0}\setcounter{section}{0}%
-  \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
+   \addtocounter{titlenumber}{1}%
+   \xmChapterPretitleFormat{\@pretitle}%
+   \xm@renderRoleTitle{chapter}{\thetitlenumber}{\@title}{\xmChapterTitleFormat{\thetitlenumber}{\@title}}%
+   \phantomsection\addcontentsline{toc}{section}{\xmChapterToCFormat{\thetitlenumber}{\@title}}%
+   \ifx\theabstract\@empty\else
+      {\xmTitleAbstractFormat{\theabstract}\par}%
+   \fi
+   \setcounter{problem}{0}\setcounter{section}{0}%
+   \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
 }
 %% Named heading implementations, installed at the historical section-title boundary.
 % Style hook for internal section headings under the legacy section role.
@@ -892,26 +892,26 @@
 % Style hook for internal subsection headings under the legacy section role.
 \newcommand{\xmSectionRoleSubheadingStyle}{\normalfont\normalsize\bfseries}
 \def\xm@sectionRoleSection{\@startsection{subsection}{2}{\z@}%
-                                       {-3.25ex\@plus -1ex \@minus -.2ex}%
-                                       {1.5ex \@plus .2ex}%
-                                       {\xmSectionRoleHeadingStyle}}
+      {-3.25ex\@plus -1ex \@minus -.2ex}%
+      {1.5ex \@plus .2ex}%
+      {\xmSectionRoleHeadingStyle}}
 \def\xm@sectionRoleSubsection{\@startsection{subsubsection}{3}{\z@}%
-                                          {-3.25ex\@plus -1ex \@minus -.2ex}%
-                                          {1.5ex \@plus .2ex}%
-                                          {\xmSectionRoleSubheadingStyle}}
+      {-3.25ex\@plus -1ex \@minus -.2ex}%
+      {1.5ex \@plus .2ex}%
+      {\xmSectionRoleSubheadingStyle}}
 \def\xm@processSectionTitle{%
-  \addtocounter{section}{1}
-  \setcounter{sectiontitlenumber}{\value{section}}
-  \xmSectionPretitleFormat{\@pretitle}%
-  \xm@renderRoleTitle{section}{\thetitlenumber.\thesectiontitlenumber}{\@title}{\xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
-  \phantomsection\addcontentsline{toc}{section}{\xmSectionToCFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
-  \ifx\theabstract\@empty\else
-    {\xmTitleAbstractFormat{\theabstract}\par}%
-  \fi
-  \setcounter{subsection}{0}%
-  \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
-  \let\section\xm@sectionRoleSection
-  \let\subsection\xm@sectionRoleSubsection
+   \addtocounter{section}{1}
+   \setcounter{sectiontitlenumber}{\value{section}}
+   \xmSectionPretitleFormat{\@pretitle}%
+   \xm@renderRoleTitle{section}{\thetitlenumber.\thesectiontitlenumber}{\@title}{\xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
+   \phantomsection\addcontentsline{toc}{section}{\xmSectionToCFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
+   \ifx\theabstract\@empty\else
+      {\xmTitleAbstractFormat{\theabstract}\par}%
+   \fi
+   \setcounter{subsection}{0}%
+   \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
+   \let\section\xm@sectionRoleSection
+   \let\subsection\xm@sectionRoleSubsection
 }
 %% The public command dispatches to the selected role. A role selection also
 %% restores the dispatcher if an author or the book cover replaced maketitle,
@@ -922,8 +922,8 @@
 \let\maketitle\xm@dispatchTitle
 
 \def\xm@selectTitleProcessor#1{%
-  \def\xm@titleProcessor{#1}%
-  \let\maketitle\xm@dispatchTitle
+   \def\xm@titleProcessor{#1}%
+   \let\maketitle\xm@dispatchTitle
 }
 
 % The switch changes the numbering scheme, not heading visibility.
@@ -938,34 +938,34 @@
 \setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{2}
 \newcommand\chapterstyle{%
-  \def\activitystyle{activity-chapter}
-  \xm@selectTitleProcessor\xm@processChapterTitle
+   \def\activitystyle{activity-chapter}
+   \xm@selectTitleProcessor\xm@processChapterTitle
 }
 \newcommand\sectionstyle{%
-  \def\activitystyle{activity-section}
-  \xm@selectTitleProcessor\xm@processSectionTitle
+   \def\activitystyle{activity-section}
+   \xm@selectTitleProcessor\xm@processSectionTitle
 }
 
 % xourse.4ht consumes these role strings when emitting activity cards.
 \ifxm@useOnlinePresentationPreset
-  \renewcommand\chapterstyle{\def\activitystyle{chapter}}
-  \renewcommand\sectionstyle{\def\activitystyle{section}}
+   \renewcommand\chapterstyle{\def\activitystyle{chapter}}
+   \renewcommand\sectionstyle{\def\activitystyle{section}}
 \fi
 
 \providecommand{\xmDefaultGraphicsPath}{/xmPictures}
 \graphicspath{  %% When looking for images,
-{./}            %% look here first,
-{.\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
-{..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
-{../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
-{../../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
+   {./}            %% look here first,
+   {.\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
+   {..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
+   {../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
+   {../../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
 }
 % Style hook for default image width.
 \newcommand{\xmDefaultImageWidth}{3in}
 % Style hook for printed image layout.
 \newcommand{\xmImageFormat}[2]{\begin{center}\resizebox{#1}{!}{#2}\end{center}}
 \NewDocumentEnvironment{image}{O{\xmDefaultImageWidth} +b}{%
-  \xmImageFormat{#1}{#2}%
+   \xmImageFormat{#1}{#2}%
 }{}
 \newcommand{\alt}[1]{}       %% Deprecated
 
@@ -975,25 +975,25 @@
 \newcommand{\xmPrintedAltTextFormat}[1]{{\footnotesize\color{gray}Alt text: #1}}
 % ximera.4ht replaces this PDF alt-text presentation for HTML.
 \newcommand{\xmalt}[1]{%
-  \ifxmShowPrintedAltText
-    \ifdefined\xmaltprint%
-      \xmPrintedAltTextFormat{#1}%
-    \fi%
-  \fi%
+   \ifxmShowPrintedAltText
+      \ifdefined\xmaltprint%
+         \xmPrintedAltTextFormat{#1}%
+      \fi%
+   \fi%
 }
 
 %% A FancyVerb key expands the public per-environment key list at entry.
 %% Keep the native scanner, starred variant and optional user keys intact.
 \define@key{FV}{xmListingOptions}{%
-  \expandafter\let\expandafter\xm@listingOptions\csname xm#1ListingOptions\endcsname
-  \expandafter\fvset\expandafter{\xm@listingOptions}%
+   \expandafter\let\expandafter\xm@listingOptions\csname xm#1ListingOptions\endcsname
+   \expandafter\fvset\expandafter{\xm@listingOptions}%
 }
 % Style hook for JavaScript listings.
 \newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \ifonline
-\DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+   \DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \else
-\DefineVerbatimEnvironment{javascript}{Verbatim}{xmListingOptions=JavaScript}
+   \DefineVerbatimEnvironment{javascript}{Verbatim}{xmListingOptions=JavaScript}
 \fi
 
 
@@ -1010,9 +1010,9 @@
 % Style hook for printed generic interactive representation.
 \newcommand{\xmInteractiveFormat}[2]{Interactive}
 \newcommand{\includeinteractive}[2][]{
-\setkeys*{interactive}{#1}%
-\ifthenelse{\equal{\interactive@id}{}}{}{\recordvariable{\interactive@id}}
-\xmInteractiveFormat{#1}{#2}
+   \setkeys*{interactive}{#1}%
+   \ifthenelse{\equal{\interactive@id}{}}{}{\recordvariable{\interactive@id}}
+   \xmInteractiveFormat{#1}{#2}
 }
 
 % Style hook for printed GeoGebra representation.
@@ -1029,7 +1029,7 @@
 \newcommand{\desmosThreeD}[3]{\xmDesmosThreeDFormat{#1}{#2}{#3}}
 % Style hook for printed Google Sheets representation.
 \newcommand{\xmGoogleSheetFormat}[5]{%
-  \xmResourceLinkFormat{googleSheet}{https://docs.google.com/spreadsheets/d/#1}{Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}}%
+   \xmResourceLinkFormat{googleSheet}{https://docs.google.com/spreadsheets/d/#1}{Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}}%
 }
 \newcommand{\googleSheet}[5]{\xmGoogleSheetFormat{#1}{#2}{#3}{#4}{#5}}
 
@@ -1067,9 +1067,9 @@
 % Omitted link text displays the URL itself; empty brackets are explicit text.
 % The star is accepted but has no effect on PDF rendering.
 \NewDocumentCommand{\link}{s o m}{%
-  \IfNoValueTF{#2}%
-    {\url{#3}}%
-    {\href{#3}{#2}\ifxmShowLinkFootnotes\ifdefined\xmLinkHasFootnote\footnote{\xmLinkFootnoteText{#2}{#3}}\fi\fi}%
+   \IfNoValueTF{#2}%
+      {\url{#3}}%
+      {\href{#3}{#2}\ifxmShowLinkFootnotes\ifdefined\xmLinkHasFootnote\footnote{\xmLinkFootnoteText{#2}{#3}}\fi\fi}%
 }
 
 
@@ -1078,11 +1078,11 @@
 \newcommand{\youtube}[1]{\xmYouTubeFormat{#1}}
 
 \ifonline
-\newcommand{\recordvariable}[1]{}
+   \newcommand{\recordvariable}[1]{}
 \else
-\newwrite\idfile
-\immediate\openout\idfile=\jobname.ids
-\newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
+   \newwrite\idfile
+   \immediate\openout\idfile=\jobname.ids
+   \newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
 \fi
 \define@key{answer}{given}[true]{\def\ans@given{#1}}
 % Accept answer options used by the HTML backend without PDF-only assignments.
@@ -1140,30 +1140,30 @@
 
 %% Ordinary answer implementation restored from pre-appendix commit f4d92a6.
 \newcommand{\answer}[2][]{%
-	\ifmmode%
-		\setkeys{answer}{#1}%
-		\recordvariable{\ans@id}
-		\ifthenelse{\boolean{\ans@given}}
-			{% Start then statement
-			\ifxmDecorateGivenAnswers
-				\givenAnswerFormat{#2} %% in case the argument helps formatting
-			\else
-				#2
-			\fi
-			}% End then statement
-			{% Start else statement
-			\ifxmShowAnswers
-				\defaultAnswerFormat{#2} %% in case the argument helps formatting
-			\else
-				\handoutAnswerFormat{#2} %% in case the argument helps formatting
-			\fi
-			}% End else statement
-	\else%
-		\GenericError{\space\space\space\space}% Throw an error if the answer isn't in mathmode.
-		{Attempt to use \@backslashchar answer outside of math mode}
-		{See https://github.com/ximeraProject/ximeraLatex for explanation.}
-		{Need to use either inline or display math.}%
-	\fi
+   \ifmmode%
+      \setkeys{answer}{#1}%
+      \recordvariable{\ans@id}
+      \ifthenelse{\boolean{\ans@given}}
+         {% Start then statement
+            \ifxmDecorateGivenAnswers
+               \givenAnswerFormat{#2} %% in case the argument helps formatting
+            \else
+               #2
+            \fi
+         }% End then statement
+         {% Start else statement
+            \ifxmShowAnswers
+               \defaultAnswerFormat{#2} %% in case the argument helps formatting
+            \else
+               \handoutAnswerFormat{#2} %% in case the argument helps formatting
+            \fi
+         }% End else statement
+   \else%
+      \GenericError{\space\space\space\space}% Throw an error if the answer isn't in mathmode.
+      {Attempt to use \@backslashchar answer outside of math mode}
+         {See https://github.com/ximeraProject/ximeraLatex for explanation.}
+         {Need to use either inline or display math.}%
+   \fi
 }
 \define@key{choice}{value}[]{\def\choice@value{#1}}
 \define@boolkey{choice}{correct}[true]{\def\choice@correct{#1}}
@@ -1206,64 +1206,64 @@
 % Style hook for closing word-choice delimiter.
 \newcommand{\xmWordChoiceClose}{)}
 \newcommand{\xm@finishChoice}[1]{%
-  \ifthenelse{\boolean{\choice@correct}}{%
-    \ifxmShowCorrectChoiceMarks
-      #1%
-    \fi
-    \setkeys{choice}{correct=false}%
-  }{}%
+   \ifthenelse{\boolean{\choice@correct}}{%
+      \ifxmShowCorrectChoiceMarks
+         #1%
+      \fi
+      \setkeys{choice}{correct=false}%
+   }{}%
 }
 \newcommand{\choice}[2][]{%
-\setkeys{choice}{#1}%
-\item{\xmChoiceItemFormat{#2}}
-\xm@finishChoice{\xmChoiceListMarkFormat}%
+   \setkeys{choice}{#1}%
+   \item{\xmChoiceItemFormat{#2}}
+   \xm@finishChoice{\xmChoiceListMarkFormat}%
 }
 
 \newcommand{\choiceEXP}[2][]{%
-\expandafter\setkeys\expandafter{choice}{#1}%
-\item{\xmChoiceItemFormat{#2}}
-\xm@finishChoice{\xmChoiceListMarkFormat}%
+   \expandafter\setkeys\expandafter{choice}{#1}%
+   \item{\xmChoiceItemFormat{#2}}
+   \xm@finishChoice{\xmChoiceListMarkFormat}%
 }
 
 \newcommand{\otherchoice}[2][]{%
-\ignorespaces%
-\setkeys{otherchoice}{#1}%
-\ifthenelse{\boolean{\otherchoice@correct}}%
-{% Start then result
-#2\ignorespaces\setkeys{otherchoice}{correct=false}\ignorespaces%
-}% End then result
-{}% Start/End else result
-\ignorespaces%
+   \ignorespaces%
+   \setkeys{otherchoice}{#1}%
+   \ifthenelse{\boolean{\otherchoice@correct}}%
+      {% Start then result
+         #2\ignorespaces\setkeys{otherchoice}{correct=false}\ignorespaces%
+      }% End then result
+      {}% Start/End else result
+   \ignorespaces%
 }%
 \newcommand{\inlinechoice}[2][]{%
-\setkeys{choice}{#1}%
-\iffirstinlinechoice
-\xmWordChoiceOpen
-\firstinlinechoicefalse
-\else
-\xmWordChoiceSeparator
-\fi
-\xmChoiceItemFormat{#2}
-\xm@finishChoice{\xmChoiceInlineMarkFormat}%
-\xmWordChoiceAfterItem%
+   \setkeys{choice}{#1}%
+   \iffirstinlinechoice
+      \xmWordChoiceOpen
+      \firstinlinechoicefalse
+   \else
+      \xmWordChoiceSeparator
+   \fi
+   \xmChoiceItemFormat{#2}
+   \xm@finishChoice{\xmChoiceInlineMarkFormat}%
+   \xmWordChoiceAfterItem%
 }
 
 
 %% BLOAT REVIEW B44 [SIMPLIFY]: multipleChoice and selectAll share the same list wrapper and differ in label plus ID/key handling. Consider a shared begin/end helper; preserve optional arguments, list glue and HTML adapter contracts.
 \newenvironment{multipleChoice}[1][]
 {% Environment Start Code
-\setkeys{multipleChoice}{#1}%
-\recordvariable{\mc@id}%
-\xmBeforeMultipleChoiceStyle%
-\begin{trivlist}
-\item[\hskip \labelsep\small\bfseries \GetTranslation{Multiple Choice}:]\hfil
-\xmMultipleChoiceBodyBegin%
-\begin{enumerate}
+   \setkeys{multipleChoice}{#1}%
+   \recordvariable{\mc@id}%
+   \xmBeforeMultipleChoiceStyle%
+   \begin{trivlist}
+   \item[\hskip \labelsep\small\bfseries \GetTranslation{Multiple Choice}:]\hfil
+   \xmMultipleChoiceBodyBegin%
+   \begin{enumerate}
 }{%
-\end{enumerate}%
-\xmMultipleChoiceBodyEnd%
-\end{trivlist}%
-\xmAfterMultipleChoiceStyle%
+   \end{enumerate}%
+   \xmMultipleChoiceBodyEnd%
+   \end{trivlist}%
+   \xmAfterMultipleChoiceStyle%
 }
 
 \newenvironment{multipleChoice@}[1][]{}{\xmWordChoiceClose}
@@ -1281,37 +1281,37 @@
 % HTML preserves the class-option selection; later PDF presentation changes
 % must not suppress interactive choices. PDF reads the live feature switch.
 \ifonline
-  \expandafter\@firstoftwo
+   \expandafter\@firstoftwo
 \else
-  \expandafter\@secondoftwo
+   \expandafter\@secondoftwo
 \fi
 {\let\xm@ifShowOnlyCorrectWordChoice\ifxmShowOnlyCorrectWordChoice}
 {\def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}}
 \newcommand{\wordChoice}[1]{%
-\let\choicetemp\choice% Assign a "choicetemp" command to duplicate choice.
-\xm@ifShowOnlyCorrectWordChoice
-\let\choice\otherchoice%
-#1
-\else% If it isn't the regular "choice" command should work.
-\let\choice\inlinechoice%
-\begin{multipleChoice@}%
-#1%
-\end{multipleChoice@}%
-\fi%
-\let\choice\choicetemp% Now that choicetmp has been manipulated to what we want, replace choice with it.
+   \let\choicetemp\choice% Assign a "choicetemp" command to duplicate choice.
+   \xm@ifShowOnlyCorrectWordChoice
+      \let\choice\otherchoice%
+      #1
+   \else% If it isn't the regular "choice" command should work.
+      \let\choice\inlinechoice%
+      \begin{multipleChoice@}%
+         #1%
+      \end{multipleChoice@}%
+   \fi%
+   \let\choice\choicetemp% Now that choicetmp has been manipulated to what we want, replace choice with it.
 }%
 
 
 \newenvironment{selectAll}[1][]{%
-  \xmBeforeSelectAllStyle%
-  \begin{trivlist}\item[\hskip \labelsep\small\bfseries \GetTranslation{Select All Correct Answers}:]\hfil
-  \xmSelectAllBodyBegin%
-  \begin{enumerate}%
+   \xmBeforeSelectAllStyle%
+   \begin{trivlist}\item[\hskip \labelsep\small\bfseries \GetTranslation{Select All Correct Answers}:]\hfil
+   \xmSelectAllBodyBegin%
+   \begin{enumerate}%
 }{%
-  \end{enumerate}%
-  \xmSelectAllBodyEnd%
-  \end{trivlist}%
-  \xmAfterSelectAllStyle%
+   \end{enumerate}%
+   \xmSelectAllBodyEnd%
+   \end{trivlist}%
+   \xmAfterSelectAllStyle%
 }
 
 
@@ -1350,32 +1350,32 @@
 %% BLOAT REVIEW B46 [CHECK]: PH@Command is reused as a scratch macro in validator and feedback. Consider local named scratch or direct expansion; check detokenize semantics and authored/adapter references, rather than deleting the validator interface.
 %% Proposed replacement:
 \ifonline
-  \expandafter\@firstoftwo
+   \expandafter\@firstoftwo
 \else
-  \expandafter\@secondoftwo
+   \expandafter\@secondoftwo
 \fi
 {\let\xm@ifShowSolutions\ifxmShowSolutions}
 {\def\xm@ifShowSolutions{\ifxmShowSolutions}}
 \newenvironment{solution}{%
-  \xm@ifShowSolutions
-    \ifonline
-      \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}{}{}{}%
-    \else
-      \xm@visibleAuxBlock{\xmBeforeSolutionStyle}%
-        {\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}%
-        {\xmSolutionBodyBegin}{\xmSolutionBodyEnd}{\xmAfterSolutionStyle}%
-    \fi
-  \else
-    \xm@hiddenAuxBlock{}%
-  \fi
+   \xm@ifShowSolutions
+      \ifonline
+         \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}{}{}{}%
+      \else
+         \xm@visibleAuxBlock{\xmBeforeSolutionStyle}%
+            {\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}%
+            {\xmSolutionBodyBegin}{\xmSolutionBodyEnd}{\xmAfterSolutionStyle}%
+      \fi
+   \else
+      \xm@hiddenAuxBlock{}%
+   \fi
 }{\xm@auxEnd}
 
 \newcommand{\PH@Command}{}
 % Style hook for printed validator text.
 \newcommand{\xmValidatorFormat}[1]{\mbox{\texttt{\detokenize\expandafter{#1}}}}
 \newenvironment{validator}[1][]{
-\def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
-\xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
+   \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
+   \xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
 }{}
 % Style hook for before visible feedback layout.
 \newcommand{\xmBeforeFeedbackStyle}{}
@@ -1406,14 +1406,14 @@
 %% BLOAT REVIEW B48 [CHECK]: The boolean named given appears unused internally (freeResponse tests its argument as a boolean expression). Verify external ifthen boolean use before removal; do not change accepted true/false arguments.
 %% Proposed replacement:
 \newenvironment{feedback}[1][attempt]{%
-  \ifxmShowFeedback
-    \edef\PH@Command{\GetTranslation{#1}}%
-    \xm@visibleAuxBlock{\xmBeforeFeedbackStyle}%
+   \ifxmShowFeedback
+      \edef\PH@Command{\GetTranslation{#1}}%
+      \xm@visibleAuxBlock{\xmBeforeFeedbackStyle}%
       {\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Feedback}\xmFeedbackTitleStyle{\PH@Command}]}%
       {\xmFeedbackBodyBegin}{\xmFeedbackBodyEnd}{\xmAfterFeedbackStyle}%
-  \else
-    \xm@hiddenAuxBlock{}%
-  \fi
+   \else
+      \xm@hiddenAuxBlock{}%
+   \fi
 }{\xm@auxEnd}
 
 % REVIEW G: freeResponse tests \boolean{#1}; [given] therefore refers to this
@@ -1461,46 +1461,46 @@
 %% BLOAT REVIEW B50 [SIMPLIFY]: See B31 for common verbatim setup. JavaScript and JavaScriptCode currently use identical defaults but are separate public styling hooks; share defaults without removing distinct overrides.
 %% Proposed replacement:
 \newenvironment{freeResponse}[1][false]{%
-  \ifthenelse{\boolean{#1}}{%
-    \ifxmDecorateGivenFreeResponses
-      \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
-        {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}]}%
-        {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
-    \else
-      \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}{\item}%
-        {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
-    \fi
-  }{%
-    \ifxmShowFreeResponses
-      \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
-        {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response}:\hspace{2ex}]}%
-        {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
-    \else
-      \xm@hiddenAuxBlock{}%
-    \fi
-  }%
+   \ifthenelse{\boolean{#1}}{%
+      \ifxmDecorateGivenFreeResponses
+         \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
+            {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}]}%
+            {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
+      \else
+         \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}{\item}%
+            {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
+      \fi
+   }{%
+      \ifxmShowFreeResponses
+         \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
+            {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response}:\hspace{2ex}]}%
+            {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
+      \else
+         \xm@hiddenAuxBlock{}%
+      \fi
+   }%
 }{\xm@auxEnd}
 
 % Style hook for code listings.
 \newcommand{\xmCodeListingOptions}{numbers=left,frame=lines,label=Code,labelposition=topline}
 \ifonline
-\DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
+   \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
 \else
-\DefineVerbatimEnvironment{code}{Verbatim}{xmListingOptions=Code}
+   \DefineVerbatimEnvironment{code}{Verbatim}{xmListingOptions=Code}
 \fi
 % Style hook for Python listings.
 \newcommand{\xmPythonListingOptions}{numbers=left,frame=lines,label=Python,labelposition=topline}
 \ifonline
-\DefineVerbatimEnvironment{python}{Verbatim}{numbers=left,frame=lines,label=Python,labelposition=topline}
+   \DefineVerbatimEnvironment{python}{Verbatim}{numbers=left,frame=lines,label=Python,labelposition=topline}
 \else
-\DefineVerbatimEnvironment{python}{Verbatim}{xmListingOptions=Python}
+   \DefineVerbatimEnvironment{python}{Verbatim}{xmListingOptions=Python}
 \fi
 % Style hook for JavaScript code listings.
 \newcommand{\xmJavaScriptCodeListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \ifonline
-\DefineVerbatimEnvironment{javascriptCode}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+   \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \else
-\DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
+   \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
 \fi
 %% BLOAT REVIEW B51 [REMOVE?]: These are commented historical cfg/docstrip examples, not executable class content. Remove from the generated class if no longer useful; preserve relevant documentation in the dtx or docs.
 %%% On the web, translate verbatim and lstlisting blocks into |<pre>|
@@ -1584,37 +1584,37 @@
 % REVIEW OLD: }{\xm@instructorEnd}
 %% Proposed replacement:
 \ifonline
-  \expandafter\@firstoftwo
+   \expandafter\@firstoftwo
 \else
-  \expandafter\@secondoftwo
+   \expandafter\@secondoftwo
 \fi
 {\let\xm@ifShowInstructorNotes\ifxmShowInstructorNotes}
 {\def\xm@ifShowInstructorNotes{\ifxmShowInstructorNotes}}
 \newcommand{\xm@instructorBegin}[6]{%
-  \xm@ifShowInstructorNotes
-    \ifonline
-      \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
-        {}{}{\par\addvspace{.5ex}\nobreak\noindent\hung}%
-    \else
-      \xm@visibleAuxBlock{#3}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
-        {#4}{#5}{#6}%
-    \fi
-  \else
-    \xm@hiddenAuxBlock{#2}%
-  \fi
+   \xm@ifShowInstructorNotes
+      \ifonline
+         \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
+            {}{}{\par\addvspace{.5ex}\nobreak\noindent\hung}%
+      \else
+         \xm@visibleAuxBlock{#3}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
+            {#4}{#5}{#6}%
+      \fi
+   \else
+      \xm@hiddenAuxBlock{#2}%
+   \fi
 }
 \newenvironment{instructorIntro}{%
-  \ifxmIgnoreHiddenIntroSpace
-    \let\xm@introHiddenEnd\ignorespacesafterend
-  \else
-    \let\xm@introHiddenEnd\relax
-  \fi
-  \xm@instructorBegin{Instructor Introduction}{\xm@introHiddenEnd}%
-    {\xmBeforeInstructorIntroStyle}{\xmInstructorIntroBodyBegin}{\xmInstructorIntroBodyEnd}{\xmAfterInstructorIntroStyle}%
+   \ifxmIgnoreHiddenIntroSpace
+      \let\xm@introHiddenEnd\ignorespacesafterend
+   \else
+      \let\xm@introHiddenEnd\relax
+   \fi
+   \xm@instructorBegin{Instructor Introduction}{\xm@introHiddenEnd}%
+      {\xmBeforeInstructorIntroStyle}{\xmInstructorIntroBodyBegin}{\xmInstructorIntroBodyEnd}{\xmAfterInstructorIntroStyle}%
 }{\xm@auxEnd}
 \newenvironment{instructorNotes}{%
-  \xm@instructorBegin{Instructor Notes}{}%
-    {\xmBeforeInstructorNotesStyle}{\xmInstructorNotesBodyBegin}{\xmInstructorNotesBodyEnd}{\xmAfterInstructorNotesStyle}%
+   \xm@instructorBegin{Instructor Notes}{}%
+      {\xmBeforeInstructorNotesStyle}{\xmInstructorNotesBodyBegin}{\xmInstructorNotesBodyEnd}{\xmAfterInstructorNotesStyle}%
 }{\xm@auxEnd}
 
 % Style hook for XKCD fallback content.
@@ -1647,17 +1647,17 @@
 % Style hook for unfoldable content.
 \def\xmUnfoldableFormat#1{#1}
 \newenvironment{foldable}{%
-  \xmBeforeFoldableStyle\xmFoldableBodyBegin%
+   \xmBeforeFoldableStyle\xmFoldableBodyBegin%
 }{%
-  \xmFoldableBodyEnd\xmAfterFoldableStyle%
+   \xmFoldableBodyEnd\xmAfterFoldableStyle%
 }
 
 %% pretty-expandable
 % ximera.4ht supplies the HTML expandable renderer.
 \ifdefined\xmNotExpandableAsAccordion
-\newenvironment{expandable}{\xmBeforeExpandableStyle\xmExpandableBodyBegin}{\xmExpandableBodyEnd\xmAfterExpandableStyle}
+   \newenvironment{expandable}{\xmBeforeExpandableStyle\xmExpandableBodyBegin}{\xmExpandableBodyEnd\xmAfterExpandableStyle}
 \else
-\newenvironment{expandable}[2]{\xmBeforeExpandableStyle\xmExpandableTitleStyle{#2}\xmExpandableBodyBegin}{\xmExpandableBodyEnd\xmAfterExpandableStyle}
+   \newenvironment{expandable}[2]{\xmBeforeExpandableStyle\xmExpandableTitleStyle{#2}\xmExpandableBodyBegin}{\xmExpandableBodyEnd\xmAfterExpandableStyle}
 \fi
 
 \newcommand{\unfoldable}[1]{\xmUnfoldableFormat{#1}}
@@ -1672,9 +1672,9 @@
 % Style hook for after leash layout.
 \newcommand{\xmAfterLeashStyle}{}
 \newenvironment{leash}[1]{%
-  \xmBeforeLeashStyle\xmLeashBodyBegin{#1}%
+   \xmBeforeLeashStyle\xmLeashBodyBegin{#1}%
 }{%
-  \xmLeashBodyEnd\xmAfterLeashStyle%
+   \xmLeashBodyEnd\xmAfterLeashStyle%
 }
 
 
@@ -1684,17 +1684,17 @@
 % Style hook for Sage input listings.
 \newcommand{\xmSageCellListingOptions}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
 \ifonline
-\DefineVerbatimEnvironment{sageCell}{Verbatim}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
+   \DefineVerbatimEnvironment{sageCell}{Verbatim}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
 \else
-\DefineVerbatimEnvironment{sageCell}{Verbatim}{xmListingOptions=SageCell}
+   \DefineVerbatimEnvironment{sageCell}{Verbatim}{xmListingOptions=SageCell}
 \fi
 
 % Style hook for Sage output listings.
 \newcommand{\xmSageOutputListingOptions}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
 \ifonline
-\DefineVerbatimEnvironment{sageOutput}{Verbatim}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
+   \DefineVerbatimEnvironment{sageOutput}{Verbatim}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
 \else
-\DefineVerbatimEnvironment{sageOutput}{Verbatim}{xmListingOptions=SageOutput}
+   \DefineVerbatimEnvironment{sageOutput}{Verbatim}{xmListingOptions=SageOutput}
 \fi
 
 
@@ -1705,21 +1705,21 @@
 %% BLOAT REVIEW B55 [SIMPLIFY]: myfile is allocated even in PDF, though the stream is only opened and used inside the HCode branch here. Move allocation inside that branch if external code does not reference the stream. Preserve MathJax export order and macro interception.
 \newwrite\myfile
 \ifonline
-\immediate\openout\myfile=\jobname.xmjax
+   \immediate\openout\myfile=\jobname.xmjax
 
 %% From |only.dtx| we must also create |prompt| on the MathJax side.
-\immediate\write\myfile{\unexpanded{\newenvironment}{prompt}{}{}}
+   \immediate\write\myfile{\unexpanded{\newenvironment}{prompt}{}{}}
 
 %% Write all newcommands to .xmjax file, that will be included in the .html via luaxake
-\let\@oldargdef\@argdef
-\long\def\@argdef#1[#2]#3{%
-\immediate\write\myfile{\unexpanded{\newcommand}{\unexpanded{#1}}[\unexpanded{#2}]{\unexpanded{#3}}}%
-\@oldargdef#1[#2]{#3}%
-}
+   \let\@oldargdef\@argdef
+   \long\def\@argdef#1[#2]#3{%
+      \immediate\write\myfile{\unexpanded{\newcommand}{\unexpanded{#1}}[\unexpanded{#2}]{\unexpanded{#3}}}%
+      \@oldargdef#1[#2]{#3}%
+   }
 
 %% Same for \DeclareMathOperator
-\let\@OldDeclareMathOperator\DeclareMathOperator
-\renewcommand{\DeclareMathOperator}[2]{\@OldDeclareMathOperator{#1}{#2}\immediate\write\myfile{\unexpanded{\DeclareMathOperator}{\unexpanded{#1}}{\unexpanded{#2}}}}
+   \let\@OldDeclareMathOperator\DeclareMathOperator
+   \renewcommand{\DeclareMathOperator}[2]{\@OldDeclareMathOperator{#1}{#2}\immediate\write\myfile{\unexpanded{\DeclareMathOperator}{\unexpanded{#1}}{\unexpanded{#2}}}}
 
 \fi
 
@@ -1749,25 +1749,25 @@
 %% Keep the original empty HTML definition: the MathJax export hook
 %% serializes the begin macro before the real HTML adapter replaces it.
 \ifonline
-\newenvironment{accordion}{%
-}{%
-}
+   \newenvironment{accordion}{%
+   }{%
+   }
 \else
-\newenvironment{accordion}{%
-  \xmBeforeAccordionStyle\xmAccordionBodyBegin%
-}{%
-  \xmAccordionBodyEnd\xmAfterAccordionStyle%
-}
+   \newenvironment{accordion}{%
+      \xmBeforeAccordionStyle\xmAccordionBodyBegin%
+   }{%
+      \xmAccordionBodyEnd\xmAfterAccordionStyle%
+   }
 \fi
 %% pretty-accordion
 % Style hook for accordion item headings.
 \newcommand{\xmAccordionItemTitleStyle}[1]{\paragraph{#1}}
 \newenvironment{accordion-item}[1][]{%
-  \xmBeforeAccordionItemStyle%
-  \ifxmShowAccordionHeadings\xmAccordionItemTitleStyle{#1}\fi
-  \xmAccordionItemBodyBegin%
+   \xmBeforeAccordionItemStyle%
+   \ifxmShowAccordionHeadings\xmAccordionItemTitleStyle{#1}\fi
+   \xmAccordionItemBodyBegin%
 }{%
-  \xmAccordionItemBodyEnd\xmAfterAccordionItemStyle%
+   \xmAccordionItemBodyEnd\xmAfterAccordionItemStyle%
 }
 
 \newenvironment{ungraded}{}{}
@@ -1782,41 +1782,41 @@
 %%%           with the translation of the word in the first entry.
 %% BLOAT REVIEW B59 [SIMPLIFY]: Initial dictionary lookup and selectlanguage wrapper repeat path and warning logic. A common dictionary loader can remove duplication; preserve babel detection, fallback translation and the distinction between requested language and localename until verified.
 \AddToHook{begindocument/before}{\@ifpackageloaded{babel}{% Only load the translations package if babel is actually loaded.
-\RequirePackage{translations}
+      \RequirePackage{translations}
 %%% Now load the relevant dictionary file;
-\IfFileExists{xmDictionary-\localename.trsl}{%
-    % If it exists, load it on babel.
-    \input{xmDictionary-\localename.trsl}
-}{% If it doesn't exist, report a warning
-    \PackageWarning{Localization}{I don't see a dictionary file anywhere for your language, it should be named: xmDictionary-\localename.trsl}
-}
+      \IfFileExists{xmDictionary-\localename.trsl}{%
+         % If it exists, load it on babel.
+         \input{xmDictionary-\localename.trsl}
+      }{% If it doesn't exist, report a warning
+         \PackageWarning{Localization}{I don't see a dictionary file anywhere for your language, it should be named: xmDictionary-\localename.trsl}
+      }
 
-\let\selectlanguageOLD\selectlanguage
-\renewcommand{\selectlanguage}[1]{
-    \selectlanguageOLD{#1}
-    \IfFileExists{xmDictionary-#1.trsl}{%
-        % If it exists, load it on babel.
-        \input{xmDictionary-\localename.trsl}
-    }{% If it doesn't exist, report a warning
-        \PackageWarning{Localization}{I don't see a dictionary file anywhere for your language, it should be named: xmDictionary-#1.trsl}
-    }
-}
-}% End of 'if babel package loaded' section.
-{% If babel package isn't loaded, we don't need any of the translation support, just make the '\GetTranslation' return the default.
-\providecommand{\GetTranslation}[1]{#1}% A little hacky to make sure the theorem environments are actually capitalized correctly.
-}
+      \let\selectlanguageOLD\selectlanguage
+      \renewcommand{\selectlanguage}[1]{
+         \selectlanguageOLD{#1}
+         \IfFileExists{xmDictionary-#1.trsl}{%
+            % If it exists, load it on babel.
+            \input{xmDictionary-\localename.trsl}
+         }{% If it doesn't exist, report a warning
+            \PackageWarning{Localization}{I don't see a dictionary file anywhere for your language, it should be named: xmDictionary-#1.trsl}
+         }
+      }
+   }% End of 'if babel package loaded' section.
+   {% If babel package isn't loaded, we don't need any of the translation support, just make the '\GetTranslation' return the default.
+      \providecommand{\GetTranslation}[1]{#1}% A little hacky to make sure the theorem environments are actually capitalized correctly.
+   }
 }% End of 'do this right before begin document' hook.
 \def\input@path{{./}{../}{../../}{../../../}}    % Mmm, do we need to reset it to the previous value ?
 %% BLOAT REVIEW B60 [SIMPLIFY]: Default preamble and printstyle loading repeat existence check, log, input and makeatletter. A shared loader with distinct labels and existing guards could reduce duplication. Keep load order and explicit opt-out.
 \providecommand{\xmDefaultPreamble}{xmPreamble.tex}
-    \IfFileExists{\xmDefaultPreamble}
-    {
-        \typeout{Loading Ximera defaultPreamble \xmDefaultPreamble}
-        \input{\xmDefaultPreamble}
-        \makeatletter
-    }{
-        \typeout{Info: No default preamble loaded (\xmDefaultPreamble)}
-    }
+\IfFileExists{\xmDefaultPreamble}
+   {
+      \typeout{Loading Ximera defaultPreamble \xmDefaultPreamble}
+      \input{\xmDefaultPreamble}
+      \makeatletter
+   }{
+      \typeout{Info: No default preamble loaded (\xmDefaultPreamble)}
+   }
 \providecommand{\xmDefaultPrintstyle}{xmPrintstyle.sty}
 %% REVIEW PROPOSAL C/B — PDF-only guard and independent printstyle feature replace tikzexport gate.
 % REVIEW OLD: \iftikzexport\else   % only in PDF
@@ -1835,16 +1835,16 @@
 %% BLOAT REVIEW B61 [KEEP]: This final author snapshot is deliberately after the default preamble and printstyle. It is not interchangeable with the earlier initialization (B24); check author regressions before changing either.
 %% Proposed replacement:
 \ifonline\else
-  \ifxmLoadPrintstyle
-    \IfFileExists{\xmDefaultPrintstyle}
-    {
-        \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
-        \input{\xmDefaultPrintstyle}
-        \makeatletter
-    }{
-        \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
-    }
-  \fi
+   \ifxmLoadPrintstyle
+      \IfFileExists{\xmDefaultPrintstyle}
+         {
+            \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
+            \input{\xmDefaultPrintstyle}
+            \makeatletter
+         }{
+            \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
+         }
+   \fi
 \fi
 
 
