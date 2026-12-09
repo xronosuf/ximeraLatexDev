@@ -21,11 +21,9 @@ cat > numbering.tex <<'EOF'
 \newcounter{fixtureNumber}
 \newcounter{fixtureTitle}
 \makeatletter
-\newcommand{\checkNumber}[2]{%
-  \edef\actual{\xm@readProblemNumber}\def\expected{#1}%
+\newcommand{\checkNumber}[1]{%
+  \edef\actual{\xmReadProblemNumber}\def\expected{#1}%
   \ifx\actual\expected\else\errmessage{Expected #1, got \actual}\fi
-  \edef\actual{\xmReadProblemNumberWith{\Roman}}\def\expected{#2}%
-  \ifx\actual\expected\else\errmessage{Expected #2, got \actual}\fi
 }
 \makeatother
 \newcommand{\checkCount}[2]{%
@@ -35,46 +33,55 @@ cat > numbering.tex <<'EOF'
 \begin{abstract}One counter system for both backends and the optional appendix.\end{abstract}
 \maketitle
 \begin{problem}[3in]
-\pdfOnly{\checkNumber{1}{I}} TopMarker $ \answer{101}$.
+\pdfOnly{\checkNumber{1}} TopMarker $ \answer{101}$.
 \begin{question}
-\pdfOnly{\checkNumber{1.1}{I.I}} LevelTwo $ \answer{102}$.
+\pdfOnly{\checkNumber{1.1}} LevelTwo $ \answer{102}$.
 \begin{exercise}
-\pdfOnly{\checkNumber{1.1.1}{I.I.I}} LevelThree $ \answer{103}$.
+\pdfOnly{\checkNumber{1.1.1}} LevelThree $ \answer{103}$.
 \begin{exploration}
-\pdfOnly{\checkNumber{1.1.1.1}{I.I.I.I}} LevelFour $ \answer{104}$.
+\pdfOnly{\checkNumber{1.1.1.1}} LevelFour $ \answer{104}$.
 \begin{problem}
-\pdfOnly{\checkNumber{1.1.1.1.1}{I.I.I.I.I}} LevelFive $ \answer{105}$.
+\pdfOnly{\checkNumber{1.1.1.1.1}} LevelFive $ \answer{105}$.
 \begin{question}
-\pdfOnly{\checkNumber{1.1.1.1.1.1}{I.I.I.I.I.I}} LevelSix $ \answer{106}$.
+\pdfOnly{\checkNumber{1.1.1.1.1.1}} LevelSix $ \answer{106}$.
 \end{question}
 \end{problem}
 \end{exploration}
 \end{exercise}
 \end{question}
 \begin{exercise}
-\pdfOnly{\checkNumber{1.2}{I.II}} SiblingMarker $ \answer{107}$.
+\pdfOnly{\checkNumber{1.2}} SiblingMarker $ \answer{107}$.
 \end{exercise}
-\pdfOnly{\checkNumber{1}{I}} ParentAgain $ \answer{109}$.
+\pdfOnly{\checkNumber{1}} ParentAgain $ \answer{109}$.
 \end{problem}
 \begin{exploration}
-\pdfOnly{\checkNumber{2}{II}} TopSiblingMarker $ \answer{108}$.
+\pdfOnly{\checkNumber{2}} TopSiblingMarker $ \answer{108}$.
 \end{exploration}
 \pdfOnly{%
-  {% A legacy label replacement must not advance the hierarchical counter
-   % or allow an ambiguous answer record.
-    \renewcommand{\problemNumber}{LegacyNumberMarker}%
-    \begin{problem}LegacyBodyMarker $ \answer{999}$.\end{problem}%
-  }%
   {%
     \renewcommand{\xmBeforeProblemStyle}{\stepcounter{fixtureBefore}}%
-    \renewcommand{\xmProblemNumberStyle}[1]{\stepcounter{fixtureNumber}\xmReadProblemNumberWith{\Roman}}%
+    \xmSetProblemNumberFormat{1}{\Roman}%
+    \xmSetProblemNumberFormat{2}{\alph}%
+    \xmSetProblemNumberFormat{3}{\roman}%
+    \renewcommand{\xmProblemNumberStyle}{\stepcounter{fixtureNumber}\textit{\xmReadProblemNumber}}%
     \renewcommand{\xmProblemBodyBegin}{\stepcounter{fixtureBegin}\begingroup\slshape}%
     \renewcommand{\xmProblemBodyEnd}{\endgroup\stepcounter{fixtureEnd}}%
     \renewcommand{\xmAfterProblemStyle}{\stepcounter{fixtureAfter}}%
-    \begin{problem}\checkNumber{3}{III} RomanBodyMarker $ \answer{110}$.\end{problem}%
+    \begin{problem}\checkNumber{III} RomanBodyMarker $ \answer{110}$.
+      \begin{question}\checkNumber{III.a} MixedNumberMarker $ \answer{111}$.
+        \begin{exercise}\checkNumber{III.a.i} ThirdFormatMarker $ \answer{112}$.
+          \begin{exploration}\checkNumber{III.a.i.1} DefaultDepthMarker $ \answer{113}$.\end{exploration}
+        \end{exercise}
+      \end{question}
+    \end{problem}%
   }%
-  \checkCount{fixtureBefore}{1}\checkCount{fixtureNumber}{1}%
-  \checkCount{fixtureBegin}{1}\checkCount{fixtureEnd}{1}\checkCount{fixtureAfter}{1}%
+  \checkCount{fixtureBefore}{4}\checkCount{fixtureNumber}{4}%
+  \checkCount{fixtureBegin}{4}\checkCount{fixtureEnd}{4}\checkCount{fixtureAfter}{4}%
+  {%
+    \renewcommand{\xmProblemNumberStyle}{}%
+    \begin{problem}\checkNumber{4} HiddenNumberMarker $ \answer{114}$.\end{problem}%
+  }%
+  \begin{problem}\checkNumber{5} RestoredNumberMarker $ \answer{115}$.\end{problem}%
   \setcounter{fixtureBefore}{0}\setcounter{fixtureNumber}{0}%
   \setcounter{fixtureBegin}{0}\setcounter{fixtureEnd}{0}\setcounter{fixtureAfter}{0}%
   {%
@@ -115,16 +122,16 @@ def record(loc,num,ordinal,value):
 actual = ["".join(s.split()) for s in Path("numbering.xmanswers").read_text().splitlines() if s.strip()]
 nums = ["1","1.1","1.1.1","1.1.1.1","1.1.1.1.1","1.1.1.1.1.1","1.2"]
 expected = [record(1,n,1,v) for n,v in zip(nums,range(101,108))]
-expected += [record(1,1,2,109),record(1,2,1,108),record(1,3,1,110)]
+expected += [record(1,1,2,109),record(1,2,1,108),record(1,'III',1,110),record(1,'III.a',1,111),record(1,'III.a.i',1,112),record(1,'III.a.i.1',1,113),record(1,4,1,114),record(1,5,1,115)]
 assert actual == expected, (actual,expected)
 cmd = ["pdftotext","numbering.pdf","-"] if shutil.which("pdftotext") else ["mutool","draw","-F","txt","-o","-","numbering.pdf"]
 s = "".join(subprocess.check_output(cmd,text=True).split())
-for marker in ("ProblemIII","DefinitionI","TheoremTitleMarker","UnnumberedBodyMarker","LegacyNumberMarker","AfterNestedMarker"):
+for marker in ("ProblemIII","DefinitionI","TheoremTitleMarker","UnnumberedBodyMarker","MixedNumberMarker","DefaultDepthMarker","HiddenNumberMarker","RestoredNumberMarker","AfterNestedMarker"):
     assert marker in s, marker
 assert "3in" not in s
-print("PASS: recursive PDF numbers, Roman styling, native theorem hooks, exact appendix records and legacy overrides")
+print("PASS: recursive PDF numbers, Roman styling, native theorem hooks, exact appendix records and hidden number styling")
 PY
-for variant in enabled disabled; do
+for variant in enabled disabled mixed; do
   mkdir "$variant"
   (
     cd "$variant"
@@ -134,6 +141,9 @@ for variant in enabled disabled; do
     done
     if [ "$variant" = disabled ]; then
       sed -i 's/\\documentclass\[onlineProblemNumbers\]{ximera}/\\documentclass{ximera}/' numbering.tex
+    fi
+    if [ "$variant" = mixed ]; then
+      printf '%s\n' '\xmSetProblemNumberFormat{1}{\Roman}' '\xmSetProblemNumberFormat{2}{\alph}' > xmPreamble.tex
     fi
     if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s numbering.tex 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > html.txt 2>&1; then
       tail -n 100 html.txt; exit 1
@@ -155,7 +165,9 @@ class Probe(HTMLParser):
         self.data.append(data)
 p=Probe(); p.feed(Path("numbering.html").read_text())
 nums=["1","1.1","1.1.1","1.1.1.1","1.1.1.1.1","1.1.1.1.1.1","1.2","2"]
-expected=[" "+n for n in nums] if sys.argv[1]=="enabled" else [""]*len(nums)
+if sys.argv[1]=="mixed":
+    nums=["I","I.a","I.a.1","I.a.1.1","I.a.1.1.1","I.a.1.1.1.1","I.b","II"]
+expected=[" "+n for n in nums] if sys.argv[1]!="disabled" else [""]*len(nums)
 assert p.nums==expected,(p.nums,expected)
 assert all(p.ids) and len(set(p.ids))==len(nums),p.ids
 assert "3in" not in "".join(p.data)
