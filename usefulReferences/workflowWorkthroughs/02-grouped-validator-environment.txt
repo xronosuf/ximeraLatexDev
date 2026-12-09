@@ -1,3 +1,5 @@
+HISTORICAL WORKTHROUGH — the standalone grouped validator environment is disabled pending repair. The individual answer validator key and JavaScript validators remain supported. The following is preserved for maintenance, not current authoring guidance.
+
 XRONOS / XIMERA WORKFLOW WALKTHROUGH
 GROUPED-ANSWER VALIDATOR ENVIRONMENT: \begin{validator}...\end{validator}
 =======================================================================

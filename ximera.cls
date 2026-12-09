@@ -1333,13 +1333,14 @@
    \fi
 }{\xm@auxEnd}
 
-\newcommand{\PH@Command}{}
-% Style hook for printed validator text.
-\newcommand{\xmValidatorFormat}[1]{\mbox{\texttt{\detokenize\expandafter{#1}}}}
-\newenvironment{validator}[1][]{
-   \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
-   \xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
-}{}
+% Standalone grouped validator environment is unsupported pending repair of
+% group validation and math-expressions loading. The answer validator key remains supported.
+% % Style hook for printed validator text.
+% \newcommand{\xmValidatorFormat}[1]{\mbox{\texttt{\detokenize\expandafter{#1}}}}
+% \newenvironment{validator}[1][]{
+%    \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
+%    \xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
+% }{}
 % Style hook for before visible feedback layout.
 \newcommand{\xmBeforeFeedbackStyle}{}
 % Style hook for displayed feedback condition.
@@ -1355,9 +1356,9 @@
 %% Proposed replacement:
 \newenvironment{feedback}[1][attempt]{%
    \ifxmShowFeedback
-      \edef\PH@Command{\GetTranslation{#1}}%
+      \edef\xm@feedbackCondition{\GetTranslation{#1}}%
       \xm@visibleAuxBlock{\xmBeforeFeedbackStyle}%
-      {\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Feedback}\xmFeedbackTitleStyle{\PH@Command}]}%
+      {\item[\hskip \labelsep\small\slshape\bfseries \GetTranslation{Feedback}\xmFeedbackTitleStyle{\xm@feedbackCondition}]}%
       {\xmFeedbackBodyBegin}{\xmFeedbackBodyEnd}{\xmAfterFeedbackStyle}%
    \else
       \xm@hiddenAuxBlock{}%

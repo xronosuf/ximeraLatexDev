@@ -145,7 +145,6 @@ Book cover, practice path and between-activity hooks now initialize before autom
 | \xmHallmosBegin, \xmHallmosEnd | 0: par/noindent, par; also used by hallmosEnv |
 | \xmXkcdFormat | 1: original argument; identity |
 | \xmInlineJavaScriptFormat | 1: code token list; detokenized monospaced box |
-| \xmValidatorFormat | 1: stored code macro; existing single-expansion detokenization and monospaced box |
 | \xmCodeListingOptions, \xmPythonListingOptions, \xmJavaScriptCodeListingOptions, \xmJavaScriptListingOptions, \xmSageCellListingOptions, \xmSageOutputListingOptions | 0: FancyVerb key lists, legacy numbers left, frame lines, label and labelposition topline; instance keys applied after defaults |
 | \xmInlineMathStyle, \xmLimitStyle | 0: displaystyle; PDF math declarations |
 
