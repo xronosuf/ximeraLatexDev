@@ -1364,8 +1364,6 @@
    \fi
 }{\xm@auxEnd}
 
-% REVIEW G: freeResponse tests \boolean{#1}; [given] therefore refers to this
-% named boolean. It is not the answer key ans@given, which defaults false.
 % Preserve [given] until author syntax and the online counterpart are reviewed.
 \newboolean{given} %% required for freeResponse
 \setboolean{given}{true} %% could be replaced by a key=value pair later if needed
@@ -1378,6 +1376,7 @@
 \newcommand{\xmFreeResponseBodyEnd}{}
 % Style hook for after visible free response layout.
 \newcommand{\xmAfterFreeResponseStyle}{}
+
 %% REVIEW PROPOSAL D — Free response uses shared helper; preserve bare item for undecorated given responses.
 % REVIEW OLD: \newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
 % REVIEW OLD: \newcommand{\xm@freeResponseHiddenEnd}{\egroup}
