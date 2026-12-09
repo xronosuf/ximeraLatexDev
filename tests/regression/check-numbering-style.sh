@@ -22,7 +22,9 @@ cat > numbering.tex <<'EOF'
 \newcounter{fixtureTitle}
 \makeatletter
 \newcommand{\checkNumber}[1]{%
-  \edef\actual{\xmReadProblemNumber}\def\expected{#1}%
+  \edef\actual{\xmReadProblemNumber}%
+  \edef\actual{\expandafter\detokenize\expandafter{\actual}}%
+  \edef\expected{\detokenize{#1}}%
   \ifx\actual\expected\else\errmessage{Expected #1, got \actual}\fi
 }
 \makeatother
