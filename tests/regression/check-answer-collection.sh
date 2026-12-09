@@ -14,6 +14,91 @@ compile() {
   fi
 }
 mkdir "$out/enabled" "$out/disabled" "$out/html-enabled" "$out/html-disabled"
+
+# The package must install its own hooks at every supported load point.
+# In particular the ordinary title dispatcher must not retain a stale copy.
+for load in document shared-preamble printstyle; do
+  mkdir "$out/load-$load"
+  (
+    cd "$out/load-$load"
+    case "$load" in
+      document) declaration='\usepackage{ximera-answers}' ;;
+      shared-preamble) printf '%s\n' '\RequirePackage{ximera-answers}' > xmPreamble.tex; declaration='' ;;
+      printstyle) printf '%s\n' '\RequirePackage{ximera-answers}' > xmPrintstyle.sty; declaration='' ;;
+    esac
+    cat > child.tex <<'EOF'
+\documentclass{ximera}
+\title{Child title}
+\begin{document}
+\begin{abstract}Child abstract.\end{abstract}
+\maketitle
+\begin{problem}
+Answer: $\answer{101}$.
+\begin{hint}Auxiliary $\answer{991}$.
+  \begin{feedback}Nested auxiliary $\answer{992}$.\end{feedback}
+\end{hint}
+\begin{solution}Auxiliary $\answer{993}$.\end{solution}
+\begin{freeResponse}Auxiliary $\answer{994}$.\end{freeResponse}
+\begin{instructorNotes}Auxiliary $\answer{995}$.\end{instructorNotes}
+\begin{instructorIntro}Auxiliary $\answer{996}$.\end{instructorIntro}
+\suppress Auxiliary $\answer{997}$.\endsuppress
+After exclusions: $\answer{102}$.
+\end{problem}
+\end{document}
+EOF
+    {
+      printf '%s\n' '\documentclass[notoc,nonewpage]{xourse}' "$declaration"
+      cat <<'EOF'
+\title{Load order fixture}
+\xmCollectAnswerstrue
+\xmShowHintstrue
+\xmShowSolutionstrue
+\xmShowFeedbacktrue
+\xmShowFreeResponsestrue
+\xmShowInstructorNotestrue
+\begin{document}
+\maketitle
+\activity{child.tex}
+\chapterstyle
+\activity{child.tex}
+\sectionstyle
+\practice{child.tex}
+\xmPrintAnswerAppendix
+\end{document}
+EOF
+    } > load-order.tex
+    compile load-order 1
+    python3 - <<'PY'
+from pathlib import Path
+actual=["".join(s.split()) for s in Path("load-order.xmanswers").read_text().splitlines() if s.strip()]
+expected=[rf"\xmAnswerRecord{{{loc}}}{{{n}}}{{{i}}}{{{v}}}" for loc,n in [("1",1),("2",2),("2.1",3)] for i,v in [(1,101),(2,102)]]
+assert actual==expected,(actual,expected)
+PY
+    echo "PASS: $load package load, ordinary/chapter/practice title locations and nested scope exclusions"
+  )
+done
+# Accepted answer keys must still compile without the optional package.
+mkdir "$out/absent"
+(
+  cd "$out/absent"
+  cat > absent.tex <<'EOF'
+\documentclass{ximera}
+\title{No collector}
+\makeatletter
+\ifdefined\xm@setAnswerLocation\errmessage{Collector location callback leaked into class}\fi
+\ifdefined\xm@beginAnswerProblem\errmessage{Collector problem callback leaked into class}\fi
+\ifdefined\xm@excludeAnswerScope\errmessage{Collector exclusion callback leaked into class}\fi
+\makeatother
+\begin{document}
+\maketitle
+\begin{problem}Answer: $\answer[collect=false,appendix={5}]{5}$.\end{problem}
+\end{document}
+EOF
+  compile absent 1
+  test ! -e absent.xmanswers
+  echo "PASS: ordinary answer syntax without collector callbacks or output"
+)
+
 # Real course preambles and printstyles may leave @ with catcode 12.
 mkdir "$out/preamble-catcode"
 (
