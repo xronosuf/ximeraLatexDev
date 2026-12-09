@@ -1219,7 +1219,6 @@
 \xm@finishChoice{\xmChoiceListMarkFormat}%
 }
 
-%% BLOAT REVIEW B43 [SIMPLIFY]: choiceEXP repeats choice's body but expands the options once. Keep both public entry points; extract the common item and mark renderer if useful, not the option-expansion distinction.
 \newcommand{\choiceEXP}[2][]{%
 \expandafter\setkeys\expandafter{choice}{#1}%
 \item{\xmChoiceItemFormat{#2}}
