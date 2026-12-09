@@ -201,6 +201,7 @@ for doc, expected in (("book", "AliceandAlex"), ("rendering", "AliceandBobandCar
     assert "OutsideAuthorSeparator" not in actual, doc
 print("PASS: scoped PDF author separators and author-style hooks")
 PY
+grep -q HOUSEKEEPING-LEGACY-PROMPT-COMPLETE legacy-prompt.log
 grep -q 'Obsolete xake option ignored' legacy-prompt.log
 if grep -q '^HOUSEKEEPING-LEGACY-PROMPT-VISIBLE' legacy-prompt.log; then
   echo "Obsolete xake option exposed a handout prompt"; exit 1
