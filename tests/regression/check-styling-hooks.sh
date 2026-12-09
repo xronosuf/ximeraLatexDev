@@ -36,7 +36,7 @@ markers = ("StyledTheoremMarker", "StyledProofMarker", "StyledBlankMarker",
            "StyledGivenMarker", "StyledChoiceLabelMarker", "StyledSelectLabelMarker",
            "StyledHintMarker", "StyledSpeakerMarker", "StyledFoldableMarker",
            "StyledAccordionMarker", "StyledLeashMarker", "StyledResourceMarker",
-           "StyledInteractiveMarker", "StyledListingMarker", "StyledSageMarker")
+           "StyledInteractiveMarker", "StyledListingMarker", "StyledPythonMarker")
 body = ("DefinitionBodyMarker", "SecondDefinitionMarker", "OptionalTitleMarker",
         "ProofBodyMarker", "CorrectChoiceBodyMarker", "IncorrectChoiceBodyMarker",
         "VisibleHintMarker", "SolutionBodyMarker", "FeedbackBodyMarker",

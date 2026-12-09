@@ -145,7 +145,7 @@ Book cover, practice path and between-activity hooks now initialize before autom
 | \xmHallmosBegin, \xmHallmosEnd | 0: par/noindent, par; also used by hallmosEnv |
 | \xmXkcdFormat | 1: original argument; identity |
 | \xmInlineJavaScriptFormat | 1: code token list; detokenized monospaced box |
-| \xmCodeListingOptions, \xmPythonListingOptions, \xmJavaScriptCodeListingOptions, \xmJavaScriptListingOptions, \xmSageCellListingOptions, \xmSageOutputListingOptions | 0: FancyVerb key lists, legacy numbers left, frame lines, label and labelposition topline; instance keys applied after defaults |
+| \xmCodeListingOptions, \xmPythonListingOptions, \xmJavaScriptCodeListingOptions, \xmJavaScriptListingOptions | 0: FancyVerb key lists, legacy numbers left, frame lines, label and labelposition topline; instance keys applied after defaults |
 | \xmInlineMathStyle, \xmLimitStyle | 0: displaystyle; PDF math declarations |
 
 Generic resource roles are youtube, desmos, desmosThreeD, geogebra, doenet, googleSheet. Destination is the original PDF fallback URL (Google Sheet excludes gid/range; the specific hook receives them). A course can implement a QR renderer in the generic hook without altering authored commands or HTML player/iframe markup. No QR dependency or course URL policy added. Native FancyVerb scanning, starred variants and optional keys remain intact; do not collect verbatim bodies to style them. HTML code execution remains unchanged.

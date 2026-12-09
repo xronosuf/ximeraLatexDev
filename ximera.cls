@@ -1580,24 +1580,6 @@
 %% BLOAT REVIEW B54 [KEEP]: Optional SageTeX loading is an availability guard, not redundant: ordinary materials can compile without SageTeX. The HTML export and PDF cache logic must tolerate absence.
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
 
-% Style hook for Sage input listings.
-\newcommand{\xmSageCellListingOptions}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
-\ifonline
-   \DefineVerbatimEnvironment{sageCell}{Verbatim}{numbers=left,frame=lines,label=SAGE,labelposition=topline}
-\else
-   \DefineVerbatimEnvironment{sageCell}{Verbatim}{xmListingOptions=SageCell}
-\fi
-
-% Style hook for Sage output listings.
-\newcommand{\xmSageOutputListingOptions}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
-\ifonline
-   \DefineVerbatimEnvironment{sageOutput}{Verbatim}{numbers=left,frame=lines,label=SAGE-Output,labelposition=topline}
-\else
-   \DefineVerbatimEnvironment{sageOutput}{Verbatim}{xmListingOptions=SageOutput}
-\fi
-
-
-
 %% Pre-202412: .jax file written in non-\HCode, and in a next run inserted by ximera.cfg in .html file
 %% Post-202501: .mjax file written only in \HCode, and in luaxake post-processing inserted in .html file
 %%   ( used luaxake rather than sed ...)
