@@ -617,28 +617,46 @@
 \renewcommand{\theenumii}{\textup{(\roman{enumii})}}
 \renewcommand{\labelenumii}{\theenumii}
 \renewcommand{\qedsymbol}{$\blacksquare$}
-\newcommand{\xmProofLabelFormat}[1]{\itshape \bfseries #1{}\hspace{2ex}}
-\renewenvironment{proof}[1][\proofname]
-  {\begin{trivlist}\item[\hskip \labelsep \xmProofLabelFormat{#1}]}
-{\qed\end{trivlist}}
+\newcommand{\xmBeforeProofStyle}{}
+\newcommand{\xmProofTitleStyle}[1]{\itshape \bfseries #1{}\hspace{2ex}}
+\newcommand{\xmProofBodyBegin}{}
+\newcommand{\xmProofBodyEnd}{}
+\newcommand{\xmAfterProofStyle}{}
+\ifonline\else
+  \renewenvironment{proof}[1][\proofname]{%
+    \xmBeforeProofStyle%
+    \begin{trivlist}\item[\hskip \labelsep \xmProofTitleStyle{#1}]%
+    \xmProofBodyBegin%
+  }{%
+    \qed\xmProofBodyEnd%
+    \end{trivlist}\xmAfterProofStyle%
+  }
+\fi
 
 
-\newcommand{\xmPromptBodyFormat}{\color{gray!50!black}}
+\newcommand{\xmBeforePromptStyle}{}
+\newcommand{\xmPromptBodyBegin}{\color{gray!50!black}}
+\newcommand{\xmPromptBodyEnd}{}
+\newcommand{\xmAfterPromptStyle}{}
 % HTML prompts are transparent; the PDF renderer uses the ordinary feature switches.
 \ifonline
   \newenvironment{prompt}{}{}
 \else
-  \newcommand{\xm@promptVisibleBegin}{\bgroup\ifxmStylePrompts\xmPromptBodyFormat\fi}
-  \newcommand{\xm@promptVisibleEnd}{\egroup}
+  \newcommand{\xm@promptStyledBegin}{\xmBeforePromptStyle\bgroup\xmPromptBodyBegin}
+  \newcommand{\xm@promptStyledEnd}{\xmPromptBodyEnd\egroup\xmAfterPromptStyle}
   \newcommand{\xm@promptHiddenBegin}{\Collect@Body\@gobble}
-  \newcommand{\xm@promptHiddenEnd}{\ignorespacesafterend}
   \newenvironment{prompt}{%
     \ifxmShowPrompts
-      \let\xm@promptBegin\xm@promptVisibleBegin
-      \let\xm@promptEnd\xm@promptVisibleEnd
+      \ifxmStylePrompts
+        \let\xm@promptBegin\xm@promptStyledBegin
+        \let\xm@promptEnd\xm@promptStyledEnd
+      \else
+        \let\xm@promptBegin\bgroup
+        \let\xm@promptEnd\egroup
+      \fi
     \else
       \let\xm@promptBegin\xm@promptHiddenBegin
-      \let\xm@promptEnd\xm@promptHiddenEnd
+      \let\xm@promptEnd\ignorespacesafterend
     \fi
     \xm@promptBegin
   }{\xm@promptEnd}
@@ -881,11 +899,11 @@
 \newcommand{\problemEnvironmentEnd}{%
 \xmProblemBodyEnd%
 \xm@leaveProblemDepth
-\ifxmBreakAfterProblem
-\newpage
-\fi
 \end{trivlist}%
-\xmAfterProblemStyle
+\xmAfterProblemStyle%
+\ifxmBreakAfterProblem
+  \newpage
+\fi
 }
 %% Add a simple command that handles all the problem creation aspects:
 \newcommand{\createProblemEnv}[2]{% This is a nice command to define a new problem-like environment for a content-author.
