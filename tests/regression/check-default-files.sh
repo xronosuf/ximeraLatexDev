@@ -22,13 +22,13 @@ for variant in default absent options shared-off author-css-off custom nearest x
         shared-off)
           printf '%s\n' '\xmLoadPrintstylefalse\xmLoadCSSfalse' >> xmPreamble.tex ;;
         author-css-off)
-          sed -i '/\\title/i\\xmLoadCSSfalse' child/grandchild/probe.tex ;;
+          sed -i '/\\title/i\\\xmLoadCSSfalse' child/grandchild/probe.tex ;;
         custom)
           mv xmPreamble.tex custom-preamble.tex
           mv xmPrintstyle.sty custom-printstyle.sty
           mv xmCSS.css custom-style.css
           printf '%s\n' '\def\xmDefaultPrintstyle{custom-printstyle.sty}' '\def\xmDefaultCSS{custom-style.css}' >> custom-preamble.tex
-          sed -i '1i\\def\\xmDefaultPreamble{custom-preamble.tex}' child/grandchild/probe.tex ;;
+          sed -i '1i\\\def\\xmDefaultPreamble{custom-preamble.tex}' child/grandchild/probe.tex ;;
         nearest)
           printf '%s\n' '/* NEAR-CSS-MARKER */' > child/grandchild/xmCSS.css ;;
         xourse)
