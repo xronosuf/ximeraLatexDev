@@ -752,8 +752,10 @@
 \end{picture}%
   \endgroup%
 }%
+
+
 %% BLOAT REVIEW B16 [SIMPLIFY]: There are two implementations of hierarchical number traversal: readProblemNumber and beginAnswerProblem below. Consider one pure numeric identifier routine shared by both; retain historical visible label glue and legacy problemNumber overrides, which must not advance counters during collection.
-\MakeCounter{Iteration@probCnt}
+%\MakeCounter{Iteration@probCnt}%% Removed as per new system that avoids the forloop.
 \MakeCounter{problem}
 %% Shared counter primitives for the two backend adapters. Preserve the
 %% historical spaces emitted when a depth counter is first created.
@@ -765,8 +767,8 @@
 \expandafter\setcounter{depth\Roman{problem@Depth}Count}{0}
 \fi
 }
-\def\xm@stepProblemNumber{\expandafter\stepcounter{depth\Roman{problem@Depth}Count} }
-\def\xm@enterProblemDepth{\stepcounter{problem@Depth}}
+%\def\xm@stepProblemNumber{\expandafter\stepcounter{depth\Roman{problem@Depth}Count} }%% Removed as per simplification
+%\def\xm@enterProblemDepth{\stepcounter{problem@Depth}}%% Removed as per simplification
 %% BLOAT REVIEW B18 [SIMPLIFY]: leaveProblemDepth increments depth, resets the child counter if positive, then subtracts two. Consider computing the child depth once or using a direct child-reset helper. The existence guard is necessary; positive-only reset may preserve negative values, so verify that invariant before dropping the value test.
 \def\xm@leaveProblemDepth{%
 \stepcounter{problem@Depth}
@@ -779,11 +781,16 @@
 }
 %% PDF label processing keeps the historical glue in the label box.
 \def\xm@advanceProblemNumber{ \xm@ensureProblemDepthCounter\par\xm@stepProblemNumber}
-\def\xm@readProblemNumber{\arabic{depthICount}%
-
-\forloop{Iteration@probCnt}{2}{\arabic{Iteration@probCnt} < \numexpr \value{problem@Depth} + 1 \relax}{%
-.\expandafter\arabic{depth\Roman{Iteration@probCnt}Count}%
+%% Return the current hierarchical problem number without modifying counters.
+\def\xm@readProblemNumber{%
+  \xm@readProblemNumberAtDepth{1}%
 }
+\def\xm@readProblemNumberAtDepth#1{%
+  \number\csname c@depth\@Roman{#1}Count\endcsname%
+  \ifnum#1<\c@problem@Depth
+    .\expandafter\xm@readProblemNumberAtDepth\expandafter{%
+      \number\numexpr#1+1\relax}%
+  \fi
 }
 %% Legacy direct calls still advance the counter. The default label
 %% processor advances independently of the number formatting hook.
@@ -808,12 +815,20 @@
 \def\xm@setAnswerLocation#1{}
 \def\xm@beginAnswerProblem{}
 \def\xm@excludeAnswerScope{}
+
+
+
+
+
+
+
 %%%% Configure environments start content
 \newcommand{\problemEnvironmentStart}[2]{%
 \xm@enterProblemDepth%
 %% BLOAT REVIEW B20 [CHECK]: spaceatend is assigned but never read anywhere in this class. Audit external uses; the optional 2in problem argument may be an old spacing feature. Preserve accepted syntax if removing the unused assignment/parameter internally.
 % REVIEW G: no reader found in generated class, HTML adapters or indexed author examples.
 % \def\spaceatend{#1}%
+
 % Retain the accepted problem environment argument; only remove dead assignment.
 \xmProblemListBegin%
 \item[\hskip\labelsep\xmProblemHeadingStyle\xmProblemLabelFormat{#2}\xm@processProblemNumber%
