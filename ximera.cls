@@ -497,25 +497,60 @@
 %% Preserve amsthm's definition-style semantics, including numbered and
 %% unnumbered environments, optional notes, references and list handling.
 %% Only the PDF style is changed; the HTML adapter retains definition style.
-\newcommand{\xmTheoremBodyStyle}[1]{\normalfont}
-\newcommand{\xmTheoremHeadingStyle}[1]{\bfseries}
-\newcommand{\xmTheoremNoteStyle}[1]{\fontseries\mddefault\upshape}
-\newcommand{\xmTheoremHeadingPunctuation}[1]{.}
-\newcommand{\xmTheoremHeadingGap}[1]{5\p@ plus\p@ minus\p@}
-\newcommand{\xmTheoremBeforeSkip}[1]{\topsep}
-\newcommand{\xmTheoremAfterSkip}[1]{\thm@preskip}
-\newcommand{\xmTheoremHeadingFormat}[4]{\thmhead@plain{#2}{#3}{#4}}
+% All theorem hooks receive the environment role; number/title hooks also
+% receive the corresponding number or optional title.
+\newcommand{\xmBeforeTheoremStyle}[1]{}
+\newcommand{\xmTheoremNumberStyle}[2]{\@upn{#2}}
+\newcommand{\xmTheoremTitleStyle}[2]{{\fontseries\mddefault\upshape(#2)}}
+\newcommand{\xmTheoremBodyBegin}[1]{\normalfont}
+\newcommand{\xmTheoremBodyEnd}[1]{}
+\newcommand{\xmAfterTheoremStyle}[1]{}
 \def\th@xmdefinition{%
-  \edef\xm@theoremRole{\@currenvir}%
-  \xmTheoremBodyStyle{\xm@theoremRole}%
-  \thm@headfont{\xmTheoremHeadingStyle{\xm@theoremRole}}%
-  \thm@notefont{\xmTheoremNoteStyle{\xm@theoremRole}}%
-  \thm@headpunct{\xmTheoremHeadingPunctuation{\xm@theoremRole}}%
-  \thm@headsep\xmTheoremHeadingGap{\xm@theoremRole}\relax
-  \thm@preskip\xmTheoremBeforeSkip{\xm@theoremRole}\relax
-  \thm@postskip\xmTheoremAfterSkip{\xm@theoremRole}\relax
-  \def\thmhead##1##2##3{\xmTheoremHeadingFormat{\xm@theoremRole}{##1}{##2}{##3}}%
+  \normalfont
+  \thm@headfont{\bfseries}%
+  \def\thmhead##1##2##3{%
+    \thmname{##1}\thmnumber{\@ifnotempty{##1}{ }\xmTheoremNumberStyle{\xm@theoremRole}{##2}}%
+    \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
+  }%
+  \def\swappedhead##1##2##3{%
+    \thmnumber{\xmTheoremNumberStyle{\xm@theoremRole}{##2}}%
+    \thmname{\@ifnotempty{##2}{~}##1}%
+    \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
+  }%
 }
+% Preserve amsthm's optional-argument parsing, counters, labels, deferred
+% heading and list layout. Only the Ximera PDF theorem style runs the hooks.
+\ifonline\else
+  \let\xm@amsthmStart\@thm
+  \let\xm@amsthmHeading\@begintheorem
+  \let\xm@amsthmEnd\@endtheorem
+  \def\@thm#1#2#3{%
+    \let\xm@theoremRole\@empty
+    \in@{\th@xmdefinition}{#1}%
+    \ifin@
+      \edef\xm@theoremRole{\@currenvir}%
+      \xmBeforeTheoremStyle{\xm@theoremRole}%
+    \fi
+    \xm@amsthmStart{#1}{#2}{#3}%
+  }
+  \def\@begintheorem#1#2[#3]{%
+    \xm@amsthmHeading{#1}{#2}[#3]%
+    \ifx\xm@theoremRole\@empty\else
+      \xmTheoremBodyBegin{\xm@theoremRole}%
+    \fi
+    \ignorespaces
+  }
+  \def\@endtheorem{%
+    \ifx\xm@theoremRole\@empty\else
+      \xmTheoremBodyEnd{\xm@theoremRole}%
+    \fi
+    \xm@amsthmEnd
+    \ifx\xm@theoremRole\@empty\else
+      \xmAfterTheoremStyle{\xm@theoremRole}%
+    \fi
+  }
+\fi
+
 \ifonline
   \theoremstyle{definition}%
 \else
@@ -799,15 +834,14 @@
 %% processor advances independently of the number formatting hook.
 \newcommand{\problemNumber}{\xm@advanceProblemNumber\xm@readProblemNumber}
 \let\xm@legacyProblemNumber\problemNumber
-\newcommand{\xmProblemLabelFormat}[1]{\GetTranslation{#1} }
-\newcommand{\xmProblemNumberFormat}[1]{#1}
-\newcommand{\xmProblemHeadingStyle}{\sffamily\bfseries}
-\newcommand{\xmProblemBodyFormat}{\slshape}
-\newcommand{\xmProblemListBegin}{\begin{trivlist}}
-\newcommand{\xmProblemListEnd}{\end{trivlist}}
+\newcommand{\xmBeforeProblemStyle}{}
+\newcommand{\xmProblemNumberStyle}[1]{#1}
+\newcommand{\xmProblemBodyBegin}{\slshape}
+\newcommand{\xmProblemBodyEnd}{}
+\newcommand{\xmAfterProblemStyle}{}
 \def\xm@processProblemNumber{%
 \ifx\problemNumber\xm@legacyProblemNumber
-\xm@advanceProblemNumber\xmProblemNumberFormat{\xm@readProblemNumber}%
+\xm@advanceProblemNumber\xmProblemNumberStyle{\xm@readProblemNumber}%
 \else
 \problemNumber
 \fi
@@ -833,19 +867,22 @@
 % \def\spaceatend{#1}%
 
 % Retain the accepted problem environment argument; only remove dead assignment.
-\xmProblemListBegin%
-\item[\hskip\labelsep\xmProblemHeadingStyle\xmProblemLabelFormat{#2}\xm@processProblemNumber%
+\xmBeforeProblemStyle%
+\begin{trivlist}%
+\item[\hskip\labelsep\sffamily\bfseries\GetTranslation{#2} \xm@processProblemNumber%
 ]%
 \xm@beginAnswerProblem%
-\xmProblemBodyFormat
+\xmProblemBodyBegin
 }
 %%%%% Configure environments end content %%%%%%
-\newcommand{\problemEnvironmentEnd}{%This configures all the end content for a problem.
+\newcommand{\problemEnvironmentEnd}{%
+\xmProblemBodyEnd%
 \xm@leaveProblemDepth
 \ifxmBreakAfterProblem
 \newpage
 \fi
-\xmProblemListEnd
+\end{trivlist}%
+\xmAfterProblemStyle
 }
 %% Add a simple command that handles all the problem creation aspects:
 \newcommand{\createProblemEnv}[2]{% This is a nice command to define a new problem-like environment for a content-author.
