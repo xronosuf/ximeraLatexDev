@@ -816,3 +816,16 @@ Replace the canonical foldable expl3 implementation with ordinary LaTeX2e-style 
 LaTeX2e parser verification: isolated pdflatex article probe passed; isolated make4ht probe produced 13 native details blocks with expected initial states, identical shorthand/explicit titles, nested depth 2, unique IDs, rich title, and blank-title fallback. All nine negative option cases failed with the expected Foldable package error. Full Ximera integration and server browser tests not run. Parser commit da3e950f6faa5496f9f4df7a61198053b01b2071. New review start line 1395; B54 next unrelated item line 1518.
 
 At Jason's request, reapplied the same prior inline style-hook comment criterion across the entirety of ximera.cls, including the unreviewed suffix, and checked xourse.cls too. Zero additional qualifying comment/definition pairs remain: the retired accordion hooks were the remaining qualifying pairs before the foldable consolidation, and the newly written hooks already use inline comments. Five standalone style-hook comments earlier in ximera.cls remain outside the previous criterion (multiline or already-commented definitions). No additional class formatting changes needed; all unrelated review notes preserved.
+
+
+### Approved pending removal of the foldable class key
+
+Jason explicitly approved removing the author-facing class key entirely. This supersedes the optional CSS class feature described earlier in Section 53. Its only motivation was compatibility with the former KUL expandable class argument; arbitrary author-supplied CSS classes are not part of the intended backend-independent foldable interface. Do not retain an alias or compatibility parser for this key; KUL can extend its own implementation if desired.
+
+During the next implementation pass:
+- Remove the class key definition, \ifxm@foldableClassSeen, \ifxm@foldableClassValid, \xm@foldableClass, \xm@foldableCheckClass, the class string/character scratch macros and associated reset, duplicate detection, validation, error help and comments from ximera.cls. Check for any other consumers before removing helpers.
+- Remove interpolation of author-supplied classes from the HTML adapter in ximera.4ht. Preserve the fixed xm-disclosure and xm-disclosure-content classes needed for structural styling. Check ximera.cfg, xourse.cls, other adapters, CSS and bake scripts for associated consumers and remove only the obsolete foldable class-specific code. Do not remove unrelated CSS class handling, shared packages, or existing hint compatibility markup.
+- Keep title, bare-title shorthand, initial=open/closed, duplicate checking for supported keys, unknown-key errors, local state and PDF hooks unchanged. class=... should now be rejected as an unknown key.
+- Update FEATURE_REFERENCE.md, STYLING_REFERENCE.md and affected regression fixtures/scripts (including check-foldable.sh) to remove class-key examples and class-specific validation assertions, retain fixed markup checks and test rejection of the retired key. Run targeted PDF/HTML checks when available; defer .dtx synchronization in accordance with the existing review workflow.
+
+This is a pending approved task only; no class, adapter or fixture changes made as part of recording it.
