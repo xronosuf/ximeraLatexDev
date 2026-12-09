@@ -1350,22 +1350,7 @@
 \newcommand{\xmFeedbackBodyEnd}{}
 % Style hook for after visible feedback layout.
 \newcommand{\xmAfterFeedbackStyle}{}
-%% BLOAT REVIEW B47 [SIMPLIFY]: Hint, solution, feedback, freeResponse and instructor blocks share visible/hidden end dispatch and boxed hidden bodies. A small common internal block helper could replace repeated mechanics. Preserve each environment's label/body styling, end-space handling, depth counter and excluded-answer scopes.
-%% REVIEW PROPOSAL D — Feedback uses common helper; retain translated condition and the separate .4ht feedback adapter.
-% REVIEW OLD: \newcommand{\xm@feedbackVisibleEnd}{\xm@endStyledBlock{feedback}}
-% REVIEW OLD: \newcommand{\xm@feedbackHiddenEnd}{\egroup}
-% REVIEW OLD: \newenvironment{feedback}[1][attempt]{%
-% REVIEW OLD:   \ifxmShowFeedback
-% REVIEW OLD:     \let\xm@feedbackEnd\xm@feedbackVisibleEnd
-% REVIEW OLD:     \edef\PH@Command{\GetTranslation{#1}}%
-% REVIEW OLD:     \xm@beginStyledBlock{feedback}
-% REVIEW OLD:     \item[\hskip \labelsep\xmFeedbackLabelFormat{\PH@Command}]\xmFeedbackBodyFormat
-% REVIEW OLD:   \else
-% REVIEW OLD:     \let\xm@feedbackEnd\xm@feedbackHiddenEnd
-% REVIEW OLD:     \setbox0\vbox\bgroup
-% REVIEW OLD:   \fi
-% REVIEW OLD: }{\xm@feedbackEnd}
-% REVIEW OLD: 
+
 %% BLOAT REVIEW B48 [CHECK]: The boolean named given appears unused internally (freeResponse tests its argument as a boolean expression). Verify external ifthen boolean use before removal; do not change accepted true/false arguments.
 %% Proposed replacement:
 \newenvironment{feedback}[1][attempt]{%
