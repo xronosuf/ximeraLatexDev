@@ -920,10 +920,10 @@
 \def\xm@titleProcessor{\xm@processActivityTitle}
 \def\xm@dispatchTitle{\xm@titleProcessor}
 \let\maketitle\xm@dispatchTitle
-%% BLOAT REVIEW B27 [REMOVE?]: The ifx check only avoids assigning maketitle to the dispatcher when it already has that meaning. An unconditional let is simpler and normally equivalent in the same scope; verify local/global grouping and legacy author overrides.
+
 \def\xm@selectTitleProcessor#1{%
   \def\xm@titleProcessor{#1}%
-  \ifx\maketitle\xm@dispatchTitle\else\let\maketitle\xm@dispatchTitle\fi
+  \let\maketitle\xm@dispatchTitle
 }
 
 %% BLOAT REVIEW B28 [CHECK]: This conditional secnumdepth assignment is unconditionally overwritten by setcounter{secnumdepth}{2} below before author content. Decide which behavior was intended; removing dead setup preserves current behavior, while removing the later assignment changes numbering.
@@ -950,14 +950,6 @@
   \xm@selectTitleProcessor\xm@processSectionTitle
 }
 
-%% BLOAT REVIEW B29 [REMOVE?]: The else branch of the tikzexport chapterstyle/sectionstyle adapter is empty. Remove the empty else, not the adapter.
-%% REVIEW PROPOSAL C/B — Preserve export title role strings; independent switch replaces overloaded TikZ flag.
-% REVIEW OLD: \iftikzexport%% allows xake to handle \chapterstyle and \sectionstye
-% REVIEW OLD: \renewcommand\chapterstyle{\def\activitystyle{chapter}}
-% REVIEW OLD: \renewcommand\sectionstyle{\def\activitystyle{section}}
-% REVIEW OLD: \else
-% REVIEW OLD: \fi
-%% Proposed replacement:
 % xourse.4ht consumes these role strings when emitting activity cards.
 \ifxm@useOnlinePresentationPreset
   \renewcommand\chapterstyle{\def\activitystyle{chapter}}
