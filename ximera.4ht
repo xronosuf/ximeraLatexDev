@@ -63,31 +63,17 @@
 
 \newcounter{identification}
 \setcounter{identification}{0}
-\def\probNumDisp{}% Otherwise don't display a problem number.
-\newif\ifnoNumberedProblems
 \newcommand{\ConfigureQuestionEnv}[2]{%
 \renewenvironment{#1}{}{}
   \ConfigureEnv{#1}
   {
-    \xm@enterProblemDepth%
+    \stepcounter{problem@Depth}%
     \xm@ensureProblemDepthCounter
-    \xm@stepProblemNumber
-    \ifxmShowOnlineProblemNumbers% Preserve the legacy HTML numbering selection.
-      \noNumberedProblemsfalse
+    \stepcounter{depth\Roman{problem@Depth}Count} %
+    \ifxmShowOnlineProblemNumbers
+      \def\probNumDisp{\space\xm@readProblemNumber}%
     \else
-      \noNumberedProblemstrue
-    \fi
-    \ifnoNumberedProblems% The code below is all to generate online problem numbering if option is set.
-    \def\probNumDisp{}
-    \else
-    \def\probNumDisp{
-    \space\arabic{depthICount}% Top Level Problem Number: X.1.1.1.1 Number.
-    \ifcsname c@depthIICount\endcsname\ifnum\value{problem@Depth}>1 .\arabic{depthIICount}\fi% Problem 1.X.1.1.1 Number.
-    \ifcsname c@depthIIICount\endcsname\ifnum\value{problem@Depth}>2 .\arabic{depthIIICount}\fi% Problem 1.1.X.1.1 Number.
-    \ifcsname c@depthIVCount\endcsname\ifnum\value{problem@Depth}>3 .\arabic{depthIVCount}\fi% Problem 1.1.1.X.1 Number.
-    \ifcsname c@depthVCount\endcsname\ifnum\value{problem@Depth}>4 .\arabic{depthVCount}\fi% Problem 1.1.1.1.X Number.
-    \fi\fi\fi\fi
-      }
+      \def\probNumDisp{}%
     \fi
   \stepcounter{identification}
   \ifvmode
