@@ -94,7 +94,15 @@
 %% at their historical caller boundaries (including pagination).
 \def\xm@inputActivityFile#1#2{%
   \renewcommand{\input}[1]{}%
-  \begingroup#1\skip@preamble\otherinput{#2}\endgroup
+  \begingroup
+    #1\skip@preamble
+    % Abstracts belong to the included file, not to the collection or
+    % a preceding activity. Restore the surrounding value after the input.
+    \let\xm@savedAbstract\theabstract
+    \global\let\theabstract\@empty
+    \otherinput{#2}%
+    \global\let\theabstract\xm@savedAbstract
+  \endgroup
 }
 \def\xm@finishActivityInclusion{%
   \ifxmBreakAfterActivity\clearpage\else\xmBetweenActivities\fi

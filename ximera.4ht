@@ -55,8 +55,17 @@
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
-% Render the abstract directly; ximera.cfg supplies its HTML container.
-\renewenvironment{abstract}{}{}
+% Emit the abstract container only for a nonblank body. Native body
+% collection is needed here to decide before opening the HTML container.
+\RenewDocumentEnvironment{abstract}{+b}{%
+  \xm@abstractIfBlankTF{#1}{}{%
+    \ifvmode\IgnorePar\fi\EndP
+    \HCode{\Hnewline<div class="abstract">}\par
+    #1%
+    \ifvmode\IgnorePar\fi\EndP
+    \HCode{\Hnewline</div>}\par
+  }%
+}{}
 % Author metadata is plain text, not a typeset author block.
 \Configure{@HEAD}{%
   \begingroup

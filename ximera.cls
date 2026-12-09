@@ -718,9 +718,26 @@
   \fi
 }{\xm@auxEnd}
 
-% Store the abstract for the PDF title renderer.
-\RenewDocumentEnvironment{abstract}{+b}{% Uses the native LaTeX "+b" mechanism to capture the body contents, instead of the more fragile Environ Package mechanism.
-  \protected@xdef\theabstract{#1}%
+% Abstracts are optional. Ignore whitespace and empty paragraphs when
+% deciding whether to render one; retain the actual body of nonempty abstracts.
+\let\theabstract\@empty
+\ExplSyntaxOn
+\cs_new_protected:Npn \xm@abstractIfBlankTF #1
+  {
+    \group_begin:
+      \tl_set:Nn \l_tmpa_tl {#1}
+      \tl_remove_all:Nn \l_tmpa_tl {\par}
+      \tl_if_blank:VTF \l_tmpa_tl
+        { \group_end: \use_i:nn }
+        { \group_end: \use_ii:nn }
+  }
+\ExplSyntaxOff
+% Store the body for the PDF title renderer, even after the abstract
+% environment's own group closes. Xourse resets/restores it per inclusion.
+\RenewDocumentEnvironment{abstract}{+b}{%
+  \xm@abstractIfBlankTF{#1}
+    {\global\let\theabstract\@empty}
+    {\protected@xdef\theabstract{#1}}%
 }{}
 % Author metadata defaults to empty. Xourse inherits it through grouped inclusion.
 \let\@author\@empty
@@ -851,9 +868,11 @@
     \space\phantomsection
     \addcontentsline{toc}{section}{\xmActivityToCFormat{}{\@title}}%
   \fi
-  {\xmTitleAbstractFormat{\theabstract}\par}%
+  \ifx\theabstract\@empty\else
+    {\xmTitleAbstractFormat{\theabstract}\par}%
+  \fi
   \setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}%
-  \xmAfterTitleAbstract
+  \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
   \xm@printAuthorAttribution
 }
 \def\xm@processChapterTitle{%
@@ -861,9 +880,11 @@
   \xmChapterPretitleFormat{\@pretitle}%
   \xm@renderRoleTitle{chapter}{\thetitlenumber}{\@title}{\xmChapterTitleFormat{\thetitlenumber}{\@title}}%
   \phantomsection\addcontentsline{toc}{section}{\xmChapterToCFormat{\thetitlenumber}{\@title}}%
-  {\xmTitleAbstractFormat{\theabstract}\par}%
+  \ifx\theabstract\@empty\else
+    {\xmTitleAbstractFormat{\theabstract}\par}%
+  \fi
   \setcounter{problem}{0}\setcounter{section}{0}%
-  \xmAfterTitleAbstract
+  \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
 }
 %% Named heading implementations, installed at the historical section-title boundary.
 % Style hook for internal section headings under the legacy section role.
@@ -884,9 +905,11 @@
   \xmSectionPretitleFormat{\@pretitle}%
   \xm@renderRoleTitle{section}{\thetitlenumber.\thesectiontitlenumber}{\@title}{\xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
   \phantomsection\addcontentsline{toc}{section}{\xmSectionToCFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
-  {\xmTitleAbstractFormat{\theabstract}\par}%
+  \ifx\theabstract\@empty\else
+    {\xmTitleAbstractFormat{\theabstract}\par}%
+  \fi
   \setcounter{subsection}{0}%
-  \xmAfterTitleAbstract
+  \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
   \let\section\xm@sectionRoleSection
   \let\subsection\xm@sectionRoleSubsection
 }
