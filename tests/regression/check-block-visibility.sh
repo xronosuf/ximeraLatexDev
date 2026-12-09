@@ -57,6 +57,8 @@ expected = {
 }[case]
 for feature, show in zip(("Hint","Solution","Feedback","Intro","Notes"), expected):
     (visible if show else hidden).append("Preset"+feature+"Marker")
+for marker in ("PresetAttemptMarker", "PresetCustomMarker"):
+    (visible if expected[2] else hidden).append(marker)
 for m in visible:
     if m not in s:
         raise SystemExit(f"Missing PDF marker: {m}")
@@ -100,7 +102,7 @@ show_notes = sys.argv[1] not in ("explicit-hide", "handout-hide", "legacy-hide",
 for marker in ("PresetIntroMarker","PresetNotesMarker","OnlineNotesMarker"):
     if (marker in s) != show_notes:
         raise SystemExit(f"Wrong HTML visibility for {marker}: expected {show_notes}")
-if p.feedback != ["correct","correct"]:
+if p.feedback != ["correct","attempt","fixtureCondition","correct"]:
     raise SystemExit(f"Unexpected HTML feedback conditions: {p.feedback!r}")
 if "VisibleHintMarker" in s:
     raise SystemExit("PDF-only probe leaked into HTML")

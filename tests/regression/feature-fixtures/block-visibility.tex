@@ -3,6 +3,8 @@
 \newcounter{fixtureHintStarts}
 \newcounter{fixtureHintEnds}
 \begin{document}
+\ifcsname validator\endcsname\PackageError{visibility-fixture}{Retired validator environment is still defined}{}\fi
+\ifcsname endvalidator\endcsname\PackageError{visibility-fixture}{Retired validator end is still defined}{}\fi
 \begin{abstract}
 Check block visibility, legacy presets and balanced nested environments.
 \end{abstract}
@@ -14,6 +16,8 @@ Preset problem.
 \begin{hint}PresetHintMarker.\end{hint}
 \begin{solution}PresetSolutionMarker.\end{solution}
 \begin{feedback}[correct]PresetFeedbackMarker.\end{feedback}
+\begin{feedback}PresetAttemptMarker.\end{feedback}
+\begin{feedback}[fixtureCondition]PresetCustomMarker.\end{feedback}
 \begin{instructorNotes}PresetNotesMarker.\end{instructorNotes}
 \end{problem}
 
@@ -26,7 +30,7 @@ Preset problem.
   \renewcommand{\xmHintBodyBegin}{\stepcounter{fixtureHintStarts}\small\slshape}%
   \renewcommand{\xmHintBodyEnd}{\stepcounter{fixtureHintEnds}}%
   \renewcommand{\xmBeforeSolutionStyle}{\par\textbf{CustomSolutionLabel}\par}%
-  \renewcommand{\xmFeedbackTitleStyle}[1]{\small\bfseries CustomFeedbackLabel:\hspace{2ex}}%
+  \renewcommand{\xmFeedbackTitleStyle}[1]{\small\bfseries CustomFeedbackLabel:#1\hspace{2ex}}%
   \renewcommand{\xmBeforeInstructorIntroStyle}{\par\textbf{CustomIntroLabel}\par}%
   \renewcommand{\xmBeforeInstructorNotesStyle}{\par\textbf{CustomNotesLabel}\par}%
   \begin{hint}

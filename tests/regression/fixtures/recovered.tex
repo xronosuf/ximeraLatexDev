@@ -6,6 +6,8 @@
   \immediate\write\myfile{\string\definecolor{fixtureRGB}{RGB}{184,70,34}}
 \fi
 \begin{document}
+\ifcsname sageCell\endcsname\PackageError{recovered-fixture}{Retired sageCell is still defined}{}\fi
+\ifcsname sageOutput\endcsname\PackageError{recovered-fixture}{Retired sageOutput is still defined}{}\fi
 \begin{abstract}Recovered features and passive HTML markup.\end{abstract}
 \maketitle
 \begin{problem}

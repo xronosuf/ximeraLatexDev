@@ -98,3 +98,34 @@ PY
   echo "PASS: $case"
 done
 echo "Response-switch fixture passed: $out"
+
+# A preamble-configured default is independent of the explicit option.
+mkdir "$out/preamble-default"
+(
+  cd "$out/preamble-default"
+  cat > preamble-default.tex <<'TEX'
+\documentclass{ximera}
+\xmFreeResponseDefaultGivenfalse
+\xmShowFreeResponsesfalse
+\title{Response preamble default}
+\begin{document}
+\begin{freeResponse}HiddenPreambleDefaultMarker.\end{freeResponse}
+\begin{freeResponse}[given=true]VisiblePreambleOverrideMarker.\end{freeResponse}
+\begin{freeResponse}HiddenPreambleAfterMarker.\end{freeResponse}
+\xmFreeResponseDefaultGiventrue
+\begin{freeResponse}VisibleRestoredDefaultMarker.\end{freeResponse}
+\end{document}
+TEX
+  pdflatex -interaction=nonstopmode -halt-on-error -file-line-error preamble-default.tex > pdf.txt 2>&1 || { tail -n 60 pdf.txt; exit 1; }
+  python3 - <<'PY'
+import shutil, subprocess
+cmd = (["pdftotext", "preamble-default.pdf", "-"] if shutil.which("pdftotext")
+       else ["mutool", "draw", "-F", "txt", "-o", "-", "preamble-default.pdf"])
+s = "".join(subprocess.check_output(cmd, text=True).split())
+for marker in ("VisiblePreambleOverrideMarker", "VisibleRestoredDefaultMarker"):
+    assert marker in s, marker
+for marker in ("HiddenPreambleDefaultMarker", "HiddenPreambleAfterMarker"):
+    assert marker not in s, marker
+print("PASS: free-response preamble default and explicit override")
+PY
+)
