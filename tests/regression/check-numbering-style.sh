@@ -220,4 +220,42 @@ expected=[r"\xmAnswerRecord{1}{1}{1}{201}",r"\xmAnswerRecord{1.1}{2}{1}{202}",r"
 assert actual==expected,(actual,expected)
 print("PASS: PDF chapter reset, continued numbering across activities and independent appendix records")
 PY
+# Explicitly retain the historical label-box glue without advancing counters
+# in the styling hook. The fixed space preceding the hook is not in this box.
+cat > spacing.tex <<'EOF'
+\documentclass{ximera}
+\newcommand{\checkspacing}[2]{%
+  \setbox0=\hbox{\sffamily\bfseries\xmProblemNumberStyle}%
+  \setbox2=\hbox{\sffamily\bfseries#2#1\space}%
+  \ifdim\wd0=\wd2\relax\else
+    \errmessage{Historical problem label spacing differs for #1}%
+  \fi
+  \edef\actualnumber{\xmReadProblemNumber}%
+  \edef\expectednumber{#1}%
+  \ifx\actualnumber\expectednumber\else
+    \errmessage{Problem number changed when measuring style for #1}%
+  \fi
+}
+\begin{document}
+\begin{problem}
+  \checkspacing{1}{\space\space\space}First problem.
+  \begin{question}
+    \checkspacing{1.1}{\space\space\space}First question.
+  \end{question}
+  \begin{question}
+    \checkspacing{1.2}{\space\space}Second question.
+  \end{question}
+\end{problem}
+\begin{problem}
+  \checkspacing{2}{\space\space}Second problem.
+  \begin{question}
+    \checkspacing{2.1}{\space\space}Reset question.
+  \end{question}
+\end{problem}
+\typeout{HISTORICAL-PROBLEM-SPACING-PASS}
+\end{document}
+EOF
+compile spacing
+grep -q HISTORICAL-PROBLEM-SPACING-PASS spacing.log
+echo "PASS: historical PDF number-label spacing at new and existing depths"
 echo "Numbering and style fixtures passed: $out"

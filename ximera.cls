@@ -626,7 +626,11 @@
    \fi
 }
 \newcommand{\xmBeforeProblemStyle}{}% Style hook for before problem-like environments layout.
-\newcommand{\xmProblemNumberStyle}{\xmReadProblemNumber}% Style hook for displayed hierarchical problem number.
+% Default label spacing reproduces the old counter renderer's three spaces
+% before the number (four when a depth counter is first created) and one
+% trailing space, including the single separator in the heading itself.
+% Keep this presentation out of the read-only number and counter commands.
+\newcommand{\xmProblemNumberStyle}{\space\space\xm@problemNumberFirstDepthSpace\xmReadProblemNumber\space}% Style hook for displayed hierarchical problem number.
 \newcommand{\xmProblemBodyBegin}{\slshape}% Style hook for at the start of problem-like environments body content.
 \newcommand{\xmProblemBodyEnd}{}% Style hook for at the end of problem-like environments body content.
 \newcommand{\xmAfterProblemStyle}{}% Style hook for after problem-like environments layout.
@@ -636,6 +640,12 @@
 %%%% Configure environments start content
 \newcommand{\problemEnvironmentStart}[2]{%
    \stepcounter{problem@Depth}%
+   % The first label at a new depth historically had one additional space.
+   \ifcsname c@depth\Roman{problem@Depth}Count\endcsname
+      \let\xm@problemNumberFirstDepthSpace\@empty
+   \else
+      \let\xm@problemNumberFirstDepthSpace\space
+   \fi
    \xm@ensureProblemDepthCounter
    \stepcounter{depth\Roman{problem@Depth}Count}%
    \xmBeforeProblemStyle%
