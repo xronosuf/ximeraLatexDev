@@ -33,9 +33,7 @@
 }
 \renewcommand{\xmFoldableBodyBegin}{\par\textbf{StyledFoldableMarker} }
 \renewcommand{\xmFoldableBodyEnd}{\par}
-\renewcommand{\xmAccordionItemTitleStyle}[1]{\paragraph{StyledAccordionMarker #1}}
-\renewcommand{\xmLeashBodyBegin}[1]{\par\textbf{StyledLeashMarker} }
-\renewcommand{\xmLeashBodyEnd}{\par}
+\renewcommand{\xmFoldableTitleStyle}[1]{\paragraph{StyledFoldableTitleMarker #1}}
 \renewcommand{\xmResourceLinkFormat}[3]{\stepcounter{fixtureResourceCalls}\par\texttt{StyledResourceMarker: #1}\par}
 \renewcommand{\xmInteractiveFormat}[2]{\texttt{StyledInteractiveMarker}}
 \renewcommand{\xmCodeListingOptions}{numbers=none,frame=lines,label=StyledListingMarker,labelposition=topline}

@@ -141,8 +141,6 @@
 \xmShowPrintedAltTexttrue% Default: print alt text.
 \newif\ifxmStylePrompts% Apply special PDF formatting to visible prompt environments.
 \xmStylePromptstrue% Default: style prompts.
-\newif\ifxmShowAccordionHeadings% Print accordion item headings.
-\xmShowAccordionHeadingstrue% Default: show headings.
 \newif\ifxmLoadPrintstyle% Load the automatic PDF printstyle if present.
 \xmLoadPrintstyletrue% Default: load printstyle.
 \newif\ifxmShowHtmlOnlyInPdf% Diagnostic only: temporarily allow HTML-only content in PDF (globally or locally).
@@ -211,7 +209,6 @@
 \fi
 \ifxm@useOnlinePresentationPreset
    \xmLoadPrintstylefalse% Skip printstyle.
-   \xmShowAccordionHeadingsfalse% Omit headings.
    \xmShowCorrectChoiceMarkstrue% Show marks.
    \xmShowAnswerstrue% Show answers.
    \xmDecorateGivenAnswerstrue% Decorate.
@@ -564,23 +561,6 @@
             {No outcome file found.}}%
    \fi
 }
-
-\newcommand{\hung}{% bottom theorem decoration
-   \nobreak
-   \begingroup%
-      \setlength{\unitlength}{.005\linewidth}% \linewidth/200
-      \begin{picture}(0,0)(1.5,0)%
-         \linethickness{1pt} \color{black!50}%
-         \put(60,0){\line(1,0){143}}% Bottom line
-         \multido{\iA=0+1,\iB=50+-10}{5}{% Bottom hangs
-            \color{black!\iB}%
-            \put(203,\iA){\line(0,1){1}}% Bottom right hang
-            \put(\iB,0){\line(60,0){10}}% Left fade out
-         }%
-      \end{picture}%
-   \endgroup%
-}%
-
 
 \MakeCounter{problem}
 % Create the current depth counter if needed, without typesetting anything.
@@ -1348,7 +1328,23 @@
 \newcommand{\xmBeforeInstructorIntroStyle}{}% Style hook for before visible instructor introduction layout.
 \newcommand{\xmInstructorIntroBodyBegin}{}% Style hook for at the start of visible instructor introduction body content.
 \newcommand{\xmInstructorIntroBodyEnd}{}% Style hook for at the end of visible instructor introduction body content.
-\newcommand{\xmAfterInstructorIntroStyle}{\par\addvspace{.5ex}\nobreak\noindent\hung}% Style hook for after visible instructor introduction layout.
+\newcommand{\xmAfterInstructorIntroStyle}{% Default instructor-block bottom decoration.
+   \par\addvspace{.5ex}\nobreak\noindent
+   \nobreak
+   \begingroup%
+      \setlength{\unitlength}{.005\linewidth}% \linewidth/200
+      \begin{picture}(0,0)(1.5,0)%
+         \linethickness{1pt} \color{black!50}%
+         \put(60,0){\line(1,0){143}}% Bottom line
+         \multido{\iA=0+1,\iB=50+-10}{5}{% Bottom hangs
+            \color{black!\iB}%
+            \put(203,\iA){\line(0,1){1}}% Bottom right hang
+            \put(\iB,0){\line(60,0){10}}% Left fade out
+         }%
+      \end{picture}%
+   \endgroup%
+}%
+\let\xm@defaultInstructorEndStyle\xmAfterInstructorIntroStyle
 \newcommand{\xmBeforeInstructorNotesStyle}{}% Style hook for before visible instructor notes layout.
 \newcommand{\xmInstructorNotesBodyBegin}{}% Style hook for at the start of visible instructor notes body content.
 \newcommand{\xmInstructorNotesBodyEnd}{}% Style hook for at the end of visible instructor notes body content.
@@ -1365,7 +1361,7 @@
    \xm@ifShowInstructorNotes
       \ifonline
          \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
-            {}{}{\par\addvspace{.5ex}\nobreak\noindent\hung}%
+            {}{}{\xm@defaultInstructorEndStyle}%
       \else
          \xm@visibleAuxBlock{#3}{\item[\hskip \labelsep\bfseries \GetTranslation{#1}:\hspace{2ex}]}%
             {#4}{#5}{#6}%
@@ -1395,58 +1391,84 @@
 \colorlet{textColor}{black}
 \colorlet{background}{white}
 
-%% pretty-foldable
-% Style hook for before foldable layout.
-\newcommand{\xmBeforeFoldableStyle}{}
-% Style hook for at the start of foldable body content.
-\newcommand{\xmFoldableBodyBegin}{}
-% Style hook for at the end of foldable body content.
-\newcommand{\xmFoldableBodyEnd}{}
-% Style hook for after foldable layout.
-\newcommand{\xmAfterFoldableStyle}{}
-% Style hook for before expandable layout.
-\newcommand{\xmBeforeExpandableStyle}{}
-% Style hook for expandable title (omitted by default in PDF).
-\newcommand{\xmExpandableTitleStyle}[1]{}% PDF historically omits this title.
-% Style hook for at the start of expandable body content.
-\newcommand{\xmExpandableBodyBegin}{}
-% Style hook for at the end of expandable body content.
-\newcommand{\xmExpandableBodyEnd}{}
-% Style hook for after expandable layout.
-\newcommand{\xmAfterExpandableStyle}{}
-% Style hook for unfoldable content.
-\def\xmUnfoldableFormat#1{#1}
-\newenvironment{foldable}{%
-   \xmBeforeFoldableStyle\xmFoldableBodyBegin%
+%% Foldable content: one author interface in both backends.
+\newif\ifxmFoldableDefaultOpen% Initial state for foldables without an explicit key.
+\xmFoldableDefaultOpentrue
+\newif\ifxm@foldableOpen
+\newcommand{\xmBeforeFoldableStyle}{}% Before the PDF block.
+\newcommand{\xmFoldableTitleStyle}[1]{\par\noindent\textbf{#1}\par}% PDF title.
+\newcommand{\xmFoldableBodyBegin}{}% Start of PDF body.
+\newcommand{\xmFoldableBodyEnd}{}% End of PDF body.
+\newcommand{\xmAfterFoldableStyle}{}% After the PDF block.
+\newcommand{\xmFoldableDefaultTitle}{Additional content}% Online label when no title is supplied.
+\ExplSyntaxOn
+\tl_new:N \l__xm_foldable_title_tl
+\tl_new:N \l__xm_foldable_class_tl
+\bool_new:N \l__xm_foldable_title_seen_bool
+\bool_new:N \l__xm_foldable_initial_seen_bool
+\bool_new:N \l__xm_foldable_class_seen_bool
+\cs_new_protected:Npn \__xm_foldable_error:n #1
+  { \PackageError{ximera}{Foldable:~#1}{Use~initial=open/closed,~title=...,~class=...,~or~a~bare~title.} }
+\cs_new_protected:Npn \__xm_foldable_title:n #1
+  {
+    \bool_if:NTF \l__xm_foldable_title_seen_bool
+      { \__xm_foldable_error:n {Duplicate~title} }
+      {
+        \bool_set_true:N \l__xm_foldable_title_seen_bool
+        \tl_set:Nn \l__xm_foldable_title_tl {#1}
+      }
+  }
+\cs_new_protected:Npn \__xm_foldable_key:nn #1#2
+  {
+    \str_case:nnF {#1}
+      {
+        {title}{\__xm_foldable_title:n {#2}}
+        {initial}{
+          \bool_if:NTF \l__xm_foldable_initial_seen_bool
+            { \__xm_foldable_error:n {Duplicate~initial~key} }
+            {
+              \bool_set_true:N \l__xm_foldable_initial_seen_bool
+              \str_case:nnF {#2}
+                {{open}{\xm@foldableOpentrue}{closed}{\xm@foldableOpenfalse}}
+                {\__xm_foldable_error:n {initial~must~be~open~or~closed}}
+            }
+        }
+        {class}{
+          \bool_if:NTF \l__xm_foldable_class_seen_bool
+            {\__xm_foldable_error:n {Duplicate~class~key}}
+            {
+              \bool_set_true:N \l__xm_foldable_class_seen_bool
+              \regex_match:nnTF {\A[A-Za-z0-9_\-\x{20}]*\Z} {#2}
+                {\tl_set:Nn \l__xm_foldable_class_tl {#2}}
+                {\__xm_foldable_error:n {class~must~contain~only~letters,~digits,~spaces,~hyphens~and~underscores}}
+            }
+        }
+      }
+      {\__xm_foldable_error:n {Unknown~key~'\tl_to_str:n {#1}'}}
+  }
+\cs_new_protected:Npn \xm@foldableOptions #1
+  {
+    \tl_clear:N \l__xm_foldable_title_tl
+    \tl_clear:N \l__xm_foldable_class_tl
+    \bool_set_false:N \l__xm_foldable_title_seen_bool
+    \bool_set_false:N \l__xm_foldable_initial_seen_bool
+    \bool_set_false:N \l__xm_foldable_class_seen_bool
+    \ifxmFoldableDefaultOpen \xm@foldableOpentrue \else \xm@foldableOpenfalse \fi
+    \keyval_parse:NNn \__xm_foldable_title:n \__xm_foldable_key:nn {#1}
+  }
+\cs_new:Npn \xm@foldableTitle {\tl_use:N \l__xm_foldable_title_tl}
+\cs_new:Npn \xm@foldableClass {\tl_use:N \l__xm_foldable_class_tl}
+\cs_new_protected:Npn \xm@foldableTitleTF
+  {\tl_if_blank:VTF \l__xm_foldable_title_tl}
+\ExplSyntaxOff
+\newenvironment{foldable}[1][]{%
+   \xm@foldableOptions{#1}%
+   \xmBeforeFoldableStyle%
+   \xm@foldableTitleTF{}{\expandafter\xmFoldableTitleStyle\expandafter{\xm@foldableTitle}}%
+   \xmFoldableBodyBegin%
 }{%
    \xmFoldableBodyEnd\xmAfterFoldableStyle%
 }
-
-%% pretty-expandable
-% ximera.4ht supplies the HTML expandable renderer.
-\ifdefined\xmNotExpandableAsAccordion
-   \newenvironment{expandable}{\xmBeforeExpandableStyle\xmExpandableBodyBegin}{\xmExpandableBodyEnd\xmAfterExpandableStyle}
-\else
-   \newenvironment{expandable}[2]{\xmBeforeExpandableStyle\xmExpandableTitleStyle{#2}\xmExpandableBodyBegin}{\xmExpandableBodyEnd\xmAfterExpandableStyle}
-\fi
-
-\newcommand{\unfoldable}[1]{\xmUnfoldableFormat{#1}}
-
-
-% Style hook for before leash layout.
-\newcommand{\xmBeforeLeashStyle}{}
-% Style hook for at the start of leash body content.
-\newcommand{\xmLeashBodyBegin}[1]{}
-% Style hook for at the end of leash body content.
-\newcommand{\xmLeashBodyEnd}{}
-% Style hook for after leash layout.
-\newcommand{\xmAfterLeashStyle}{}
-\newenvironment{leash}[1]{%
-   \xmBeforeLeashStyle\xmLeashBodyBegin{#1}%
-}{%
-   \xmLeashBodyEnd\xmAfterLeashStyle%
-}
-
 
 %% BLOAT REVIEW B54 [KEEP]: Optional SageTeX loading is an availability guard, not redundant: ordinary materials can compile without SageTeX. The HTML export and PDF cache logic must tolerate absence.
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
@@ -1479,48 +1501,6 @@
 %% BLOAT REVIEW B56 [DUPLICATE]: Second copy of the two default color definitions; see B53.
 \colorlet{textColor}{black} % since textColor is referenced below
 \colorlet{background}{white} % since background is referenced below
-
-%% accordion container
-% Style hook for before accordion layout.
-\newcommand{\xmBeforeAccordionStyle}{}
-% Style hook for at the start of accordion body content.
-\newcommand{\xmAccordionBodyBegin}{}
-% Style hook for at the end of accordion body content.
-\newcommand{\xmAccordionBodyEnd}{}
-% Style hook for after accordion layout.
-\newcommand{\xmAfterAccordionStyle}{}
-% Style hook for before accordion item layout.
-\newcommand{\xmBeforeAccordionItemStyle}{}
-% Style hook for at the start of accordion item body content.
-\newcommand{\xmAccordionItemBodyBegin}{}
-% Style hook for at the end of accordion item body content.
-\newcommand{\xmAccordionItemBodyEnd}{}
-% Style hook for after accordion item layout.
-\newcommand{\xmAfterAccordionItemStyle}{}
-%% BLOAT REVIEW B57 [KEEP]: The apparently redundant HTML accordion definition is explicitly required by the MathJax export hook's serialized begin macro. Do not unify it with the PDF hooks without baked HTML comparison.
-%% Keep the original empty HTML definition: the MathJax export hook
-%% serializes the begin macro before the real HTML adapter replaces it.
-\ifonline
-   \newenvironment{accordion}{%
-   }{%
-   }
-\else
-   \newenvironment{accordion}{%
-      \xmBeforeAccordionStyle\xmAccordionBodyBegin%
-   }{%
-      \xmAccordionBodyEnd\xmAfterAccordionStyle%
-   }
-\fi
-%% pretty-accordion
-% Style hook for accordion item headings.
-\newcommand{\xmAccordionItemTitleStyle}[1]{\paragraph{#1}}
-\newenvironment{accordion-item}[1][]{%
-   \xmBeforeAccordionItemStyle%
-   \ifxmShowAccordionHeadings\xmAccordionItemTitleStyle{#1}\fi
-   \xmAccordionItemBodyBegin%
-}{%
-   \xmAccordionItemBodyEnd\xmAfterAccordionItemStyle%
-}
 
 \newenvironment{ungraded}{}{}
 % clearEnv and hideEnv intentionally removed: unfinished/unsupported; source modules excluded from generation.

@@ -64,11 +64,10 @@
   \xmStylePromptsfalse
   \begin{prompt}UnstyledPromptMarker\end{prompt}
   \ifnum\value{fixtureDecorations}=1\else\fixtureError{Prompt decoration not independent}\fi
-  \xmShowAccordionHeadingstrue
-  \renewcommand{\xmAccordionItemTitleStyle}[1]{\paragraph{HeadingFormatMarker #1}}
-  \begin{accordion}\begin{accordion-item}[VisibleHeadingMarker]VisibleAccordionBodyMarker.\end{accordion-item}\end{accordion}
-  \xmShowAccordionHeadingsfalse
-  \begin{accordion}\begin{accordion-item}[HiddenHeadingMarker]HiddenHeadingBodyMarker.\end{accordion-item}\end{accordion}
+  \renewcommand{\xmFoldableTitleStyle}[1]{\paragraph{HeadingFormatMarker #1}}
+  \begin{foldable}[VisibleHeadingMarker]VisibleAccordionBodyMarker.\end{foldable}
+  \renewcommand{\xmFoldableTitleStyle}[1]{}%
+  \begin{foldable}[HiddenHeadingMarker]HiddenHeadingBodyMarker.\end{foldable}
   \setcounter{titlenumber}{7}\setcounter{section}{3}\setcounter{subsection}{2}
   \xmUseActivitySectionNumberstrue
   \xmShowActivityNumbersfalse
@@ -82,12 +81,11 @@
 }
 \xmShowPrintedAltTextfalse
 \xmShowLinkFootnotesfalse
-\xmShowAccordionHeadingsfalse
 \xmalt{OnlineAltMarker}
 \link[OnlineLinkMarker]{https://example.invalid/online}.
 \htmlOnly{OnlineCommandMarker}
 \begin{onlyHtml}OnlineEnvironmentMarker\end{onlyHtml}
-\begin{accordion}\begin{accordion-item}[OnlineAccordionHeading]OnlineAccordionBodyMarker.\end{accordion-item}\end{accordion}
+\begin{foldable}[initial=closed, OnlineAccordionHeading]OnlineAccordionBodyMarker.\end{foldable}
 \begin{problem}
 OuterProblemBodyMarker.
 \begin{hint}OnlineHintMarker.\end{hint}

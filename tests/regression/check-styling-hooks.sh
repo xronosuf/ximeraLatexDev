@@ -35,13 +35,13 @@ s = "".join(re.sub(r"(?<=[A-Za-z])[-\u00ad\u2010][ \t]*\r?\n\s*(?=[A-Za-z])", ""
 markers = ("StyledTheoremMarker", "StyledProofMarker", "StyledBlankMarker",
            "StyledGivenMarker", "StyledChoiceLabelMarker", "StyledSelectLabelMarker",
            "StyledHintMarker", "StyledSpeakerMarker", "StyledFoldableMarker",
-           "StyledAccordionMarker", "StyledLeashMarker", "StyledResourceMarker",
+           "StyledFoldableTitleMarker", "StyledResourceMarker",
            "StyledInteractiveMarker", "StyledListingMarker", "StyledPythonMarker")
 body = ("DefinitionBodyMarker", "SecondDefinitionMarker", "OptionalTitleMarker",
         "ProofBodyMarker", "CorrectChoiceBodyMarker", "IncorrectChoiceBodyMarker",
         "VisibleHintMarker", "SolutionBodyMarker", "FeedbackBodyMarker",
         "FreeResponseBodyMarker", "DialogueBodyMarker", "FoldableBodyMarker",
-        "AccordionBodyMarker", "LeashBodyMarker", "OptionalListingMarker", "StylingEndMarker")
+        "ClosedFoldableBodyMarker", "HeadingMarker", "OptionalListingMarker", "StylingEndMarker")
 styled = sys.argv[1] == "styled"
 missing = [m for m in body if m not in s]
 wrong = [m for m in markers if (m in s) != styled]

@@ -107,12 +107,11 @@ visible = ("VisibleOutcomeBlockMarker", "StoredOutcomeMarker", "VisibleCommandMa
            "HiddenNoteLinkMarker", "LegacyHiddenNoteMarker", "VisibleAltMarker",
            "AltFormatMarker", "StyledPromptMarker", "UnstyledPromptMarker",
            "HeadingFormatMarker", "VisibleHeadingMarker", "HiddenHeadingBodyMarker",
-           "OnlineAccordionBodyMarker", "OnlineLinkMarker", "OuterProblemBodyMarker",
+           "OnlineAccordionBodyMarker", "OnlineAccordionHeading", "OnlineLinkMarker", "OuterProblemBodyMarker",
            "InnerQuestionBodyMarker", "ActivityEndMarker")
 hidden = ("HiddenOutcomeBlockMarker", "HiddenCommandMarker", "HiddenEnvironmentMarker",
           "LegacyHiddenAltMarker", "HiddenAltMarker", "HiddenHeadingMarker",
-          "OnlineAltMarker", "OnlineCommandMarker", "OnlineEnvironmentMarker",
-          "OnlineAccordionHeading")
+          "OnlineAltMarker", "OnlineCommandMarker", "OnlineEnvironmentMarker")
 missing = [m for m in visible if m not in s]
 unexpected = [m for m in hidden if m in s]
 if missing or unexpected:
