@@ -211,6 +211,89 @@ test "$(grep -c '^PRACTICE-RENDER-' book.pdf.txt)" = 1
 test "$(grep -c '^BODY-inherited' book.pdf.txt)" = 2
 grep -q '^BODY-override' book.pdf.txt
 grep -q '^BODY-practice' book.pdf.txt
+# Legacy title processors should anchor their ToC entries at the title,
+# not after a multi-page abstract, and should not leak local formatting or
+# defer paragraph-heading behavior until the containing activity ends.
+cat > title-review.tex <<'TEX'
+\documentclass{ximera}
+\makeatletter
+\newcount\fixtureAfterHeadingCalls
+\let\fixtureOriginalAfterHeading\@afterheading
+\def\@afterheading{\global\advance\fixtureAfterHeadingCalls\@ne\fixtureOriginalAfterHeading}
+\newcommand{\assertAbstractScope}{%
+  \edef\fixtureActualFamily{\f@family}%
+  \ifx\fixtureActualFamily\fixtureExpectedFamily\else
+    \errmessage{Abstract formatting escaped the title processor}%
+  \fi
+}
+\makeatother
+\renewcommand{\xmActivityPretitleFormat}[1]{}
+\renewcommand{\xmChapterPretitleFormat}[1]{}
+\renewcommand{\xmSectionPretitleFormat}[1]{}
+\renewcommand{\xmActivityTitleFormat}[3]{%
+  \par\noindent#1#2#3\par
+  % A title styling hook must not make the ToC repeat the visibility decision.
+  \xmShowActivityNumberstrue
+}
+\renewcommand{\xmActivityToCFormat}[2]{%
+  \if\relax\detokenize{#1}\relax UNNUMBERED-\else NUMBERED-#1-\fi#2}
+\renewcommand{\xmChapterTitleFormat}[2]{\par\noindent#1\quad#2\par}
+\renewcommand{\xmSectionTitleFormat}[2]{\par\noindent#1\quad#2\par}
+\renewcommand{\xmTitleAbstractFormat}[1]{\newpage\sffamily\noindent#1}
+\begin{document}
+\makeatletter
+\rmfamily
+\edef\fixtureExpectedFamily{\f@family}
+{\title{ActivityTitleMarker}
+ \begin{abstract}ActivityAbstractMarker.\end{abstract}
+ \xmShowActivityNumbersfalse
+ \maketitle
+ \assertAbstractScope
+ Activity body.}
+\ifnum\fixtureAfterHeadingCalls=0\else\errmessage{Deferred heading state escaped activity}\fi
+\clearpage
+{\chapterstyle
+ \title{ChapterTitleMarker}
+ \begin{abstract}ChapterAbstractMarker.\end{abstract}
+ \maketitle
+ \assertAbstractScope
+ Chapter body.}
+\clearpage
+{\sectionstyle
+ \title{SectionTitleMarker}
+ \begin{abstract}SectionAbstractMarker.\end{abstract}
+ \maketitle
+ \assertAbstractScope
+ Section body.}
+\makeatother
+\end{document}
+TEX
+if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error title-review.tex > title-review.pdf.txt 2>&1; then
+  tail -n 80 title-review.pdf.txt; exit 1
+fi
+python3 - <<'PY'
+from pathlib import Path
+import re, shutil, subprocess
+aux = Path("title-review.aux").read_text()
+markers = ("ActivityTitleMarker", "ChapterTitleMarker", "SectionTitleMarker")
+expected_pages = (1, 3, 5)
+anchors = []
+for marker, page in zip(markers, expected_pages):
+    entries = [line for line in aux.splitlines() if r"\contentsline" in line and marker in line]
+    assert len(entries) == 1, (marker, entries)
+    m = re.search(r"\}\{(\d+)\}\{([^{}]+)\}", entries[0])
+    assert m and int(m.group(1)) == page, (marker, page, entries)
+    anchors.append(m.group(2))
+    if marker == markers[0]:
+        assert "UNNUMBERED-" in entries[0] and "NUMBERED-" not in entries[0].replace("UNNUMBERED-", ""), entries
+if shutil.which("pdfinfo"):
+    dests = subprocess.check_output(["pdfinfo", "-dests", "title-review.pdf"], text=True)
+    for anchor, page in zip(anchors, expected_pages):
+        lines = [line for line in dests.splitlines() if '"'+anchor+'"' in line]
+        assert len(lines) == 1 and int(lines[0].split()[0]) == page, (anchor, page, lines)
+print("PASS: title ToC pages and anchor pages, consistent activity numbering decision, abstract scope and no deferred heading state")
+PY
+
 mkdir html
 cp *.tex html/
 for aux in *.oc *.ids; do
