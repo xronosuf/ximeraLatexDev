@@ -1312,31 +1312,6 @@
 % Style hook for after visible solution layout.
 \newcommand{\xmAfterSolutionStyle}{}
 
-%% REVIEW PROPOSAL D — Solution uses common helper, keeping HTML snapshot semantics verified by block-visibility fixture.
-% REVIEW OLD: \newcommand{\xm@solutionVisibleEnd}{\xm@endStyledBlock{solution}}
-% REVIEW OLD: \newcommand{\xm@solutionHiddenEnd}{\egroup}
-%% BLOAT REVIEW B45 [KEEP/CHECK]: HTML captures the conditional meaning with let while PDF uses dynamic def. The same pattern occurs for instructor notes below. This is not equivalent to a single dynamic alias when the feature is changed later; inspect HTML regression intent before simplifying.
-% REVIEW OLD: \ifdefined\HCode
-% REVIEW OLD:   \expandafter\@firstoftwo
-% REVIEW OLD: \else
-% REVIEW OLD:   \expandafter\@secondoftwo
-% REVIEW OLD: \fi
-% REVIEW OLD: {\let\xm@ifShowSolutions\ifxmShowSolutions}
-% REVIEW OLD: {\def\xm@ifShowSolutions{\ifxmShowSolutions}}
-% REVIEW OLD: \newenvironment{solution}{%
-% REVIEW OLD:   \xm@ifShowSolutions
-% REVIEW OLD:     \let\xm@solutionEnd\xm@solutionVisibleEnd
-% REVIEW OLD:     \xm@beginStyledBlock{solution}
-% REVIEW OLD:     \item[\hskip \labelsep\xmSolutionLabelFormat]
-% REVIEW OLD:     \xmSolutionBodyFormat
-% REVIEW OLD:   \else
-% REVIEW OLD:     \let\xm@solutionEnd\xm@solutionHiddenEnd
-% REVIEW OLD:     \setbox0\vbox\bgroup
-% REVIEW OLD:   \fi
-% REVIEW OLD: }{\xm@solutionEnd}
-% REVIEW OLD: 
-%% BLOAT REVIEW B46 [CHECK]: PH@Command is reused as a scratch macro in validator and feedback. Consider local named scratch or direct expansion; check detokenize semantics and authored/adapter references, rather than deleting the validator interface.
-%% Proposed replacement:
 \ifonline
    \expandafter\@firstoftwo
 \else
