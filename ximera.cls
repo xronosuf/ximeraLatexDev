@@ -987,8 +987,6 @@
   \fi%
 }
 
-
-%% BLOAT REVIEW B31 [SIMPLIFY]: Six verbatim environments duplicate their literal HTML defaults and PDF key-based defaults. A helper or shared key table might reduce repetition, but FancyVerb scanning, star/optional keys and MathJax/TeX4ht serialization must remain identical. Do not simply wrap verbatim in a body-collecting macro.
 %% A FancyVerb key expands the public per-environment key list at entry.
 %% Keep the native scanner, starred variant and optional user keys intact.
 \define@key{FV}{xmListingOptions}{%
@@ -1011,9 +1009,7 @@
 
 \define@key{interactive}{id}{\def\interactive@id{#1}}
 \setkeys{interactive}{id=}
-%% Generic printed web-resource presentation receives the resource role,
-%% literal destination and legacy renderer. The third argument executes once
-%% by default, preserving URL token handling and line breaking.
+
 % Style hook for printed interactive resource links.
 \newcommand{\xmResourceLinkFormat}[3]{#3}
 % Style hook for generic interactive fallback.
@@ -1024,7 +1020,6 @@
 \xmInteractiveFormat{#1}{#2}
 }
 
-%% BLOAT REVIEW B32 [SIMPLIFY]: Resource renderers repeat destination literals in the generic hook and the legacy URL renderer. A helper taking role, label and destination once may reduce duplication; preserve detokenization and URL catcodes, especially googleSheet and URL line breaking.
 % Style hook for GeoGebra fallback.
 \newcommand{\xmGeoGebraFormat}[3]{\xmResourceLinkFormat{geogebra}{https://www.geogebra.org/m/#1}{GeoGebra link: \url{https://www.geogebra.org/m/#1}}}
 \newcommand{\geogebra}[3]{\xmGeoGebraFormat{#1}{#2}{#3}}
@@ -1068,28 +1063,7 @@
 \def\xmLinkHasFootnote{1}
 % Style hook for link footnote text.
 \newcommand{\xmLinkFootnoteText}[2]{See #1 at \url{#2}}
-%% BLOAT REVIEW B33 [SIMPLIFY]: HTML link branches repeat anchor text rendering for starred/unstarred forms. A shared text renderer can reduce duplication without changing target attribute or Hurl behavior. PDF's legacy footnote flag is a compatibility decision, not safe dead code.
-% REVIEW OLD: \NewDocumentCommand{\link}{s o m}%
-% REVIEW OLD:  {%
-% REVIEW OLD: \ifonline%
-% REVIEW OLD:   \IfBooleanTF{#1}%
-% REVIEW OLD:     { % Starred version    %
-% REVIEW OLD:       \IfNoValueTF{#2}%
-% REVIEW OLD:         {    \HCode{<a href="#3">}\Hurl{#3}\HCode{</a>}}%
-% REVIEW OLD:         {    \HCode{<a href="#3">}#2\HCode{</a>}}%
-% REVIEW OLD:     }%
-% REVIEW OLD:     { % Unstarred version%
-% REVIEW OLD:       \IfNoValueTF{#2}%
-% REVIEW OLD:         {    \HCode{<a href="#3" target="_blank">}\Hurl{#3}\HCode{</a>}}%
-% REVIEW OLD:         {    \HCode{<a href="#3" target="_blank">}#2\HCode{</a>}}%
-% REVIEW OLD:     }%
-% REVIEW OLD: \else   % PDF %
-% REVIEW OLD:       \IfNoValueTF{#2}%
-% REVIEW OLD:         {\url{#3}}%
-% REVIEW OLD:         {\href{#3}{#2}\ifxmShowLinkFootnotes\ifdefined\xmLinkHasFootnote\footnote{\xmLinkFootnoteText{#2}{#3}}\fi\fi}% SWITCH ARGS ... !%
-% REVIEW OLD:  \fi%
-% REVIEW OLD:  }%
-% PDF implementation; ximera.4ht supplies the HTML renderer.
+
 \NewDocumentCommand{\link}{s o m}{%
   \IfNoValueTF{#2}%
     {\url{#3}}%
@@ -1108,11 +1082,8 @@
 \immediate\openout\idfile=\jobname.ids
 \newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
 \fi
-%% BLOAT REVIEW B34 [CHECK]: ans@tol is assigned but not read in this class; id and the HTML-accepted option keys are not equivalent to unused functionality. Check adapters and author code before dropping any accepted keys. PDF compatibility no-op keys may be intentional.
 \define@key{answer}{given}[true]{\def\ans@given{#1}}
-% REVIEW G: tolerance is documented author syntax and must stay accepted.
 % PDF renderer never reads ans@tol; online answer metadata processing is separate.
-% \define@key{answer}{tolerance}{\def\ans@tol{#1}}
 \define@key{answer}{tolerance}{}
 \define@key{answer}{validator}{}
 % Accept appendix-specific author keys harmlessly without the optional package.
