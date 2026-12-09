@@ -64,10 +64,12 @@
   \xmStylePromptsfalse
   \begin{prompt}UnstyledPromptMarker\end{prompt}
   \ifnum\value{fixtureDecorations}=1\else\fixtureError{Prompt decoration not independent}\fi
-  \renewcommand{\xmFoldableTitleStyle}[1]{\paragraph{HeadingFormatMarker #1}}
-  \begin{foldable}[VisibleHeadingMarker]VisibleAccordionBodyMarker.\end{foldable}
-  \renewcommand{\xmFoldableTitleStyle}[1]{}%
-  \begin{foldable}[HiddenHeadingMarker]HiddenHeadingBodyMarker.\end{foldable}
+  {% Keep these PDF-only hook overrides local; \pdfOnly itself is not a group.
+    \renewcommand{\xmFoldableTitleStyle}[1]{\paragraph{HeadingFormatMarker #1}}
+    \begin{foldable}[VisibleHeadingMarker]VisibleAccordionBodyMarker.\end{foldable}
+    \renewcommand{\xmFoldableTitleStyle}[1]{}%
+    \begin{foldable}[HiddenHeadingMarker]HiddenHeadingBodyMarker.\end{foldable}
+  }% Restore the normal title renderer for subsequent foldables.
   \setcounter{titlenumber}{7}\setcounter{section}{3}\setcounter{subsection}{2}
   \xmUseActivitySectionNumberstrue
   \xmShowActivityNumbersfalse
