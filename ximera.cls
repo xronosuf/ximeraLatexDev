@@ -698,9 +698,10 @@
   \fi
 }{\xm@auxEnd}
 
-\let\abstract\relax
-\let\endabstract\relax
-\NewEnviron{abstract}{\protected@xdef\theabstract{\BODY}}
+% Store the abstract for the PDF title renderer.
+\RenewDocumentEnvironment{abstract}{+b}{%
+  \protected@xdef\theabstract{#1}%
+}{}
 \let\@author\@empty
 %% BLOAT REVIEW B24 [CHECK]: @emptyauthor is assigned but not read in this class. Check external dependencies. The initial defaultAuthor snapshot is also overwritten at end of class after preamble/printstyle loading; do not remove the final snapshot or local author isolation.
 % REVIEW G: unused author snapshot; actual default author is captured separately.
