@@ -62,7 +62,7 @@ PY
     printf '%s\t%s\t%s\tFAIL\tSKIP\n' "$name" "$doc" "$options" >> "$out/manifest.tsv"
     status=1
     # Do not attempt HTML when the prerequisite PDF sidecars may be incomplete.
-    if [ "$name" = default ]; then echo "Default control failed; stopping matrix."; exit 1; fi
+    if [ "$name" = default ] && [ "${XM_MATRIX_KEEP_GOING:-0}" != 1 ]; then echo "Default control failed; stopping matrix."; exit 1; fi
     return 0
   fi
   mkdir "$dir/html"
@@ -79,7 +79,7 @@ PY
   echo "$name: PDF $pdf / HTML $html"
   if [ "$pdf" = FAIL ] || [ "$html" = FAIL ]; then
     status=1
-    if [ "$name" = default ]; then echo "Default control failed; stopping matrix."; exit 1; fi
+    if [ "$name" = default ] && [ "${XM_MATRIX_KEEP_GOING:-0}" != 1 ]; then echo "Default control failed; stopping matrix."; exit 1; fi
   fi
 }
 run_case default options ""
