@@ -1248,8 +1248,6 @@
    \xmWordChoiceAfterItem%
 }
 
-
-%% BLOAT REVIEW B44 [SIMPLIFY]: multipleChoice and selectAll share the same list wrapper and differ in label plus ID/key handling. Consider a shared begin/end helper; preserve optional arguments, list glue and HTML adapter contracts.
 \newenvironment{multipleChoice}[1][]
 {% Environment Start Code
    \setkeys{multipleChoice}{#1}%
@@ -1268,18 +1266,6 @@
 
 \newenvironment{multipleChoice@}[1][]{}{\xmWordChoiceClose}
 
-
-%% REVIEW PROPOSAL C — Share the class-option switch, preserving backend-specific timing.
-% REVIEW OLD: \ifdefined\HCode
-% REVIEW OLD:   \expandafter\@firstoftwo
-% REVIEW OLD: \else
-% REVIEW OLD:   \expandafter\@secondoftwo
-% REVIEW OLD: \fi
-% REVIEW OLD: {\def\xm@ifShowOnlyCorrectWordChoice{\ifwordchoicegiven}}
-% REVIEW OLD: {\def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}}
-%% Proposed replacement:
-% HTML preserves the class-option selection; later PDF presentation changes
-% must not suppress interactive choices. PDF reads the live feature switch.
 \ifonline
    \expandafter\@firstoftwo
 \else
@@ -1287,6 +1273,7 @@
 \fi
 {\let\xm@ifShowOnlyCorrectWordChoice\ifxmShowOnlyCorrectWordChoice}
 {\def\xm@ifShowOnlyCorrectWordChoice{\ifxmShowOnlyCorrectWordChoice}}
+
 \newcommand{\wordChoice}[1]{%
    \let\choicetemp\choice% Assign a "choicetemp" command to duplicate choice.
    \xm@ifShowOnlyCorrectWordChoice
@@ -1324,6 +1311,7 @@
 \newcommand{\xmSolutionBodyEnd}{}
 % Style hook for after visible solution layout.
 \newcommand{\xmAfterSolutionStyle}{}
+
 %% REVIEW PROPOSAL D — Solution uses common helper, keeping HTML snapshot semantics verified by block-visibility fixture.
 % REVIEW OLD: \newcommand{\xm@solutionVisibleEnd}{\xm@endStyledBlock{solution}}
 % REVIEW OLD: \newcommand{\xm@solutionHiddenEnd}{\egroup}
