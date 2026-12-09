@@ -141,8 +141,12 @@
 \xmShowPrintedAltTexttrue% Default: print alt text.
 \newif\ifxmStylePrompts% Apply special PDF formatting to visible prompt environments.
 \xmStylePromptstrue% Default: style prompts.
+\newif\ifxmLoadPreamble% Load the automatic shared LaTeX preamble if present.
+\xmLoadPreambletrue% Default: load preamble.
 \newif\ifxmLoadPrintstyle% Load the automatic PDF printstyle if present.
 \xmLoadPrintstyletrue% Default: load printstyle.
+\newif\ifxmLoadCSS% Load the automatic online CSS file if present.
+\xmLoadCSStrue% Default: load CSS.
 \newif\ifxmShowHtmlOnlyInPdf% Diagnostic only: temporarily allow HTML-only content in PDF (globally or locally).
 \xmShowHtmlOnlyInPdffalse% Default: omit; not for permanent use.
 \newif\ifxmUseActivitySectionNumbers% Prefix internal section numbers with activity number.
@@ -181,6 +185,11 @@
    \xmIgnoreHiddenIntroSpacetrue% Discard trailing space.
 }
 \DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}% Omit printed author attribution.
+% The shared preamble loads during class initialization, so an opt-out
+% for it must be available before any author preamble is read.
+\DeclareOption{nodefaultpreamble}{\xmLoadPreamblefalse}
+\DeclareOption{nodefaultprintstyle}{\xmLoadPrintstylefalse}
+\DeclareOption{nodefaultcss}{\xmLoadCSSfalse}
 \DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
 % Explicit visibility overrides the preset. Hide wins conflicting options.
 \DeclareOption{instructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
@@ -1599,45 +1608,48 @@
 %  they are compiled as part of a xourse.
 \def\input@path{{./}{../}{../../}{../../../}}
 
-%% BLOAT REVIEW B60 [SIMPLIFY]: Default preamble and printstyle loading repeat existence check, log, input and makeatletter. A shared loader with distinct labels and existing guards could reduce duplication. Keep load order and explicit opt-out.
+%% Optional course files share one lookup and logging mechanism.
+%  The loader passes the resolved filename to the appropriate reader.
+%  Missing files are ordinary: the built-in defaults remain in effect.
+\newcommand{\xm@loadOptionalFile}[3]{%
+   \IfFileExists{#2}{%
+      \typeout{Loading Ximera #1 #2}%
+      \expandafter#3\expandafter{\@filef@und}%
+   }{%
+      \typeout{Info: No Ximera #1 loaded (#2)}%
+   }%
+}
+\newcommand{\xm@inputDefaultTeX}[1]{%
+   \input{#1}%
+   \makeatletter% An authored preamble may have changed the @ catcode.
+}
+
+% Load shared LaTeX definitions first in either backend.
+% The preamble may configure or disable the backend-specific styles.
 \providecommand{\xmDefaultPreamble}{xmPreamble.tex}
-\IfFileExists{\xmDefaultPreamble}
-   {
-      \typeout{Loading Ximera defaultPreamble \xmDefaultPreamble}
-      \input{\xmDefaultPreamble}
-      \makeatletter
-   }{
-      \typeout{Info: No default preamble loaded (\xmDefaultPreamble)}
-   }
+\ifxmLoadPreamble
+   \xm@loadOptionalFile{defaultPreamble}{\xmDefaultPreamble}\xm@inputDefaultTeX
+\fi
+
 \providecommand{\xmDefaultPrintstyle}{xmPrintstyle.sty}
-%% REVIEW PROPOSAL C/B — PDF-only guard and independent printstyle feature replace tikzexport gate.
-% REVIEW OLD: \iftikzexport\else   % only in PDF
-% REVIEW OLD:   \ifxmLoadPrintstyle
-% REVIEW OLD:     \IfFileExists{\xmDefaultPrintstyle}
-% REVIEW OLD:     {
-% REVIEW OLD:         \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
-% REVIEW OLD:         \input{\xmDefaultPrintstyle}
-% REVIEW OLD:         \makeatletter
-% REVIEW OLD:     }{
-% REVIEW OLD:         \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
-% REVIEW OLD:     }
-% REVIEW OLD:   \fi
-% REVIEW OLD: \fi
-% REVIEW OLD: 
-%% BLOAT REVIEW B61 [KEEP]: This final author snapshot is deliberately after the default preamble and printstyle. It is not interchangeable with the earlier initialization (B24); check author regressions before changing either.
-%% Proposed replacement:
+\providecommand{\xmDefaultCSS}{xmCSS.css}
+% Keep the existing PDF printstyle load point: class initialization after
+% the shared preamble, before the author document's ordinary preamble.
 \ifonline\else
    \ifxmLoadPrintstyle
-      \IfFileExists{\xmDefaultPrintstyle}
-         {
-            \typeout{Loading Ximera defaultPrintstyle \xmDefaultPrintstyle}
-            \input{\xmDefaultPrintstyle}
-            \makeatletter
-         }{
-            \typeout{Info: No default printstyle loaded (\xmDefaultPrintstyle)}
-         }
+      \xm@loadOptionalFile{defaultPrintstyle}{\xmDefaultPrintstyle}\xm@inputDefaultTeX
    \fi
 \fi
+
+% The HTML adapter calls this when the body begins, after the author
+% preamble. CSS is read as text by ximera.cfg, never executed as LaTeX.
+\newcommand{\xm@loadDefaultCSS}{%
+   \ifxmLoadCSS
+      \xm@loadOptionalFile{defaultCSS}{\xmDefaultCSS}\xm@copyDefaultCSS
+   \fi
+}
+
+%% BLOAT REVIEW B61 [KEEP]: This final author snapshot is deliberately after the default preamble and printstyle. It is not interchangeable with the earlier initialization (B24); check author regressions before changing either.
 
 
 
