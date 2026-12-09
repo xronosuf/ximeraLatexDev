@@ -55,7 +55,8 @@
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
-\RenewEnviron{abstract}{\BODY}
+% Render the abstract directly; ximera.cfg supplies its HTML container.
+\renewenvironment{abstract}{}{}
 \Configure{@HEAD}{\HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}}
 \def\and{and }
 
