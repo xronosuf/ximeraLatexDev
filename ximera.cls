@@ -506,6 +506,7 @@
 % Preserve amsthm's optional-argument parsing, counters, labels, deferred
 % heading and list layout. Only the Ximera PDF theorem style runs the hooks.
 \ifonline\else
+  \let\xm@theoremRole\@empty
   \let\xm@amsthmStart\@thm
   \let\xm@amsthmHeading\@begintheorem
   \let\xm@amsthmEnd\@endtheorem
@@ -1241,11 +1242,13 @@
 \newcommand{\graph}[2][]{\xmGraphFormat{#1}{#2}}
 
 
-\newcommand{\xmHallmosBegin}{\par\noindent}
-\newcommand{\xmHallmosEnd}{\par}
-\newcommand{\xmHallmosFormat}[2]{\xmHallmosBegin #2\xmHallmosEnd}
+\newcommand{\xmBeforeHallmosStyle}{}
+\newcommand{\xmHallmosBodyBegin}{\par\noindent}
+\newcommand{\xmHallmosBodyEnd}{\par}
+\newcommand{\xmAfterHallmosStyle}{}
+\newcommand{\xmHallmosFormat}[2]{\xmBeforeHallmosStyle\xmHallmosBodyBegin #2\xmHallmosBodyEnd\xmAfterHallmosStyle}
 \newcommand{\hallmos}[2][]{\xmHallmosFormat{#1}{#2}}
-\newenvironment{hallmosEnv}[1][]{\xmHallmosBegin}{\xmHallmosEnd}
+\newenvironment{hallmosEnv}[1][]{\xmBeforeHallmosStyle\xmHallmosBodyBegin}{\xmHallmosBodyEnd\xmAfterHallmosStyle}
 %% \link[name]{url}   (opens in new tab)
 %% \link*[name]{url}   (opens in *same* tab)  (this was default behaviour for \link till 2025/06))
 %%  In PDF  \link[name]{url} uses \href but adds a Footnote with the url
@@ -1369,10 +1372,14 @@
 \newcommand{\xmChoiceListMarkFormat}{\,\xmCorrectChoiceMark\,}
 \newcommand{\xmChoiceInlineMarkFormat}{\xmCorrectChoiceMark\ignorespaces}
 \newcommand{\xmChoiceItemFormat}[1]{#1}
-\newcommand{\xmMultipleChoiceLabelFormat}{\small\bfseries \GetTranslation{Multiple Choice}:}
-\newcommand{\xmSelectAllLabelFormat}{\small\bfseries \GetTranslation{Select All Correct Answers}:}
-\newcommand{\xmChoiceListBegin}{\begin{enumerate}}
-\newcommand{\xmChoiceListEnd}{\end{enumerate}}
+\newcommand{\xmBeforeMultipleChoiceStyle}{}
+\newcommand{\xmMultipleChoiceBodyBegin}{}
+\newcommand{\xmMultipleChoiceBodyEnd}{}
+\newcommand{\xmAfterMultipleChoiceStyle}{}
+\newcommand{\xmBeforeSelectAllStyle}{}
+\newcommand{\xmSelectAllBodyBegin}{}
+\newcommand{\xmSelectAllBodyEnd}{}
+\newcommand{\xmAfterSelectAllStyle}{}
 \newcommand{\xmWordChoiceOpen}{(\hspace{-.25em} }
 \newcommand{\xmWordChoiceSeparator}{/ }
 \newcommand{\xmWordChoiceAfterItem}{\hspace{-.25em}\ignorespaces}
@@ -1427,13 +1434,16 @@
 {% Environment Start Code
 \setkeys{multipleChoice}{#1}%
 \recordvariable{\mc@id}%
+\xmBeforeMultipleChoiceStyle%
 \begin{trivlist}
-\item[\hskip \labelsep\xmMultipleChoiceLabelFormat]\hfil
-\xmChoiceListBegin
-}% Note this means that \item has to be the first line after \begin{multipleChoice}.
-{% Environment End Code
-\xmChoiceListEnd
-\end{trivlist}
+\item[\hskip \labelsep\small\bfseries \GetTranslation{Multiple Choice}:]\hfil
+\xmMultipleChoiceBodyBegin%
+\begin{enumerate}
+}{%
+\end{enumerate}%
+\xmMultipleChoiceBodyEnd%
+\end{trivlist}%
+\xmAfterMultipleChoiceStyle%
 }
 
 \newenvironment{multipleChoice@}[1][]{}{\xmWordChoiceClose}
@@ -1472,9 +1482,17 @@
 }%
 
 
-\newenvironment{selectAll}[1][]
-{\begin{trivlist}\item[\hskip \labelsep\xmSelectAllLabelFormat]\hfil\xmChoiceListBegin}
-    {\xmChoiceListEnd\end{trivlist}}
+\newenvironment{selectAll}[1][]{%
+  \xmBeforeSelectAllStyle%
+  \begin{trivlist}\item[\hskip \labelsep\small\bfseries \GetTranslation{Select All Correct Answers}:]\hfil
+  \xmSelectAllBodyBegin%
+  \begin{enumerate}%
+}{%
+  \end{enumerate}%
+  \xmSelectAllBodyEnd%
+  \end{trivlist}%
+  \xmAfterSelectAllStyle%
+}
 
 
 
@@ -1663,13 +1681,19 @@
 %%%</cfgXimera>
 %%%    \end{macrocode}
 \newcommand{\xmDialogueLabelFormat}[1]{\hspace{\labelsep}\textbf{#1:}}
-\newcommand{\xmDialogueBegin}{\begin{description}}
-\newcommand{\xmDialogueEnd}{\end{description}}
+\newcommand{\xmBeforeDialogueStyle}{}
+\newcommand{\xmDialogueBodyBegin}{}
+\newcommand{\xmDialogueBodyEnd}{}
+\newcommand{\xmAfterDialogueStyle}{}
 \newenvironment{dialogue}{%
+   \xmBeforeDialogueStyle%
    \renewcommand\descriptionlabel[1]{\xmDialogueLabelFormat{##1}}
-   \xmDialogueBegin%
+   \xmDialogueBodyBegin%
+   \begin{description}%
 }{%
-   \xmDialogueEnd%
+   \end{description}%
+   \xmDialogueBodyEnd%
+   \xmAfterDialogueStyle%
 }
 
 %% BLOAT REVIEW B52 [SIMPLIFY]: Instructor labels and blocks already share an internal begin routine. Further generalization should use the same helper as B47 only if the special hanging decoration and intro end whitespace remain unchanged.
@@ -1759,34 +1783,41 @@
 \colorlet{background}{white} % since background is referenced below
 
 %% pretty-foldable
-\def\xmFoldableBegin{}
-\def\xmFoldableEnd{}
-\def\xmExpandableBegin{}
-\def\xmExpandableEnd{}
+\newcommand{\xmBeforeFoldableStyle}{}
+\newcommand{\xmFoldableBodyBegin}{}
+\newcommand{\xmFoldableBodyEnd}{}
+\newcommand{\xmAfterFoldableStyle}{}
+\newcommand{\xmBeforeExpandableStyle}{}
+\newcommand{\xmExpandableTitleStyle}[1]{}% PDF historically omits this title.
+\newcommand{\xmExpandableBodyBegin}{}
+\newcommand{\xmExpandableBodyEnd}{}
+\newcommand{\xmAfterExpandableStyle}{}
 \def\xmUnfoldableFormat#1{#1}
 \newenvironment{foldable}{%
-  \xmFoldableBegin%
+  \xmBeforeFoldableStyle\xmFoldableBodyBegin%
 }{%
-  \xmFoldableEnd%
+  \xmFoldableBodyEnd\xmAfterFoldableStyle%
 }
 
 %% pretty-expandable
 % ximera.4ht supplies the HTML expandable renderer.
 \ifdefined\xmNotExpandableAsAccordion
-\newenvironment{expandable}{\xmExpandableBegin}{\xmExpandableEnd}
+\newenvironment{expandable}{\xmBeforeExpandableStyle\xmExpandableBodyBegin}{\xmExpandableBodyEnd\xmAfterExpandableStyle}
 \else
-\newenvironment{expandable}[2]{\xmExpandableBegin}{\xmExpandableEnd}
+\newenvironment{expandable}[2]{\xmBeforeExpandableStyle\xmExpandableTitleStyle{#2}\xmExpandableBodyBegin}{\xmExpandableBodyEnd\xmAfterExpandableStyle}
 \fi
 
 \newcommand{\unfoldable}[1]{\xmUnfoldableFormat{#1}}
 
 
-\def\xmLeashBegin#1{}
-\def\xmLeashEnd{}
+\newcommand{\xmBeforeLeashStyle}{}
+\newcommand{\xmLeashBodyBegin}[1]{}
+\newcommand{\xmLeashBodyEnd}{}
+\newcommand{\xmAfterLeashStyle}{}
 \newenvironment{leash}[1]{%
-  \xmLeashBegin{#1}%
+  \xmBeforeLeashStyle\xmLeashBodyBegin{#1}%
 }{%
-  \xmLeashEnd%
+  \xmLeashBodyEnd\xmAfterLeashStyle%
 }
 
 
@@ -1839,10 +1870,14 @@
 \colorlet{background}{white} % since background is referenced below
 
 %% accordion container
-\def\xmAccordionBegin{}
-\def\xmAccordionEnd{}
-\def\xmAccordionItemBegin{}
-\def\xmAccordionItemEnd{}
+\newcommand{\xmBeforeAccordionStyle}{}
+\newcommand{\xmAccordionBodyBegin}{}
+\newcommand{\xmAccordionBodyEnd}{}
+\newcommand{\xmAfterAccordionStyle}{}
+\newcommand{\xmBeforeAccordionItemStyle}{}
+\newcommand{\xmAccordionItemBodyBegin}{}
+\newcommand{\xmAccordionItemBodyEnd}{}
+\newcommand{\xmAfterAccordionItemStyle}{}
 %% BLOAT REVIEW B57 [KEEP]: The apparently redundant HTML accordion definition is explicitly required by the MathJax export hook's serialized begin macro. Do not unify it with the PDF hooks without baked HTML comparison.
 %% Keep the original empty HTML definition: the MathJax export hook
 %% serializes the begin macro before the real HTML adapter replaces it.
@@ -1852,18 +1887,19 @@
 }
 \else
 \newenvironment{accordion}{%
-  \xmAccordionBegin%
+  \xmBeforeAccordionStyle\xmAccordionBodyBegin%
 }{%
-  \xmAccordionEnd%
+  \xmAccordionBodyEnd\xmAfterAccordionStyle%
 }
 \fi
 %% pretty-accordion
-\def\xmAccordionItemHeadingFormat#1{\paragraph{#1}}
+\newcommand{\xmAccordionItemTitleStyle}[1]{\paragraph{#1}}
 \newenvironment{accordion-item}[1][]{%
-  \ifxmShowAccordionHeadings\xmAccordionItemHeadingFormat{#1}\fi
-  \xmAccordionItemBegin%
+  \xmBeforeAccordionItemStyle%
+  \ifxmShowAccordionHeadings\xmAccordionItemTitleStyle{#1}\fi
+  \xmAccordionItemBodyBegin%
 }{%
-  \xmAccordionItemEnd%
+  \xmAccordionItemBodyEnd\xmAfterAccordionItemStyle%
 }
 
 \newenvironment{ungraded}{}{}
