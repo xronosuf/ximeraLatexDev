@@ -222,7 +222,7 @@
    \fi
    \HCode{<summary>}\IgnorePar%
    \xm@foldableTitleTF{\xmFoldableDefaultTitle}{\xm@foldableTitle}%
-   \EndP\HCode{</summary><div class="xm-disclosure-content \xm@foldableClass">}%
+   \EndP\HCode{</summary><div class="xm-disclosure-content">}%
 }{%
    \ifvmode\IgnorePar\fi\EndP\HCode{</div></details>}\IgnoreIndent%
 }

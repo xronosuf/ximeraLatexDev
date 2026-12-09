@@ -48,14 +48,14 @@ p.feed(Path("foldable.html").read_text())
 assert p.states == [True,False,True,True,True,False,True,True], p.states
 assert len(set(p.ids)) == 8 and not p.stack, p.ids
 assert [" ".join(t.split()) for t in p.titles] == ["An alternative explanation"]*4 + ["Examples, a=b"] + ["Additional content"]*3, p.titles
-assert p.classes[2] == ["xm-disclosure-content","example","test-2"], p.classes
+assert p.classes == [["xm-disclosure-content"]]*8, p.classes
 cmd = ["pdftotext","foldable.pdf","-"] if shutil.which("pdftotext") else ["mutool","draw","-F","txt","-o","-","foldable.pdf"]
 pdf = "".join(subprocess.check_output(cmd,text=True).split())
 for marker in ("BodyOne","BodyTwo","BodyNested","OuterBody","BodyThree","BodyFour","BodyFive","BodySix","BodySeven"):
     assert marker in pdf, marker
 print("PASS: independent state, titles, classes, nesting, IDs and all PDF bodies")
 PY
-for args in 'title=One, Two' 'unknown=value' 'initial=maybe' 'class={unsafe" onclick=x}' 'initial=open,initial=closed' 'class=one,class=two' 'class={a\\foo}' 'initial=' 'title=,title=again'; do
+for args in 'title=One, Two' 'unknown=value' 'initial=maybe' 'class=example' 'initial=open,initial=closed' 'initial=' 'title=,title=again'; do
   printf '%s\n' '\documentclass{ximera}' '\begin{document}' "\begin{foldable}[$args]Body\end{foldable}" '\end{document}' > invalid.tex
   if pdflatex -halt-on-error -interaction=nonstopmode invalid.tex > invalid.txt 2>&1; then
     echo "Unexpected success: $args"; exit 1

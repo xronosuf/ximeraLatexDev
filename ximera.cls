@@ -75,23 +75,18 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\let\m\message
-\def\w{\m{::}}\def\t{\m{:::}}\def\s{\m{ }}\def\n{\m{^^J}}\def\u{::'}\def\d{'::}\def\v{:::::}
-\n
-\m{\d.}\s\m{.\u}\w\m{}\m{\v}\s\s\m{\v}\m{}\m{.\v\v\v::::.}\s\m{}\t\n
-\s\m{\d.\u}\s\w\t\t\s\t\t\w\m{}\s\s\s\s\s\s\s\t\s\m{\u::}\n
-\s\s\t\s\s\w\t\m{}\t\t\m{}\t\m{ ::::\v}\m{.\v:\u}\m{}\m{\u}\m{\d}\n
-\s\m{.\u::.}\s\w\t\m{}\t\t\m{}\t\w\s\s\s\s\w\m{}\m{\d.}\s\m{\u}\s\m{\d}\n
-\m{.\u}\s\m{\d.}\w\t\s\m{':\u}\s\t\m{\d\v::}\w\s\m{}\m{\d.\u}\s\s\m{\d}\n
-\n
-\let\w\undefined
-\let\t\undefined
-\let\s\undefined
-\let\n\undefined
-\let\u\undefined
-\let\d\undefined
-\let\v\undefined
-\let\m\undefined
+% Print the Ximera banner without redefining existing LaTeX commands.
+\newcommand{\xmPrintBanner}{%
+  \message{^^J}%
+  \message{'::.}\message{ }\message{.::'}\message{::}\message{}\message{:::::}\message{ }\message{ }\message{:::::}\message{}\message{.:::::::::::::::::::.}\message{ }\message{}\message{:::}\message{^^J}%
+  \message{ }\message{'::.::'}\message{ }\message{::}\message{:::}\message{:::}\message{ }\message{:::}\message{:::}\message{::}\message{}\message{ }\message{ }\message{ }\message{ }\message{ }\message{ }\message{ }\message{:::}\message{ }\message{::'::}\message{^^J}%
+  \message{ }\message{ }\message{:::}\message{ }\message{ }\message{::}\message{:::}\message{}\message{:::}\message{:::}\message{}\message{:::}\message{ :::::::::}\message{.::::::::'}\message{}\message{::'}\message{'::}\message{^^J}%
+  \message{ }\message{.::'::.}\message{ }\message{::}\message{:::}\message{}\message{:::}\message{:::}\message{}\message{:::}\message{::}\message{ }\message{ }\message{ }\message{ }\message{::}\message{}\message{'::.}\message{ }\message{::'}\message{ }\message{'::}\message{^^J}%
+  \message{.::'}\message{ }\message{'::.}\message{::}\message{:::}\message{ }\message{':::'}\message{ }\message{:::}\message{':::::::::}\message{::}\message{ }\message{}\message{'::.::'}\message{ }\message{ }\message{'::}\message{^^J}%
+  \message{^^J}%
+}
+\xmPrintBanner
+
 %% Single authoritative compilation-backend check; distinct from content visibility.
 \newif\ifonline
 \ifdefined\HCode
@@ -157,7 +152,7 @@
 %%% Additional presentation switches and internal state
 \newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
 \xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
-% Temporary option-processing state only; not a second feature interface.
+% Internal state used while processing class options.
 \newif\ifxm@handoutRequested% Remember handout selection during option processing.
 \xm@handoutRequestedfalse% Default: not selected.
 \newif\ifxm@useOnlinePresentationPreset% Apply online-oriented presentation, also for special PDF compilation.
@@ -794,7 +789,7 @@
 \newcommand{\xmChapterTitleFormat}[2]{{\flushleft\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}% Style hook for chapter title.
 \newcommand{\xmSectionPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}% Style hook for section pretitle.
 \newcommand{\xmSectionTitleFormat}[2]{{\flushleft\Large\sffamily\bfseries#1\hspace{1em}#2 \par}}% Style hook for section title.
-\newcommand{\xmTitleAbstractFormat}[1]{\vskip .6em\noindent\textit#1}% Style hook for printed title abstract.
+\newcommand{\xmTitleAbstractFormat}[1]{\vskip .6em\noindent\textit{#1}}% Style hook for printed title abstract.
 \newcommand{\xmAfterTitleAbstract}{\par\vspace{2em}}% Style hook for spacing after the title abstract.
 \newcommand{\xmActivityToCFormat}[2]{\if\relax\detokenize{#1}\relax#2\else#1~#2\fi}% Style hook for activity table-of-contents entry.
 \newcommand{\xmChapterToCFormat}[2]{\textbf{#1\hspace{1em}#2}}% Style hook for chapter table-of-contents entry.
@@ -1048,7 +1043,6 @@
 \let\defaultAnswerFormat\answerFormatBlue% Style hook for default answer renderer selection.
 \let\givenAnswerFormat\answerFormatBoxedGiven% Style hook for given-answer renderer selection.
 
-%% Ordinary answer implementation restored from pre-appendix commit f4d92a6.
 \newcommand{\answer}[2][]{%
    \ifmmode%
       \setkeys{answer}{#1}%
@@ -1248,7 +1242,7 @@
    \fi
 }{\xm@auxEnd}
 
-% Legacy public ifthen Boolean retained until external author dependencies are audited.
+% Legacy ifthen Boolean retained for author compatibility.
 \newboolean{given}
 \setboolean{given}{true}
 
@@ -1400,7 +1394,7 @@
 %% Foldable content: one author interface in both backends.
 \newif\ifxmFoldableDefaultOpen% Initial state for foldables without an explicit key.
 \xmFoldableDefaultOpentrue
-\newif\ifxm@foldableOpen
+\newif\ifxm@foldableOpen% Tracks the initial state of the current foldable.
 \newcommand{\xmBeforeFoldableStyle}{}% Before the PDF block.
 \newcommand{\xmFoldableTitleStyle}[1]{\par\noindent\textbf{#1}\par}% PDF title.
 \newcommand{\xmFoldableBodyBegin}{}% Start of PDF body.
@@ -1410,13 +1404,10 @@
 % Standard LaTeX2e key definitions and kvsetkeys entry parser.
 \newif\ifxm@foldableTitleSeen% Tracks whether a title has already been supplied.
 \newif\ifxm@foldableInitialSeen% Tracks whether the initial state has already been explicitly supplied.
-\newif\ifxm@foldableClassSeen% Tracks whether a CSS class argument has already been supplied.
 \newif\ifxm@foldableTitleBlank% Tracks whether the resulting title is empty or contains only whitespace.
-\newif\ifxm@foldableClassValid% Tracks whether the supplied CSS class string passes character validation.
 \newcommand{\xm@foldableTitle}{}
-\newcommand{\xm@foldableClass}{}
 \newcommand{\xm@foldableError}[1]{%
-   \PackageError{ximera}{Foldable: #1}{Use initial=open/closed, title=..., class=..., or a bare title.}%
+   \PackageError{ximera}{Foldable: #1}{Use initial=open/closed, title=..., or a bare title.}%
 }
 %% Title processing is handled by a separate command so that both the
 %  explicit title key and the shorthand syntax (a title supplied without
@@ -1455,35 +1446,6 @@
       \fi\fi
    \fi
 }
-% Permit only literal ASCII class-name characters and spaces, without
-% expanding author macros. The standard token loop skips space tokens.
-\newcommand{\xm@foldableCheckClass}[1]{%
-   \xm@foldableClassValidtrue
-   \edef\xm@foldableClassString{\detokenize{#1}}%
-   \expandafter\@tfor\expandafter\xm@foldableChar\expandafter:\expandafter=\xm@foldableClassString\do{%
-      \count@=\expandafter`\xm@foldableChar\relax
-      \@tempswafalse
-      \ifnum\count@>47 \ifnum\count@<58 \@tempswatrue\fi\fi % 0-9
-      \ifnum\count@>64 \ifnum\count@<91 \@tempswatrue\fi\fi % A-Z
-      \ifnum\count@>96 \ifnum\count@<123 \@tempswatrue\fi\fi % a-z
-      \ifnum\count@=45 \@tempswatrue\fi % hyphen
-      \ifnum\count@=95 \@tempswatrue\fi % underscore
-      \if@tempswa\else\xm@foldableClassValidfalse\fi
-   }%
-}
-\define@key{xmFoldable}{class}{%
-   \ifxm@foldableClassSeen
-      \xm@foldableError{Duplicate class key}%
-   \else
-      \xm@foldableClassSeentrue
-      \xm@foldableCheckClass{#1}%
-      \ifxm@foldableClassValid
-         \def\xm@foldableClass{#1}%
-      \else
-         \xm@foldableError{class must contain only letters, digits, spaces, hyphens and underscores}%
-      \fi
-   \fi
-}
 % kvsetkeys reports a bare entry via \kv@value=\relax. Dispatch explicit
 % keys directly to their xkeyval handlers; no second parse or expansion.
 \newcommand{\xm@foldableParseEntry}[2]{%
@@ -1499,10 +1461,8 @@
 }
 \newcommand{\xm@foldableOptions}[1]{%
    \let\xm@foldableTitle\@empty
-   \let\xm@foldableClass\@empty
    \xm@foldableTitleSeenfalse
    \xm@foldableInitialSeenfalse
-   \xm@foldableClassSeenfalse
    \xm@foldableTitleBlanktrue
    \ifxmFoldableDefaultOpen\xm@foldableOpentrue\else\xm@foldableOpenfalse\fi
    \kv@parse{#1}{\xm@foldableParseEntry}%
@@ -1525,29 +1485,27 @@
 
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
 
+%% During HTML compilation, export definitions to .xmjax for luaxake to embed
+%  in the generated HTML so MathJax can use them in the browser.
 \newwrite\myfile
 \ifonline
    \immediate\openout\myfile=\jobname.xmjax
 
-%% From |only.dtx| we must also create |prompt| on the MathJax side.
+   % MathJax needs a transparent definition of the prompt environment.
    \immediate\write\myfile{\unexpanded{\newenvironment}{prompt}{}{}}
 
-%% Write all newcommands to .xmjax file, that will be included in the .html via luaxake
+   % Export new command definitions while preserving the original LaTeX behavior.
    \let\@oldargdef\@argdef
    \long\def\@argdef#1[#2]#3{%
       \immediate\write\myfile{\unexpanded{\newcommand}{\unexpanded{#1}}[\unexpanded{#2}]{\unexpanded{#3}}}%
       \@oldargdef#1[#2]{#3}%
    }
 
-%% Same for \DeclareMathOperator
+   % Export mathematical operator definitions in the same way.
    \let\@OldDeclareMathOperator\DeclareMathOperator
    \renewcommand{\DeclareMathOperator}[2]{\@OldDeclareMathOperator{#1}{#2}\immediate\write\myfile{\unexpanded{\DeclareMathOperator}{\unexpanded{#1}}{\unexpanded{#2}}}}
 
 \fi
-
-%%% Not sure if these need to be retained, but it doesn't hurt to do so for now.
-\colorlet{textColor}{black} 
-\colorlet{background}{white}
 
 \newenvironment{ungraded}{}{}
 

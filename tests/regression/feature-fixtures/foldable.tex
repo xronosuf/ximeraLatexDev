@@ -2,7 +2,6 @@
 \title{Foldable regression}
 \makeatletter
 \newcommand{\asserttitle}[1]{\edef\actual{\xm@foldableTitle}\def\expected{#1}\ifx\actual\expected\else\errmessage{Foldable title mismatch}\fi}
-\newcommand{\assertclass}[1]{\edef\actual{\xm@foldableClass}\def\expected{#1}\ifx\actual\expected\else\errmessage{Foldable class mismatch}\fi}
 \newcommand{\assertopen}{\ifxm@foldableOpen\else\errmessage{Expected open foldable}\fi}
 \newcommand{\assertclosed}{\ifxm@foldableOpen\errmessage{Expected closed foldable}\fi}
 \makeatother
@@ -11,9 +10,9 @@
 \maketitle
 \begin{foldable}[An alternative explanation]\asserttitle{An alternative explanation}\assertopen BodyOne.\end{foldable}
 \begin{foldable}[initial=closed, An alternative explanation]\asserttitle{An alternative explanation}\assertclosed BodyTwo.
-\begin{foldable}[title=An alternative explanation,class=example test-2]\asserttitle{An alternative explanation}\assertclass{example test-2}\assertopen BodyNested.\end{foldable}
+\begin{foldable}[title=An alternative explanation]\asserttitle{An alternative explanation}\assertopen BodyNested.\end{foldable}
 \assertclosed\asserttitle{An alternative explanation} OuterBody.\end{foldable}
-\begin{foldable}[title={An alternative explanation}]\asserttitle{An alternative explanation}\assertclass{}\assertopen BodyThree.\end{foldable}
+\begin{foldable}[title={An alternative explanation}]\asserttitle{An alternative explanation}\assertopen BodyThree.\end{foldable}
 \begin{foldable}[title={Examples, a=b}]\asserttitle{Examples, a=b} BodyFour.\end{foldable}
 {\xmFoldableDefaultOpenfalse\begin{foldable}\assertclosed BodyFive.\end{foldable}\begin{foldable}[initial=open]\assertopen BodySix.\end{foldable}}
 \begin{foldable}\assertopen\asserttitle{} BodySeven.\end{foldable}
@@ -21,8 +20,7 @@
 % Direct parser probes, scoped so they do not alter the rendered blocks.
 {\xm@foldableOptions{title=}\asserttitle{}\xm@foldableTitleTF{}{\errmessage{Empty title not blank}}}
 {\xm@foldableOptions{title={ }}\xm@foldableTitleTF{}{\errmessage{Space-only title not blank}}}
-{\xm@foldableOptions{title={\textit{Math} $x^2$}, class=Abc_9- XYZ}\def\expected{\textit{Math} $x^2$}\ifx\expected\xm@foldableTitle\else\errmessage{Authored title tokens changed}\fi\assertclass{Abc_9- XYZ}}
-{\xm@foldableOptions{class=}\assertclass{}}
+{\xm@foldableOptions{title={\textit{Math} $x^2$}}\def\expected{\textit{Math} $x^2$}\ifx\expected\xm@foldableTitle\else\errmessage{Authored title tokens changed}\fi}
 \makeatother
 \typeout{FOLDABLE-FIXTURE-PASS}
 \end{document}
