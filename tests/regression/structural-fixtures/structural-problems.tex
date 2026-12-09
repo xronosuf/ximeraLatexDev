@@ -1,14 +1,14 @@
 \documentclass[onlineProblemNumbers]{ximera}
 \title{Structural Problem Fixture}
 \newcounter{fixtureNumberFormats}
-\newcounter{fixtureLegacyCalls}
+\newcounter{fixtureOverrideCalls}
 \newcommand{\fixtureError}[1]{\PackageError{structural-problems}{#1}{}}
 \newcommand{\fixtureAssert}[2]{\ifnum\value{#1}=#2\relax\else\fixtureError{Unexpected #1 value: \arabic{#1}, expected #2}\fi}
 \pdfOnly{%
-  \renewcommand{\xmProblemNumberFormat}[1]{\stepcounter{fixtureNumberFormats}#1/#1}
+  \renewcommand{\xmProblemNumberStyle}{\stepcounter{fixtureNumberFormats}\xmReadProblemNumber/\xmReadProblemNumber}
 }
 \begin{document}
-\begin{abstract}Probe number reads, resets, and legacy overrides.\end{abstract}
+\begin{abstract}Probe read-only number rendering, resets, and scoped overrides.\end{abstract}
 \maketitle
 \begin{problem}
 \pdfOnly{\fixtureAssert{depthICount}{1}\fixtureAssert{problem@Depth}{1}}
@@ -24,7 +24,7 @@ Inner two.
 \end{problem}
 \pdfOnly{\fixtureAssert{depthICount}{1}\fixtureAssert{depthIICount}{0}\fixtureAssert{problem@Depth}{0}\fixtureAssert{fixtureNumberFormats}{3}}
 {%
-\pdfOnly{\renewcommand{\xmProblemNumberFormat}[1]{\stepcounter{fixtureNumberFormats}}}
+\pdfOnly{\renewcommand{\xmProblemNumberStyle}{\stepcounter{fixtureNumberFormats}}}
 \begin{problem}
 \pdfOnly{\fixtureAssert{depthICount}{2}}
 Outer two.
@@ -35,18 +35,21 @@ Reset inner one.
 \end{problem}
 }%
 \pdfOnly{\fixtureAssert{fixtureNumberFormats}{5}}
+\pdfOnly{\let\fixtureSavedNumberStyle\xmProblemNumberStyle}
 {%
 \pdfOnly{%
-  \let\fixtureLegacyNumber\problemNumber
-  \renewcommand{\problemNumber}{\stepcounter{fixtureLegacyCalls}\fixtureLegacyNumber}%
+  \renewcommand{\xmProblemNumberStyle}{\stepcounter{fixtureOverrideCalls}\xmReadProblemNumber}%
 }
 \begin{exercise}
 \pdfOnly{\fixtureAssert{depthICount}{3}}
-Legacy number override.
+Scoped number style override.
 \end{exercise}
 }%
 \pdfOnly{%
-  \fixtureAssert{fixtureLegacyCalls}{1}
+  \ifx\xmProblemNumberStyle\fixtureSavedNumberStyle\else
+    \fixtureError{Scoped problem number style was not restored}%
+  \fi
+  \fixtureAssert{fixtureOverrideCalls}{1}
   \fixtureAssert{fixtureNumberFormats}{5}
   \fixtureAssert{problem@Depth}{0}
 }
