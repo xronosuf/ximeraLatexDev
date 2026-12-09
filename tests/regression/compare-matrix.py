@@ -173,7 +173,8 @@ def expected_structural_sidecar_change(old, new):
     return ()
 
 
-def compare_case(left, right, name, row, dpi, allow_feature_migration=False, allow_structural_migration=False):
+def compare_case(left, right, name, row, dpi, allow_feature_migration=False, allow_structural_migration=False,
+                 diagnose_changed_inputs=False, report=report_diff):
     doc = row["fixture"]
     a, b = left / name, right / name
     changed = False
@@ -181,8 +182,19 @@ def compare_case(left, right, name, row, dpi, allow_feature_migration=False, all
     sources_a = {p.name: digest(p) for p in a.glob("*.tex")}
     sources_b = {p.name: digest(p) for p in b.glob("*.tex")}
     if sources_a != sources_b:
-        print("  Fixture inputs differ; comparison not valid.")
-        return True
+        print("  Fixture inputs differ; comparison not valid as an equivalence test.")
+        if not diagnose_changed_inputs:
+            return True
+        changed = True
+        print("  Diagnostic only: comparing outputs despite differing fixture inputs.")
+        for key in sorted(sources_a.keys() | sources_b.keys()):
+            if sources_a.get(key) != sources_b.get(key):
+                if key in sources_a and key in sources_b:
+                    report((a / key).read_text(encoding="utf-8").splitlines(),
+                           (b / key).read_text(encoding="utf-8").splitlines(),
+                           "Fixture input: " + key)
+                else:
+                    print("  Fixture added or removed:", key)
     with tempfile.TemporaryDirectory(prefix="ximera-compare-") as tmp:
         tmp = Path(tmp)
         pa, pb = a / f"{doc}.pdf", b / f"{doc}.pdf"
@@ -191,9 +203,9 @@ def compare_case(left, right, name, row, dpi, allow_feature_migration=False, all
             changed = True
             print(f"  PDF raster differs (pages {len(ra)} -> {len(rb)})")
             print("  Changed common pages:", [i+1 for i,(x,y) in enumerate(zip(ra,rb)) if x!=y])
-        changed |= report_diff(pdf_text(pa), pdf_text(pb), "PDF extracted text")
+        changed |= report(pdf_text(pa), pdf_text(pb), "PDF extracted text")
     ha, hb = a / "html", b / "html"
-    changed |= report_diff(markup(ha / f"{doc}.html"), markup(hb / f"{doc}.html"), "HTML token stream")
+    changed |= report(markup(ha / f"{doc}.html"), markup(hb / f"{doc}.html"), "HTML token stream")
     # Keep scripts and generated styling sidecars, and rendered image assets.
     # Byte differences in SVG or CSS may be harmless but must be inspected.
     suffixes = {".xmjax", ".xmcss", ".css", ".svg", ".png", ".jpg", ".jpeg", ".js", ".ids"}
@@ -221,6 +233,12 @@ def compare_case(left, right, name, row, dpi, allow_feature_migration=False, all
     if different:
         changed = True
         print("  Changed HTML sidecars/assets:", ", ".join(different))
+        if diagnose_changed_inputs:
+            for key in different:
+                if key in aa and key in ab and Path(key).suffix.lower() in {".xmjax", ".xmcss", ".css", ".svg", ".js", ".ids"}:
+                    report((ha / key).read_text(encoding="utf-8", errors="backslashreplace").splitlines(),
+                           (hb / key).read_text(encoding="utf-8", errors="backslashreplace").splitlines(),
+                           "HTML sidecar/asset: " + key)
     return changed
 
 def main():
