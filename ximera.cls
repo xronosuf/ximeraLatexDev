@@ -303,7 +303,22 @@
    \setcounter{#1}{0}%
 }
 
-% Inherit article's page geometry and paragraph spacing; customize in printstyle.
+%% Preserve the historical Ximera layout as the built-in default.
+%  Apply these hooks once, before loading the shared preamble and printstyle,
+%  so normal LaTeX length assignments in either file can override the defaults.
+%  Authors may also predefine either hook before \documentclass.
+\providecommand{\xmDefaultPageLayout}{% Style hook for initial page geometry.
+   \setlength{\oddsidemargin}{62pt}%
+   \setlength{\evensidemargin}{62pt}%
+   \setlength{\textwidth}{345pt}%
+   \setlength{\headheight}{14pt}%
+}
+\providecommand{\xmDefaultParagraphLayout}{% Style hook for initial paragraph layout.
+   \setlength{\parindent}{0pt}%
+   \setlength{\parskip}{5pt}%
+}
+\xmDefaultPageLayout
+\xmDefaultParagraphLayout
 
 % Metadata declarations do not produce typeset output.
 \newcommand{\license}[1]{}
@@ -326,7 +341,16 @@
 \newcommand{\xmTheoremBodyBegin}[1]{\normalfont}% Style hook for at the start of theorem-like environments (including definitions) body content.
 \newcommand{\xmTheoremBodyEnd}[1]{}% Style hook for at the end of theorem-like environments (including definitions) body content.
 \newcommand{\xmAfterTheoremStyle}[1]{}% Style hook for after theorem-like environments (including definitions) layout.
-\def\th@xmdefinition{\normalfont\thm@headfont{\bfseries}}
+% Retain the historical definition-style spacing and punctuation; the
+% individual heading/body hooks control the content and typeface.
+\def\th@xmdefinition{%
+   \normalfont
+   \thm@headfont{\bfseries}%
+   \thm@headpunct{.}%
+   \thm@headsep 5\p@ plus\p@ minus\p@\relax
+   \thm@preskip\topsep\relax
+   \thm@postskip\thm@preskip\relax
+}
 % Preserve amsthm's optional-argument parsing, counters, labels, deferred
 % heading and list layout. Only the Ximera PDF theorem style runs the hooks.
 \ifonline\else

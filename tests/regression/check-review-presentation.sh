@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Targeted review tests: inherited layout, math styles, metadata, and counters.
+# Targeted review tests: historical default layout, math styles, metadata, and counters.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 out="$(mktemp -d /tmp/ximera-review-presentation.XXXXXXXX)"
@@ -9,6 +9,13 @@ cd "$out"
 test "$(realpath "$(kpsewhich ximera.cls)")" = "$root/ximera.cls"
 cat > layout-reference.tex <<'TEX'
 \documentclass{article}
+% Historical Ximera defaults, independent of the class under test.
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\oddsidemargin}{62pt}
+\setlength{\evensidemargin}{62pt}
+\setlength{\textwidth}{345pt}
+\setlength{\headheight}{14pt}
 \typeout{REVIEW-LAYOUT:para=\the\parindent,\the\parskip}
 \typeout{REVIEW-LAYOUT:margin=\the\oddsidemargin,\the\evensidemargin}
 \typeout{REVIEW-LAYOUT:width=\the\textwidth,head=\the\headheight}
@@ -80,7 +87,7 @@ grep -q REVIEW-PRESENTATION-COMPLETE review.log
 grep '^REVIEW-LAYOUT:' layout-reference.log > reference-layout.txt
 grep '^REVIEW-LAYOUT:' review.log > review-layout.txt
 if ! cmp -s reference-layout.txt review-layout.txt; then
-  echo "Inherited layout differs from article; inspect actual lengths:"
+  echo "Default layout differs from historical Ximera; inspect actual lengths:"
   cat reference-layout.txt review-layout.txt
   exit 1
 fi
@@ -88,6 +95,55 @@ if grep -Eiq 'headheight.*too small' review.log; then
   echo "Header requires a layout adjustment; inspect review.log"
   exit 1
 fi
+# A shared preamble and a printstyle must be able to override the initial
+# layout without a later reset; also exercise pre-class hook definitions.
+mkdir override
+(
+  cd override
+  cat > xmPreamble.tex <<'TEX'
+\setlength{\parindent}{8pt}
+\setlength{\oddsidemargin}{31pt}
+TEX
+  cat > xmPrintstyle.sty <<'TEX'
+\setlength{\textwidth}{420pt}
+\setlength{\parskip}{9pt}
+TEX
+  cat > override.tex <<'TEX'
+\newcommand{\xmDefaultPageLayout}{%
+  \setlength{\oddsidemargin}{41pt}%
+  \setlength{\evensidemargin}{43pt}%
+  \setlength{\textwidth}{400pt}%
+  \setlength{\headheight}{16pt}%
+}
+\newcommand{\xmDefaultParagraphLayout}{%
+  \setlength{\parindent}{3pt}%
+  \setlength{\parskip}{7pt}%
+}
+\documentclass{ximera}
+\newcommand{\checklayout}[2]{%
+  \ifdim#1=#2\relax\else
+    \PackageError{review-layout}{Unexpected length \string#1: \the#1, expected #2}{}%
+  \fi
+}
+\newcommand{\checkalllayout}{%
+  \checklayout{\oddsidemargin}{31pt}%
+  \checklayout{\evensidemargin}{43pt}%
+  \checklayout{\textwidth}{420pt}%
+  \checklayout{\headheight}{16pt}%
+  \checklayout{\parindent}{8pt}%
+  \checklayout{\parskip}{9pt}%
+}
+\checkalllayout
+\begin{document}
+\checkalllayout
+Override layout probe.
+\typeout{REVIEW-LAYOUT-OVERRIDE-COMPLETE}
+\end{document}
+TEX
+  pdflatex -interaction=nonstopmode -halt-on-error -file-line-error override.tex > override.txt 2>&1 || { tail -n 80 override.txt; exit 1; }
+  grep -q REVIEW-LAYOUT-OVERRIDE-COMPLETE override.log
+)
+echo "PASS: historical default geometry and paragraph lengths; shared preamble and printstyle override initialization"
 mkdir html
 cp review.tex html/
 for aux in review.oc review.ids; do
