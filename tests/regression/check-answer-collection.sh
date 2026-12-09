@@ -90,6 +90,7 @@ mkdir "$out/absent"
 \ifdefined\xm@excludeAnswerScope\errmessage{Collector exclusion callback leaked into class}\fi
 \makeatother
 \begin{document}
+\begin{abstract}No optional collector loaded.\end{abstract}
 \maketitle
 \begin{problem}Answer: $\answer[collect=false,appendix={5}]{5}$.\end{problem}
 \end{document}
