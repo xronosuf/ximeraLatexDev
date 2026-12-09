@@ -699,7 +699,7 @@
 }{\xm@auxEnd}
 
 % Store the abstract for the PDF title renderer.
-\RenewDocumentEnvironment{abstract}{+b}{%
+\RenewDocumentEnvironment{abstract}{+b}{% Uses the native LaTeX "+b" mechanism to capture the body contents, instead of the more fragile Environ Package mechanism.
   \protected@xdef\theabstract{#1}%
 }{}
 \let\@author\@empty
