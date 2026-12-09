@@ -1388,10 +1388,6 @@
 \newcommand{\xmXkcdFormat}[1]{#1}% Style hook for XKCD fallback content.
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
 
-% Legacy color aliases retained for external author compatibility pending dependency audit.
-\colorlet{textColor}{black}
-\colorlet{background}{white}
-
 %% Foldable content: one author interface in both backends.
 \newif\ifxmFoldableDefaultOpen% Initial state for foldables without an explicit key.
 \xmFoldableDefaultOpentrue
