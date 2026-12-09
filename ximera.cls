@@ -1409,7 +1409,10 @@
 \newcommand{\xm@foldableError}[1]{%
    \PackageError{ximera}{Foldable: #1}{Use initial=open/closed, title=..., class=..., or a bare title.}%
 }
-\newcommand{\xm@foldableSetTitle}[1]{%
+%% Title processing is handled by a separate command so that both the
+%  explicit title key and the shorthand syntax (a title supplied without
+%  a key-value pairing) can use the same processing logic.
+\newcommand{\xm@foldableSetTitle}[1]{% 
    \ifxm@foldableTitleSeen
       \xm@foldableError{Duplicate title}%
    \else
@@ -1511,13 +1514,8 @@
    \xmFoldableBodyEnd\xmAfterFoldableStyle%
 }
 
-%% BLOAT REVIEW B54 [KEEP]: Optional SageTeX loading is an availability guard, not redundant: ordinary materials can compile without SageTeX. The HTML export and PDF cache logic must tolerate absence.
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
 
-%% Pre-202412: .jax file written in non-\HCode, and in a next run inserted by ximera.cfg in .html file
-%% Post-202501: .mjax file written only in \HCode, and in luaxake post-processing inserted in .html file
-%%   ( used luaxake rather than sed ...)
-%% BLOAT REVIEW B55 [SIMPLIFY]: myfile is allocated even in PDF, though the stream is only opened and used inside the HCode branch here. Move allocation inside that branch if external code does not reference the stream. Preserve MathJax export order and macro interception.
 \newwrite\myfile
 \ifonline
    \immediate\openout\myfile=\jobname.xmjax
@@ -1538,13 +1536,12 @@
 
 \fi
 
-
-%% BLOAT REVIEW B56 [DUPLICATE]: Second copy of the two default color definitions; see B53.
-\colorlet{textColor}{black} % since textColor is referenced below
-\colorlet{background}{white} % since background is referenced below
+%%% Not sure if these need to be retained, but it doesn't hurt to do so for now.
+\colorlet{textColor}{black} 
+\colorlet{background}{white}
 
 \newenvironment{ungraded}{}{}
-% clearEnv and hideEnv intentionally removed: unfinished/unsupported; source modules excluded from generation.
+
 %%% This section builds the meta commands that support the various language implementations.
 %%% Each new language is added by adding a new file named (languageName).sty in the localization folder.
 %%%   e.g. to add french you would add a french.sty file in the localization folder.
