@@ -500,24 +500,12 @@
 % All theorem hooks receive the environment role; number/title hooks also
 % receive the corresponding number or optional title.
 \newcommand{\xmBeforeTheoremStyle}[1]{}
-\newcommand{\xmTheoremNumberStyle}[2]{\@upn{#2}}
+\newcommand{\xmTheoremNumberStyle}[3]{\@upn{#2}}% role, native number, counter name
 \newcommand{\xmTheoremTitleStyle}[2]{{\fontseries\mddefault\upshape(#2)}}
 \newcommand{\xmTheoremBodyBegin}[1]{\normalfont}
 \newcommand{\xmTheoremBodyEnd}[1]{}
 \newcommand{\xmAfterTheoremStyle}[1]{}
-\def\th@xmdefinition{%
-  \normalfont
-  \thm@headfont{\bfseries}%
-  \def\thmhead##1##2##3{%
-    \thmname{##1}\thmnumber{\@ifnotempty{##1}{ }\xmTheoremNumberStyle{\xm@theoremRole}{##2}}%
-    \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
-  }%
-  \def\swappedhead##1##2##3{%
-    \thmnumber{\xmTheoremNumberStyle{\xm@theoremRole}{##2}}%
-    \thmname{\@ifnotempty{##2}{~}##1}%
-    \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
-  }%
-}
+\def\th@xmdefinition{\normalfont\thm@headfont{\bfseries}}
 % Preserve amsthm's optional-argument parsing, counters, labels, deferred
 % heading and list layout. Only the Ximera PDF theorem style runs the hooks.
 \ifonline\else
@@ -529,13 +517,31 @@
     \in@{\th@xmdefinition}{#1}%
     \ifin@
       \edef\xm@theoremRole{\@currenvir}%
+      \def\xm@theoremCounter{#2}%
       \xmBeforeTheoremStyle{\xm@theoremRole}%
     \fi
     \xm@amsthmStart{#1}{#2}{#3}%
   }
   \def\@begintheorem#1#2[#3]{%
-    \xm@amsthmHeading{#1}{#2}[#3]%
-    \ifx\xm@theoremRole\@empty\else
+    \ifx\xm@theoremRole\@empty
+      \xm@amsthmHeading{#1}{#2}[#3]%
+    \else
+      % amsthm boxes the heading here; restore the native heading
+      % definitions immediately so nested non-Ximera styles cannot inherit ours.
+      \let\xm@savedThmHead\thmhead
+      \let\xm@savedSwappedHead\swappedhead
+      \def\thmhead##1##2##3{%
+        \thmname{##1}\thmnumber{\@ifnotempty{##1}{ }\xmTheoremNumberStyle{\xm@theoremRole}{##2}{\xm@theoremCounter}}%
+        \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
+      }%
+      \def\swappedhead##1##2##3{%
+        \thmnumber{\xmTheoremNumberStyle{\xm@theoremRole}{##2}{\xm@theoremCounter}}%
+        \thmname{\@ifnotempty{##2}{~}##1}%
+        \thmnote{ \xmTheoremTitleStyle{\xm@theoremRole}{##3}}%
+      }%
+      \xm@amsthmHeading{#1}{#2}[#3]%
+      \let\thmhead\xm@savedThmHead
+      \let\swappedhead\xm@savedSwappedHead
       \xmTheoremBodyBegin{\xm@theoremRole}%
     \fi
     \ignorespaces
