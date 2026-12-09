@@ -59,13 +59,13 @@
   \ifnum\value{fixtureAltFormats}=1\relax\else\fixtureError{Printed alt formatter must run exactly once}\fi
   \xmShowPromptstrue
   \xmStylePromptstrue
-  \renewcommand{\xmPromptBodyFormat}{\stepcounter{fixtureDecorations}}
+  \renewcommand{\xmPromptBodyBegin}{\stepcounter{fixtureDecorations}}
   \begin{prompt}StyledPromptMarker\end{prompt}
   \xmStylePromptsfalse
   \begin{prompt}UnstyledPromptMarker\end{prompt}
   \ifnum\value{fixtureDecorations}=1\else\fixtureError{Prompt decoration not independent}\fi
   \xmShowAccordionHeadingstrue
-  \renewcommand{\xmAccordionItemHeadingFormat}[1]{\paragraph{HeadingFormatMarker #1}}
+  \renewcommand{\xmAccordionItemTitleStyle}[1]{\paragraph{HeadingFormatMarker #1}}
   \begin{accordion}\begin{accordion-item}[VisibleHeadingMarker]VisibleAccordionBodyMarker.\end{accordion-item}\end{accordion}
   \xmShowAccordionHeadingsfalse
   \begin{accordion}\begin{accordion-item}[HiddenHeadingMarker]HiddenHeadingBodyMarker.\end{accordion-item}\end{accordion}
