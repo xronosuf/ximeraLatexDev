@@ -294,13 +294,125 @@ if shutil.which("pdfinfo"):
 print("PASS: title ToC pages and anchor pages, consistent activity numbering decision, abstract scope and no deferred heading state")
 PY
 
+# Missing and explicitly blank abstracts must not render or inherit content.
+for variant in missing empty nonempty; do
+  {
+    cat <<'TEX'
+\documentclass{ximera}
+\title{Optional abstract fixture}
+\renewcommand{\xmTitleAbstractFormat}[1]{\typeout{FIXTURE-ABSTRACT-FORMAT}#1}
+\renewcommand{\xmAfterTitleAbstract}{\typeout{FIXTURE-ABSTRACT-AFTER}\par}
+\begin{document}
+TEX
+    case "$variant" in
+      missing) ;;
+      empty) printf '%s\n' '\begin{abstract}' '' '   ' '' '\end{abstract}' ;;
+      nonempty) printf '%s\n' '\begin{abstract}OptionalAbstractMarker.\end{abstract}' ;;
+    esac
+    cat <<'TEX'
+\maketitle
+OptionalBodyMarker.
+\end{document}
+TEX
+  } > "abstract-$variant.tex"
+  if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error "abstract-$variant.tex" > "abstract-$variant.pdf.txt" 2>&1; then
+    tail -n 80 "abstract-$variant.pdf.txt"; exit 1
+  fi
+  if [ "$variant" = nonempty ]; then
+    test "$(grep -c '^FIXTURE-ABSTRACT-FORMAT$' "abstract-$variant.pdf.txt")" = 1
+    test "$(grep -c '^FIXTURE-ABSTRACT-AFTER$' "abstract-$variant.pdf.txt")" = 1
+  else
+    if grep -q '^FIXTURE-ABSTRACT-' "abstract-$variant.pdf.txt"; then
+      echo "Abstract styling ran for $variant abstract"; exit 1
+    fi
+  fi
+done
+cat > abstract-book.tex <<'TEX'
+\documentclass[notoc,nonewpage]{xourse}
+\title{Abstract isolation fixture}
+\makeatletter
+\newcommand{\assertEmptyAbstract}{%
+  \ifx\theabstract\@empty\else\errmessage{Unexpected inherited abstract}\fi
+}
+\newcommand{\assertCollectionAbstract}{%
+  \def\fixtureExpectedAbstract{CollectionAbstractMarker}%
+  \ifx\theabstract\fixtureExpectedAbstract\else\errmessage{Collection abstract not restored}\fi
+}
+\makeatother
+\renewcommand{\xmTitleAbstractFormat}[1]{\typeout{BOOK-ABSTRACT-FORMAT}#1}
+\renewcommand{\xmAfterTitleAbstract}{\typeout{BOOK-ABSTRACT-AFTER}\par}
+\begin{document}
+\begin{abstract}CollectionAbstractMarker\end{abstract}
+\maketitle
+\activity{abstract-child-filled.tex}
+\assertCollectionAbstract
+\activity{abstract-child-missing.tex}
+\assertCollectionAbstract
+\chapterstyle
+\activity{abstract-child-missing.tex}
+\assertCollectionAbstract
+\sectionstyle
+\practice{abstract-child-empty.tex}
+\assertCollectionAbstract
+\activity{abstract-child-filled.tex}
+\assertCollectionAbstract
+\end{document}
+TEX
+cat > abstract-child-filled.tex <<'TEX'
+\documentclass{ximera}
+\title{Filled child}
+\begin{document}
+\assertEmptyAbstract
+\begin{abstract}ChildAbstractMarker\end{abstract}
+\maketitle
+Child body.
+\end{document}
+TEX
+cat > abstract-child-missing.tex <<'TEX'
+\documentclass{ximera}
+\title{Missing child}
+\begin{document}
+\assertEmptyAbstract
+\maketitle
+Child body.
+\end{document}
+TEX
+cat > abstract-child-empty.tex <<'TEX'
+\documentclass{ximera}
+\title{Empty child}
+\begin{document}
+\assertEmptyAbstract
+\begin{abstract}
+
+\end{abstract}
+\maketitle
+Child body.
+\end{document}
+TEX
+if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error abstract-book.tex > abstract-book.pdf.txt 2>&1; then
+  tail -n 80 abstract-book.pdf.txt; exit 1
+fi
+test "$(grep -c '^BOOK-ABSTRACT-FORMAT$' abstract-book.pdf.txt)" = 2
+test "$(grep -c '^BOOK-ABSTRACT-AFTER$' abstract-book.pdf.txt)" = 2
+python3 - <<'PY'
+import shutil, subprocess
+for doc, count in (("abstract-missing",0),("abstract-empty",0),("abstract-nonempty",1),("abstract-book",2)):
+    cmd = ["pdftotext", doc+".pdf", "-"] if shutil.which("pdftotext") else ["mutool","draw","-F","txt","-o","-",doc+".pdf"]
+    text = "".join(subprocess.check_output(cmd,text=True).split())
+    marker = "ChildAbstractMarker" if doc=="abstract-book" else "OptionalAbstractMarker"
+    assert text.count(marker)==count,(doc,text)
+    if doc=="abstract-book":
+        assert "CollectionAbstractMarker" not in text,text
+print("PASS: optional PDF abstracts, skipped styling hooks and isolated included abstracts")
+PY
+
 mkdir html
 cp *.tex html/
 for aux in *.oc *.ids; do
   if [ -f "$aux" ]; then cp "$aux" html/; fi
 done
 cd html
-for doc in book diagnostic rendering legacy-prompt; do
+for doc in book diagnostic rendering legacy-prompt abstract-missing abstract-empty abstract-nonempty; do
   if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s "$doc.tex" 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > "$doc.html.txt" 2>&1; then
     tail -n 60 "$doc.html.txt"
     exit 1
@@ -384,5 +496,27 @@ for marker in ("HousekeepingOutcomeMarker", "HousekeepingOutcomeHeading", "Named
     if marker not in data:
         raise SystemExit(f"Missing HTML rendering marker: {marker}")
 print("PASS: link signatures, targets, and outcome rendering")
+PY
+python3 - <<'PY'
+from html.parser import HTMLParser
+from pathlib import Path
+class Abstracts(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.containers=0
+        self.data=[]
+    def handle_starttag(self,tag,attrs):
+        if "abstract" in dict(attrs).get("class","").split():
+            self.containers+=1
+    def handle_data(self,data):
+        self.data.append(data)
+for variant in ("missing","empty","nonempty"):
+    p=Abstracts()
+    p.feed(Path("abstract-"+variant+".html").read_text())
+    expected=int(variant=="nonempty")
+    assert p.containers==expected,(variant,p.containers)
+    assert "".join(p.data).count("OptionalAbstractMarker")==expected,variant
+    assert "OptionalBodyMarker" in "".join(p.data),variant
+print("PASS: HTML contains an abstract container only for nonblank content")
 PY
 echo "Housekeeping fixture passed: $out"
