@@ -73,7 +73,7 @@
     \xm@ensureProblemDepthCounter
     \stepcounter{depth\Roman{problem@Depth}Count} %
     \ifxmShowOnlineProblemNumbers
-      \def\probNumDisp{\space\xm@readProblemNumber}%
+      \def\probNumDisp{\space\xmReadProblemNumber}%
     \else
       \def\probNumDisp{}%
     \fi
