@@ -1506,6 +1506,9 @@
    \xmAfterDialogueStyle%
 }
 
+%%
+%%%%%%%% The following is from instructornotes.dtx
+%%
 \newcommand{\xmBeforeInstructorIntroStyle}{}% Style hook for before visible instructor introduction layout.
 \newcommand{\xmInstructorIntroBodyBegin}{}% Style hook for at the start of visible instructor introduction body content.
 \newcommand{\xmInstructorIntroBodyEnd}{}% Style hook for at the end of visible instructor introduction body content.
@@ -1571,6 +1574,9 @@
 \newcommand{\xmXkcdFormat}[1]{#1}% Style hook for XKCD fallback content.
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
 
+%%
+%%%%%%%% The following is from foldable.dtx
+%%
 %% Foldable content: one author interface in both backends.
 \newcommand{\xmBeforeFoldableStyle}{}% Before the PDF block.
 \newcommand{\xmFoldableTitleStyle}[1]{\par\noindent\textbf{#1}\par}% PDF title.
@@ -1657,8 +1663,14 @@
    \xmFoldableBodyEnd\xmAfterFoldableStyle%
 }
 
+%%
+%%%%%%%% The following is from interactives/sagemath.dtx
+%%
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
 
+%%
+%%%%%%%% The following is from jax.dtx
+%%
 %% During HTML compilation, export definitions to .xmjax for luaxake to embed
 %  in the generated HTML so MathJax can use them in the browser.
 \newwrite\myfile
@@ -1681,8 +1693,14 @@
 
 \fi
 
+%%
+%%%%%%%% The following is from ungraded.dtx
+%%
 \newenvironment{ungraded}{}{}
 
+%%
+%%%%%%%% The following is from localization.dtx
+%%
 %% Ximera labels follow Babel's active language when Babel is loaded.
 %  To add a language, copy src/localization/xmDictionary-english.trsl to
 %  xmDictionary-<babel-language>.trsl and register the translated labels
@@ -1735,6 +1753,9 @@
    }%
 }
 
+%%
+%%%%%%%% The following is from preamble.dtx
+%%
 %% Search parent directories so that activities compiled independently
 %  can locate shared course files using the same input paths as when
 %  they are compiled as part of a xourse.
