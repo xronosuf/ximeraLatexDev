@@ -269,3 +269,12 @@ Branch cleanup audit: 22 remote branches on XronosUF/ximeraLatexDev. No open ups
 - feature/sageplot-inert-html-20261109 7924fa68010e4130f73a844d19ae217125242ba9
 
 Preserve master, development, xronos/custom, work/feature-and-styling-refactor, work/dtx-source-sync, work/regression-pr-handoff, pr/04-canonical-foldable. Preserve review/ximera-recovery-inventory-20261109 (27 unique commits, provenance and verification notes), 222-a11y (two distinct Docker/workflow commits), draft-restructuredDTX (unique alternate source architecture), and jason-problemStyleRevamp (older independent implementation) pending explicit disposition. Some old feature branches have unique commit history; archive references before removing remote branch pointers. Do not assume identical ancestry from conceptual replacement. No new PR branches created during cleanup.
+
+
+## Branch prune confirmed; limited expandable compatibility approved
+
+Jason's terminal output confirms all 11 obsolete remote branches were deleted from XronosUF/ximeraLatexDev after creating local archive/ refs. Remote branch listing independently confirms the original 11 retained branches. No upstream branch deletion occurred.
+
+For canonical foldable, Jason approves a small deprecated expandable wrapper that delegates to the canonical environment. Prioritize the common historical two-empty-argument form \begin{expandable}{}{} and easy, unambiguous title arguments; consider the old no-argument form only if simple and safe. Do not maintain a second renderer or go to extraordinary lengths to reproduce all legacy syntax, CSS classes, or accordion semantics. Audit actual argument meanings and ensure grouped/nested bodies and PDF rendering work; document unsupported syntax and the migration path. Jeff's PR #272 remains an accessibility review input, not a wholesale merge.
+
+HaLLMos prioritized independent candidate created: pr/12-hallmos, a2b0455d6dfe93762de4fd9db33996d2af160a92, directly based on upstream master 0456d98. Includes only its DTX module, central HTML script guard, drivers/generated outputs, focused independent regression check and docs. The static diff is nine files. Actual regeneration and execution on the isolated branch remain required; no upstream PR opened or auto-merged yet.
