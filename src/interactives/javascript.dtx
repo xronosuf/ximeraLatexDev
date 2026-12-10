@@ -1,43 +1,37 @@
-% \subsubsection{JavaScript}
-
-% \DescribeEnv{javascript}{Code inside a javascript environment is printed on paper, but executed on the web.}
-
+% \subsection{javascript}
+% JavaScript listings preserve FancyVerb scanning and inline JavaScript has a separate PDF renderer.
 %    \begin{macrocode}
 %<*classXimera>
+%%
+%%%%%%%% The following is from interactives/javascript.dtx
+%%
+\newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}% Style hook for JavaScript listings.
+\newcommand{\xmInlineJavaScriptFormat}[1]{\mbox{\texttt{\detokenize{#1}}}}% Style hook for printed inline JavaScript.
 %% A FancyVerb key expands the public per-environment key list at entry.
 %% Keep the native scanner, starred variant and optional user keys intact.
 \define@key{FV}{xmListingOptions}{%
-  \expandafter\let\expandafter\xm@listingOptions\csname xm#1ListingOptions\endcsname
-  \expandafter\fvset\expandafter{\xm@listingOptions}%
+   \expandafter\let\expandafter\xm@listingOptions\csname xm#1ListingOptions\endcsname
+   \expandafter\fvset\expandafter{\xm@listingOptions}%
 }
-\newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
-\ifdefined\HCode
-\DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
+\ifonline
+   \DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \else
-\DefineVerbatimEnvironment{javascript}{Verbatim}{xmListingOptions=JavaScript}
+   \DefineVerbatimEnvironment{javascript}{Verbatim}{xmListingOptions=JavaScript}
 \fi
-%</classXimera>
-%    \end{macrocode}
 
-%    \begin{macrocode}
-%<*htXimera>
-% for programming javascript
-\renewenvironment{javascript}{\NoFonts}{\EndNoFonts}
-\ScriptEnv{javascript}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="javascript" id="javascript\arabic{identification}"><script type="text/javascript">}\HtmlParOff}{\HtmlParOn\HCode{</script></div>}}
-%</htXimera>
-%    \end{macrocode}
 
-% \DescribeMacro{\js}{Code inside a |\js| macro is evaluated and replaced with its value.}
-%    \begin{macrocode}
-%<*classXimera>
-\newcommand{\xmInlineJavaScriptFormat}[1]{\mbox{\texttt{\detokenize{#1}}}}
 \def\js#1{\xmInlineJavaScriptFormat{#1}}
 %</classXimera>
 %    \end{macrocode}
-
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from interactives/javascript.dtx
+%%
+\renewenvironment{javascript}{\NoFonts}{\EndNoFonts}
+\ScriptEnv{javascript}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="javascript" id="javascript\arabic{identification}"><script type="text/javascript">}\HtmlParOff}{\HtmlParOn\HCode{</script></div>}}
+
+
 \def\js#1{\stepcounter{identification}\HCode{<span class="inline-javascript" id="javascript\arabic{identification}"><script type="text/javascript"> function javascript\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script></span>}}
 %</htXimera>
 %    \end{macrocode}
-
