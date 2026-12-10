@@ -1,16 +1,23 @@
-% \subsubsection{Desmos}
-% \DescribeMacro{\desmos}{Desmos command. Requires id, width, and height as arguments.}
+% \subsection{desmos}
+% Desmos and Desmos 3D use independent PDF defaults and preserve their HTML embed contracts.
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\xmDesmosFormat}[3]{\xmResourceLinkFormat{desmos}{https://www.desmos.com/calculator/#1}{Desmos link: \url{https://www.desmos.com/calculator/#1}}}
+%%
+%%%%%%%% The following is from interactives/desmos.dtx
+%%
+\newcommand{\xmDesmosFormat}[3]{\xmResourceLinkFormat{desmos}{https://www.desmos.com/calculator/#1}{Desmos link: \url{https://www.desmos.com/calculator/#1}}}% Style hook for printed Desmos representation.
 \newcommand{\desmos}[3]{\xmDesmosFormat{#1}{#2}{#3}}
-\newcommand{\xmDesmosThreeDFormat}[3]{\xmResourceLinkFormat{desmosThreeD}{https://www.desmos.com/3d/#1}{Desmos3D link: \url{https://www.desmos.com/3d/#1}}}
+\newcommand{\xmDesmosThreeDFormat}[3]{\xmResourceLinkFormat{desmosThreeD}{https://www.desmos.com/3d/#1}{Desmos3D link: \url{https://www.desmos.com/3d/#1}}}% Style hook for printed Desmos 3D representation.
 \newcommand{\desmosThreeD}[3]{\xmDesmosThreeDFormat{#1}{#2}{#3}}
+%<classXimera>% Style hook for printed Google Sheets representation.
 %</classXimera>
 %    \end{macrocode}
 %    \begin{macrocode}
 %<*htXimera>
-\catcode`\%=11   
+%%
+%%%%%%%% The following is from interactives/desmos.dtx
+%%
+\catcode`\%=11
 \renewcommand{\desmos}[3]{\HCode{<iframe src="https://www.desmos.com/calculator/#1" width="100%" height="#3px" style="border: 1px solid \#ccc" frameborder=0>This browser does not support embedded elements.</iframe>}}
 \catcode`\%=14
 \renewcommand{\desmosThreeD}[3]{\HCode{<iframe src="https://www.desmos.com/3d/#1" width="#2px" height="#3px" style="border: 1px solid \#ccc" frameborder=0>This browser does not support embedded elements.</iframe>}}
