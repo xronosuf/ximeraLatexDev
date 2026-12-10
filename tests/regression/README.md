@@ -1,3 +1,96 @@
+# Ximera regression suite: current developer and AI review guide
+
+Status: 2026-12-10. This guide describes the integrated refactor suite. The chronological notes below are retained as historical evidence; old candidate API names and pending statements do not override later approved decisions or test results.
+
+## Purpose and limits
+
+Detect compilation failures, unintended PDF layout changes, broken HTML contracts and sidecars, semantic/counter changes, option precedence mistakes, state leakage, broken style overrides, and regressions in the actual LuaXake bake path. Tests are disposable local builds, not installation, production publication, frost, serve or external interactive execution. The suite is not exhaustive browser, assistive technology, grading-server or real-course coverage. See COURSE_CHECKS.md for separate release gates, especially Xronos YouTube grading.
+
+All existing regression scripts and fixtures are already tracked on the integrated development branch. For the initial upstream test-only PR, distinguish baseline-compatible tests from acceptance tests of pending features and the deferred answer collector. Do not claim an omitted or expected-failing test passed. Keep future feature fixtures available and documented, but activate their assertions with their owning changes. The integrated batch currently runs all registered suites by default; a baseline profile/selection policy must be designed and tested on the actual PR base, not presumed to exist.
+
+## Environment and reproducibility
+
+Use a complete clean checkout, TeX with required packages/fonts and Babel languages, pdfLaTeX, LuaLaTeX/TeX4ht and make4ht, texlua/LuaXake for baked checks, Bash, Python 3 and Poppler PDF utilities. Real Sage tests require compatible Sage/SageTeX. Record commit, engine and package versions, locale, build flags, inputs, jobnames and container digest when relevant. Compare baseline and candidate in the same environment. Verify TEXINPUTS/LUAINPUTS and recorder logs resolve the checkout's files, not installed copies. Retain scratch artifacts; no need to modify the system TeX tree.
+
+## Running and interpreting
+
+From the repository root:
+
+```bash
+bash tests/regression/check-generated.sh
+XM_TEST_REAL_SAGE=1 bash tests/regression/run-regression-batch.sh
+bash tests/regression/check-cfg-bake.sh
+```
+
+The first command compares exact outputs through both installer and root DTX (11 comparisons, including installer equality). The second currently registers 18 suites, including the comparator self-test, focused checks, smoke, optional collector and option matrix. The third exercises actual LuaXake configuration bake. They are separate gates. Record whether real Sage ran rather than only cached replay. The collector remains deferred from upstream core wave 1.
+
+The batch accepts positional suite names without extensions, validates them first, runs each in a separate process and continues after failures. Example:
+
+```bash
+bash tests/regression/run-regression-batch.sh check-presentation-switches check-styling-hooks
+```
+
+It prints a scratch directory, saves commit.txt, per-suite combined stdout/stderr logs, and manifest.tsv (suite, status, exit code, log). It returns nonzero if any suite fails. Inspect the actual failing log and artifacts. The matrix resides inside the batch directory; the batch clears XM_MATRIX_CASES and sets XM_MATRIX_KEEP_GOING=1. Failed PDF prerequisites may skip HTML, which is not an HTML pass.
+
+## Suite map
+
+| Entry point (under tests/regression) | Contract / purpose |
+|---|---|
+| check-generated.sh | Exact extraction through both drivers; installer, classes, adapters and cfg. |
+| test-compare-matrix.py | Comparator self-tests; reject unrelated, duplicated, missing or extra changes. |
+| check-housekeeping-review.sh, check-review-presentation.sh | Reviewed housekeeping and intentional presentation corrections. |
+| check-choice-marks.sh | Choice-mark visibility independent of correctness. |
+| check-presentation-switches.sh | Presets, author metadata and explicit override precedence. |
+| check-block-visibility.sh | Auxiliary block visibility, feedback and grouped validator fallback. |
+| check-response-switches.sh | Answer/response switches, local given state and legacy/key syntax. |
+| check-remaining-switches.sh | Remaining review, link/alt, decoration and numbering switches. |
+| check-structural-roles.sh, check-numbering-style.sh | Title/collection roles, nesting, counter identity, ToC and custom number rendering. |
+| check-styling-hooks.sh | Default/custom printstyle, markers, image widths, HTML and sidecar independence. Also checks later interactive markup; separate those assertions for a styling-only PR. |
+| check-foldable.sh | Disclosure grammar, nesting, local state, invalid input and PDF body retention. |
+| check-localization.sh | Babel language changes, aliases, missing dictionary and English fallback. |
+| check-default-files.sh | Course preamble/printstyle/CSS loading, search paths, opt-outs and backend isolation. |
+| check-html-review.sh | HaLLMos, grouped validators, inline/popover footnotes; direct HTML and bake. |
+| run-smoke.sh, check-authors.py | Representative activity/book fixtures, author/footnote/outcome and basic PDF/HTML checks. |
+| check-answer-collection.sh | Deferred optional appendix package; ordered records, replay, cached and optional actual Sage. |
+| run-option-matrix.sh | Current 25-case PDF/HTML option/fixture compile matrix. |
+| check-cfg-bake.sh | Actual LuaXake CSS/metadata configuration bake, independent of batch. |
+| check-baked-fixtures.sh | Actual baked output comparisons against separate baseline checkout. |
+| compare-matrix.py | Strict baseline/candidate comparison, separate from compile status. |
+| review-output-differences.py | Detailed diagnostics for intentional migrations and unexpected changes; not a pass override. |
+
+Read each script and its fixtures before modifying it: this table is a navigation aid, not a replacement for assertions.
+
+## Baseline and differential testing
+
+Use separate clean worktrees and output directories. Run the matrix at each exact revision with the same fixture inputs and toolchain. Example from each respective checkout:
+
+```bash
+env -u XM_MATRIX_CASES bash tests/regression/run-option-matrix.sh /tmp/ximera-matrix-baseline
+# In candidate checkout, choose a distinct fresh output directory:
+env -u XM_MATRIX_CASES bash tests/regression/run-option-matrix.sh /tmp/ximera-matrix-candidate
+python3 tests/regression/compare-matrix.py /tmp/ximera-matrix-baseline /tmp/ximera-matrix-candidate
+```
+
+The comparator checks manifest/case compatibility, input identity, PDF text and page rasters, normalized HTML tokens and relevant sidecars/assets. Do not require raw PDF byte equality when metadata or object order can differ. Check the comparator's actual supported flags before using any migration allowance; those allowances are narrowly scoped to known compiler-only changes, never blanket ignores. Its self-tests exercise positive and negative cases. Where fixtures intentionally changed, use the diagnostic report, document the reason and distinguish REVIEW from a true matched case. Read the actual bake comparator for invocation and inputs. A compile-only pass is not output equivalence, nor does a direct HTML compile prove bake/runtime correctness.
+
+## Extending and auditing the suite
+
+1. Identify a behavioral contract and its applicable backend, options, scoping and initialization order. Identify the first upstream commit/PR expected to satisfy it.
+2. Add the smallest deterministic fixture and positive/negative controls. Exercise defaults, explicit override, combined options, nested/local groups and restored state where applicable. For a bug fix, reproduce failure on the known affected revision and pass on the correction where feasible.
+3. Reuse existing fixtures/helpers when appropriate; copy to a fresh scratch directory, select the intended code through search paths, use sufficient compilation passes and assert meaningful outputs rather than only successful compilation. Retain log paths and exact failure reasons. For HTML parse tokens/attributes and check generated sidecars; for PDF use text, counters/markers and visual comparison as appropriate.
+4. Register applicable suites in the runner and document prerequisites, expected outputs, scope and known limits. A new feature must not silently weaken a previous assertion or expand a normalizer to ignore arbitrary differences. Test comparison-tool changes with deliberate negative inputs.
+5. For code changes run extraction, affected focused tests, full applicable matrix, and real bake when relevant. Preserve known-good reference snapshots. Record tested SHA, commands, output paths, pass/fail/skip counts, approved differences and unresolved issues. Rerun when the candidate changes.
+
+Coverage to consider beyond the initial project: broader author syntax and conflicting option combinations, more class-option forwarding and initialization tests, additional package interactions, unusual nesting and long content, additional languages/fonts/engines, browser and keyboard/AT tests, real grading behavior and more representative courses. These are extension opportunities, not claims that current tests cover them. Do not make live network or production dependencies mandatory for ordinary deterministic local checks.
+
+## Current verification checkpoint
+
+Jason ran check-generated.sh at integrated checkpoint 88b8aa60bf6d148e60d6e7746a944cabdf483390 on 2026-12-10: all 11 comparisons MATCH, exit 0, scratch /tmp/ximera-docstrip.8GPPk3xw. The full regression batch with XM_TEST_REAL_SAGE=1 was started; final results and separate cfg-bake result have not yet been supplied. Prior reviewed checkpoint results are historical, not evidence of a new run.
+
+---
+
+# Historical regression development and checkpoints
+
 # Initial baseline reconciliation fixtures
 These are initial targeted/structural regression cases, not the finished omnibus suite. They are intentionally on the isolated baseline-reconciliation branch. No production publishing is needed.
 
