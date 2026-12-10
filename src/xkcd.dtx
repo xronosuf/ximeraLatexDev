@@ -1,14 +1,19 @@
-% \subsubsection{XKCD}
-% \DescribeMacro{\xkcd}{Reference an XKCD cartoon.}
+% \subsection{xkcd}
+% XKCD has a printable fallback hook and an HTML image renderer.
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\xmXkcdFormat}[1]{#1}
+%%
+%%%%%%%% The following is from xkcd.dtx
+%%
+\newcommand{\xmXkcdFormat}[1]{#1}% Style hook for XKCD fallback content.
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
 %</classXimera>
 %    \end{macrocode}
-% On the web, this should be an image linked to the actual XKCD website.
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from xkcd.dtx
+%%
 \renewcommand{\xkcd}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<img src="https://imgs.xkcd.com/comics/#1.png">}}
 %</htXimera>
 %    \end{macrocode}
