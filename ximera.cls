@@ -87,17 +87,19 @@
 }
 \xmPrintBanner
 
+%% Below is from features.dtx
 %% Single authoritative compilation-backend check; distinct from content visibility.
-\newif\ifonline
+\newif\ifonline% Actual TeX4ht backend; otherwise PDF.
+\onlinefalse% Default: PDF until backend detected.
 \ifdefined\HCode
    \onlinetrue
 \else
    \onlinefalse
 \fi
 
-\newif\ifxmShowCorrectChoiceMarks% Mark correct choices in PDF lists. 
+\newif\ifxmShowCorrectChoiceMarks% Mark correct choices in PDF lists.
 \xmShowCorrectChoiceMarkstrue% Default: show marks.
-\newif\ifxmShowAnswers% Fill ordinary answer blanks in PDF. 
+\newif\ifxmShowAnswers% Fill ordinary answer blanks in PDF.
 \xmShowAnswerstrue% Default: show answers.
 % Optional answer collection lives in ximera-answers.sty (load explicitly).
 \newif\ifxmDecorateGivenAnswers% Decorate given answers with a labeled box in PDF.
@@ -151,7 +153,7 @@
 \newif\ifxmUsePopoverFootnotes% Experimental online overlay footnotes.
 \xmUsePopoverFootnotesfalse% Default: preserve inline footnotes.
 
-%%% Additional presentation switches and internal state
+%% Additional presentation switches and internal state
 \newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
 \xmIgnoreHiddenIntroSpacefalse% Default: preserve normal spacing.
 % Internal state used while processing class options.
@@ -159,10 +161,25 @@
 \xm@handoutRequestedfalse% Default: not selected.
 \newif\ifxm@useOnlinePresentationPreset% Apply online-oriented presentation, also for special PDF compilation.
 \xm@useOnlinePresentationPresetfalse% Default: ordinary PDF presentation.
-\let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
 \newif\iffirstinlinechoice% Track the first inline word-choice item.
 \firstinlinechoicetrue% Default: first item.
+\newif\ifxmFreeResponseDefaultGiven% Default given status for free responses.
+\xmFreeResponseDefaultGiventrue% Default: true.
+\newif\ifxm@freeResponseGiven% Current free response given state.
+\xm@freeResponseGivenfalse% Default: false.
+\newif\ifxmFoldableDefaultOpen% Default initial disclosure state.
+\xmFoldableDefaultOpentrue% Default: true.
+\newif\ifxm@foldableOpen% Current foldable initial state.
+\xm@foldableOpenfalse% Default: false.
+\newif\ifxm@foldableTitleSeen% Tracks a supplied foldable title.
+\xm@foldableTitleSeenfalse% Default: false.
+\newif\ifxm@foldableInitialSeen% Tracks a supplied initial-state key.
+\xm@foldableInitialSeenfalse% Default: false.
+\newif\ifxm@foldableTitleBlank% Tracks a blank foldable title.
+\xm@foldableTitleBlankfalse% Default: false.
 
+%% Below is from options.dtx
+\let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
 %%% Options
 
 \DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}% Show hierarchical problem numbers online.
@@ -1293,9 +1310,6 @@
 \newcommand{\xmAfterFreeResponseStyle}{}% Style hook for after visible free response layout.
 
 % Default given status is configurable; each response has its own local key state.
-\newif\ifxmFreeResponseDefaultGiven
-\xmFreeResponseDefaultGiventrue
-\newif\ifxm@freeResponseGiven
 \define@key{freeResponse}{given}[true]{%
    \ifthenelse{\equal{#1}{true}}{\xm@freeResponseGiventrue}{%
       \ifthenelse{\equal{#1}{false}}{\xm@freeResponseGivenfalse}{%
@@ -1433,9 +1447,6 @@
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
 
 %% Foldable content: one author interface in both backends.
-\newif\ifxmFoldableDefaultOpen% Initial state for foldables without an explicit key.
-\xmFoldableDefaultOpentrue
-\newif\ifxm@foldableOpen% Tracks the initial state of the current foldable.
 \newcommand{\xmBeforeFoldableStyle}{}% Before the PDF block.
 \newcommand{\xmFoldableTitleStyle}[1]{\par\noindent\textbf{#1}\par}% PDF title.
 \newcommand{\xmFoldableBodyBegin}{}% Start of PDF body.
@@ -1443,9 +1454,6 @@
 \newcommand{\xmAfterFoldableStyle}{}% After the PDF block.
 \newcommand{\xmFoldableDefaultTitle}{Additional content}% Online label when no title is supplied.
 % Standard LaTeX2e key definitions and kvsetkeys entry parser.
-\newif\ifxm@foldableTitleSeen% Tracks whether a title has already been supplied.
-\newif\ifxm@foldableInitialSeen% Tracks whether the initial state has already been explicitly supplied.
-\newif\ifxm@foldableTitleBlank% Tracks whether the resulting title is empty or contains only whitespace.
 \newcommand{\xm@foldableTitle}{}
 \newcommand{\xm@foldableError}[1]{%
    \PackageError{ximera}{Foldable: #1}{Use initial=open/closed, title=..., or a bare title.}%
