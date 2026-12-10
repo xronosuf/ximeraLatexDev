@@ -269,13 +269,14 @@
    \ifvmode\IgnorePar\fi\EndP\HCode{</div></details>}\IgnoreIndent%
 }
 %% UPSTREAM REVIEW END HT05
-%% UPSTREAM REVIEW BEGIN HT06 -- Xronos video integration
-%% UPSTREAM REVIEW HT06: Upstream youtube emitted an xmyoutube iframe (retained below as a commented historical
-%% UPSTREAM REVIEW HT06: reference). Our active implementation emits the video youtube-player div with
-%% UPSTREAM REVIEW HT06: data-youtube for the UF server. This was restored before the housekeeping pass; do not
-%% UPSTREAM REVIEW HT06: replace it merely to match upstream. Review against the intended server consumer.
-\renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<div class="video youtube-player" data-youtube="#1">_</div>}}
-%% \renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<iframe class="xmyoutube" src="https://www.youtube-nocookie.com/embed/#1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>}}
+%% UPSTREAM REVIEW BEGIN HT06 -- API-enabled YouTube iframe
+%% UPSTREAM REVIEW HT06: Jason approved returning to the upstream iframe with API support and a video ID
+%% UPSTREAM REVIEW HT06: attribute. Keep the server migration as a production release blocker; see COURSE_CHECKS.md.
+% Enable the YouTube IFrame Player API without requiring a runtime to create
+% the iframe. The hosting runtime supplies its own origin at initialization.
+% Xronos production migration requires support for both this iframe and the
+% previously published youtube-player div (tests/regression/COURSE_CHECKS.md).
+\renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<iframe class="xmyoutube" data-youtube="#1" src="https://www.youtube-nocookie.com/embed/#1?enablejsapi=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen="allowfullscreen"></iframe>}}
 %% UPSTREAM REVIEW END HT06
 
 \renewcommand{\xkcd}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<img src="https://imgs.xkcd.com/comics/#1.png">}}
