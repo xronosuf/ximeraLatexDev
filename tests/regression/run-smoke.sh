@@ -55,8 +55,33 @@ for doc in video outcomes author-none author-present author-empty author-noautho
     status=1
   fi
 done
-if ! grep -q 'youtube-player' video.html || ! grep -q 'data-youtube' video.html; then
-  echo "Missing Xronos video contract"
+if ! python3 - video.html <<'PY'
+from html.parser import HTMLParser
+from pathlib import Path
+import sys
+class Videos(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.players = []
+        self.legacy = []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        classes = a.get("class", "").split()
+        if "youtube-player" in classes:
+            self.legacy.append(a)
+        if "xmyoutube" in classes:
+            self.players.append((tag, a))
+p = Videos()
+p.feed(Path(sys.argv[1]).read_text(encoding="utf-8"))
+assert not p.legacy and len(p.players) == 1, (p.legacy, p.players)
+tag, a = p.players[0]
+assert tag == "iframe" and a.get("data-youtube") == "zt9ZJPXPZ0Q", (tag, a)
+assert a.get("src") == "https://www.youtube-nocookie.com/embed/zt9ZJPXPZ0Q?enablejsapi=1", a
+assert "allowfullscreen" in a, a
+print("PASS: API-enabled YouTube iframe contract")
+PY
+then
+  echo "Missing API-enabled YouTube iframe contract"
   status=1
 fi
 if command -v python3 >/dev/null && { command -v pdftotext >/dev/null || command -v mutool >/dev/null; }; then
