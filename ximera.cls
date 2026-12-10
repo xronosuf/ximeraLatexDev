@@ -9,7 +9,6 @@
 %% src/features.dtx  (with options: `classXimera')
 %% src/classoptions.dtx  (with options: `classXimera')
 %% src/packages.dtx  (with options: `classXimera')
-%% src/tikzexport.dtx  (with options: `classXimera')
 %% src/hyperref.dtx  (with options: `classXimera')
 %% src/suppress.dtx  (with options: `classXimera')
 %% src/makeCounter.dtx  (with options: `classXimera')
@@ -22,7 +21,6 @@
 %% src/only.dtx  (with options: `classXimera')
 %% src/outcomes.dtx  (with options: `classXimera')
 %% src/problem.dtx  (with options: `classXimera')
-%% src/pdfstyling.dtx  (with options: `classXimera')
 %% src/hints.dtx  (with options: `classXimera')
 %% src/abstract.dtx  (with options: `classXimera')
 %% src/title.dtx  (with options: `classXimera')
@@ -47,13 +45,9 @@
 %% src/instructornotes.dtx  (with options: `classXimera')
 %% src/xkcd.dtx  (with options: `classXimera')
 %% src/foldable.dtx  (with options: `classXimera')
-%% src/leash.dtx  (with options: `classXimera')
 %% src/interactives/sagemath.dtx  (with options: `classXimera')
 %% src/jax.dtx  (with options: `classXimera')
-%% src/accordion.dtx  (with options: `classXimera')
 %% src/ungraded.dtx  (with options: `classXimera')
-%% src/clearEnv.dtx  (with options: `classXimera')
-%% src/hideEnv.dtx  (with options: `classXimera')
 %% src/localization.dtx  (with options: `classXimera')
 %% src/preamble.dtx  (with options: `classXimera')
 %% ------------:| ------------------------------------------------------------
@@ -63,17 +57,15 @@
 %%      License:| Released under the LaTeX Project Public License v1.3c or later
 %%          See:| http://www.latex-project.org/lppl.txt
 %% 
+%%
+%%%%%%%% The following is from ximera.dtx
+%%
 \NeedsTeXFormat{LaTeX2e}[1999/12/01]
 \ProvidesClass{ximera}
    [2024/05/12 v1.5.1
    Simultaneously write print and online interactive materials]
 
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%
 %%%%%%%% The following is from banner.dtx
