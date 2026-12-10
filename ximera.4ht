@@ -4,13 +4,11 @@
 %%
 %% The original source files were:
 %%
-%% ximera.dtx  (with options: `htXimera')
 %% src/features.dtx  (with options: `htXimera')
 %% src/pagesetup.dtx  (with options: `htXimera')
 %% src/abstract.dtx  (with options: `htXimera')
 %% src/title.dtx  (with options: `htXimera')
 %% src/problem.dtx  (with options: `htXimera')
-%% src/macros.dtx  (with options: `htXimera')
 %% src/theorems.dtx  (with options: `htXimera')
 %% src/proof.dtx  (with options: `htXimera')
 %% src/image.dtx  (with options: `htXimera')
@@ -31,12 +29,12 @@
 %% src/interactives/desmos.dtx  (with options: `htXimera')
 %% src/interactives/google.dtx  (with options: `htXimera')
 %% src/feedback.dtx  (with options: `htXimera')
-%% src/leash.dtx  (with options: `htXimera')
 %% src/labels.dtx  (with options: `htXimera')
 %% src/interactives/sagemath.dtx  (with options: `htXimera')
 %% src/ungraded.dtx  (with options: `htXimera')
 %% src/footnotes.dtx  (with options: `htXimera')
-%% src/accordion.dtx  (with options: `htXimera')
+%% src/hints.dtx  (with options: `htXimera')
+%% src/outcomes.dtx  (with options: `htXimera')
 %% src/ending.dtx  (with options: `htXimera')
 %% ------------:| ------------------------------------------------------------
 %%       ximera:| Simultaneously writing print and online interactive materials
@@ -47,11 +45,6 @@
 %% 
 
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%
 %%%%%%%% The following is from features.dtx
