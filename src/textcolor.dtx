@@ -1,9 +1,12 @@
-% Make \textcolor work using https://tex.stackexchange.com/questions/390127/textcolor-with-tex4ht
+% \subsection{textcolor}
+% Convert xcolor specifications to hexadecimal CSS colors while preserving the original textcolor command.
 %    \begin{macrocode}
 %<*cfgXimera>
+%%
+%%%%%%%% The following is from textcolor.dtx
+%%
 \makeatletter
 \Configure{textcolor}{\HCode{<span style="color:\#\tsf@color;">}}{\HCode{</span>}}
-% redefine \textcolor command
 \let\oldtextcolor\textcolor
 
 \renewcommand\textcolor[2]{%
