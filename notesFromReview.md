@@ -1067,3 +1067,8 @@ Jason's laptop ran the complete integrated test suite at implementation SHA 88b8
 - `bash tests/regression/check-cfg-bake.sh`: actual LuaXake book and child activity CSS/metadata contract PASS, including literal course CSS, separate preamble, abstract and absent legacy asset links. Scratch: /tmp/ximera-cfg-bake.yofOvRh1.
 
 This establishes the integrated candidate's exact regeneration and regression gate, not a new strict baseline-vs-candidate output comparison or proof of browser/AT/server grading compatibility. Fresh differential output comparison and final default-value comment audit remain outstanding. Future foundational PRs need individually applicable tests against their actual upstream bases and heads. The YouTube production grading migration remains a separate release gate. No upstream PR submission or merge has occurred. Preserve the tested SHA; subsequent documentation-only commits do not constitute fresh test runs.
+
+
+## 87. Explicit upstream design and migration documentation
+
+Jason confirmed the file-type ownership rule must be enforced for all refactor changes: shared/PDF class implementation, HTML rendering in corresponding .4ht where possible, TeX4ht configuration in .cfg, documented early/shared exceptions. Explicitly communicate absolute instructor-note show/hide (old relative inversion no longer applies; hide wins). Canonical foldable and retirement of competing generic disclosure APIs must be its own PR, with external usage audit and migration examples, not folded into options or styling. See updated DEVELOPMENT_GUIDE.md, FEATURE_REFERENCE.md and AI_REVIEW_HANDOFF.md. Documentation only; verified implementation unchanged.
