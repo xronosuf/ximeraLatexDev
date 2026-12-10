@@ -152,3 +152,18 @@ Before marking this file complete: inventory exact current upstream and candidat
 ## 14. DTX synchronization checkpoint (2026-12-10)
 
 The active sync branch is work/dtx-source-sync; the reviewed rewrite branch remains unchanged. See notesFromReview.md sections 85–86 for final user-approved conventions and precise verification limits. The complete active module mapping, driver and output update is committed; static extraction comparisons passed for all five files (normalized executable-line sequence). Actual full-repository docstrip and regression checks still need to be run; check-generated.sh now also exercises the root driver and compares ximera.ins. Do not proceed to Task 3 or submit PRs until Jason approves after Task 2 validation. The latest branch head supersedes the earlier intermediate checkpoint hashes.
+
+
+## Verified integrated DTX synchronization checkpoint — 2026-12-10
+
+Jason's laptop ran the complete integrated test suite at implementation SHA 88b8aa60bf6d148e60d6e7746a944cabdf483390. User-supplied terminal logs confirm:
+
+- `bash tests/regression/check-generated.sh`: 11/11 exact matches, exit 0, including both extraction drivers and ximera.ins. Scratch: /tmp/ximera-docstrip.8GPPk3xw.
+- `XM_TEST_REAL_SAGE=1 bash tests/regression/run-regression-batch.sh`: all 18 registered suites PASS, exit codes 0, zero failed. Batch: /tmp/ximera-regression-batch.UnGxQshh; manifest.tsv, commit.txt, per-suite logs and matrix preserved there.
+- Option matrix: 25/25 PDF and 25/25 HTML cases PASS (including combined presets, collection options and recovered fixtures). Matrix: /tmp/ximera-regression-batch.UnGxQshh/matrix.
+- Styling: default and customized PDF body/style markers passed; printstyle does not affect direct HTML, tested sidecars or tested online contracts. Scratch: /tmp/ximera-styling-hooks.MdO4T5S3.
+- Answer collection: exact ordered records, Sage call ordering, indexed radical replay, disabled collector, HTML independence and actual instantiated Sage value/appendix record match PASS. Scratch: /tmp/ximera-answers.Ou4QFirZ. Collector remains deferred from wave 1.
+- HTML review: direct and actual baked inline/popover fixtures, loader, validator fallback, footnote associations and PDF equivalence of footnote modes PASS. Scratch: /tmp/ximera-html-review.C3udCXY2.
+- `bash tests/regression/check-cfg-bake.sh`: actual LuaXake book and child activity CSS/metadata contract PASS, including literal course CSS, separate preamble, abstract and absent legacy asset links. Scratch: /tmp/ximera-cfg-bake.yofOvRh1.
+
+This establishes the integrated candidate's exact regeneration and regression gate, not a new strict baseline-vs-candidate output comparison or proof of browser/AT/server grading compatibility. Fresh differential output comparison and final default-value comment audit remain outstanding. Future foundational PRs need individually applicable tests against their actual upstream bases and heads. The YouTube production grading migration remains a separate release gate. No upstream PR submission or merge has occurred. Preserve the tested SHA; subsequent documentation-only commits do not constitute fresh test runs.
