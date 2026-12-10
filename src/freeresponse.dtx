@@ -1,47 +1,68 @@
-% \subsubsection{Free response}
-% \DescribeEnv{freeResponse}{A freeform input box.}
+% \subsection{freeresponse}
+% \DescribeEnv{freeResponse} Free responses default to given=true, configurable via the independent gateway. The given key and legacy true/false arguments are scoped to each response. HTML always retains the response body.
 %    \begin{macrocode}
 %<*classXimera>
-\newboolean{given} %% required for freeResponse
-\setboolean{given}{true} %% could be replaced by a key=value pair later if needed
+%%
+%%%%%%%% The following is from freeresponse.dtx
+%%
+\newcommand{\xmBeforeFreeResponseStyle}{}% Style hook for before visible free response layout.
+\newcommand{\xmFreeResponseBodyBegin}{}% Style hook for at the start of visible free response body content.
+\newcommand{\xmFreeResponseBodyEnd}{}% Style hook for at the end of visible free response body content.
+\newcommand{\xmAfterFreeResponseStyle}{}% Style hook for after visible free response layout.
 
-\newcommand{\xmFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response}:\hspace{2ex}}
-\newcommand{\xmGivenFreeResponseLabelFormat}{\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}}
-\newcommand{\xmFreeResponseBodyFormat}{}
-\newcommand{\xm@freeResponseVisibleEnd}{\xm@endStyledBlock{freeResponse}}
-\newcommand{\xm@freeResponseHiddenEnd}{\egroup}
-\newenvironment{freeResponse}[1][false]{%
-  \xm@excludeAnswerScope%
-  \ifthenelse{\boolean{#1}}{%
-    \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-    \xm@beginStyledBlock{freeResponse}
-    \ifxmDecorateGivenFreeResponses
-      \item[\hskip \labelsep\xmGivenFreeResponseLabelFormat]
-    \else
-      \item
-    \fi
-    \xmFreeResponseBodyFormat
-  }{%
-    \ifxmShowFreeResponses
-      \let\xm@freeResponseEnd\xm@freeResponseVisibleEnd
-      \xm@beginStyledBlock{freeResponse}
-      \item[\hskip \labelsep\xmFreeResponseLabelFormat]
-      \xmFreeResponseBodyFormat
-    \else
-      \let\xm@freeResponseEnd\xm@freeResponseHiddenEnd
-      \setbox0\vbox\bgroup
-    \fi
-  }%
-}{\xm@freeResponseEnd}
+%<classXimera>% Legacy ifthen Boolean retained for author compatibility.
+\newboolean{given}
+\setboolean{given}{true}
 
+
+
+%<classXimera>% Default given status is configurable; each response has its own local key state.
+\define@key{freeResponse}{given}[true]{%
+   \ifthenelse{\equal{#1}{true}}{\xm@freeResponseGiventrue}{%
+      \ifthenelse{\equal{#1}{false}}{\xm@freeResponseGivenfalse}{%
+         \PackageError{ximera}{Invalid freeResponse given value: #1}{Use given=true or given=false.}%
+      }%
+   }%
+}
+\define@key{freeResponse}{true}[]{\xm@freeResponseGiventrue}
+\define@key{freeResponse}{false}[]{\xm@freeResponseGivenfalse}
+\newcommand{\xm@freeResponseOptions}[1]{%
+   \ifxmFreeResponseDefaultGiven
+      \xm@freeResponseGiventrue
+   \else
+      \xm@freeResponseGivenfalse
+   \fi
+   \setkeys{freeResponse}{#1}%
+}
+\newenvironment{freeResponse}[1][]{%
+   \xm@freeResponseOptions{#1}%
+   \ifxm@freeResponseGiven
+      \ifxmDecorateGivenFreeResponses
+         \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
+            {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response (Given)}:\hspace{2ex}]}%
+            {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
+      \else
+         \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}{\item}%
+            {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
+      \fi
+   \else
+      \ifxmShowFreeResponses
+         \xm@visibleAuxBlock{\xmBeforeFreeResponseStyle}%
+            {\item[\hskip \labelsep\bfseries \GetTranslation{Free Response}:\hspace{2ex}]}%
+            {\xmFreeResponseBodyBegin}{\xmFreeResponseBodyEnd}{\xmAfterFreeResponseStyle}%
+      \else
+         \xm@hiddenAuxBlock{}%
+      \fi
+   \fi
+}{\xm@auxEnd}
 %</classXimera>
 %    \end{macrocode}
-
 %    \begin{macrocode}
 %<*htXimera>
-
-\renewenvironment{freeResponse}{\refstepcounter{problem}}{}%
+%%
+%%%%%%%% The following is from freeresponse.dtx
+%%
+\renewenvironment{freeResponse}[1][]{\xm@freeResponseOptions{#1}\refstepcounter{problem}}{}%
 \ConfigureEnv{freeResponse}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="free-response" id="problem\arabic{identification}"  titletext=" \GetTranslation{Free Response}">}}{\EndP\HCode{</div>}\IgnoreIndent}{}{}%
-
 %</htXimera>
 %    \end{macrocode}
