@@ -1145,27 +1145,9 @@
 \newcommand{\xmYouTubeFormat}[1]{\xmResourceLinkFormat{youtube}{https://www.youtube.com/watch?v=#1}{YouTube link: \url{https://www.youtube.com/watch?v=#1}}}% Style hook for printed YouTube representation.
 \newcommand{\youtube}[1]{\xmYouTubeFormat{#1}}
 
-\ifonline
-   \newcommand{\recordvariable}[1]{}
-\else
-   \newwrite\idfile
-   \immediate\openout\idfile=\jobname.ids
-   \newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
-\fi
-\define@key{answer}{given}[true]{\def\ans@given{#1}}
-% Accept answer options used by the HTML backend without PDF-only assignments.
-\define@key{answer}{tolerance}{}
-\define@key{answer}{validator}{}
-% Accept appendix-specific author keys harmlessly without the optional package.
-\define@key{answer}{collect}{}
-\define@key{answer}{appendix}{}
-\define@key{answer}{id}{\def\ans@id{#1}}
-\define@key{answer}{format}{}
-% Online-only options remain valid in PDF; the HTML backend handles them.
-\define@key{answer}{onlinenoinput}[false]{}
-\define@key{answer}{onlineshowanswerbutton}[false]{}
-\setkeys{answer}{id=,given=false}
-
+%%
+%%%%%%%% The following is from answer.dtx
+%%
 \newcommand{\answerFormatLength}{2cm}% Style hook for fixed answer-line width.
 %% Presentation values; existing named answer renderers remain the public
 %% selection interface. These are evaluated at each use.
@@ -1188,6 +1170,29 @@
 \let\handoutAnswerFormat\answerFormatDots% Style hook for handout answer renderer selection.
 \let\defaultAnswerFormat\answerFormatBlue% Style hook for default answer renderer selection.
 \let\givenAnswerFormat\answerFormatBoxedGiven% Style hook for given-answer renderer selection.
+
+\ifonline
+   \newcommand{\recordvariable}[1]{}
+\else
+   \newwrite\idfile
+   \immediate\openout\idfile=\jobname.ids
+   \newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
+\fi
+\define@key{answer}{given}[true]{\def\ans@given{#1}}
+% Accept answer options used by the HTML backend without PDF-only assignments.
+\define@key{answer}{tolerance}{}
+\define@key{answer}{validator}{}
+% Accept appendix-specific author keys harmlessly without the optional package.
+\define@key{answer}{collect}{}
+\define@key{answer}{appendix}{}
+\define@key{answer}{id}{\def\ans@id{#1}}
+\define@key{answer}{format}{}
+% Online-only options remain valid in PDF; the HTML backend handles them.
+\define@key{answer}{onlinenoinput}[false]{}
+\define@key{answer}{onlineshowanswerbutton}[false]{}
+\setkeys{answer}{id=,given=false}
+
+
 
 \newcommand{\answer}[2][]{%
    \ifmmode%
@@ -1215,14 +1220,9 @@
          {Need to use either inline or display math.}%
    \fi
 }
-\define@key{choice}{value}[]{\def\choice@value{#1}}
-\define@boolkey{choice}{correct}[true]{\def\choice@correct{#1}}
-\define@key{multipleChoice}{id}{\def\mc@id{#1}}
-\define@key{otherchoice}{value}[]{\def\otherchoice@value{#1}}
-\define@boolkey{otherchoice}{correct}[true]{\def\otherchoice@correct{#1}}
-\setkeys{choice}{correct=false,value=}
-\setkeys{multipleChoice}{id=}
-\setkeys{otherchoice}{correct=false,value=}
+%%
+%%%%%%%% The following is from choice.dtx
+%%
 \newcommand{\xmCorrectChoiceMark}{\checkmark}% Style hook for correct-choice symbol.
 \newcommand{\xmChoiceListMarkFormat}{\,\xmCorrectChoiceMark\,}% Style hook for correct-choice mark in lists.
 \newcommand{\xmChoiceInlineMarkFormat}{\xmCorrectChoiceMark\ignorespaces}% Style hook for correct-choice mark inline.
@@ -1239,6 +1239,16 @@
 \newcommand{\xmWordChoiceSeparator}{/ }% Style hook for separator between word choices.
 \newcommand{\xmWordChoiceAfterItem}{\hspace{-.25em}\ignorespaces}% Style hook for spacing after a word-choice item.
 \newcommand{\xmWordChoiceClose}{)}% Style hook for closing word-choice delimiter.
+
+\define@key{choice}{value}[]{\def\choice@value{#1}}
+\define@boolkey{choice}{correct}[true]{\def\choice@correct{#1}}
+\define@key{multipleChoice}{id}{\def\mc@id{#1}}
+\define@key{otherchoice}{value}[]{\def\otherchoice@value{#1}}
+\define@boolkey{otherchoice}{correct}[true]{\def\otherchoice@correct{#1}}
+\setkeys{choice}{correct=false,value=}
+\setkeys{multipleChoice}{id=}
+\setkeys{otherchoice}{correct=false,value=}
+
 \newcommand{\xm@finishChoice}[1]{%
    \ifthenelse{\boolean{\choice@correct}}{%
       \ifxmShowCorrectChoiceMarks
@@ -1337,6 +1347,9 @@
 
 
 
+%%
+%%%%%%%% The following is from solution.dtx
+%%
 \newcommand{\xmBeforeSolutionStyle}{}% Style hook for before visible solution layout.
 \newcommand{\xmSolutionBodyBegin}{}% Style hook for at the start of visible solution body content.
 \newcommand{\xmSolutionBodyEnd}{}% Style hook for at the end of visible solution body content.
@@ -1363,6 +1376,15 @@
    \fi
 }{\xm@auxEnd}
 
+%%
+%%%%%%%% The following is from feedback.dtx
+%%
+\newcommand{\xmBeforeFeedbackStyle}{}% Style hook for before visible feedback layout.
+\newcommand{\xmFeedbackTitleStyle}[1]{(\expandafter\texttt{#1}):\hspace{2ex}}% Style hook for displayed feedback condition.
+\newcommand{\xmFeedbackBodyBegin}{\small\slshape}% Style hook for at the start of visible feedback body content.
+\newcommand{\xmFeedbackBodyEnd}{}% Style hook for at the end of visible feedback body content.
+\newcommand{\xmAfterFeedbackStyle}{}% Style hook for after visible feedback layout.
+
 % Standalone grouped validator environment is unsupported pending repair of
 % group validation and math-expressions loading. The answer validator key remains supported.
 % % Style hook for printed validator text.
@@ -1376,11 +1398,7 @@
    \ClassWarning{ximera}{Grouped validator environment is temporarily disabled pending repair.%
       \MessageBreak Group validation code ignored; individual answer validation remains available}%
 }{}
-\newcommand{\xmBeforeFeedbackStyle}{}% Style hook for before visible feedback layout.
-\newcommand{\xmFeedbackTitleStyle}[1]{(\expandafter\texttt{#1}):\hspace{2ex}}% Style hook for displayed feedback condition.
-\newcommand{\xmFeedbackBodyBegin}{\small\slshape}% Style hook for at the start of visible feedback body content.
-\newcommand{\xmFeedbackBodyEnd}{}% Style hook for at the end of visible feedback body content.
-\newcommand{\xmAfterFeedbackStyle}{}% Style hook for after visible feedback layout.
+
 
 \newenvironment{feedback}[1][attempt]{%
    \ifxmShowFeedback
@@ -1393,14 +1411,19 @@
    \fi
 }{\xm@auxEnd}
 
-% Legacy ifthen Boolean retained for author compatibility.
-\newboolean{given}
-\setboolean{given}{true}
-
+%%
+%%%%%%%% The following is from freeresponse.dtx
+%%
 \newcommand{\xmBeforeFreeResponseStyle}{}% Style hook for before visible free response layout.
 \newcommand{\xmFreeResponseBodyBegin}{}% Style hook for at the start of visible free response body content.
 \newcommand{\xmFreeResponseBodyEnd}{}% Style hook for at the end of visible free response body content.
 \newcommand{\xmAfterFreeResponseStyle}{}% Style hook for after visible free response layout.
+
+% Legacy ifthen Boolean retained for author compatibility.
+\newboolean{given}
+\setboolean{given}{true}
+
+
 
 % Default given status is configurable; each response has its own local key state.
 \define@key{freeResponse}{given}[true]{%
@@ -1442,25 +1465,31 @@
    \fi
 }{\xm@auxEnd}
 
+%%
+%%%%%%%% The following is from verbatim.dtx
+%%
 \newcommand{\xmCodeListingOptions}{numbers=left,frame=lines,label=Code,labelposition=topline}% Style hook for code listings.
+\newcommand{\xmPythonListingOptions}{numbers=left,frame=lines,label=Python,labelposition=topline}% Style hook for Python listings.
+\newcommand{\xmJavaScriptCodeListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}% Style hook for JavaScript code listings.
 \ifonline
    \DefineVerbatimEnvironment{code}{Verbatim}{numbers=left,frame=lines,label=Code,labelposition=topline}
 \else
    \DefineVerbatimEnvironment{code}{Verbatim}{xmListingOptions=Code}
 \fi
-\newcommand{\xmPythonListingOptions}{numbers=left,frame=lines,label=Python,labelposition=topline}% Style hook for Python listings.
 \ifonline
    \DefineVerbatimEnvironment{python}{Verbatim}{numbers=left,frame=lines,label=Python,labelposition=topline}
 \else
    \DefineVerbatimEnvironment{python}{Verbatim}{xmListingOptions=Python}
 \fi
-\newcommand{\xmJavaScriptCodeListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}% Style hook for JavaScript code listings.
 \ifonline
    \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \else
    \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
 \fi
 
+%%
+%%%%%%%% The following is from dialogue.dtx
+%%
 \newcommand{\xmDialogueLabelFormat}[1]{\hspace{\labelsep}\textbf{#1:}}% Style hook for dialogue speaker labels.
 \newcommand{\xmBeforeDialogueStyle}{}% Style hook for before dialogue layout.
 \newcommand{\xmDialogueBodyBegin}{}% Style hook for at the start of dialogue body content.
