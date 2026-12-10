@@ -1,30 +1,34 @@
-% \subsubsection{Solution}
-% \DescribeEnv{solution}{The solution to a problem.}
+% \subsection{solution}
+% \DescribeEnv{solution} Solutions use independent visibility and PDF styling. The HTML backend retains its legacy list representation.
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\xmSolutionLabelFormat}{\bfseries \GetTranslation{Solution}:\hspace{2ex}}
-\newcommand{\xmSolutionBodyFormat}{}
-\newcommand{\xm@solutionVisibleEnd}{\xm@endStyledBlock{solution}}
-\newcommand{\xm@solutionHiddenEnd}{\egroup}
-\ifdefined\HCode
-  \expandafter\@firstoftwo
+%%
+%%%%%%%% The following is from solution.dtx
+%%
+\newcommand{\xmBeforeSolutionStyle}{}% Style hook for before visible solution layout.
+\newcommand{\xmSolutionBodyBegin}{}% Style hook for at the start of visible solution body content.
+\newcommand{\xmSolutionBodyEnd}{}% Style hook for at the end of visible solution body content.
+\newcommand{\xmAfterSolutionStyle}{}% Style hook for after visible solution layout.
+
+\ifonline
+   \expandafter\@firstoftwo
 \else
-  \expandafter\@secondoftwo
+   \expandafter\@secondoftwo
 \fi
 {\let\xm@ifShowSolutions\ifxmShowSolutions}
 {\def\xm@ifShowSolutions{\ifxmShowSolutions}}
 \newenvironment{solution}{%
-  \xm@excludeAnswerScope%
-  \xm@ifShowSolutions
-    \let\xm@solutionEnd\xm@solutionVisibleEnd
-    \xm@beginStyledBlock{solution}
-    \item[\hskip \labelsep\xmSolutionLabelFormat]
-    \xmSolutionBodyFormat
-  \else
-    \let\xm@solutionEnd\xm@solutionHiddenEnd
-    \setbox0\vbox\bgroup
-  \fi
-}{\xm@solutionEnd}
-
+   \xm@ifShowSolutions
+      \ifonline
+         \xm@visibleAuxBlock{}{\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}{}{}{}%
+      \else
+         \xm@visibleAuxBlock{\xmBeforeSolutionStyle}%
+            {\item[\hskip \labelsep\bfseries \GetTranslation{Solution}:\hspace{2ex}]}%
+            {\xmSolutionBodyBegin}{\xmSolutionBodyEnd}{\xmAfterSolutionStyle}%
+      \fi
+   \else
+      \xm@hiddenAuxBlock{}%
+   \fi
+}{\xm@auxEnd}
 %</classXimera>
 %    \end{macrocode}
