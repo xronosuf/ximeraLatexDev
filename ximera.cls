@@ -1071,15 +1071,27 @@
    \xmInteractiveFormat{#1}{#2}
 }
 
+%%
+%%%%%%%% The following is from interactives/geogebra.dtx
+%%
 \newcommand{\xmGeoGebraFormat}[3]{\xmResourceLinkFormat{geogebra}{https://www.geogebra.org/m/#1}{GeoGebra link: \url{https://www.geogebra.org/m/#1}}}% Style hook for printed GeoGebra representation.
 \newcommand{\geogebra}[3]{\xmGeoGebraFormat{#1}{#2}{#3}}
+%%
+%%%%%%%% The following is from interactives/doenet.dtx
+%%
 \newcommand{\xmDoenetFormat}[3]{\xmResourceLinkFormat{doenet}{https://beta.doenet.org/activityViewer/#1}{Doenet link: \url{https://beta.doenet.org/activityViewer/#1}}}% Style hook for printed Doenet representation.
 \newcommand{\doenet}[3]{\xmDoenetFormat{#1}{#2}{#3}}%
+%%
+%%%%%%%% The following is from interactives/desmos.dtx
+%%
 \newcommand{\xmDesmosFormat}[3]{\xmResourceLinkFormat{desmos}{https://www.desmos.com/calculator/#1}{Desmos link: \url{https://www.desmos.com/calculator/#1}}}% Style hook for printed Desmos representation.
 \newcommand{\desmos}[3]{\xmDesmosFormat{#1}{#2}{#3}}
 \newcommand{\xmDesmosThreeDFormat}[3]{\xmResourceLinkFormat{desmosThreeD}{https://www.desmos.com/3d/#1}{Desmos3D link: \url{https://www.desmos.com/3d/#1}}}% Style hook for printed Desmos 3D representation.
 \newcommand{\desmosThreeD}[3]{\xmDesmosThreeDFormat{#1}{#2}{#3}}
 % Style hook for printed Google Sheets representation.
+%%
+%%%%%%%% The following is from interactives/google.dtx
+%%
 \newcommand{\xmGoogleSheetFormat}[5]{%
    \xmResourceLinkFormat{googleSheet}{https://docs.google.com/spreadsheets/d/#1}{Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}}%
 }
@@ -1093,6 +1105,9 @@
 \newcommand{\graph}[2][]{\xmGraphFormat{#1}{#2}}
 
 
+%%
+%%%%%%%% The following is from interactives/hallmos.dtx
+%%
 \newcommand{\xmBeforeHallmosStyle}{}% Style hook before printed Hallmos content.
 \newcommand{\xmHallmosBodyBegin}{\par\noindent}% Style hook at the start of printed Hallmos body content.
 \newcommand{\xmHallmosBodyEnd}{\par}% Style hook at the end of printed Hallmos body content.
@@ -1100,12 +1115,15 @@
 \newcommand{\xmHallmosFormat}[2]{\xmBeforeHallmosStyle\xmHallmosBodyBegin #2\xmHallmosBodyEnd\xmAfterHallmosStyle}% Style hook for printed Hallmos rendering.
 \newcommand{\hallmos}[2][]{\xmHallmosFormat{#1}{#2}}
 \newenvironment{hallmosEnv}[1][]{\xmBeforeHallmosStyle\xmHallmosBodyBegin}{\xmHallmosBodyEnd\xmAfterHallmosStyle}
+%%
+%%%%%%%% The following is from link.dtx
+%%
+\newcommand{\xmLinkFootnoteText}[2]{See #1 at \url{#2}}% Style hook for link footnote text.
 %% \link[name]{url}   (opens in new tab)
 %% \link*[name]{url}   (opens in *same* tab)  (this was default behaviour for \link till 2025/06))
 %%  In PDF  \link[name]{url} uses \href but adds a Footnote with the url
 %%  The footnote is not added after  \let\xmLinkHasFootnote\undefined
 \def\xmLinkHasFootnote{1}
-\newcommand{\xmLinkFootnoteText}[2]{See #1 at \url{#2}}% Style hook for link footnote text.
 
 % PDF implementation; ximera.4ht supplies the HTML renderer.
 % Argument specification {s o m}:
@@ -1518,6 +1536,9 @@
       {\xmBeforeInstructorNotesStyle}{\xmInstructorNotesBodyBegin}{\xmInstructorNotesBodyEnd}{\xmAfterInstructorNotesStyle}%
 }{\xm@auxEnd}
 
+%%
+%%%%%%%% The following is from xkcd.dtx
+%%
 \newcommand{\xmXkcdFormat}[1]{#1}% Style hook for XKCD fallback content.
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
 
