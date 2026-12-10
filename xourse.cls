@@ -30,17 +30,17 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%
+%%
 %%%%%%%% The following is from features.dtx
-%
+%%
 \newif\ifxmShowXourseTOC% Automatically print the collection table of contents.
 \xmShowXourseTOCtrue% Default: include ToC.
 \newif\ifxmBreakAfterActivity% Start a new PDF page after an included activity.
 \xmBreakAfterActivitytrue% Default: break pages.
 
-%
+%%
 %%%%%%%% The following is from classoptions.dtx
-%
+%%
 \DeclareOption{notoc}{\xmShowXourseTOCfalse}
 \DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}
 % Remaining shared options are forwarded to ximera below.
