@@ -1,5 +1,5 @@
-% \subsection{Page setup}
-% We want non-indented spaced-out paragraphs.
+% \subsection{pagesetup}
+% HTML page setup, metadata, shared CSS, ligature suppression and the raw html environment. No obsolete standalone assets.
 %    \begin{macrocode}
 %<*classXimera>
 %%
@@ -23,40 +23,25 @@
 \xmDefaultParagraphLayout
 %</classXimera>
 %    \end{macrocode}
-% To avoid weird margins in 2-sided mode, change the margins.
-%    \begin{macrocode}
-
-%    \end{macrocode}
-% On the HTML side, there is more complicated page setup to perform.
 %    \begin{macrocode}
 %<*cfgXimera>
+%%
+%%%%%%%% The following is from pagesetup.dtx
+%%
 \Preamble{xhtml,mathjax,minipage-width}
 
-% We don't want to translate font suggestions with ugly wrappers like
-% <span class="cmti-10"> for italic text
 \NoFonts
 
-% Don't output xml version tag
-% \Configure{VERSION}{}
- 
-% Output HTML5 doctype instead of the default for HTML4
-% \Configure{DOCTYPE}{\HCode{<!doctype html>\Hnewline}}
- 
-% Custom page opening
-% \Configure{HTML}{\HCode{<html lang="en">\Hnewline}}{\HCode{\Hnewline</html>}}
 
-% Reset <head>, aka delete all default boilerplate; alternatively set up new content
-% \Configure{@HEAD}{\HCode{<meta name="generator" content="TeX4ht (http://www.cse.ohio-state.edu/\string~gurari/TeX4ht/)" />\Hnewline}}
+
+
 \Configure{@HEAD}{\HCode{<meta name="ximera" content="version 2.5.1" />\Hnewline}}
-\Configure{@HEAD}{\HCode{<link href="https://ximera.osu.edu/public/stylesheets/standalone.css" rel="stylesheet" media="screen"/>\Hnewline}}
-\Configure{@HEAD}{\HCode{<script type="text/javascript" async src="https://ximera.osu.edu/public/javascripts/standalone.min.js"></script>\Hnewline}}
 
-% OVERWRITE css in ximera-server (to be removed whenever this has been fixed in the server; 10/2024)
 \catcode`\%=11
-\Configure{@BODY}{\HCode{<style>    
-.activity-body pre { 
-    white-space: pre; 
-    background-color: lightgray; 
+\Configure{@BODY}{\HCode{<style>
+.activity-body pre {
+    white-space: pre;
+    background-color: lightgray;
 }
 .xmyoutube {
     aspect-ratio: 16/9;
@@ -65,21 +50,63 @@
 .image-environment img {
     width: unset;
 }
-</style>\Hnewline}} 
+.xm-footnote-marker {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 2px;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    vertical-align: baseline;
+}
+.xm-footnote-marker:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.xm-footnote-content {
+    overflow-wrap: anywhere;
+}
+.xm-footnote-content[hidden] {
+    display: none !important;
+}
+@supports selector(:popover-open) {
+    .xm-footnote-content[popover]:not(:popover-open) {
+        display: none;
+    }
+    .xm-footnote-content:popover-open {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: max-content;
+        height: max-content;
+        max-width: min(32rem, calc(100vw - 24px));
+        max-height: calc(100vh - 24px);
+        box-sizing: border-box;
+        overflow: auto;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        padding: 0.8rem;
+        border: 1px solid CanvasText;
+        border-radius: 0.35rem;
+        background: Canvas;
+        color: CanvasText;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+        font: inherit;
+        text-align: start;
+    }
+}
+</style>\Hnewline}}
 \catcode`\%=14
-
 %</cfgXimera>
 %    \end{macrocode}
-% Disable certain ligatures in HTML.
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from pagesetup.dtx
+%%
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
-%</htXimera>
-%    \end{macrocode}
-% I am not sure what this does.
-%    \begin{macrocode}
-%<*htXimera>
 \NewEnviron{html}{\HCode{\BODY}}
 %</htXimera>
 %    \end{macrocode}
