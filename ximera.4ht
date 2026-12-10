@@ -336,7 +336,6 @@
 #2\HCode{</span>}}
 \let\inlinechoice\choice
 
-
 \renewenvironment{multipleChoice}[1][]
 {\setkeys{multipleChoice}{#1}%
 \stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="multiple-choice" }%
@@ -348,36 +347,24 @@
 \renewenvironment{multipleChoice@}{\refstepcounter{problem}}{}%
 \ConfigureEnv{multipleChoice@}{\stepcounter{identification}\IgnorePar\HCode{<span class="word-choice" id="word-choice\arabic{identification}">}}{\HCode{</span>}\IgnoreIndent}{}{}
 
-
-
 \renewenvironment{selectAll}{\refstepcounter{problem}}{}%
 \ConfigureEnv{selectAll}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="select-all" id="problem\arabic{identification}" titletext=" \GetTranslation{Select All}">}}{\HCode{</div>}\IgnoreIndent}{}{}
-
-
-
 %%
 %%%%%%%% The following is from freeresponse.dtx
 %%
 \renewenvironment{freeResponse}[1][]{\xm@freeResponseOptions{#1}\refstepcounter{problem}}{}%
 \ConfigureEnv{freeResponse}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="free-response" id="problem\arabic{identification}"  titletext=" \GetTranslation{Free Response}">}}{\EndP\HCode{</div>}\IgnoreIndent}{}{}%
-
-
-
-
 %%
 %%%%%%%% The following is from interactives/javascript.dtx
 %%
 \renewenvironment{javascript}{\NoFonts}{\EndNoFonts}
 \ScriptEnv{javascript}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="javascript" id="javascript\arabic{identification}"><script type="text/javascript">}\HtmlParOff}{\HtmlParOn\HCode{</script></div>}}
 
-
 \def\js#1{\stepcounter{identification}\HCode{<span class="inline-javascript" id="javascript\arabic{identification}"><script type="text/javascript"> function javascript\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script></span>}}
-
 %%
 %%%%%%%% The following is from interactives/include.dtx
 %%
 \renewcommand{\includeinteractive}[2][]{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div id="interactive\arabic{identification}" class="interactive"> </div>}\HCode{<script src="#2" data-argument="#1" data-target="interactive\arabic{identification}"> </script>}\IgnoreIndent}
-
 %%
 %%%%%%%% The following is from interactives/geogebra.dtx
 %%
@@ -405,7 +392,6 @@
 \renewcommand{\desmos}[3]{\HCode{<iframe src="https://www.desmos.com/calculator/#1" width="100%" height="#3px" style="border: 1px solid \#ccc" frameborder=0>This browser does not support embedded elements.</iframe>}}
 \catcode`\%=14
 \renewcommand{\desmosThreeD}[3]{\HCode{<iframe src="https://www.desmos.com/3d/#1" width="#2px" height="#3px" style="border: 1px solid \#ccc" frameborder=0>This browser does not support embedded elements.</iframe>}}
-
 %%
 %%%%%%%% The following is from interactives/google.dtx
 %%
@@ -417,7 +403,6 @@
        {\HCode{<iframe width="#2px" height="#3px" src="https://docs.google.com/spreadsheets/d/#1/htmlembed?single=true&amp;gid=#4&amp;range=#5&amp;widget=false">This browser does not support embedded elements.</iframe>}}%
     }%
   }%
-
 %%
 %%%%%%%% The following is from feedback.dtx
 %%
@@ -429,14 +414,12 @@
 {\ifthenelse{\equal{#1}{correct}}{\HCode{<div class="feedback" data-feedback="correct" id="feedback\arabic{identification}" titletext=" \GetTranslation{Feedback} (\GetTranslation{correct})">}}%
 {\HCode{<div class="feedback" data-feedback="script" id="feedback\arabic{identification}" titletext=" \GetTranslation{Feedback}"><script type="text/javascript">function feedback\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}}}
 \def\endfeedback{\HCode{</div>}\IgnoreIndent}
-
 %%
 %%%%%%%% The following is from labels.dtx
 %%
 \let\oldlabel\label
 \renewcommand{\label}[1]{\oldlabel{#1}\HCode{<a class="ximera-label" id="#1"></a>}}
 \renewcommand{\ref}[1]{\HCode{<a class="reference" href="\##1">#1</a>}}
-
 %%
 %%%%%%%% The following is from interactives/sagemath.dtx
 %%
@@ -633,9 +616,6 @@
    \HCode{</div>\Hnewline</div>\Hnewline}\IgnoreIndent%
 }
 \fi
-
-
-
 %%
 %%%%%%%% The following is from outcomes.dtx
 %%
@@ -644,13 +624,10 @@
 \providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
 \def\xm@outcomeBegin{\outcomeBlock}
 \def\xm@outcomeEnd{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
-
 %%
 %%%%%%%% The following is from ending.dtx
 %%
 \Hinput{ximera}
-
-
 %% 
 %% Copyright (C) 2024 by Bart Snapp <bart.snapp@gmail.com> and Jim Fowler <kisonecat@gmail.com>
 %% 
