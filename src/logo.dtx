@@ -2,6 +2,9 @@
 % \DescribeMacro{\logo}{A logo for the xourse.}
 %    \begin{macrocode}
 %<*classXourse>
+%%
+%%%%%%%% The following is from logo.dtx
+%%
 \newcommand*{\logo}[1]{%
   \ifx\@onlypreamble\@notprerr
     \ClassError{xourse}{logo can only be used in the preamble}
@@ -13,13 +16,15 @@
         {To use logo, make sure that the referenced image file exists}}%
   \fi%
 }
-
 %</classXourse>
 %    \end{macrocode}
 
 % The xourse logo is an |og:image| in the opengraph taxonomy.
 %    \begin{macrocode}
 %<*htXourse>
+%%
+%%%%%%%% The following is from logo.dtx
+%%
 \Configure{@HEAD}{%
   \HCode{<meta name="og:image" content="}%
 \ifdefined\xourse@logo%
