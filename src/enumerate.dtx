@@ -1,7 +1,10 @@
-% \subsubsection{Enumerate fixes}
-% Make enumerate use a letter
+% \subsection{enumerate}
+% Default enumerate labels use upright alphabetic and Roman numbering. HTML list configuration preserves bibliography and list structure.
 %    \begin{macrocode}
 %<*classXimera>
+%%
+%%%%%%%% The following is from enumerate.dtx
+%%
 \renewcommand{\theenumi}{\textup{(\alph{enumi})}}
 \renewcommand{\labelenumi}{\theenumi}
 \renewcommand{\theenumii}{\textup{(\roman{enumii})}}
@@ -10,12 +13,11 @@
 %    \end{macrocode}
 %    \begin{macrocode}
 %<*cfgXimera>
+%%
+%%%%%%%% The following is from enumerate.dtx
+%%
 \catcode`\:=11
-% Insert <section> around thebibliography
 \ConfigureEnv{thebibliography}{\ifvmode\IgnorePar\fi \EndP \HCode{<section role="doc-bibliography" class="thebibliography">}}{\ifvmode\IgnorePar\fi \EndP \HCode{</section>}}{}{}
-% now configure thebibliography to produce a description list
-% \en:bib insertes delimiters for particular bibitems. at the beginning, it is empty, as there is no need to insert the delimiter
-% it is then defined to insert the delimiter after the first bibitem
 \ConfigureList{thebibliography}%
    {\ifvmode\IgnorePar\fi\EndP\HCode{<dl><dt>}\let\en:bib=\empty}% opening tags
    {\ifvmode\IgnorePar\fi\EndP\HCode{</dd></dl>}} % closing tags
@@ -40,7 +42,6 @@
 \global\let\end:itm=\empty
 }
          {\PopMacro\end:itm \global\let\end:itm \end:itm
-%
 \EndP\HCode{</li></ol>}\ShowPar
 }
          {\end:itm \gdef\end:itm{\EndP\Tg</li>}\DeleteMark
