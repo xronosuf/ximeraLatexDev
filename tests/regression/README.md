@@ -85,7 +85,7 @@ Coverage to consider beyond the initial project: broader author syntax and confl
 
 ## Current verification checkpoint
 
-Jason ran check-generated.sh at integrated checkpoint 88b8aa60bf6d148e60d6e7746a944cabdf483390 on 2026-12-10: all 11 comparisons MATCH, exit 0, scratch /tmp/ximera-docstrip.8GPPk3xw. The full regression batch with XM_TEST_REAL_SAGE=1 was started; final results and separate cfg-bake result have not yet been supplied. Prior reviewed checkpoint results are historical, not evidence of a new run.
+Jason ran check-generated.sh at integrated checkpoint 88b8aa60bf6d148e60d6e7746a944cabdf483390 on 2026-12-10: all 11 comparisons MATCH, exit 0, scratch /tmp/ximera-docstrip.8GPPk3xw. The full real-Sage regression batch subsequently passed all 18 suites, including 25 PDF and 25 HTML matrix cases; the separate CFG bake also passed. See the verified checkpoint at the end of this document. Prior reviewed checkpoint results are historical, not evidence of a new run.
 
 ---
 
@@ -236,3 +236,18 @@ Use `python3 tests/regression/review-output-differences.py BASELINE_MATRIX CANDI
 Run `bash tests/regression/check-html-review.sh`. Direct HTML and actual LuaXake bake cover documents without embeds or footnotes, multiple HaLLMos uses (grouped first invocation), warning-only grouped validators with intact bodies and individual answers, default inline footnotes, opt-in popover footnotes, and mixed/scoped use with shared numbering. PDF checks preserve authored content and compare text with the option off/on. The existing author/footnote smoke tests still check the default behavior. No publishing.
 
 To try the experimental overlay, place `\xmUsePopoverFootnotestrue` in the activity preamble or shared xmPreamble.tex (after documentclass). The default is false; `\xmUsePopoverFootnotesfalse` restores inline notes, including in a local group. Both forms leave PDF behavior unchanged. Existing inline styling and fncolor remain; the overlay uses the browser's Canvas/CanvasText colors, customizable with .xm-footnote-marker and .xm-footnote-content in course CSS. Native popover handles opening/closing; the shared runtime positions the overlay and provides a nonnative inline fallback. If JS fails, unsupported-browser content remains visible and native popovers remain usable (centered if positioning is unavailable). This is an experimental option until actual published-page browser, keyboard, screen-reader and mobile checks pass. See review notes Sections 79–82 for the remaining live tests; YouTube production blocker remains separate.
+
+
+## Verified integrated DTX synchronization checkpoint — 2026-12-10
+
+Jason's laptop ran the complete integrated test suite at implementation SHA 88b8aa60bf6d148e60d6e7746a944cabdf483390. User-supplied terminal logs confirm:
+
+- `bash tests/regression/check-generated.sh`: 11/11 exact matches, exit 0, including both extraction drivers and ximera.ins. Scratch: /tmp/ximera-docstrip.8GPPk3xw.
+- `XM_TEST_REAL_SAGE=1 bash tests/regression/run-regression-batch.sh`: all 18 registered suites PASS, exit codes 0, zero failed. Batch: /tmp/ximera-regression-batch.UnGxQshh; manifest.tsv, commit.txt, per-suite logs and matrix preserved there.
+- Option matrix: 25/25 PDF and 25/25 HTML cases PASS (including combined presets, collection options and recovered fixtures). Matrix: /tmp/ximera-regression-batch.UnGxQshh/matrix.
+- Styling: default and customized PDF body/style markers passed; printstyle does not affect direct HTML, tested sidecars or tested online contracts. Scratch: /tmp/ximera-styling-hooks.MdO4T5S3.
+- Answer collection: exact ordered records, Sage call ordering, indexed radical replay, disabled collector, HTML independence and actual instantiated Sage value/appendix record match PASS. Scratch: /tmp/ximera-answers.Ou4QFirZ. Collector remains deferred from wave 1.
+- HTML review: direct and actual baked inline/popover fixtures, loader, validator fallback, footnote associations and PDF equivalence of footnote modes PASS. Scratch: /tmp/ximera-html-review.C3udCXY2.
+- `bash tests/regression/check-cfg-bake.sh`: actual LuaXake book and child activity CSS/metadata contract PASS, including literal course CSS, separate preamble, abstract and absent legacy asset links. Scratch: /tmp/ximera-cfg-bake.yofOvRh1.
+
+This establishes the integrated candidate's exact regeneration and regression gate, not a new strict baseline-vs-candidate output comparison or proof of browser/AT/server grading compatibility. Fresh differential output comparison and final default-value comment audit remain outstanding. Future foundational PRs need individually applicable tests against their actual upstream bases and heads. The YouTube production grading migration remains a separate release gate. No upstream PR submission or merge has occurred. Preserve the tested SHA; subsequent documentation-only commits do not constitute fresh test runs.
