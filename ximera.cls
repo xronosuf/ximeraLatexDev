@@ -646,7 +646,6 @@
             {No outcome file found.}}%
    \fi
 }
-
 %%
 %%%%%%%% The following is from problem.dtx
 %%
@@ -763,7 +762,6 @@
    \def\xm@auxEnd{\egroup#1}%
    \setbox0\vbox\bgroup
 }
-
 
 \newenvironment{hint}{%
    \ifxmShowHints
@@ -996,7 +994,6 @@
    \renewcommand\chapterstyle{\def\activitystyle{chapter}}
    \renewcommand\sectionstyle{\def\activitystyle{section}}
 \fi
-
 %%
 %%%%%%%% The following is from image.dtx
 %%
@@ -1026,7 +1023,6 @@
       \fi%
    \fi%
 }
-
 %%
 %%%%%%%% The following is from interactives/javascript.dtx
 %%
@@ -1044,10 +1040,7 @@
    \DefineVerbatimEnvironment{javascript}{Verbatim}{xmListingOptions=JavaScript}
 \fi
 
-
 \def\js#1{\xmInlineJavaScriptFormat{#1}}
-
-
 %%
 %%%%%%%% The following is from interactives/include.dtx
 %%
@@ -1061,7 +1054,6 @@
    \ifthenelse{\equal{\interactive@id}{}}{}{\recordvariable{\interactive@id}}
    \xmInteractiveFormat{#1}{#2}
 }
-
 %%
 %%%%%%%% The following is from interactives/geogebra.dtx
 %%
@@ -1087,15 +1079,11 @@
    \xmResourceLinkFormat{googleSheet}{https://docs.google.com/spreadsheets/d/#1}{Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}}%
 }
 \newcommand{\googleSheet}[5]{\xmGoogleSheetFormat{#1}{#2}{#3}{#4}{#5}}
-
-
 %%
 %%%%%%%% The following is from interactives/graph.dtx
 %%
 \newcommand{\xmGraphFormat}[2]{\text{Graph of $#2$}}% Style hook for printed graph representation.
 \newcommand{\graph}[2][]{\xmGraphFormat{#1}{#2}}
-
-
 %%
 %%%%%%%% The following is from interactives/hallmos.dtx
 %%
@@ -1128,8 +1116,6 @@
       {\url{#3}}%
       {\href{#3}{#2}\ifxmShowLinkFootnotes\ifdefined\xmLinkHasFootnote\footnote{\xmLinkFootnoteText{#2}{#3}}\fi\fi}%
 }
-
-
 %%
 %%%%%%%% The following is from interactives/video.dtx
 %%
