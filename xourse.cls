@@ -5,6 +5,7 @@
 %% The original source files were:
 %%
 %% ximera.dtx  (with options: `classXourse')
+%% src/features.dtx  (with options: `classXourse')
 %% src/optionsxourse.dtx  (with options: `classXourse')
 %% src/activity.dtx  (with options: `classXourse')
 %% src/sectioning.dtx  (with options: `classXourse')
@@ -29,12 +30,14 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% Collection-only options belong here.
-\newif\ifxmShowXourseTOC
-\xmShowXourseTOCtrue% Automatically print a table of contents after the xourse title page. Default: include ToC.
-\DeclareOption{notoc}{\xmShowXourseTOCfalse}
+%% Below is from features.dtx
+\newif\ifxmShowXourseTOC% Automatically print the collection table of contents.
+\xmShowXourseTOCtrue% Default: include ToC.
 \newif\ifxmBreakAfterActivity% Start a new PDF page after an included activity.
 \xmBreakAfterActivitytrue% Default: break pages.
+
+%% Below is from optionsxourse.dtx
+\DeclareOption{notoc}{\xmShowXourseTOCfalse}
 \DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}
 % Remaining shared options are forwarded to ximera below.
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ximera}}
