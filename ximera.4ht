@@ -227,6 +227,9 @@
    \HCode{<details><summary>Show Alt Text</summary>} #1 \HCode{</details>}%
 }
 \providecommand{\pgfsyspdfmark}[3]{}
+%%
+%%%%%%%% The following is from dialogue.dtx
+%%
 \renewenvironment{dialogue}{\begin{description}}{\end{description}}
 
 \ConfigureList{dialogue}%
@@ -320,6 +323,9 @@
   \ifvmode\IgnorePar\fi\EndP%
   \HCode{</blockquote></figure>}\IgnoreIndent%
 }
+%%
+%%%%%%%% The following is from answer.dtx
+%%
 \renewcommand{\answer}[2][false]{\HCode{<span class="answer respondable">}#2\HCode{</span>}}
 
 % The class provides a warning-only grouped validator fallback; do not emit group JavaScript.
@@ -327,6 +333,9 @@
 % \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
 % \def\endvalidator{\HCode{</div>}}
 
+%%
+%%%%%%%% The following is from choice.dtx
+%%
 \newcounter{choiceId}
 \renewcommand{\choice}[2][]{%
 \setkeys{choice}{correct=false}%
@@ -359,6 +368,9 @@
 
 
 
+%%
+%%%%%%%% The following is from freeresponse.dtx
+%%
 \renewenvironment{freeResponse}[1][]{\xm@freeResponseOptions{#1}\refstepcounter{problem}}{}%
 \ConfigureEnv{freeResponse}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="free-response" id="problem\arabic{identification}"  titletext=" \GetTranslation{Free Response}">}}{\EndP\HCode{</div>}\IgnoreIndent}{}{}%
 
@@ -419,6 +431,9 @@
     }%
   }%
 
+%%
+%%%%%%%% The following is from feedback.dtx
+%%
 \def\feedback{\@ifnextchar[{\@feedbackcode}{\@feedbackattempt}}
 \def\@feedbackattempt{\@feedbackcode[attempt]}
 \def\@feedbackcode[#1]{\stepcounter{identification}%
