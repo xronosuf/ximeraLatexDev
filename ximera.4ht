@@ -66,6 +66,9 @@
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
+%%
+%%%%%%%% The following is from abstract.dtx
+%%
 % Emit the abstract container only for a nonblank body. Native body
 % collection is needed here to decide before opening the HTML container.
 \RenewDocumentEnvironment{abstract}{+b}{%
@@ -77,6 +80,9 @@
     \HCode{\Hnewline</div>}\par
   }%
 }{}
+%%
+%%%%%%%% The following is from title.dtx
+%%
 % Author metadata is plain text, not a typeset author block.
 \Configure{@HEAD}{%
   \begingroup
@@ -206,6 +212,9 @@
 \ConfigureList{trivlist}{\ifvmode\IgnorePar\fi\EndP}{}{}{}
 }{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}{}{}
 
+%%
+%%%%%%%% The following is from image.dtx
+%%
 \newcounter{imagealt}
 \setcounter{imagealt}{0}
 \RenewDocumentEnvironment{image}{O{}}{\stepcounter{imagealt}%
@@ -246,6 +255,9 @@
 }{%
    \ifvmode\IgnorePar\fi\EndP\HCode{</div></details>}\IgnoreIndent%
 }
+%%
+%%%%%%%% The following is from interactives/video.dtx
+%%
 % Enable the YouTube IFrame Player API without requiring a runtime to create
 % the iframe. The hosting runtime supplies its own origin at initialization.
 % Xronos production migration requires support for both this iframe and the
@@ -258,6 +270,9 @@
 \AtBeginDocument{\renewcommand{\ref}[1]{\HCode{<a class="reference" href="\##1">#1</a>}}}
 
 
+%%
+%%%%%%%% The following is from interactives/graph.dtx
+%%
 \renewcommand{\graph}[2][]{\HCode{<div class="graph" data-options="#1">}#2\HCode{</div>}}
 
 % One loader manages all figures and iframe resizing in this HTML document.
@@ -328,12 +343,18 @@
 
 
 
+%%
+%%%%%%%% The following is from interactives/javascript.dtx
+%%
 \renewenvironment{javascript}{\NoFonts}{\EndNoFonts}
 \ScriptEnv{javascript}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="javascript" id="javascript\arabic{identification}"><script type="text/javascript">}\HtmlParOff}{\HtmlParOn\HCode{</script></div>}}
 
 
 \def\js#1{\stepcounter{identification}\HCode{<span class="inline-javascript" id="javascript\arabic{identification}"><script type="text/javascript"> function javascript\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script></span>}}
 
+%%
+%%%%%%%% The following is from interactives/include.dtx
+%%
 \renewcommand{\includeinteractive}[2][]{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div id="interactive\arabic{identification}" class="interactive"> </div>}\HCode{<script src="#2" data-argument="#1" data-target="interactive\arabic{identification}"> </script>}\IgnoreIndent}
 
 \define@key{geogebra}{rc}[true]{\def\geo@rc{#1}}
