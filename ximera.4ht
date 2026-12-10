@@ -5,6 +5,7 @@
 %% The original source files were:
 %%
 %% ximera.dtx  (with options: `htXimera')
+%% src/features.dtx  (with options: `htXimera')
 %% src/pagesetup.dtx  (with options: `htXimera')
 %% src/abstract.dtx  (with options: `htXimera')
 %% src/title.dtx  (with options: `htXimera')
@@ -51,6 +52,14 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Below is from features.dtx
+\newif\ifxm@hallmosScriptLoaded% Tracks emission of the HaLLMos loader.
+\xm@hallmosScriptLoadedfalse% Default: not emitted.
+\newif\ifxm@inlineFootnoteScriptLoaded% Tracks emission of the inline footnote script.
+\xm@inlineFootnoteScriptLoadedfalse% Default: not emitted.
+\newif\ifxm@popoverFootnoteScriptLoaded% Tracks emission of the popover footnote script.
+\xm@popoverFootnoteScriptLoadedfalse% Default: not emitted.
 
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
@@ -241,7 +250,6 @@
 \renewcommand{\graph}[2][]{\HCode{<div class="graph" data-options="#1">}#2\HCode{</div>}}
 
 % One loader manages all figures and iframe resizing in this HTML document.
-\newif\ifxm@hallmosScriptLoaded
 \newcommand{\xm@loadHallmosScript}{%
    \ifxm@hallmosScriptLoaded\else
       \HCode{<script type="text/javascript" src="https://hallmos.com/embed.js"></script>}%
@@ -385,7 +393,6 @@
 
 % The default renderer keeps its existing inline behavior. Share its function
 % across all notes rather than redefining it on every invocation.
-\newif\ifxm@inlineFootnoteScriptLoaded
 \newcommand{\xm@loadInlineFootnoteScript}{%
    \ifxm@inlineFootnoteScriptLoaded\else
     \HCode{
@@ -440,7 +447,6 @@
 % Experimental popover renderer: the browser handles native activation,
 % expanded state, light dismissal and keyboard navigation. The script
 % positions the overlay and supplies an inline fallback for older browsers.
-\newif\ifxm@popoverFootnoteScriptLoaded
 \newcommand{\xm@loadPopoverFootnoteScript}{%
    \ifxm@popoverFootnoteScriptLoaded\else
       \HCode{<script type="text/javascript" data-xm-footnote-runtime="popover">
