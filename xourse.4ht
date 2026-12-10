@@ -28,10 +28,6 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-%% UPSTREAM REVIEW GUIDE: baseline XimeraProject/ximeraLatex master 52cf7ce; candidate d2ed267.
-%% UPSTREAM REVIEW Only marked regions contain active-code differences (or nearby removed code).
-%% UPSTREAM REVIEW Unmarked code matches upstream after ignoring comments and outer whitespace.
-%% UPSTREAM REVIEW These are temporary manual-review annotations; remove after review, before docstrip sync.
 \Configure{@HEAD}{%
   \HCode{<meta name="og:image" content="}%
 \ifdefined\xourse@logo%
@@ -44,13 +40,6 @@
 \Configure{@HEAD}{\HCode{<meta name="description" content="xourse" />\Hnewline}}
 
 
-%% UPSTREAM REVIEW BEGIN XH01 -- Shared activity-card emitter
-%% UPSTREAM REVIEW XH01: Upstream activity and practice emitted nearly identical anchors separately. Current
-%% UPSTREAM REVIEW XH01: helper takes the CSS role, options and path; activity passes activitystyle and
-%% UPSTREAM REVIEW XH01: practice passes the literal practice role. The generated anchors retain the same href,
-%% UPSTREAM REVIEW XH01: data-options and visible path. Review that online cards never input child bodies and
-%% UPSTREAM REVIEW XH01: that the surrounding paragraph/indent handling remains equivalent. This change already
-%% UPSTREAM REVIEW XH01: existed before the latest housekeeping pass.
 \def\xm@emitActivityCard#1#2#3{%
 \ifvmode \IgnorePar\fi \EndP\HCode{<a class="activity card #1" href="#3" data-options="#2">#3</a>}\IgnoreIndent%
 }
@@ -64,10 +53,7 @@
 \renewcommand\practice[2][]{%
   \xm@emitActivityCard{practice}{#1}{#2}%
 }
-%% UPSTREAM REVIEW END XH01
 
-%% UPSTREAM REVIEW NOTE: The preceding logo/description metadata and the following part, graded, YouTube and
-%% UPSTREAM REVIEW NOTE: Hinput implementations match upstream active code.
 \newcounter{ximera@part}
 \setcounter{ximera@part}{0}
 \renewcommand\part[1]{%
