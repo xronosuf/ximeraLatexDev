@@ -6,7 +6,7 @@
 %%
 %% ximera.dtx  (with options: `classXourse')
 %% src/features.dtx  (with options: `classXourse')
-%% src/optionsxourse.dtx  (with options: `classXourse')
+%% src/classoptions.dtx  (with options: `classXourse')
 %% src/activity.dtx  (with options: `classXourse')
 %% src/sectioning.dtx  (with options: `classXourse')
 %% src/logo.dtx  (with options: `classXourse')
@@ -36,7 +36,11 @@
 \newif\ifxmBreakAfterActivity% Start a new PDF page after an included activity.
 \xmBreakAfterActivitytrue% Default: break pages.
 
-%% Below is from optionsxourse.dtx
+%
+
+%%%%%%%%%% The following is from classoptions.dtx
+
+%
 \DeclareOption{notoc}{\xmShowXourseTOCfalse}
 \DeclareOption{nonewpage}{\xmBreakAfterActivityfalse}
 % Remaining shared options are forwarded to ximera below.
