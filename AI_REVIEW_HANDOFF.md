@@ -177,3 +177,48 @@ Jason's laptop ran the complete integrated test suite at implementation SHA 88b8
 - `bash tests/regression/check-cfg-bake.sh`: actual LuaXake book and child activity CSS/metadata contract PASS, including literal course CSS, separate preamble, abstract and absent legacy asset links. Scratch: /tmp/ximera-cfg-bake.yofOvRh1.
 
 This establishes the integrated candidate's exact regeneration and regression gate, not a new strict baseline-vs-candidate output comparison or proof of browser/AT/server grading compatibility. Fresh differential output comparison and final default-value comment audit remain outstanding. Future foundational PRs need individually applicable tests against their actual upstream bases and heads. The YouTube production grading migration remains a separate release gate. No upstream PR submission or merge has occurred. Preserve the tested SHA; subsequent documentation-only commits do not constitute fresh test runs.
+
+
+## Backend ownership: required implementation policy (2026-12-10)
+
+The refactor deliberately enforces Ximera's original separation of file types, rather than merely preserving it as a theoretical convention. Apply this policy to every contribution and subsequent PR, including new features and fixes.
+
+| Generated file | Responsibility |
+|---|---|
+| ximera.cls | Shared author-facing API, argument parsing, semantic state/counters, feature defaults and class options, and ordinary LaTeX/PDF rendering and styling. |
+| xourse.cls | Collection-specific class initialization/options, shared inclusion contracts and PDF collection processing. |
+| ximera.4ht | Activity HTML rendering and TeX4ht adaptations of the shared API, including HTML markup, attributes and interactive renderers. |
+| xourse.4ht | Collection HTML rendering, navigation cards and collection-specific TeX4ht adaptations; do not read child activity bodies merely to render cards. |
+| ximera.cfg | TeX4ht configuration, document-wide HTML setup, CSS, body/head configuration and compiler integration. There is no xourse.cfg. |
+
+Keep actual online rendering in the corresponding .4ht file insofar as technically possible; use .cfg for configuration rather than feature-specific class-option processing. A shared class definition may be required as a placeholder or common API for a .4ht override. Early backend detection, pre-adapter MathJax capture, shared argument parsing, semantic counters, metadata/sidecar writes and initialization needed before adapter loading are legitimate exceptions. They are not permission to mix rendering implementations indiscriminately; document the timing or shared-contract reason. Distinguish actual compilation backend from visibility and PDF export presets. Do not move working code solely for symmetry when it must execute earlier. Use features.dtx for core conditional declarations/defaults, classoptions.dtx for both classes' options, and the owning feature DTX for shared/PDF and HTML implementations under their appropriate extraction guards. Keep PDF styling hooks separate from HTML rendering; shared HTML styling hooks are deferred. Preserve generated three-line DTX provenance markers and exact regeneration through both drivers.
+
+## Explicit compatibility changes and migration (2026-12-10)
+
+### Instructor notes: absolute rather than relative options
+
+This is an intentional user-visible semantic correction, not just renaming a legacy flag. The old instructor-note condition was relative to handout state (visibility when the two legacy flags agreed); both old option spellings set the same flag. Thus an author may have used either spelling to invert the current preset. We do not know how much external author content relies on that behavior.
+
+| Class option | New absolute meaning |
+|---|---|
+| instructornotes or instructornotes=show | Show instructorIntro and instructorNotes. |
+| noinstructornotes or instructornotes=hide | Hide both environments. |
+| Neither | Follow the presentation preset (ordinary PDF shows, handout PDF hides; online/export presentation restores its defaults). |
+| Both explicit show and hide | Hide wins deterministically, regardless of option-list order. |
+
+The explicit override is applied after all presentation presets; the actual HTML adapter's visibility policy and initialization timing must be preserved. Use \xmShowInstructorNotestrue or \xmShowInstructorNotesfalse for supported author-side feature control, observing backend/timing constraints. Authors relying on the old relative behavior must choose the desired absolute state. Include this migration notice in the options PR body, release notes/author-facing documentation and option-reference examples. Verify default, handout, explicit show/hide, combined presets, reversed conflict order, and HTML behavior at the actual PR boundary.
+
+### Foldable: one canonical general-purpose disclosure API
+
+Treat the reviewed foldable redesign and retirement of competing general-purpose disclosure interfaces as a dedicated feature/migration PR, separate from foundational options and PDF styling. Existing external usage is not exhaustively known. Do not assume every old environment or option has an automatic equivalent.
+
+- Canonical author syntax: \begin{foldable}[A title] ... \end{foldable}, or \begin{foldable}[title={A title},initial=closed] ... \end{foldable}. Bare titles and explicit title keys are equivalent; brace titles containing commas or equals signs. Initial state is open/closed, default open, configurable by \xmFoldableDefaultOpenfalse/true. Unknown keys, duplicate keys and invalid states are errors; arbitrary class= is not supported.
+- PDF always prints the entire body, including initially closed content. Untitled PDF blocks have no heading; default HTML fallback label is Additional content (\xmFoldableDefaultTitle). PDF layout uses the owning foldable styling hooks.
+- HTML uses native details/summary with xm-disclosure and xm-disclosure-content, distinct IDs and local nesting/state; no old generic accordion initialization. Preserve specialized hint rendering and its independent switch/legacy opt-out; this is not a hint redesign.
+- The reviewed implementation retires generic expandable, accordion/accordion-item, unfoldable and leash interfaces and associated obsolete options/hooks. A multi-item accordion can often be migrated to separate foldables, but single-open accordion behavior and scrollable leash layout are not exact equivalents. Explicitly call out removed syntax and behavior, audit representative upstream/author usage, provide before/after examples, and flag any external compatibility concern rather than silently adding aliases.
+- Keep new foldable-specific conditionals, style hooks, parser dependencies, renderer changes, retirement changes and fixture migrations with this PR where possible. Foundational PRs must remain functional with preexisting disclosure behavior until this PR lands; separate any shared prerequisite explicitly. Include check-foldable.sh, relevant option matrix cases, default/custom PDF styling and HTML contract checks. Native browser keyboard behavior, accessibility/MathJax sizing and existing server interactions need additional staging verification; do not claim these were tested by compilation alone.
+
+## PR review and release communication
+
+These are explicit maintainer decisions, not incidental cleanup: (1) backend/file-type ownership is a cross-cutting design invariant for every PR; (2) instructor notes options become absolute states, documented in the gateway/options PR and author migration notes; (3) canonical foldable and retirement of competing disclosure APIs get their own PR with a migration guide. The three foundational PRs (regression infrastructure/docs, gateways/options, PDF styling and guide) retain flexible dependency order. Foldable is not a fourth prerequisite that must land immediately; it is a distinct later submission once its prerequisites are merged, unless the actual dependency analysis warrants another arrangement. Preserve old disclosure behavior in intermediate foundational PRs and activate the new foldable acceptance tests with the disclosure PR. Unknown external usage is an explicit review concern, not evidence of no users. No implementation or upstream PR submission authorized by these documentation updates alone.
+
