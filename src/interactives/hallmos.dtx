@@ -1,38 +1,43 @@
-% \subsubsection{HaLLMos proof-feedback embeds}
-% \DescribeMacro{\hallmos}{Embed a proof statement for HaLLMos on the web.}
-% \DescribeEnv{hallmosEnv}{Environment form of the HaLLMos proof statement.}
-%
-% The optional argument is reserved for instructor metadata and is currently
-% ignored by the remote embed. Both forms preserve the statement as readable
-% content if the remote script is unavailable. In PDF output, only the
-% statement is printed; HaLLMos itself is an online service.
+% \subsection{hallmos}
+% HaLLMos has independent PDF presentation hooks. HTML emits its shared script only once per document and retains the iframe runtime.
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\xmHallmosBegin}{\par\noindent}
-\newcommand{\xmHallmosEnd}{\par}
-\newcommand{\xmHallmosFormat}[2]{\xmHallmosBegin #2\xmHallmosEnd}
+%%
+%%%%%%%% The following is from interactives/hallmos.dtx
+%%
+\newcommand{\xmBeforeHallmosStyle}{}% Style hook before printed Hallmos content.
+\newcommand{\xmHallmosBodyBegin}{\par\noindent}% Style hook at the start of printed Hallmos body content.
+\newcommand{\xmHallmosBodyEnd}{\par}% Style hook at the end of printed Hallmos body content.
+\newcommand{\xmAfterHallmosStyle}{}% Style hook after printed Hallmos content.
+\newcommand{\xmHallmosFormat}[2]{\xmBeforeHallmosStyle\xmHallmosBodyBegin #2\xmHallmosBodyEnd\xmAfterHallmosStyle}% Style hook for printed Hallmos rendering.
 \newcommand{\hallmos}[2][]{\xmHallmosFormat{#1}{#2}}
-\newenvironment{hallmosEnv}[1][]{\xmHallmosBegin}{\xmHallmosEnd}
+\newenvironment{hallmosEnv}[1][]{\xmBeforeHallmosStyle\xmHallmosBodyBegin}{\xmHallmosBodyEnd\xmAfterHallmosStyle}
 %</classXimera>
 %    \end{macrocode}
-%
-% For HTML, use the markup and script URL required by the existing embed.
-% The figure holds visible statement text, and the optional external script
-% enhances it into an interactive proof-feedback widget.
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from interactives/hallmos.dtx
+%%
+%<htXimera>% One loader manages all figures and iframe resizing in this HTML document.
+\newcommand{\xm@loadHallmosScript}{%
+   \ifxm@hallmosScriptLoaded\else
+      \HCode{<script type="text/javascript" src="https://hallmos.com/embed.js"></script>}%
+      \global\xm@hallmosScriptLoadedtrue
+   \fi
+}
 \renewcommand{\hallmos}[2][]{%
   \ifvmode\IgnorePar\fi\EndP%
-  \HCode{<script type="text/javascript" src="https://hallmos.com/embed.js"></script>}%
-  \HCode{<figure class="hallmos-embed" data-height="240"><blockquote>}%
+  \xm@loadHallmosScript%
+  \HCode{<figure class="hallmos-embed"><blockquote>}%
   #2%
   \ifvmode\IgnorePar\fi\EndP%
   \HCode{</blockquote></figure>}%
 }
 \renewenvironment{hallmosEnv}[1][]{%
   \ifvmode\IgnorePar\fi\EndP%
-  \HCode{<script type="text/javascript" src="https://hallmos.com/embed.js"></script>}%
-  \HCode{<figure class="hallmos-embed" data-height="240"><blockquote>}%
+  \xm@loadHallmosScript%
+  \HCode{<figure class="hallmos-embed"><blockquote>}%
 }{%
   \ifvmode\IgnorePar\fi\EndP%
   \HCode{</blockquote></figure>}\IgnoreIndent%
