@@ -26,6 +26,7 @@ all=(
   check-default-files
   check-html-review
   check-hallmos
+  check-sageplot
   run-smoke
   run-option-matrix
 )
