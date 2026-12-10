@@ -1,19 +1,21 @@
-% \subsubsection{Google Sheet}
-% \DescribeMacro{\googleSheet}{googleSheet command. Requires id,
-% width, and height as arguments.  optional arguments are gid for
-% sheet ID and range for cell range.  command definition}
+% \subsection{google}
+% Google Sheets uses a printable resource representation; HTML retains optional sheet and range selection.
 %    \begin{macrocode}
 %<*classXimera>
-% Google Spreadsheet link (read only)
+%%
+%%%%%%%% The following is from interactives/google.dtx
+%%
 \newcommand{\xmGoogleSheetFormat}[5]{%
-  \xmResourceLinkFormat{googleSheet}{https://docs.google.com/spreadsheets/d/#1}{Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}}%
+   \xmResourceLinkFormat{googleSheet}{https://docs.google.com/spreadsheets/d/#1}{Google Spreadsheet link: \expandafter\url{\detokenize{https://docs.google.com/spreadsheets/d/#1}}}%
 }
 \newcommand{\googleSheet}[5]{\xmGoogleSheetFormat{#1}{#2}{#3}{#4}{#5}}
 %</classXimera>
 %    \end{macrocode}
-
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from interactives/google.dtx
+%%
 \renewcommand{\googleSheet}[5]{%
   \ifthenelse{\equal{#4}{}}%
     {\HCode{<iframe width="#2px" height="#3px" src="https://docs.google.com/spreadsheets/d/#1/htmlembed?widget=true">This browser does not support embedded elements.</iframe>}}%
@@ -24,4 +26,3 @@
   }%
 %</htXimera>
 %    \end{macrocode}
-
