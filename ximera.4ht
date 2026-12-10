@@ -52,18 +52,9 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% UPSTREAM REVIEW GUIDE: baseline XimeraProject/ximeraLatex master 52cf7ce; candidate d2ed267.
-%% UPSTREAM REVIEW Only marked regions contain active-code differences (or nearby removed code).
-%% UPSTREAM REVIEW Unmarked code matches upstream after ignoring comments and outer whitespace.
-%% UPSTREAM REVIEW These are temporary manual-review annotations; remove after review, before docstrip sync.
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
-%% UPSTREAM REVIEW BEGIN HT01 -- Abstract rendering
-%% UPSTREAM REVIEW HT01: Upstream used RenewEnviron with BODY and relied on ximera.cfg for the unconditional
-%% UPSTREAM REVIEW HT01: wrapper. Current native +b capture checks blankness using the class helper before
-%% UPSTREAM REVIEW HT01: emitting div.abstract. Review paragraph boundaries, body capture and the matching
-%% UPSTREAM REVIEW HT01: no-op ConfigureEnv in ximera.cfg.
 % Emit the abstract container only for a nonblank body. Native body
 % collection is needed here to decide before opening the HTML container.
 \RenewDocumentEnvironment{abstract}{+b}{%
@@ -75,12 +66,6 @@
     \HCode{\Hnewline</div>}\par
   }%
 }{}
-%% UPSTREAM REVIEW END HT01
-%% UPSTREAM REVIEW BEGIN HT02 -- Plain author metadata
-%% UPSTREAM REVIEW HT02: Upstream inserted @author directly in the head. Current code locally defines and as
-%% UPSTREAM REVIEW HT02: plain text within the meta emission group so multiple authors do not trigger LaTeX's
-%% UPSTREAM REVIEW HT02: tabular separator. Review escaping and scope; the PDF author style hook should not
-%% UPSTREAM REVIEW HT02: influence this metadata.
 % Author metadata is plain text, not a typeset author block.
 \Configure{@HEAD}{%
   \begingroup
@@ -88,22 +73,11 @@
   \HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}%
   \endgroup
 }
-%% UPSTREAM REVIEW END HT02
 
 \renewcommand{\maketitle}{}
 
 \newcounter{identification}
 \setcounter{identification}{0}
-%% UPSTREAM REVIEW BEGIN HT03 -- Problem-like environments and legacy hint selection
-%% UPSTREAM REVIEW HT03: Upstream emitted an empty problemNumDisp, then manually reset/decremented depth at
-%% UPSTREAM REVIEW HT03: exit; the older hint opt-out condition selected the question renderer. Current code
-%% UPSTREAM REVIEW HT03: accepts the legacy optional spacing argument for problem-like environments, advances
-%% UPSTREAM REVIEW HT03: shared depth/counters at entry, reads the independent online number only when enabled,
-%% UPSTREAM REVIEW HT03: and uses xm@leaveProblemDepth at exit. The numeric attribute has the leading space
-%% UPSTREAM REVIEW HT03: only when numbered. IDs still use identification. Hint opt-out xmNotHintAsExpandable
-%% UPSTREAM REVIEW HT03: maps to the new feature flag; the separate hint implementation is below. Review
-%% UPSTREAM REVIEW HT03: backend ownership, numbering/IDs, nesting, and the deliberate lack of PDF style hooks
-%% UPSTREAM REVIEW HT03: here.
 \newcommand{\ConfigureQuestionEnv}[2]{%
 % Accept the historical optional spacing argument on problem-like
 % environments, but not on the separate legacy hint renderer.
@@ -146,7 +120,6 @@
 \ifxmUseExpandableHints\else
   \ConfigureQuestionEnv{hint}{hint} % 2024: hint is no longer a 'question-environment'.
 \fi
-%% UPSTREAM REVIEW END HT03
 \newcommand{\ConfigureTheoremEnv}[1]{%
 \renewenvironment{#1}[1][]{\refstepcounter{problem}%
 \ifthenelse{\equal{##1}{}}{}{%
@@ -213,12 +186,6 @@
 \ConfigureList{trivlist}{\ifvmode\IgnorePar\fi\EndP}{}{}{}
 }{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}{}{}
 
-%% UPSTREAM REVIEW BEGIN HT04 -- Image environment signature
-%% UPSTREAM REVIEW HT04: Upstream renewenvironment used one optional argument; current RenewDocumentEnvironment
-%% UPSTREAM REVIEW HT04: matches the class's native image environment replacement while the HTML renderer does
-%% UPSTREAM REVIEW HT04: not capture the body or apply PDF resize. The image counter, role/aria-labelledby,
-%% UPSTREAM REVIEW HT04: legacy alt label and xmalt disclosure are inherited. Review label association and old
-%% UPSTREAM REVIEW HT04: alt compatibility; do not retire it without the external migration audit.
 \newcounter{imagealt}
 \setcounter{imagealt}{0}
 \RenewDocumentEnvironment{image}{O{}}{\stepcounter{imagealt}%
@@ -231,7 +198,6 @@
    \HCode{<details><summary>Show Alt Text</summary>} #1 \HCode{</details>}%
 }
 \providecommand{\pgfsyspdfmark}[3]{}
-%% UPSTREAM REVIEW END HT04
 \renewenvironment{dialogue}{\begin{description}}{\end{description}}
 
 \ConfigureList{dialogue}%
@@ -243,14 +209,6 @@
    {\end:itm \global\def\end:itm{\EndP\Tg</dd>}\HCode{<dt
         class="actor">}\bgroup \bf}
    {\egroup\EndP\HCode{</dt><dd\Hnewline class="speech">}}
-%% UPSTREAM REVIEW BEGIN HT05 -- Native foldable disclosure
-%% UPSTREAM REVIEW HT05: Upstream foldable emitted div.foldable; expandable could emit a data-original
-%% UPSTREAM REVIEW HT05: expandable div, and unfoldable emitted an always-visible span. Those generic
-%% UPSTREAM REVIEW HT05: alternatives are retired. Current foldable shares the class option parser, emits
-%% UPSTREAM REVIEW HT05: details/summary with independent initial open state and a default label when untitled.
-%% UPSTREAM REVIEW HT05: The distinct xm-disclosure class avoids legacy server accordion initialization. Review
-%% UPSTREAM REVIEW HT05: HTML nesting, unique IDs, title content and paragraph boundaries. Browser/runtime
-%% UPSTREAM REVIEW HT05: behavior remains a separate acceptance gate.
 % Native, independent disclosure; do not use the legacy .foldable or .accordion
 % classes on the outer element (the current server would initialize them again).
 \renewenvironment{foldable}[1][]{%
@@ -268,16 +226,11 @@
 }{%
    \ifvmode\IgnorePar\fi\EndP\HCode{</div></details>}\IgnoreIndent%
 }
-%% UPSTREAM REVIEW END HT05
-%% UPSTREAM REVIEW BEGIN HT06 -- API-enabled YouTube iframe
-%% UPSTREAM REVIEW HT06: Jason approved returning to the upstream iframe with API support and a video ID
-%% UPSTREAM REVIEW HT06: attribute. Keep the server migration as a production release blocker; see COURSE_CHECKS.md.
 % Enable the YouTube IFrame Player API without requiring a runtime to create
 % the iframe. The hosting runtime supplies its own origin at initialization.
 % Xronos production migration requires support for both this iframe and the
 % previously published youtube-player div (tests/regression/COURSE_CHECKS.md).
 \renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<iframe class="xmyoutube" data-youtube="#1" src="https://www.youtube-nocookie.com/embed/#1?enablejsapi=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen="allowfullscreen"></iframe>}}
-%% UPSTREAM REVIEW END HT06
 
 \renewcommand{\xkcd}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<img src="https://imgs.xkcd.com/comics/#1.png">}}
 
@@ -287,11 +240,6 @@
 
 \renewcommand{\graph}[2][]{\HCode{<div class="graph" data-options="#1">}#2\HCode{</div>}}
 
-%% UPSTREAM REVIEW BEGIN HT07 -- Hallmos embed support
-%% UPSTREAM REVIEW HT07: Upstream has no Hallmos adapter. Our existing command/environment emit the embed
-%% UPSTREAM REVIEW HT07: script and figure/blockquote with authored content and a fixed data-height. This
-%% UPSTREAM REVIEW HT07: predates the latest housekeeping pass. Review script loading, optional argument
-%% UPSTREAM REVIEW HT07: handling, paragraph closure and whether repeated embeds require duplicate script tags.
 % One loader manages all figures and iframe resizing in this HTML document.
 \newif\ifxm@hallmosScriptLoaded
 \newcommand{\xm@loadHallmosScript}{%
@@ -316,19 +264,12 @@
   \ifvmode\IgnorePar\fi\EndP%
   \HCode{</blockquote></figure>}\IgnoreIndent%
 }
-%% UPSTREAM REVIEW END HT07
 \renewcommand{\answer}[2][false]{\HCode{<span class="answer respondable">}#2\HCode{</span>}}
 
-%% UPSTREAM REVIEW BEGIN HT08 -- Disabled standalone validator
-%% UPSTREAM REVIEW HT08: Upstream actively defined validator/endvalidator with a JavaScript function. Both are
-%% UPSTREAM REVIEW HT08: intentionally commented pending repair; answer-level validator keys and inline
-%% UPSTREAM REVIEW HT08: JavaScript remain separate supported interfaces. Review as an intentional removal, not
-%% UPSTREAM REVIEW HT08: a missing renderer.
 % The class provides a warning-only grouped validator fallback; do not emit group JavaScript.
 % The former HTML implementation is retained here for future repair.
 % \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
 % \def\endvalidator{\HCode{</div>}}
-%% UPSTREAM REVIEW END HT08
 
 \newcounter{choiceId}
 \renewcommand{\choice}[2][]{%
@@ -362,14 +303,8 @@
 
 
 
-%% UPSTREAM REVIEW BEGIN HT09 -- Free-response option compatibility
-%% UPSTREAM REVIEW HT09: Upstream freeResponse took no optional argument. Current adapter accepts and parses
-%% UPSTREAM REVIEW HT09: the same options as PDF using xm@freeResponseOptions, then retains the existing online
-%% UPSTREAM REVIEW HT09: counter and wrapper. Review that given and PDF visibility do not suppress online
-%% UPSTREAM REVIEW HT09: response content.
 \renewenvironment{freeResponse}[1][]{\xm@freeResponseOptions{#1}\refstepcounter{problem}}{}%
 \ConfigureEnv{freeResponse}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="free-response" id="problem\arabic{identification}"  titletext=" \GetTranslation{Free Response}">}}{\EndP\HCode{</div>}\IgnoreIndent}{}{}%
-%% UPSTREAM REVIEW END HT09
 
 
 
@@ -419,14 +354,6 @@
 {\HCode{<div class="feedback" data-feedback="script" id="feedback\arabic{identification}" titletext=" \GetTranslation{Feedback}"><script type="text/javascript">function feedback\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}}}
 \def\endfeedback{\HCode{</div>}\IgnoreIndent}
 
-%% UPSTREAM REVIEW BEGIN HT10 -- Retired leash/Sage widgets and retained Sage plot adapter
-%% UPSTREAM REVIEW HT10: Upstream defined leash just before label/ref; it is removed with the other generic
-%% UPSTREAM REVIEW HT10: disclosure interfaces. Upstream also emitted sageCell and sageOutput script widgets
-%% UPSTREAM REVIEW HT10: before sagesilent; both are retired. sagesilent remains. Our existing sageplot
-%% UPSTREAM REVIEW HT10: adapter, absent upstream, accepts the SageTeX argument form and emits the Xronos
-%% UPSTREAM REVIEW HT10: text/x-sage-plot payload when defined. Review its server consumer and argument
-%% UPSTREAM REVIEW HT10: handling; do not confuse it with retired widgets. The adjacent label/ref and
-%% UPSTREAM REVIEW HT10: sagesilent definitions are inherited.
 \let\oldlabel\label
 \renewcommand{\label}[1]{\oldlabel{#1}\HCode{<a class="ximera-label" id="#1"></a>}}
 \renewcommand{\ref}[1]{\HCode{<a class="reference" href="\##1">#1</a>}}
@@ -448,20 +375,11 @@
     \HCode{</script></span>}%
   }
 \fi
-%% UPSTREAM REVIEW END HT10
 \renewenvironment{ungraded}{%
 \ifvmode \IgnorePar\fi \EndP\HCode{<div class="ungraded">}\IgnoreIndent%
 }{
 \ifvmode \IgnorePar\fi \EndP\HCode{</div>}\IgnoreIndent%
 }
-%% UPSTREAM REVIEW BEGIN HT11 -- Accessible interactive footnotes
-%% UPSTREAM REVIEW HT11: Upstream toggled inline visibility with a one-argument function and set a color in
-%% UPSTREAM REVIEW HT11: JavaScript; CSS used invalid equals signs in several declarations. Our earlier
-%% UPSTREAM REVIEW HT11: accessibility revision adds a null guard, a button parameter, aria-expanded updates,
-%% UPSTREAM REVIEW HT11: type=button, aria-controls and a readable label, and fixes the affected CSS
-%% UPSTREAM REVIEW HT11: declarations. The content remains hidden initially and IDs still use the Roman
-%% UPSTREAM REVIEW HT11: counter. Review ID association, keyboard behavior, script duplication and markup
-%% UPSTREAM REVIEW HT11: nesting. Existing long inline comments may need updating after review.
 \newcounter{footnoteNum}% Shared numbering for both online footnote renderers.
 \colorlet{fncolor}{red!30!blue}% Author-customizable inline footnote color.
 
@@ -612,16 +530,7 @@
       \xm@inlineFootnote{#1}%
    \fi
 }
-%% UPSTREAM REVIEW END HT11
 
-%% UPSTREAM REVIEW BEGIN HT12 -- Specialized hint compatibility
-%% UPSTREAM REVIEW HT12: Upstream generic accordion/accordion-item and expandable adapters built hint markup
-%% UPSTREAM REVIEW HT12: through expandable. They are now retired as author disclosure interfaces, but the UF
-%% UPSTREAM REVIEW HT12: legacy hint consumer still needs the singleton accordion with xmhint heading/content.
-%% UPSTREAM REVIEW HT12: Current code emits that structure directly using the shared feature flag; the
-%% UPSTREAM REVIEW HT12: alternate question renderer was selected above. Review hint availability/sequence
-%% UPSTREAM REVIEW HT12: contract separately from foldable open/closed behavior; server hint redesign remains
-%% UPSTREAM REVIEW HT12: deferred.
 % Existing UF server hint compatibility markup; independent of author foldables.
 % Preserve both legacy hint dialects until the specialized hint refactor.
 \ifxmUseExpandableHints
@@ -635,14 +544,7 @@
    \HCode{</div>\Hnewline</div>\Hnewline}\IgnoreIndent%
 }
 \fi
-%% UPSTREAM REVIEW END HT12
 
-%% UPSTREAM REVIEW BEGIN HT13 -- Public link HTML renderer
-%% UPSTREAM REVIEW HT13: Upstream's link handling was elsewhere in the class. Current adapter owns HTML markup
-%% UPSTREAM REVIEW HT13: while ximera.cls owns the PDF implementation; shared signature s o m distinguishes
-%% UPSTREAM REVIEW HT13: optional star and optional display text. Star opens same tab, unstarred opens new tab;
-%% UPSTREAM REVIEW HT13: omitted text shows URL while empty brackets are explicit. Review target and text
-%% UPSTREAM REVIEW HT13: behavior for all four forms.
 %% HTML rendering for the public link command. The class supplies its PDF form.
 % Argument specification {s o m}:
 % s (#1): optional star, tested with \IfBooleanTF.
@@ -655,23 +557,13 @@
   \IfNoValueTF{#2}{\Hurl{#3}}{#2}%
   \HCode{</a>}%
 }
-%% UPSTREAM REVIEW END HT13
 
-%% UPSTREAM REVIEW BEGIN HT14 -- Learning outcome containers
-%% UPSTREAM REVIEW HT14: Upstream outcome wrapper logic was in the class. The adapter now defines the HTML
-%% UPSTREAM REVIEW HT14: head/content wrappers and installs class callbacks; the class retains lookup and list
-%% UPSTREAM REVIEW HT14: rendering. outcomeBlock remains the author customization point. Review that all opened
-%% UPSTREAM REVIEW HT14: wrappers close, and that PDF-only visibility never suppresses HTML outcomes.
 %% Learning outcome containers: the class retains lookup and list rendering.
 \def\xm@outcomeHtmlBegin{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
 \providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
 \def\xm@outcomeBegin{\outcomeBlock}
 \def\xm@outcomeEnd{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
-%% UPSTREAM REVIEW END HT14
 
-%% UPSTREAM REVIEW NOTE: All unmarked active regions are upstream-equivalent under the normalized line
-%% UPSTREAM REVIEW NOTE: comparison, including the theorem adapter, dialogue, choice markup, most interactive
-%% UPSTREAM REVIEW NOTE: embeds, feedback and ungraded. Some inherited code can still merit review.
 \Hinput{ximera}
 
 
