@@ -84,25 +84,22 @@ Running "make install" installs the files in the local TeX tree.
 \generate{
   \file{ximera.cls}{
     \from{ximera.dtx}{classXimera}
-    \from{src/banner.dtx}{classXimera}    
+    \from{src/banner.dtx}{classXimera}
     \from{src/features.dtx}{classXimera}
     \from{src/classoptions.dtx}{classXimera}
     \from{src/packages.dtx}{classXimera}
-    \from{src/tikzexport.dtx}{classXimera}
     \from{src/hyperref.dtx}{classXimera}
     \from{src/suppress.dtx}{classXimera}
     \from{src/makeCounter.dtx}{classXimera}
     \from{src/pagesetup.dtx}{classXimera}
     \from{src/metadata.dtx}{classXimera}
     \from{src/macros.dtx}{classXimera}
-    \from{src/theorems.dtx}{classXimera}    
-    \from{src/enumerate.dtx}{classXimera}    
-    \from{src/proof.dtx}{classXimera}    
+    \from{src/theorems.dtx}{classXimera}
+    \from{src/enumerate.dtx}{classXimera}
+    \from{src/proof.dtx}{classXimera}
     \from{src/only.dtx}{classXimera}
     \from{src/outcomes.dtx}{classXimera}
     \from{src/problem.dtx}{classXimera}
-    % PENDING REVIEW FOR BUGS: nested tcolorbox frames cannot reliably split across pages.
-    % \from{src/pdfstyling.dtx}{classXimera}
     \from{src/hints.dtx}{classXimera}
     \from{src/abstract.dtx}{classXimera}
     \from{src/title.dtx}{classXimera}
@@ -112,11 +109,11 @@ Running "make install" installs the files in the local TeX tree.
     \from{src/interactives/geogebra.dtx}{classXimera}
     \from{src/interactives/doenet.dtx}{classXimera}
     \from{src/interactives/desmos.dtx}{classXimera}
-    \from{src/interactives/google.dtx}{classXimera}            
+    \from{src/interactives/google.dtx}{classXimera}
     \from{src/interactives/graph.dtx}{classXimera}
-    \from{src/interactives/hallmos.dtx}{classXimera}    
-    \from{src/link.dtx}{classXimera}    
-    \from{src/interactives/video.dtx}{classXimera}    
+    \from{src/interactives/hallmos.dtx}{classXimera}
+    \from{src/link.dtx}{classXimera}
+    \from{src/interactives/video.dtx}{classXimera}
     \from{src/answer.dtx}{classXimera}
     \from{src/choice.dtx}{classXimera}
     \from{src/solution.dtx}{classXimera}
@@ -127,23 +124,11 @@ Running "make install" installs the files in the local TeX tree.
     \from{src/instructornotes.dtx}{classXimera}
     \from{src/xkcd.dtx}{classXimera}
     \from{src/foldable.dtx}{classXimera}
-    \from{src/leash.dtx}{classXimera}
-    \from{src/interactives/sagemath.dtx}{classXimera}        
+    \from{src/interactives/sagemath.dtx}{classXimera}
     \from{src/jax.dtx}{classXimera}
-    \from{src/accordion.dtx}{classXimera}
     \from{src/ungraded.dtx}{classXimera}
-    % Disabled: unfinished and unsupported environment-clearing feature.
-    % \from{src/clearEnv.dtx}{classXimera}
-    % Disabled: unfinished and unsupported environment-hiding feature.
-    % \from{src/hideEnv.dtx}{classXimera}
-%    \from{src/validators/validatorHook.dtx}{classXimera}
-%    \from{src/validators/supplementalCommands.dtx}{classXimera}
-%    \from{src/validators/sameDerivative.dtx}{classXimera}
-%    \from{src/validators/factorCheck.dtx}{classXimera}
-%    \from{src/validators/multiAns.dtx}{classXimera}
-%    \from{src/validators/equalMatrix.dtx}{classXimera}
     \from{src/localization.dtx}{classXimera}
-    \from{src/preamble.dtx}{classXimera}    %% should be last ...?
+    \from{src/preamble.dtx}{classXimera}
   }
 }
 \generate{
@@ -154,41 +139,34 @@ Running "make install" installs the files in the local TeX tree.
     \from{src/activity.dtx}{classXourse}
     \from{src/sectioning.dtx}{classXourse}
     \from{src/logo.dtx}{classXourse}
-    \from{src/graded.dtx}{classXourse}        
+    \from{src/graded.dtx}{classXourse}
   }
 }
 \generate{
   \file{ximera.cfg}{
-    \from{ximera.dtx}{cfgXimera}
     \from{src/pagesetup.dtx}{cfgXimera}
-    \from{src/packages.dtx}{cfgXimera}
     \from{src/jax.dtx}{cfgXimera}
-    \from{src/css.dtx}{cfgXimera}           %% added 2025-09; experimental
-    \from{src/sectioning.dtx}{cfgXimera}        
-    \from{src/enumerate.dtx}{cfgXimera} %% for lists
-    \from{src/title.dtx}{cfgXimera}
-    \from{src/abstract.dtx}{cfgXimera}        
-    \from{src/image.dtx}{cfgXimera}
+    \from{src/css.dtx}{cfgXimera}
+    \from{src/sectioning.dtx}{cfgXimera}
+    \from{src/enumerate.dtx}{cfgXimera}
+    \from{src/abstract.dtx}{cfgXimera}
     \from{src/outcomes.dtx}{cfgXimera}
     \from{src/textcolor.dtx}{cfgXimera}
     \from{src/verbatim.dtx}{cfgXimera}
-    \from{src/html.dtx}{cfgXimera}    
-    \from{src/interactives/doenet.dtx}{cfgXimera}
-    \from{src/ending.dtx}{cfgXimera}        
+    \from{src/html.dtx}{cfgXimera}
+    \from{src/ending.dtx}{cfgXimera}
   }
 }
 \generate{
   \file{ximera.4ht}{
-    \from{ximera.dtx}{htXimera}
     \from{src/features.dtx}{htXimera}
-    \from{src/pagesetup.dtx}{htXimera}    
-    \from{src/abstract.dtx}{htXimera}    
+    \from{src/pagesetup.dtx}{htXimera}
+    \from{src/abstract.dtx}{htXimera}
     \from{src/title.dtx}{htXimera}
     \from{src/problem.dtx}{htXimera}
-    \from{src/macros.dtx}{htXimera}
-    \from{src/theorems.dtx}{htXimera}    
-    \from{src/proof.dtx}{htXimera}    
-    \from{src/image.dtx}{htXimera}               
+    \from{src/theorems.dtx}{htXimera}
+    \from{src/proof.dtx}{htXimera}
+    \from{src/image.dtx}{htXimera}
     \from{src/dialogue.dtx}{htXimera}
     \from{src/foldable.dtx}{htXimera}
     \from{src/interactives/video.dtx}{htXimera}
@@ -196,35 +174,34 @@ Running "make install" installs the files in the local TeX tree.
     \from{src/link.dtx}{htXimera}
     \from{src/interactives/graph.dtx}{htXimera}
     \from{src/interactives/hallmos.dtx}{htXimera}
-    \from{src/answer.dtx}{htXimera}    
-    \from{src/choice.dtx}{htXimera}    
+    \from{src/answer.dtx}{htXimera}
+    \from{src/choice.dtx}{htXimera}
     \from{src/freeresponse.dtx}{htXimera}
-    \from{src/interactives/javascript.dtx}{htXimera}    
+    \from{src/interactives/javascript.dtx}{htXimera}
     \from{src/interactives/include.dtx}{htXimera}
     \from{src/interactives/geogebra.dtx}{htXimera}
     \from{src/interactives/doenet.dtx}{htXimera}
     \from{src/interactives/desmos.dtx}{htXimera}
-    \from{src/interactives/google.dtx}{htXimera}            
+    \from{src/interactives/google.dtx}{htXimera}
     \from{src/feedback.dtx}{htXimera}
-    \from{src/leash.dtx}{htXimera}
-    \from{src/labels.dtx}{htXimera}    
+    \from{src/labels.dtx}{htXimera}
     \from{src/interactives/sagemath.dtx}{htXimera}
-    \from{src/ungraded.dtx}{htXimera}            
-    \from{src/footnotes.dtx}{htXimera} 
-    \from{src/accordion.dtx}{htXimera}
+    \from{src/ungraded.dtx}{htXimera}
+    \from{src/footnotes.dtx}{htXimera}
+    \from{src/hints.dtx}{htXimera}
+    \from{src/outcomes.dtx}{htXimera}
     \from{src/ending.dtx}{htXimera}
   }
 }
 \generate{
   \file{xourse.4ht}{
-    \from{ximera.dtx}{htXourse}
     \from{src/logo.dtx}{htXourse}
     \from{src/metadata.dtx}{htXourse}
     \from{src/activity.dtx}{htXourse}
-    \from{src/sectioning.dtx}{htXourse}    
-    \from{src/graded.dtx}{htXourse}                             
-    \from{src/interactives/video.dtx}{htXourse}             
-    \from{src/ending.dtx}{htXourse}         
+    \from{src/sectioning.dtx}{htXourse}
+    \from{src/graded.dtx}{htXourse}
+    \from{src/interactives/video.dtx}{htXourse}
+    \from{src/ending.dtx}{htXourse}
   }
 }
 %</install>
@@ -251,6 +228,11 @@ Running "make install" installs the files in the local TeX tree.
 %<*driver>
 \ProvidesFile{ximera.dtx}
 %</driver>
+%<*classXimera|classXourse>
+%%
+%%%%%%%% The following is from ximera.dtx
+%%
+%</classXimera|classXourse>
 %<classXimera|classXourse>\NeedsTeXFormat{LaTeX2e}[1999/12/01]
 %<classXimera>\ProvidesClass{ximera}
 %<classXourse>\ProvidesClass{xourse}
@@ -268,67 +250,66 @@ Running "make install" installs the files in the local TeX tree.
 \RecordChanges
 \begin{document}
 \DocInput{\jobname.dtx}
-\section{ximera.cls}
+\section{Class initialization and defaults}
+\DocInput{src/banner.dtx}
 \DocInput{src/features.dtx}
 \DocInput{src/classoptions.dtx}
 \DocInput{src/packages.dtx}
+\DocInput{src/hyperref.dtx}
+\DocInput{src/suppress.dtx}
+\DocInput{src/makeCounter.dtx}
 \DocInput{src/pagesetup.dtx}
-\subsection{Structure}
+\section{Structure, presentation and metadata}
+\DocInput{src/metadata.dtx}
 \DocInput{src/macros.dtx}
 \DocInput{src/theorems.dtx}
 \DocInput{src/enumerate.dtx}
 \DocInput{src/proof.dtx}
+\DocInput{src/only.dtx}
+\DocInput{src/outcomes.dtx}
 \DocInput{src/problem.dtx}
-\DocInput{src/pdfstyling.dtx}
 \DocInput{src/hints.dtx}
+\DocInput{src/abstract.dtx}
+\DocInput{src/title.dtx}
+\DocInput{src/image.dtx}
+\DocInput{src/link.dtx}
 \DocInput{src/solution.dtx}
+\DocInput{src/feedback.dtx}
+\DocInput{src/freeresponse.dtx}
 \DocInput{src/verbatim.dtx}
 \DocInput{src/dialogue.dtx}
 \DocInput{src/instructornotes.dtx}
 \DocInput{src/foldable.dtx}
-\DocInput{src/leash.dtx}
-\subsection{Document metadata}
-\DocInput{src/metadata.dtx}
-\DocInput{src/abstract.dtx}
-\DocInput{src/title.dtx}
-\DocInput{src/only.dtx}
-\DocInput{src/outcomes.dtx}
-\DocInput{src/labels.dtx}
-\subsection{Images}
-\DocInput{src/image.dtx}
-\DocInput{src/tikzexport.dtx}
+\section{Answerables and interactive resources}
+\DocInput{src/answer.dtx}
+\DocInput{src/choice.dtx}
 \DocInput{src/xkcd.dtx}
-\subsection{Links}
-\DocInput{src/hyperref.dtx}
-\subsection{Interactives}
+\DocInput{src/interactives/javascript.dtx}
 \DocInput{src/interactives/include.dtx}
-\DocInput{src/interactives/google.dtx}
 \DocInput{src/interactives/geogebra.dtx}
 \DocInput{src/interactives/doenet.dtx}
 \DocInput{src/interactives/desmos.dtx}
+\DocInput{src/interactives/google.dtx}
 \DocInput{src/interactives/graph.dtx}
 \DocInput{src/interactives/hallmos.dtx}
 \DocInput{src/interactives/video.dtx}
-\DocInput{src/interactives/javascript.dtx}
 \DocInput{src/interactives/sagemath.dtx}
-\subsection{Answerables}
-\DocInput{src/answer.dtx}
-\DocInput{src/choice.dtx}
-\DocInput{src/freeresponse.dtx}
-\DocInput{src/feedback.dtx}
 \DocInput{src/ungraded.dtx}
-\subsection{Support for the web}
+\section{HTML and shared course configuration}
 \DocInput{src/jax.dtx}
+\DocInput{src/localization.dtx}
+\DocInput{src/preamble.dtx}
+\DocInput{src/css.dtx}
+\DocInput{src/textcolor.dtx}
 \DocInput{src/html.dtx}
-\subsection{Tools}
-\DocInput{src/suppress.dtx}
+\DocInput{src/labels.dtx}
+\DocInput{src/footnotes.dtx}
 \DocInput{src/ending.dtx}
-\section{xourse.cls}
-
+\section{Collection-specific implementation}
 \DocInput{src/activity.dtx}
 \DocInput{src/sectioning.dtx}
-\DocInput{src/graded.dtx}
 \DocInput{src/logo.dtx}
+\DocInput{src/graded.dtx}
 \end{document}
 %</driver>
 % \fi
@@ -399,11 +380,6 @@ Running "make install" installs the files in the local TeX tree.
 %\end{center}
 
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 %\Finale
