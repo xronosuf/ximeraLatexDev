@@ -87,9 +87,9 @@
 }
 \xmPrintBanner
 
-%
+%%
 %%%%%%%% The following is from features.dtx
-%
+%%
 %% Single authoritative compilation-backend check; distinct from content visibility.
 \newif\ifonline% Actual TeX4ht backend; otherwise PDF.
 \onlinefalse% Default: PDF until backend detected.
@@ -180,9 +180,9 @@
 \newif\ifxm@foldableTitleBlank% Tracks a blank foldable title.
 \xm@foldableTitleBlankfalse% Default: false.
 
-%
+%%
 %%%%%%%% The following is from classoptions.dtx
-%
+%%
 \let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
 %%% Options
 
