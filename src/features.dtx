@@ -79,6 +79,8 @@
 \firstinlinechoicetrue% Default: first item.
 \newif\ifxmShowAccordionHeadings% Preserve legacy accordion heading presentation until disclosure migration.
 \xmShowAccordionHeadingstrue% Default: print headings.
+\newif\ifxmUsePopoverFootnotes% Experimental online overlay footnotes.
+\xmUsePopoverFootnotesfalse% Default: preserve inline footnotes.
 %</classXimera>
 %    \end{macrocode}
 
@@ -101,5 +103,9 @@
 %%
 \newif\ifxm@hallmosScriptLoaded% Tracks emission of the HaLLMos loader.
 \xm@hallmosScriptLoadedfalse% Default: not emitted.
+\newif\ifxm@inlineFootnoteScriptLoaded% Tracks emission of the inline footnote script.
+\xm@inlineFootnoteScriptLoadedfalse% Default: not emitted.
+\newif\ifxm@popoverFootnoteScriptLoaded% Tracks emission of the popover footnote script.
+\xm@popoverFootnoteScriptLoadedfalse% Default: not emitted.
 %</htXimera>
 %    \end{macrocode}

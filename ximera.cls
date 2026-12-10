@@ -160,6 +160,8 @@
 \firstinlinechoicetrue% Default: first item.
 \newif\ifxmShowAccordionHeadings% Preserve legacy accordion heading presentation until disclosure migration.
 \xmShowAccordionHeadingstrue% Default: print headings.
+\newif\ifxmUsePopoverFootnotes% Experimental online overlay footnotes.
+\xmUsePopoverFootnotesfalse% Default: preserve inline footnotes.
 
 
 %%
