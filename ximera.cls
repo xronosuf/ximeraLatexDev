@@ -1121,7 +1121,6 @@
 %%
 \newcommand{\xmYouTubeFormat}[1]{\xmResourceLinkFormat{youtube}{https://www.youtube.com/watch?v=#1}{YouTube link: \url{https://www.youtube.com/watch?v=#1}}}% Style hook for printed YouTube representation.
 \newcommand{\youtube}[1]{\xmYouTubeFormat{#1}}
-
 %%
 %%%%%%%% The following is from answer.dtx
 %%
@@ -1168,8 +1167,6 @@
 \define@key{answer}{onlinenoinput}[false]{}
 \define@key{answer}{onlineshowanswerbutton}[false]{}
 \setkeys{answer}{id=,given=false}
-
-
 
 \newcommand{\answer}[2][]{%
    \ifmmode%
@@ -1309,7 +1306,6 @@
    \let\choice\choicetemp% Now that choicetmp has been manipulated to what we want, replace choice with it.
 }%
 
-
 \newenvironment{selectAll}[1][]{%
    \xmBeforeSelectAllStyle%
    \begin{trivlist}\item[\hskip \labelsep\small\bfseries \GetTranslation{Select All Correct Answers}:]\hfil
@@ -1321,9 +1317,6 @@
    \end{trivlist}%
    \xmAfterSelectAllStyle%
 }
-
-
-
 %%
 %%%%%%%% The following is from solution.dtx
 %%
@@ -1352,7 +1345,6 @@
       \xm@hiddenAuxBlock{}%
    \fi
 }{\xm@auxEnd}
-
 %%
 %%%%%%%% The following is from feedback.dtx
 %%
@@ -1376,7 +1368,6 @@
       \MessageBreak Group validation code ignored; individual answer validation remains available}%
 }{}
 
-
 \newenvironment{feedback}[1][attempt]{%
    \ifxmShowFeedback
       \edef\xm@feedbackCondition{\GetTranslation{#1}}%
@@ -1387,7 +1378,6 @@
       \xm@hiddenAuxBlock{}%
    \fi
 }{\xm@auxEnd}
-
 %%
 %%%%%%%% The following is from freeresponse.dtx
 %%
@@ -1399,8 +1389,6 @@
 % Legacy ifthen Boolean retained for author compatibility.
 \newboolean{given}
 \setboolean{given}{true}
-
-
 
 % Default given status is configurable; each response has its own local key state.
 \define@key{freeResponse}{given}[true]{%
@@ -1441,7 +1429,6 @@
       \fi
    \fi
 }{\xm@auxEnd}
-
 %%
 %%%%%%%% The following is from verbatim.dtx
 %%
@@ -1463,7 +1450,6 @@
 \else
    \DefineVerbatimEnvironment{javascriptCode}{Verbatim}{xmListingOptions=JavaScriptCode}
 \fi
-
 %%
 %%%%%%%% The following is from dialogue.dtx
 %%
@@ -1482,7 +1468,6 @@
    \xmDialogueBodyEnd%
    \xmAfterDialogueStyle%
 }
-
 %%
 %%%%%%%% The following is from instructornotes.dtx
 %%
@@ -1544,13 +1529,11 @@
    \xm@instructorBegin{Instructor Notes}{}%
       {\xmBeforeInstructorNotesStyle}{\xmInstructorNotesBodyBegin}{\xmInstructorNotesBodyEnd}{\xmAfterInstructorNotesStyle}%
 }{\xm@auxEnd}
-
 %%
 %%%%%%%% The following is from xkcd.dtx
 %%
 \newcommand{\xmXkcdFormat}[1]{#1}% Style hook for XKCD fallback content.
 \newcommand{\xkcd}[1]{\xmXkcdFormat{#1}}
-
 %%
 %%%%%%%% The following is from foldable.dtx
 %%
@@ -1569,7 +1552,7 @@
 %% Title processing is handled by a separate command so that both the
 %  explicit title key and the shorthand syntax (a title supplied without
 %  a key-value pairing) can use the same processing logic.
-\newcommand{\xm@foldableSetTitle}[1]{% 
+\newcommand{\xm@foldableSetTitle}[1]{%
    \ifxm@foldableTitleSeen
       \xm@foldableError{Duplicate title}%
    \else
@@ -1639,12 +1622,10 @@
 }{%
    \xmFoldableBodyEnd\xmAfterFoldableStyle%
 }
-
 %%
 %%%%%%%% The following is from interactives/sagemath.dtx
 %%
 \IfFileExists{sagetex.sty}{\RequirePackage{sagetex}}{}
-
 %%
 %%%%%%%% The following is from jax.dtx
 %%
@@ -1669,12 +1650,10 @@
    \renewcommand{\DeclareMathOperator}[2]{\@OldDeclareMathOperator{#1}{#2}\immediate\write\myfile{\unexpanded{\DeclareMathOperator}{\unexpanded{#1}}{\unexpanded{#2}}}}
 
 \fi
-
 %%
 %%%%%%%% The following is from ungraded.dtx
 %%
 \newenvironment{ungraded}{}{}
-
 %%
 %%%%%%%% The following is from localization.dtx
 %%
@@ -1729,7 +1708,6 @@
       \providecommand{\GetTranslation}[1]{#1}% Without Babel, use the authored English label.
    }%
 }
-
 %%
 %%%%%%%% The following is from preamble.dtx
 %%
@@ -1778,7 +1756,6 @@
       \xm@loadOptionalFile{defaultCSS}{\xmDefaultCSS}\xm@copyDefaultCSS
    \fi
 }
-
 %% 
 %% Copyright (C) 2024 by Bart Snapp <bart.snapp@gmail.com> and Jim Fowler <kisonecat@gmail.com>
 %% 
