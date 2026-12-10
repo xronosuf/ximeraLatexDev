@@ -241,6 +241,9 @@
    {\end:itm \global\def\end:itm{\EndP\Tg</dd>}\HCode{<dt
         class="actor">}\bgroup \bf}
    {\egroup\EndP\HCode{</dt><dd\Hnewline class="speech">}}
+%%
+%%%%%%%% The following is from foldable.dtx
+%%
 % Native, independent disclosure; do not use the legacy .foldable or .accordion
 % classes on the outer element (the current server would initialize them again).
 \renewenvironment{foldable}[1][]{%
@@ -447,6 +450,9 @@
 \renewcommand{\label}[1]{\oldlabel{#1}\HCode{<a class="ximera-label" id="#1"></a>}}
 \renewcommand{\ref}[1]{\HCode{<a class="reference" href="\##1">#1</a>}}
 
+%%
+%%%%%%%% The following is from interactives/sagemath.dtx
+%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \ifdefined\sagesilent
   \renewenvironment{sagesilent}{\NoFonts}{\EndNoFonts}
@@ -464,6 +470,9 @@
     \HCode{</script></span>}%
   }
 \fi
+%%
+%%%%%%%% The following is from ungraded.dtx
+%%
 \renewenvironment{ungraded}{%
 \ifvmode \IgnorePar\fi \EndP\HCode{<div class="ungraded">}\IgnoreIndent%
 }{
