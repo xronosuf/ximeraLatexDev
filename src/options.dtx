@@ -1,230 +1,84 @@
-%    \begin{macrocode}
-%<*classXimera>
-%    \end{macrocode}
-%    \begin{macrocode}
-\@ifundefined{ifnotoc}{}{\ifnotoc\xmShowBookTOCfalse\fi}
-\@ifundefined{ifnonewpage}{}{\ifnonewpage\xmBreakAfterActivityfalse\fi}
-\newif\ifnumberedProblems
-\numberedProblemsfalse% Default to no numbers, as that was previous behavior.
-\let\xm@legacyNumberedProblemsTrue\numberedProblemstrue
-\let\xm@legacyNumberedProblemsFalse\numberedProblemsfalse
-\def\numberedProblemstrue{\xm@legacyNumberedProblemsTrue\xmShowOnlineProblemNumberstrue}
-\def\numberedProblemsfalse{\xm@legacyNumberedProblemsFalse\xmShowOnlineProblemNumbersfalse}
-\DeclareOption{onlineProblemNumbers}{\numberedProblemstrue}% Show hierarchical problem numbers online.
-%    \end{macrocode}
-%    \begin{macrocode}
-%</classXimera>
-%    \end{macrocode}
 % \subsection{Options for the class}
-%    We start by listing the options for the \textsf{ximera} document class. Note, since the \textsf{xourse} class is based on the \textsf{ximera} class, all listed options are available there too.
-%
+% Options select feature switches or bundles of switches, declared in
+% features.dtx. Process in declaration order so handout precedes hints and
+% newpage. Preserve ordinary article option forwarding and the obsolete
+% xake diagnostic. Explicit instructor visibility is applied after presets.
+% The online presentation preset is not the actual compilation backend.
 %    \begin{macrocode}
 %<*classXimera>
-%    \end{macrocode}
-%    The default behavior of the class is to display \textbf{all} content. This means that if any questions are asked, all answers are shown. Moreover, some content will only have a meaningful presentation when displayed online. When compiled without any options, this content will be shown too. This option will supress such content and generate a reasonable printiable ``handout.''
-%    \begin{macrocode}
-\newif\ifhandout
-\handoutfalse
-\let\xm@legacyHandoutTrue\handouttrue
-\let\xm@legacyHandoutFalse\handoutfalse
-\def\handouttrue{%
-  \xm@legacyHandoutTrue
-  \xmShowCorrectChoiceMarksfalse
-  \xmShowAnswersfalse
-  \xmDecorateGivenAnswersfalse
-  \xmShowSolutionsfalse
-  \xmShowFeedbackfalse
-  \xmShowPromptsfalse
-  \xmShowFreeResponsesfalse
-  \xmShowPracticePathsfalse
-  \xmDecorateGivenFreeResponsesfalse
-  \xm@syncHintPreset
-  \xm@syncInstructorPreset
-  \xm@syncProblemBreakPreset
-}
-\def\handoutfalse{%
-  \xm@legacyHandoutFalse
-  \xmShowCorrectChoiceMarkstrue
-  \xmShowAnswerstrue
-  \xmDecorateGivenAnswerstrue
-  \xmShowSolutionstrue
-  \xmShowFeedbacktrue
-  \xmShowPromptstrue
-  \xmShowFreeResponsestrue
-  \xmShowPracticePathstrue
-  \xmDecorateGivenFreeResponsestrue
-  \xm@syncHintPreset
-  \xm@syncInstructorPreset
-  \xm@syncProblemBreakPreset
-}
-\DeclareOption{handout}{\handouttrue}% Printable student copy; switches below change PDF presentation, not online interactive content.
-%    \end{macrocode}
-%
-%    By default, authors are listed at the bottom of the first page of a document. This option will supress the listing of the authors.
-%    \begin{macrocode}
-\newif\ifnoauthor
-\noauthorfalse
-\let\xm@legacyNoAuthorTrue\noauthortrue
-\let\xm@legacyNoAuthorFalse\noauthorfalse
-\def\noauthortrue{\xm@legacyNoAuthorTrue\xmShowAuthorAttributionfalse}
-\def\noauthorfalse{\xm@legacyNoAuthorFalse\xmShowAuthorAttributiontrue}
-\DeclareOption{noauthor}{\noauthortrue}% Omit printed author attribution.
-%    \end{macrocode}
-%
-%    Obsolete option for the former title-footnote outcome mechanism. It remains accepted but does not control modern outcome lists.
-%    \begin{macrocode}
-\newif\ifnooutcomes
-\nooutcomesfalse
-\DeclareOption{nooutcomes}{\nooutcomestrue}% Legacy accepted option, currently inert; review class proposes hiding PDF outcome lists.
-%    \end{macrocode}
-%
-% \begin{macro}{instructornotes}
-%    This option will turn on (and off) notes written for the instructor.
-%    \begin{macrocode}
-\newif\ifinstructornotes
-\instructornotesfalse
-\def\xm@syncInstructorPreset{%
-  \ifhandout
-    \ifinstructornotes
-      \xmShowInstructorNotestrue
-    \else
-      \xmShowInstructorNotesfalse
-    \fi
-  \else
-    \ifinstructornotes
-      \xmShowInstructorNotesfalse
-    \else
-      \xmShowInstructorNotestrue
-    \fi
-  \fi
-}
-\let\xm@legacyInstructorNotesTrue\instructornotestrue
-\let\xm@legacyInstructorNotesFalse\instructornotesfalse
-\def\instructornotestrue{\xm@legacyInstructorNotesTrue\xm@syncInstructorPreset}
-\def\instructornotesfalse{\xm@legacyInstructorNotesFalse\xm@syncInstructorPreset}
-\DeclareOption{instructornotes}{\instructornotestrue}% Toggle instructor visibility relative to the preset.
-%    \end{macrocode}
-% \end{macro}
-% \begin{macro}{noinstructornotes}
-%    This option will turn off (and on) notes written for the instructor.
-%    \begin{macrocode}
-\DeclareOption{noinstructornotes}{\instructornotestrue}% Alternate spelling of the instructor visibility toggle.
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{macro}{hints}
-%    When the \texttt{handout} options is used, hints are not shown. This option will make hints visible in handout mode. 
-%    \begin{macrocode}
-\newif\ifhints
-\hintsfalse
-\def\xm@syncHintPreset{%
-  \ifhandout
-    \ifhints
-      \xmShowHintstrue
-    \else
-      \xmShowHintsfalse
-    \fi
-  \else
-    \xmShowHintstrue
-  \fi
-}
-\let\xm@legacyHintsTrue\hintstrue
-\let\xm@legacyHintsFalse\hintsfalse
-\def\hintstrue{\xm@legacyHintsTrue\xm@syncHintPreset}
-\def\hintsfalse{\xm@legacyHintsFalse\xm@syncHintPreset}
-\DeclareOption{hints}{\hintstrue}% Show hints; retain the existing hint-depth preset.
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{macro}{newpage}
-%    This option will start each problem-like environment (\texttt{exercise}, \texttt{question}, \texttt{problem}, and \texttt{exploration}) start on a new page.
-%    \begin{macrocode}
-\newif\ifnewpage
-\newpagefalse
-\def\xm@syncProblemBreakPreset{%
-  \ifhandout
-    \ifnewpage
-      \xmBreakAfterProblemtrue
-    \else
-      \xmBreakAfterProblemfalse
-    \fi
-  \else
-    \xmBreakAfterProblemfalse
-  \fi
-}
-\let\xm@legacyNewPageTrue\newpagetrue
-\let\xm@legacyNewPageFalse\newpagefalse
-\def\newpagetrue{\xm@legacyNewPageTrue\xm@syncProblemBreakPreset}
-\def\newpagefalse{\xm@legacyNewPageFalse\xm@syncProblemBreakPreset}
-\DeclareOption{newpage}{\newpagetrue}% Break after each problem when using handout.
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{macro}{numbers}
-%    This option will number the titles of the activity. By default the activities are unnumbered.
-%    \begin{macrocode}
-\newif\ifnumbers
-\numbersfalse
-\let\xm@legacyNumbersTrue\numberstrue
-\let\xm@legacyNumbersFalse\numbersfalse
-\def\numberstrue{\xm@legacyNumbersTrue\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}
-\def\numbersfalse{\xm@legacyNumbersFalse\xmShowActivityNumbersfalse\xmUseActivitySectionNumbersfalse}
-\DeclareOption{numbers}{\numberstrue}% Number PDF activity titles and prefix internal section numbers.
-%    \end{macrocode}
-% \end{macro}
-%
-% \begin{macro}{wordchoicegiven}
-%    This option will replace the choices shown by \texttt{wordChoice} with the correct choice. No indication of the \texttt{wordChoice} environment will be shown.
-%    \begin{macrocode}
-\newif\ifwordchoicegiven
-\wordchoicegivenfalse
-\let\xm@legacyWordChoiceGivenTrue\wordchoicegiventrue
-\let\xm@legacyWordChoiceGivenFalse\wordchoicegivenfalse
-\def\wordchoicegiventrue{\xm@legacyWordChoiceGivenTrue\xmShowOnlyCorrectWordChoicetrue}
-\def\wordchoicegivenfalse{\xm@legacyWordChoiceGivenFalse\xmShowOnlyCorrectWordChoicefalse}
-\DeclareOption{wordchoicegiven}{\wordchoicegiventrue}% Replace PDF word choices with their correct option.
-\newif\iffirstinlinechoice% Support for other wordchoice command contents.
-\firstinlinechoicetrue
-%    \end{macrocode}
-% \end{macro}
-%    \begin{macrocode}
+%% Below is from options.dtx
+\let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
+%%% Options
 
-\newif\ifxake
-\xakefalse
-\DeclareOption{xake}{\xaketrue}% Use plain prompts and skip full activity/practice bodies for export.
-
-\newif\iftikzexport
-\tikzexportfalse
-\DeclareOption{tikzexport}{% Export presentation preset; historical option name.
-  \tikzexporttrue%
-  \xmShowAccordionHeadingsfalse%
-  \handoutfalse%
-  \numbersfalse%
-  \newpagefalse%
-  \hintsfalse%
-  \nooutcomesfalse%
+\DeclareOption{onlineProblemNumbers}{\xmShowOnlineProblemNumberstrue}% Show hierarchical problem numbers online.
+\DeclareOption{handout}{% PDF-only handout presentation; HTML export keeps interactive content.
+   \xm@handoutRequestedtrue% Handout selected.
+   \xmShowCorrectChoiceMarksfalse% Hide marks.
+   \xmShowAnswersfalse% Hide answers.
+   \xmDecorateGivenAnswersfalse% Print plainly.
+   \xmShowSolutionsfalse% Hide solutions.
+   \xmShowFeedbackfalse% Hide feedback.
+   \xmShowPromptsfalse% Hide prompts.
+   \xmShowFreeResponsesfalse% Hide responses.
+   \xmShowPracticePathsfalse% Hide paths.
+   \xmDecorateGivenFreeResponsesfalse% Omit label.
+   \xmShowHintsfalse% Hide hints.
+   \xmShowInstructorNotesfalse% Hide notes.
+   \xmIgnoreHiddenIntroSpacetrue% Discard trailing space.
 }
-
-\DeclareOption*{%
-  \PassOptionsToClass{\CurrentOption}{article}%
-}
+\DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}% Omit printed author attribution.
+%<classXimera>% The shared preamble loads during class initialization, so an opt-out
+%<classXimera>% for it must be available before any author preamble is read.
+\DeclareOption{nodefaultpreamble}{\xmLoadPreamblefalse}
+\DeclareOption{nodefaultprintstyle}{\xmLoadPrintstylefalse}
+\DeclareOption{nodefaultcss}{\xmLoadCSSfalse}
+\DeclareOption{nooutcomes}{\xmShowLearningOutcomesfalse}% Hide learning outcome lists in PDF.
+%<classXimera>% Explicit visibility overrides the preset. Hide wins conflicting options.
+\DeclareOption{instructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
+\DeclareOption{instructornotes=show}{\let\xm@instructorNotesOverride\xmShowInstructorNotestrue}
+\DeclareOption{instructornotes=hide}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}
+\DeclareOption{noinstructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}% Legacy spelling for hide.
+\DeclareOption{hints}{\xmShowHintstrue}% Show hints.
+\DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}% Page break after each problem when using handout.
+\DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
+\DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace word choices with their correct option (including the historical HTML class-option behavior).
+%<classXimera>% Obsolete Go-xake option: accept old source without changing presentation.
+\DeclareOption{xake}{\ClassWarningNoLine{ximera}{Obsolete xake option ignored; use the normal PDF/HTML compilation workflow}}
+%<classXimera>% tikzexport is still used by the LuaXake pdfexport compiler as a preset,
+%<classXimera>% not as a request to run the obsolete TikZ externalization renderer.
+\DeclareOption{tikzexport}{\xm@useOnlinePresentationPresettrue}% Select online presentation preset; not the obsolete externalizer.
+\DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
+%<classXimera>% Process in declaration order so handout precedes hints/newpage.
 \ProcessOptions\relax
 \LoadClass{article}
 
-\ifdefined\HCode
-  \xaketrue%
-  \tikzexporttrue%
-  \xmShowAccordionHeadingsfalse%
-  \handoutfalse%
-  \numbersfalse%
-  \newpagefalse%
-  \hintsfalse%
-  \nooutcomesfalse%
+%<classXimera>% Preserve the existing online presentation preset. The author manual
+%<classXimera>% describes the print options as PDF-only; HTML must keep interactive data.
+%<classXimera>% Explicit online switches (e.g. onlineProblemNumbers) remain independent.
+\ifonline
+   \xm@useOnlinePresentationPresettrue% Export selected.
 \fi
-%    \end{macrocode}
-%    \begin{macrocode}
+\ifxm@useOnlinePresentationPreset
+   \xmLoadPrintstylefalse% Skip printstyle.
+   \xmShowCorrectChoiceMarkstrue% Show marks.
+   \xmShowAnswerstrue% Show answers.
+   \xmDecorateGivenAnswerstrue% Decorate.
+   \xmShowSolutionstrue% Show solutions.
+   \xmShowFeedbacktrue% Show feedback.
+   \xmShowPromptstrue% Show prompts.
+   \xmShowFreeResponsestrue% Show responses.
+   \xmShowPracticePathstrue% Show paths.
+   \xmDecorateGivenFreeResponsestrue% Label responses.
+   \xmShowHintstrue% Show hints.
+   \xmShowInstructorNotestrue% Show notes.
+   \xmBreakAfterProblemfalse% Keep continuous.
+   \xmShowActivityNumbersfalse% Omit numbers.
+   \xmUseActivitySectionNumbersfalse% Use ordinary numbers.
+   \xmShowLearningOutcomestrue% Show outcomes.
+   \xmIgnoreHiddenIntroSpacefalse% Preserve normal spacing.
+\fi
+
+%<classXimera>% Apply explicit instructor visibility after all presets.
+\xm@instructorNotesOverride
 %</classXimera>
 %    \end{macrocode}
-
-
-
