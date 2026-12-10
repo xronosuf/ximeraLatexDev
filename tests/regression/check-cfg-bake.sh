@@ -27,6 +27,7 @@ cat > child/probe.tex <<'TEX'
 \begin{abstract}CFG bake abstract.\end{abstract}
 \maketitle
 CFG bake body.
+\youtube{zt9ZJPXPZ0Q}
 \begin{minipage}{0.5\textwidth}
 Minipage marker.
 \end{minipage}
@@ -55,8 +56,13 @@ class Styles(HTMLParser):
         self.active = None
         self.events = []
         self.abstracts = 0
+        self.videos = []
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        classes = a.get("class", "").split()
+        assert "youtube-player" not in classes, a
+        if "xmyoutube" in classes:
+            self.videos.append((tag, a))
         if tag == "div" and "preamble" in a.get("class", "").split():
             self.events.append("preamble")
         if tag == "div" and "abstract" in a.get("class", "").split():
@@ -83,7 +89,12 @@ for path in ("book.html", "child/probe.html"):
         assert line in css[0], (path, line, css[0])
     assert p.events == ["course-css", "preamble"], (path, p.events)
     assert p.abstracts == int(path == "child/probe.html"), (path, p.abstracts)
+    assert len(p.videos) == int(path == "child/probe.html"), (path, p.videos)
     if path == "child/probe.html":
+        tag, a = p.videos[0]
+        assert tag == "iframe" and a.get("data-youtube") == "zt9ZJPXPZ0Q", (tag, a)
+        assert a.get("src") == "https://www.youtube-nocookie.com/embed/zt9ZJPXPZ0Q?enablejsapi=1", a
+        assert "allowfullscreen" in a, a
         assert any("minipage" in body and "50%" in body
                    for a, body in p.styles
                    if a.get("data-xm-default-css") != "true"), p.styles
