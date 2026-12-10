@@ -784,6 +784,9 @@
    \fi
 }{\xm@auxEnd}
 
+%%
+%%%%%%%% The following is from abstract.dtx
+%%
 % Abstracts are optional. Ignore whitespace and empty paragraphs when
 % deciding whether to render one; retain the actual body of nonempty abstracts.
 \let\theabstract\@empty
@@ -805,67 +808,13 @@
       {\global\let\theabstract\@empty}
       {\protected@xdef\theabstract{#1}}%
 }{}
-% Author metadata defaults to empty. Xourse inherits it through grouped inclusion.
-\let\@author\@empty
-\def\author#1{\gdef\@author{#1}}
-
-% Format only the printed author text, not the surrounding label or title.
+%%
+%%%%%%%% The following is from title.dtx
+%%
 \newcommand{\xmAuthorTextStyle}{}% Style hook for author text within its local rendering group.
-\newcommand{\xmRenderAuthorText}[1]{%
-   \begingroup
-      % LaTeX's standard \and opens a new author tabular; here it is plain text.
-      \def\and{and }%
-      \xmAuthorTextStyle
-      #1%
-   \endgroup
-}
 \newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}% Style hook for printed author attribution including its label.
-\newcommand{\xm@printAuthorAttribution}{%
-   \pdfOnly{%
-      \ifxmShowAuthorAttribution
-         \ifx\@author\@empty\else
-            \insert\footins{%
-               \reset@font\footnotesize
-               \interlinepenalty\interfootnotelinepenalty
-               \splittopskip\footnotesep
-               \splitmaxdepth\dp\strutbox\floatingpenalty\@MM
-               \hsize\columnwidth\@parboxrestore
-               \color@begingroup
-                  \noindent\rule\z@\footnotesep\xmAuthorAttributionFormat{\xmRenderAuthorText{\@author}}%
-                  \@finalstrut\strutbox\par
-               \color@endgroup
-            }%
-         \fi
-      \fi
-   }%
-}
-
-\let\title\relax
-\newcommand{\title}[1][]{{\protected@xdef\@pretitle{#1}}\protected@xdef\@title}
-
-\title{}
-
-\newcounter{titlenumber}
-\renewcommand{\thetitlenumber}{\arabic{titlenumber}}
-\setcounter{titlenumber}{0}
-
-%% Page marks are evaluated at shipout, retaining the legacy numbering flag.
 \newcommand{\xmRunningTitleFormat}[3]{\textsl{#1#2#3}}% Style hook for running page header title.
 \newcommand{\xmRunningPageFormat}[1]{#1}% Style hook for running page number.
-\def\xm@runningTitle{%
-   \ifxmShowActivityNumbers
-      \xmRunningTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}%
-   \else
-      \xmRunningTitleFormat{}{}{\@title}%
-   \fi
-}
-\newpagestyle{main}{
-   \sethead[\xm@runningTitle][][] % even
-      {}{}{\xm@runningTitle} % odd
-   \setfoot[\xmRunningPageFormat{\thepage}][][] % even
-      {}{}{\xmRunningPageFormat{\thepage}} % odd
-}
-\pagestyle{main}
 %% Define book-specific presentation hooks before the shared preamble and
 %% automatic printstyle are loaded. Xourse owns the semantic operations.
 % Style hook for collection cover page.
@@ -903,6 +852,65 @@
 \newcommand{\xmSectionToCFormat}[2]{#1\hspace{1em}#2}% Style hook for section table-of-contents entry.
 
 \newcommand{\xmPracticeTitleFormat}[4]{#4}% Style hook for practice title rendering.
+\newcommand{\xmSectionRoleHeadingStyle}{\normalfont\large\bfseries}% Style hook for internal section headings under the legacy section role.
+\newcommand{\xmSectionRoleSubheadingStyle}{\normalfont\normalsize\bfseries}% Style hook for internal subsection headings under the legacy section role.
+% Author metadata defaults to empty. Xourse inherits it through grouped inclusion.
+\let\@author\@empty
+\def\author#1{\gdef\@author{#1}}
+
+% Format only the printed author text, not the surrounding label or title.
+\newcommand{\xmRenderAuthorText}[1]{%
+   \begingroup
+      % LaTeX's standard \and opens a new author tabular; here it is plain text.
+      \def\and{and }%
+      \xmAuthorTextStyle
+      #1%
+   \endgroup
+}
+\newcommand{\xm@printAuthorAttribution}{%
+   \pdfOnly{%
+      \ifxmShowAuthorAttribution
+         \ifx\@author\@empty\else
+            \insert\footins{%
+               \reset@font\footnotesize
+               \interlinepenalty\interfootnotelinepenalty
+               \splittopskip\footnotesep
+               \splitmaxdepth\dp\strutbox\floatingpenalty\@MM
+               \hsize\columnwidth\@parboxrestore
+               \color@begingroup
+                  \noindent\rule\z@\footnotesep\xmAuthorAttributionFormat{\xmRenderAuthorText{\@author}}%
+                  \@finalstrut\strutbox\par
+               \color@endgroup
+            }%
+         \fi
+      \fi
+   }%
+}
+
+\let\title\relax
+\newcommand{\title}[1][]{{\protected@xdef\@pretitle{#1}}\protected@xdef\@title}
+
+\title{}
+
+\newcounter{titlenumber}
+\renewcommand{\thetitlenumber}{\arabic{titlenumber}}
+\setcounter{titlenumber}{0}
+
+%% Page marks are evaluated at shipout, retaining the legacy numbering flag.
+\def\xm@runningTitle{%
+   \ifxmShowActivityNumbers
+      \xmRunningTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}%
+   \else
+      \xmRunningTitleFormat{}{}{\@title}%
+   \fi
+}
+\newpagestyle{main}{
+   \sethead[\xm@runningTitle][][] % even
+      {}{}{\xm@runningTitle} % odd
+   \setfoot[\xmRunningPageFormat{\thepage}][][] % even
+      {}{}{\xmRunningPageFormat{\thepage}} % odd
+}
+\pagestyle{main}
 % Default title renderer; xourse locally selects practice rendering when needed.
 \def\xm@renderRoleTitle#1#2#3#4{#4}
 
@@ -937,8 +945,6 @@
    \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
 }
 %% Named heading implementations, installed at the historical section-title boundary.
-\newcommand{\xmSectionRoleHeadingStyle}{\normalfont\large\bfseries}% Style hook for internal section headings under the legacy section role.
-\newcommand{\xmSectionRoleSubheadingStyle}{\normalfont\normalsize\bfseries}% Style hook for internal subsection headings under the legacy section role.
 \def\xm@sectionRoleSection{\@startsection{subsection}{2}{\z@}%
       {-3.25ex\@plus -1ex \@minus -.2ex}%
       {1.5ex \@plus .2ex}%
@@ -1000,7 +1006,13 @@
    \renewcommand\sectionstyle{\def\activitystyle{section}}
 \fi
 
+%%
+%%%%%%%% The following is from image.dtx
+%%
 \providecommand{\xmDefaultGraphicsPath}{/xmPictures}
+\newcommand{\xmDefaultImageWidth}{3in}% Style hook for default image width.
+\newcommand{\xmImageFormat}[2]{\begin{center}\resizebox{#1}{!}{#2}\end{center}}% Style hook for printed image layout.
+\newcommand{\xmPrintedAltTextFormat}[1]{{\footnotesize\color{gray}Alt text: #1}}% Style hook for printed image alternative text.
 \graphicspath{  %% When looking for images,
    {./}            %% look here first,
    {.\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
@@ -1008,8 +1020,6 @@
    {../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
    {../../..\xmDefaultGraphicsPath/}   %% then look for a pictures folder,
 }
-\newcommand{\xmDefaultImageWidth}{3in}% Style hook for default image width.
-\newcommand{\xmImageFormat}[2]{\begin{center}\resizebox{#1}{!}{#2}\end{center}}% Style hook for printed image layout.
 \NewDocumentEnvironment{image}{O{\xmDefaultImageWidth} +b}{%
    \xmImageFormat{#1}{#2}%
 }{}
@@ -1017,7 +1027,6 @@
 
 \providecommand\xmaltprint{}
 %% use \undef\xmaltprint to NOT have \xmalt output in the PDF
-\newcommand{\xmPrintedAltTextFormat}[1]{{\footnotesize\color{gray}Alt text: #1}}% Style hook for printed image alternative text.
 % ximera.4ht replaces this PDF alt-text presentation for HTML.
 \newcommand{\xmalt}[1]{%
    \ifxmShowPrintedAltText
@@ -1027,13 +1036,17 @@
    \fi%
 }
 
+%%
+%%%%%%%% The following is from interactives/javascript.dtx
+%%
+\newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}% Style hook for JavaScript listings.
+\newcommand{\xmInlineJavaScriptFormat}[1]{\mbox{\texttt{\detokenize{#1}}}}% Style hook for printed inline JavaScript.
 %% A FancyVerb key expands the public per-environment key list at entry.
 %% Keep the native scanner, starred variant and optional user keys intact.
 \define@key{FV}{xmListingOptions}{%
    \expandafter\let\expandafter\xm@listingOptions\csname xm#1ListingOptions\endcsname
    \expandafter\fvset\expandafter{\xm@listingOptions}%
 }
-\newcommand{\xmJavaScriptListingOptions}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}% Style hook for JavaScript listings.
 \ifonline
    \DefineVerbatimEnvironment{javascript}{Verbatim}{numbers=left,frame=lines,label=JavaScript,labelposition=topline}
 \else
@@ -1041,15 +1054,17 @@
 \fi
 
 
-\newcommand{\xmInlineJavaScriptFormat}[1]{\mbox{\texttt{\detokenize{#1}}}}% Style hook for printed inline JavaScript.
 \def\js#1{\xmInlineJavaScriptFormat{#1}}
 
 
+%%
+%%%%%%%% The following is from interactives/include.dtx
+%%
+\newcommand{\xmResourceLinkFormat}[3]{#3}% Style hook for printed interactive resource links.
+\newcommand{\xmInteractiveFormat}[2]{Interactive}% Style hook for printed generic interactive representation.
 \define@key{interactive}{id}{\def\interactive@id{#1}}
 \setkeys{interactive}{id=}
 
-\newcommand{\xmResourceLinkFormat}[3]{#3}% Style hook for printed interactive resource links.
-\newcommand{\xmInteractiveFormat}[2]{Interactive}% Style hook for printed generic interactive representation.
 \newcommand{\includeinteractive}[2][]{
    \setkeys*{interactive}{#1}%
    \ifthenelse{\equal{\interactive@id}{}}{}{\recordvariable{\interactive@id}}
@@ -1071,6 +1086,9 @@
 \newcommand{\googleSheet}[5]{\xmGoogleSheetFormat{#1}{#2}{#3}{#4}{#5}}
 
 
+%%
+%%%%%%%% The following is from interactives/graph.dtx
+%%
 \newcommand{\xmGraphFormat}[2]{\text{Graph of $#2$}}% Style hook for printed graph representation.
 \newcommand{\graph}[2][]{\xmGraphFormat{#1}{#2}}
 
@@ -1103,6 +1121,9 @@
 }
 
 
+%%
+%%%%%%%% The following is from interactives/video.dtx
+%%
 \newcommand{\xmYouTubeFormat}[1]{\xmResourceLinkFormat{youtube}{https://www.youtube.com/watch?v=#1}{YouTube link: \url{https://www.youtube.com/watch?v=#1}}}% Style hook for printed YouTube representation.
 \newcommand{\youtube}[1]{\xmYouTubeFormat{#1}}
 
