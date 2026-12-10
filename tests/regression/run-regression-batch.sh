@@ -20,6 +20,7 @@ all=(
   check-foldable
   check-localization
   check-default-files
+  check-html-review
   run-smoke
   check-answer-collection
   run-option-matrix
