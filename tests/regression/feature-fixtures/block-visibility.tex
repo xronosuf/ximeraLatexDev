@@ -3,8 +3,8 @@
 \newcounter{fixtureHintStarts}
 \newcounter{fixtureHintEnds}
 \begin{document}
-\ifcsname validator\endcsname\PackageError{visibility-fixture}{Retired validator environment is still defined}{}\fi
-\ifcsname endvalidator\endcsname\PackageError{visibility-fixture}{Retired validator end is still defined}{}\fi
+\ifcsname validator\endcsname\else\PackageError{visibility-fixture}{Validator compatibility environment missing}{}\fi
+\ifcsname endvalidator\endcsname\else\PackageError{visibility-fixture}{Validator compatibility end missing}{}\fi
 \begin{abstract}
 Check block visibility, legacy presets and balanced nested environments.
 \end{abstract}
