@@ -74,7 +74,11 @@ if backend == "html":
             if self.active:
                 self.blocks[-1] += data
     p = Styles()
-    p.feed(Path("probe.html").read_text())
+    raw = Path("probe.html").read_text()
+    assert "standalone.min.js" not in raw and "standalone.css" not in raw, variant
+    p.feed(raw)
+    if css:
+        assert raw.index("data-xm-default-css") < raw.index("class='preamble'") if "class='preamble'" in raw else raw.index("data-xm-default-css") < raw.index('class="preamble"'), variant
     assert len(p.blocks) == int(css), (variant, p.blocks)
     if css and variant == "nearest":
         assert "NEAR-CSS-MARKER" in p.blocks[0]
