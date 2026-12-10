@@ -7,7 +7,7 @@
 %% ximera.dtx  (with options: `classXimera')
 %% src/banner.dtx  (with options: `classXimera')
 %% src/features.dtx  (with options: `classXimera')
-%% src/options.dtx  (with options: `classXimera')
+%% src/classoptions.dtx  (with options: `classXimera')
 %% src/packages.dtx  (with options: `classXimera')
 %% src/tikzexport.dtx  (with options: `classXimera')
 %% src/hyperref.dtx  (with options: `classXimera')
@@ -178,7 +178,11 @@
 \newif\ifxm@foldableTitleBlank% Tracks a blank foldable title.
 \xm@foldableTitleBlankfalse% Default: false.
 
-%% Below is from options.dtx
+%
+
+%%%%%%%%%% The following is from classoptions.dtx
+
+%
 \let\xm@instructorNotesOverride\relax% No explicit override; follow the preset.
 %%% Options
 
@@ -197,6 +201,7 @@
    \xmShowHintsfalse% Hide hints.
    \xmShowInstructorNotesfalse% Hide notes.
    \xmIgnoreHiddenIntroSpacetrue% Discard trailing space.
+   \xmBreakAfterProblemfalse% Continuous problems unless newpage is selected.
 }
 \DeclareOption{noauthor}{\xmShowAuthorAttributionfalse}% Omit printed author attribution.
 % The shared preamble loads during class initialization, so an opt-out
@@ -211,7 +216,7 @@
 \DeclareOption{instructornotes=hide}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}
 \DeclareOption{noinstructornotes}{\let\xm@instructorNotesOverride\xmShowInstructorNotesfalse}% Legacy spelling for hide.
 \DeclareOption{hints}{\xmShowHintstrue}% Show hints.
-\DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\fi}% Page break after each problem when using handout.
+\DeclareOption{newpage}{\ifxm@handoutRequested\xmBreakAfterProblemtrue\else\xmBreakAfterProblemfalse\fi}% Page break after each problem when using handout.
 \DeclareOption{numbers}{\xmShowActivityNumberstrue\xmUseActivitySectionNumberstrue}% Number PDF activity titles and prefix internal section numbers.
 \DeclareOption{wordchoicegiven}{\xmShowOnlyCorrectWordChoicetrue}% Replace word choices with their correct option (including the historical HTML class-option behavior).
 % Obsolete Go-xake option: accept old source without changing presentation.
@@ -238,6 +243,7 @@
    \xmShowSolutionstrue% Show solutions.
    \xmShowFeedbacktrue% Show feedback.
    \xmShowPromptstrue% Show prompts.
+   \xmStylePromptstrue% Restore ordinary PDF prompt styling.
    \xmShowFreeResponsestrue% Show responses.
    \xmShowPracticePathstrue% Show paths.
    \xmDecorateGivenFreeResponsestrue% Label responses.
