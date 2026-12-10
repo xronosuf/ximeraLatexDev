@@ -1,61 +1,86 @@
-% \subsubsection{Titles and authors}
-%
-% \subsubsection{Authors}
-% \DescribeMacro{\author}{Optional author metadata; an empty author produces no attribution.}
+% \subsection{title}
+% Titles and author attribution retain native counters, role-specific processing, grouped author rendering and independent PDF style hooks. The book cover uses the shared title formatting hooks before the automatic printstyle loads.
 %    \begin{macrocode}
 %<*classXimera>
-% Empty metadata is intentional; do not manufacture an author note.
-% Activity inclusion supplies a local author setter and the shared preamble default.
-% Attribution shares the page-bottom insertion area, but is not a footnote:
-% no mark, number, label or hyperref destination is created.
-% The public formatting hook receives the author data as its only argument.
-\let\@author\@empty
-\let\@emptyauthor\@author
-\def\author#1{\gdef\@author{#1}}
-\let\xm@defaultAuthor\@author
-\newcommand{\xm@setLocalAuthor}[1]{\def\@author{#1}}
-\newcommand{\xm@beginActivityAuthor}{%
-  \let\@author\xm@defaultAuthor
-  \let\author\xm@setLocalAuthor
+%%
+%%%%%%%% The following is from title.dtx
+%%
+\newcommand{\xmAuthorTextStyle}{}% Style hook for author text within its local rendering group.
+\newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}% Style hook for printed author attribution including its label.
+\newcommand{\xmRunningTitleFormat}[3]{\textsl{#1#2#3}}% Style hook for running page header title.
+\newcommand{\xmRunningPageFormat}[1]{#1}% Style hook for running page number.
+%% Define book-specific presentation hooks before the shared preamble and
+%% automatic printstyle are loaded. Xourse owns the semantic operations.
+%<classXimera>% Style hook for collection cover page.
+\def\xmBookTitleFormat#1#2#3{%
+   \begin{center}
+      ~\\ %puts space at top of page to move title down.
+      \vskip .25\textheight
+      \hrulefill\\
+      \vskip 1em
+      \bfseries{\Huge #1} \\
+      \hrulefill\\
+      \vskip 3em
+      {\Large #2}
+      \vskip 2em
+      {\large #3}
+   \end{center}
 }
-\newcommand{\xmAuthorAttributionFormat}[1]{Author(s):~#1}
-\newcommand{\xm@printAuthorAttribution}{%
-  \pdfOnly{%
-    \ifxmShowAuthorAttribution
-      \ifx\@author\@empty\else
-        \insert\footins{%
-          \reset@font\footnotesize
-          \interlinepenalty\interfootnotelinepenalty
-          \splittopskip\footnotesep
-          \splitmaxdepth\dp\strutbox\floatingpenalty\@MM
-          \hsize\columnwidth\@parboxrestore
-          \color@begingroup
-          \noindent\rule\z@\footnotesep\xmAuthorAttributionFormat{\@author}%
-          \@finalstrut\strutbox\par
-          \color@endgroup
-        }%
-      \fi
-    \fi
-  }%
-}
-%</classXimera>
-%    \end{macrocode}
-% Include author name in meta tags
-%    \begin{macrocode}
-%<*htXimera>
-\Configure{@HEAD}{\HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}}
-%</htXimera>
-%    \end{macrocode}
-% The |\and| command would emit tabular environments which really
-% should not appear in a meta tag.
-%    \begin{macrocode}
-%<htXimera|classXimera>\def\and{and }
-%    \end{macrocode}
+%% Called only when the feature requests continuous activity layout.
+%<classXimera>% Style hook for spacing between activities in continuous layout.
+\def\xmBetweenActivities{\par\vspace{\topsep}}
+%<classXimera>% Style hook for printed practice file path.
+\def\xmPracticePathFormat#1{\texttt{\detokenize{#1}}}
+%% Title renderers accept metadata and a number, not counter/ToC operations.
+\newcommand{\xmActivityPretitleFormat}[1]{{\flushleft\large\bfseries #1\par\vspace{-1em}}}% Style hook for activity pretitle.
+\newcommand{\xmActivityTitleFormat}[3]{{\flushleft\LARGE\bfseries {#1}{#2}#3 \par }}% Style hook for activity title.
 
-% \subsubsection{Title}
-% \DescribeMacro{\title}{Activities have titles.}
-%    \begin{macrocode}
-%<*classXimera>
+\newcommand{\xmChapterPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}% Style hook for chapter pretitle.
+\newcommand{\xmChapterTitleFormat}[2]{{\flushleft\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}% Style hook for chapter title.
+\newcommand{\xmSectionPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}% Style hook for section pretitle.
+\newcommand{\xmSectionTitleFormat}[2]{{\flushleft\Large\sffamily\bfseries#1\hspace{1em}#2 \par}}% Style hook for section title.
+\newcommand{\xmTitleAbstractFormat}[1]{\vskip .6em\noindent\textit{#1}}% Style hook for printed title abstract.
+\newcommand{\xmAfterTitleAbstract}{\par\vspace{2em}}% Style hook for spacing after the title abstract.
+\newcommand{\xmActivityToCFormat}[2]{\if\relax\detokenize{#1}\relax#2\else#1~#2\fi}% Style hook for activity table-of-contents entry.
+\newcommand{\xmChapterToCFormat}[2]{\textbf{#1\hspace{1em}#2}}% Style hook for chapter table-of-contents entry.
+\newcommand{\xmSectionToCFormat}[2]{#1\hspace{1em}#2}% Style hook for section table-of-contents entry.
+
+\newcommand{\xmPracticeTitleFormat}[4]{#4}% Style hook for practice title rendering.
+\newcommand{\xmSectionRoleHeadingStyle}{\normalfont\large\bfseries}% Style hook for internal section headings under the legacy section role.
+\newcommand{\xmSectionRoleSubheadingStyle}{\normalfont\normalsize\bfseries}% Style hook for internal subsection headings under the legacy section role.
+%<classXimera>% Author metadata defaults to empty. Xourse inherits it through grouped inclusion.
+\let\@author\@empty
+\def\author#1{\gdef\@author{#1}}
+
+%<classXimera>% Format only the printed author text, not the surrounding label or title.
+\newcommand{\xmRenderAuthorText}[1]{%
+   \begingroup
+      % LaTeX's standard \and opens a new author tabular; here it is plain text.
+      \def\and{and }%
+      \xmAuthorTextStyle
+      #1%
+   \endgroup
+}
+\newcommand{\xm@printAuthorAttribution}{%
+   \pdfOnly{%
+      \ifxmShowAuthorAttribution
+         \ifx\@author\@empty\else
+            \insert\footins{%
+               \reset@font\footnotesize
+               \interlinepenalty\interfootnotelinepenalty
+               \splittopskip\footnotesep
+               \splitmaxdepth\dp\strutbox\floatingpenalty\@MM
+               \hsize\columnwidth\@parboxrestore
+               \color@begingroup
+                  \noindent\rule\z@\footnotesep\xmAuthorAttributionFormat{\xmRenderAuthorText{\@author}}%
+                  \@finalstrut\strutbox\par
+               \color@endgroup
+            }%
+         \fi
+      \fi
+   }%
+}
+
 \let\title\relax
 \newcommand{\title}[1][]{{\protected@xdef\@pretitle{#1}}\protected@xdef\@title}
 
@@ -63,137 +88,93 @@
 
 \newcounter{titlenumber}
 \renewcommand{\thetitlenumber}{\arabic{titlenumber}}
-%\renewcommand{\thesection}{\arabic{titlenumber}} %% Makes section numbers work
 \setcounter{titlenumber}{0}
 
 %% Page marks are evaluated at shipout, retaining the legacy numbering flag.
-\newcommand{\xmRunningTitleFormat}[3]{\textsl{#1#2#3}}
-\newcommand{\xmRunningPageFormat}[1]{#1}
 \def\xm@runningTitle{%
-  \ifxmShowActivityNumbers
-    \xmRunningTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}%
-  \else
-    \xmRunningTitleFormat{}{}{\@title}%
-  \fi
+   \ifxmShowActivityNumbers
+      \xmRunningTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}%
+   \else
+      \xmRunningTitleFormat{}{}{\@title}%
+   \fi
 }
 \newpagestyle{main}{
-\sethead[\xm@runningTitle][][] % even
-{}{}{\xm@runningTitle} % odd
-\setfoot[\xmRunningPageFormat{\thepage}][][] % even
-{}{}{\xmRunningPageFormat{\thepage}} % odd
+   \sethead[\xm@runningTitle][][] % even
+      {}{}{\xm@runningTitle} % odd
+   \setfoot[\xmRunningPageFormat{\thepage}][][] % even
+      {}{}{\xmRunningPageFormat{\thepage}} % odd
 }
 \pagestyle{main}
-%    \end{macrocode}
-% \DescribeMacro{\maketitle}{In a \textsf{ximera} document, redefine
-% |\maketitle| and put them in a table of contents.  The
-% |\phantomsection| is to fix the hrefs.}
-%    \begin{macrocode}
-%% Define book-specific presentation hooks before the shared preamble and
-%% automatic printstyle are loaded. Xourse owns the semantic operations.
-\def\xmBookTitleFormat#1#2#3{%
-\begin{center}
-~\\ %puts space at top of page to move title down.
-\vskip .25\textheight
-\hrulefill\\
-\vskip 1em
-\bfseries{\Huge #1} \\
-\hrulefill\\
-\vskip 3em
-{\Large #2}
-\vskip 2em
-{\large #3}
-\end{center}
-}
-%% Called only when the feature requests continuous activity layout.
-\def\xmBetweenActivities{\par\vspace{\topsep}}
-\def\xmPracticePathFormat#1{\texttt{\detokenize{#1}}}
-%% Title renderers accept metadata and a number, not counter/ToC operations.
-\newcommand{\xmActivityPretitleFormat}[1]{{\flushleft\large\bfseries #1\par\vspace{-1em}}}
-\newcommand{\xmActivityTitleFormat}[3]{{\flushleft\LARGE\bfseries {#1}{#2}#3 \par }}
-\newcommand{\xmChapterPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
-\newcommand{\xmChapterTitleFormat}[2]{{\flushleft\LARGE\sffamily\bfseries#1\hspace{1em}#2 \par }}
-\newcommand{\xmSectionPretitleFormat}[1]{{\flushleft\small\sffamily\bfseries#1\par\vspace{-1.5em}}}
-\newcommand{\xmSectionTitleFormat}[2]{{\flushleft\Large\sffamily\bfseries#1\hspace{1em}#2 \par}}
-\newcommand{\xmTitleAbstractFormat}[1]{\vskip .6em\noindent\textit#1}
-\newcommand{\xmAfterTitleAbstract}{\par\vspace{2em}}
-\newcommand{\xmActivityToCFormat}[2]{\if\relax\detokenize{#1}\relax#2\else#1~#2\fi}
-\newcommand{\xmChapterToCFormat}[2]{\textbf{#1\hspace{1em}#2}}
-\newcommand{\xmSectionToCFormat}[2]{#1\hspace{1em}#2}
-%% Practice inclusion is a semantic role independent of the inherited
-%% chapter/section title counter policy. The default renderer is unchanged.
-\newif\ifxm@insidePractice
-\xm@insidePracticefalse
-\newcommand{\xmPracticeTitleFormat}[4]{#4}
-\def\xm@renderRoleTitle#1#2#3#4{%
-  \ifxm@insidePractice
-    \xmPracticeTitleFormat{#1}{#2}{#3}{#4}%
-  \else
-    #4%
-  \fi
-}
+%<classXimera>% Default title renderer; xourse locally selects practice rendering when needed.
+\def\xm@renderRoleTitle#1#2#3#4{#4}
+
 \def\xm@processActivityTitle{%
-  \addtocounter{titlenumber}{1}%
-  \xm@setAnswerLocation{\thetitlenumber}%
-  \xmActivityPretitleFormat{\@pretitle}\space
-  \ifxmShowActivityNumbers
-    \xm@renderRoleTitle{activity}{\thetitlenumber}{\@title}{\xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}}%
-  \else
-    \xm@renderRoleTitle{activity}{}{\@title}{\xmActivityTitleFormat{}{\hspace{0em}}{\@title}}%
-  \fi\space
-  \phantomsection%
-  \ifxmShowActivityNumbers\addcontentsline{toc}{section}{\xmActivityToCFormat{\thetitlenumber}{\@title}}\else\addcontentsline{toc}{section}{\xmActivityToCFormat{}{\@title}}\fi
-  \xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}\xmAfterTitleAbstract
-  \xm@printAuthorAttribution
-  \aftergroup\@afterindentfalse
-  \aftergroup\@afterheading}
+   \addtocounter{titlenumber}{1}%
+   \xmActivityPretitleFormat{\@pretitle}\space
+   \ifxmShowActivityNumbers
+      \xm@renderRoleTitle{activity}{\thetitlenumber}{\@title}{\xmActivityTitleFormat{\thetitlenumber}{\hspace{1em}}{\@title}}%
+      \space\phantomsection
+      \addcontentsline{toc}{section}{\xmActivityToCFormat{\thetitlenumber}{\@title}}%
+   \else
+      \xm@renderRoleTitle{activity}{}{\@title}{\xmActivityTitleFormat{}{\hspace{0em}}{\@title}}%
+      \space\phantomsection
+      \addcontentsline{toc}{section}{\xmActivityToCFormat{}{\@title}}%
+   \fi
+   \ifx\theabstract\@empty\else
+      {\xmTitleAbstractFormat{\theabstract}\par}%
+   \fi
+   \setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}%
+   \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
+   \xm@printAuthorAttribution
+}
 \def\xm@processChapterTitle{%
-  \addtocounter{titlenumber}{1}%
-  \xm@setAnswerLocation{\thetitlenumber}%
-  \xmChapterPretitleFormat{\@pretitle}%
-  \xm@renderRoleTitle{chapter}{\thetitlenumber}{\@title}{\xmChapterTitleFormat{\thetitlenumber}{\@title}}%
-  {\xmTitleAbstractFormat{\theabstract}\setcounter{problem}{0}\setcounter{section}{0}}%
-  \xmAfterTitleAbstract
-  \phantomsection\addcontentsline{toc}{section}{\xmChapterToCFormat{\thetitlenumber}{\@title}}%
+   \addtocounter{titlenumber}{1}%
+   \xmChapterPretitleFormat{\@pretitle}%
+   \xm@renderRoleTitle{chapter}{\thetitlenumber}{\@title}{\xmChapterTitleFormat{\thetitlenumber}{\@title}}%
+   \phantomsection\addcontentsline{toc}{section}{\xmChapterToCFormat{\thetitlenumber}{\@title}}%
+   \ifx\theabstract\@empty\else
+      {\xmTitleAbstractFormat{\theabstract}\par}%
+   \fi
+   \setcounter{problem}{0}\setcounter{section}{0}%
+   \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
 }
 %% Named heading implementations, installed at the historical section-title boundary.
-\newcommand{\xmSectionRoleHeadingStyle}{\normalfont\large\bfseries}
-\newcommand{\xmSectionRoleSubheadingStyle}{\normalfont\normalsize\bfseries}
 \def\xm@sectionRoleSection{\@startsection{subsection}{2}{\z@}%
-                                       {-3.25ex\@plus -1ex \@minus -.2ex}%
-                                       {1.5ex \@plus .2ex}%
-                                       {\xmSectionRoleHeadingStyle}}
+      {-3.25ex\@plus -1ex \@minus -.2ex}%
+      {1.5ex \@plus .2ex}%
+      {\xmSectionRoleHeadingStyle}}
 \def\xm@sectionRoleSubsection{\@startsection{subsubsection}{3}{\z@}%
-                                          {-3.25ex\@plus -1ex \@minus -.2ex}%
-                                          {1.5ex \@plus .2ex}%
-                                          {\xmSectionRoleSubheadingStyle}}
+      {-3.25ex\@plus -1ex \@minus -.2ex}%
+      {1.5ex \@plus .2ex}%
+      {\xmSectionRoleSubheadingStyle}}
 \def\xm@processSectionTitle{%
-  \addtocounter{section}{1}
-  \setcounter{sectiontitlenumber}{\value{section}} 
-  \xm@setAnswerLocation{\thetitlenumber.\thesectiontitlenumber}%
-  \xmSectionPretitleFormat{\@pretitle}%
-  \xm@renderRoleTitle{section}{\thetitlenumber.\thesectiontitlenumber}{\@title}{\xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
-  {\xmTitleAbstractFormat{\theabstract}\setcounter{subsection}{0}}%
-  \xmAfterTitleAbstract
-  \phantomsection\addcontentsline{toc}{section}{\xmSectionToCFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
-  \let\section\xm@sectionRoleSection
-  \let\subsection\xm@sectionRoleSubsection
+   \addtocounter{section}{1}
+   \setcounter{sectiontitlenumber}{\value{section}}
+   \xmSectionPretitleFormat{\@pretitle}%
+   \xm@renderRoleTitle{section}{\thetitlenumber.\thesectiontitlenumber}{\@title}{\xmSectionTitleFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
+   \phantomsection\addcontentsline{toc}{section}{\xmSectionToCFormat{\thetitlenumber.\thesectiontitlenumber}{\@title}}%
+   \ifx\theabstract\@empty\else
+      {\xmTitleAbstractFormat{\theabstract}\par}%
+   \fi
+   \setcounter{subsection}{0}%
+   \ifx\theabstract\@empty\else\xmAfterTitleAbstract\fi
+   \let\section\xm@sectionRoleSection
+   \let\subsection\xm@sectionRoleSubsection
 }
 %% The public command dispatches to the selected role. A role selection also
 %% restores the dispatcher if an author or the book cover replaced maketitle,
 %% as the legacy chapterstyle/sectionstyle commands did.
-\let\xm@titleProcessor\xm@processActivityTitle
+%<classXimera>% Keep the selected processor late-bound so later preamble customizations apply.
+\def\xm@titleProcessor{\xm@processActivityTitle}
 \def\xm@dispatchTitle{\xm@titleProcessor}
 \let\maketitle\xm@dispatchTitle
+
 \def\xm@selectTitleProcessor#1{%
-  \let\xm@titleProcessor#1%
-  \ifx\maketitle\xm@dispatchTitle\else\let\maketitle\xm@dispatchTitle\fi
+   \def\xm@titleProcessor{#1}%
+   \let\maketitle\xm@dispatchTitle
 }
 
-\ifxmUseActivitySectionNumbers
-\setcounter{secnumdepth}{2}
-\else
-\setcounter{secnumdepth}{-2}
-\fi
+%<classXimera>% The switch changes the numbering scheme, not heading visibility.
 \let\xm@baseThesection\thesection
 \let\xm@baseThesubsection\thesubsection
 \renewcommand{\thesection}{\ifxmUseActivitySectionNumbers\arabic{titlenumber}.\arabic{section}\else\xm@baseThesection\fi}
@@ -201,28 +182,38 @@
 
 \def\activitystyle{}
 \newcounter{sectiontitlenumber}
+%<classXimera>% Default presentation depths; printstyle can override these native counters.
 \setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{2}
 \newcommand\chapterstyle{%
-  \def\activitystyle{activity-chapter}
-  \xm@selectTitleProcessor\xm@processChapterTitle
+   \def\activitystyle{activity-chapter}
+   \xm@selectTitleProcessor\xm@processChapterTitle
 }
 \newcommand\sectionstyle{%
-  \def\activitystyle{activity-section}
-  \xm@selectTitleProcessor\xm@processSectionTitle
+   \def\activitystyle{activity-section}
+   \xm@selectTitleProcessor\xm@processSectionTitle
 }
 
-\iftikzexport%% allows xake to handle \chapterstyle and \sectionstye
-\renewcommand\chapterstyle{\def\activitystyle{chapter}}
-\renewcommand\sectionstyle{\def\activitystyle{section}}
-\else
+%<classXimera>% xourse.4ht consumes these role strings when emitting activity cards.
+\ifxm@useOnlinePresentationPreset
+   \renewcommand\chapterstyle{\def\activitystyle{chapter}}
+   \renewcommand\sectionstyle{\def\activitystyle{section}}
 \fi
-
 %</classXimera>
 %    \end{macrocode}
-% Eliminate some formatting that we'll handle later with CSS
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from title.dtx
+%%
+%<htXimera>% Author metadata is plain text, not a typeset author block.
+\Configure{@HEAD}{%
+  \begingroup
+  \def\and{and }%
+  \HCode{<meta name="author" content="}\@author\HCode{" />\Hnewline}%
+  \endgroup
+}
+
 \renewcommand{\maketitle}{}
 %</htXimera>
 %    \end{macrocode}
