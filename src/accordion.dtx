@@ -8,9 +8,6 @@
 %    \end{macrocode}
 %    \begin{macrocode}
 %<*classXimera>
-%%
-%%%%%%%% The following is from accordion.dtx
-%%
 
 
 \colorlet{textColor}{black} % since textColor is referenced below
@@ -18,14 +15,30 @@
 
 % The core environments. Find results in 4ht file.
 %% accordion container
+\def\xmAccordionBegin{}
+\def\xmAccordionEnd{}
+\def\xmAccordionItemBegin{}
+\def\xmAccordionItemEnd{}
+%% Keep the original empty HTML definition: the MathJax export hook
+%% serializes the begin macro before the real HTML adapter replaces it.
+\ifdefined\HCode
 \newenvironment{accordion}{%
 }{%
 }
-%% pretty-accordion
-\def\xm@accordionItemHeadingFormat#1{\paragraph{#1}}
-\newenvironment{accordion-item}[1][]{%
-  \ifxmShowAccordionHeadings\xm@accordionItemHeadingFormat{#1}\fi
+\else
+\newenvironment{accordion}{%
+  \xmAccordionBegin%
 }{%
+  \xmAccordionEnd%
+}
+\fi
+%% pretty-accordion
+\def\xmAccordionItemHeadingFormat#1{\paragraph{#1}}
+\newenvironment{accordion-item}[1][]{%
+  \ifxmShowAccordionHeadings\xmAccordionItemHeadingFormat{#1}\fi
+  \xmAccordionItemBegin%
+}{%
+  \xmAccordionItemEnd%
 }
 
 %</classXimera>
@@ -33,9 +46,6 @@
 % On the web, these accordions result in a jquery accordion with multiple accordion-items.
 %    \begin{macrocode}
 %<*htXimera>
-%%
-%%%%%%%% The following is from accordion.dtx
-%%
 \renewenvironment{accordion}{\ifvmode \IgnorePar\fi \EndP\HCode{<div class="accordion">}
 }{\HCode{</div>}\IgnoreIndent}
 
