@@ -87,6 +87,9 @@
 
 \renewcommand{\maketitle}{}
 
+%%
+%%%%%%%% The following is from problem.dtx
+%%
 \newcounter{identification}
 \setcounter{identification}{0}
 \newcommand{\ConfigureQuestionEnv}[2]{%
@@ -131,6 +134,9 @@
 \ifxmUseExpandableHints\else
   \ConfigureQuestionEnv{hint}{hint} % 2024: hint is no longer a 'question-environment'.
 \fi
+%%
+%%%%%%%% The following is from theorems.dtx
+%%
 \newcommand{\ConfigureTheoremEnv}[1]{%
 \renewenvironment{#1}[1][]{\refstepcounter{problem}%
 \ifthenelse{\equal{##1}{}}{}{%
@@ -191,6 +197,9 @@
       \ConfigureTheoremEnv{template}
 
       \ConfigureTheoremEnv{warning}
+%%
+%%%%%%%% The following is from proof.dtx
+%%
       % Mmm, (why) do we want/need this ...?
       \ConfigureTheoremEnv{proof}
 \ConfigureEnv{proof}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="proof">}
@@ -566,6 +575,9 @@
   \HCode{</a>}%
 }
 
+%%
+%%%%%%%% The following is from outcomes.dtx
+%%
 %% Learning outcome containers: the class retains lookup and list rendering.
 \def\xm@outcomeHtmlBegin{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeHead">} \outcomeHeader \ifvmode\IgnorePar\fi\EndP\HCode{</div>} \ifvmode\IgnorePar\fi\EndP\HCode{<div class="outcomeContent">}}
 \providecommand{\outcomeBlock}{\xm@outcomeHtmlBegin}
