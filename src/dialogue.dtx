@@ -1,21 +1,32 @@
-% \subsubsection{Dialogues}
-% \DescribeEnv{dialogue}{A dialogue between people.}
+% \subsection{dialogue}
+% \DescribeEnv{dialogue} Dialogue defaults preserve description-list structure and bold speaker labels. HTML emits a dialogue list with actor and speech classes.
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\xmDialogueLabelFormat}[1]{\hspace{\labelsep}\textbf{#1:}}
-\newcommand{\xmDialogueBegin}{\begin{description}}
-\newcommand{\xmDialogueEnd}{\end{description}}
+%%
+%%%%%%%% The following is from dialogue.dtx
+%%
+\newcommand{\xmDialogueLabelFormat}[1]{\hspace{\labelsep}\textbf{#1:}}% Style hook for dialogue speaker labels.
+\newcommand{\xmBeforeDialogueStyle}{}% Style hook for before dialogue layout.
+\newcommand{\xmDialogueBodyBegin}{}% Style hook for at the start of dialogue body content.
+\newcommand{\xmDialogueBodyEnd}{}% Style hook for at the end of dialogue body content.
+\newcommand{\xmAfterDialogueStyle}{}% Style hook for after dialogue layout.
 \newenvironment{dialogue}{%
+   \xmBeforeDialogueStyle%
    \renewcommand\descriptionlabel[1]{\xmDialogueLabelFormat{##1}}
-   \xmDialogueBegin%
+   \xmDialogueBodyBegin%
+   \begin{description}%
 }{%
-   \xmDialogueEnd%
+   \end{description}%
+   \xmDialogueBodyEnd%
+   \xmAfterDialogueStyle%
 }
 %</classXimera>
 %    \end{macrocode}
-% On the web, the resulting |<dl>| should have an appropriate |class| set.
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from dialogue.dtx
+%%
 \renewenvironment{dialogue}{\begin{description}}{\end{description}}
 
 \ConfigureList{dialogue}%
