@@ -27,7 +27,7 @@ BeforeReviewMarker.
 \begin{validator}[\PackageError{fixture}{GroupCodeMustNotExecute}{}]
 ValidatorSecondMarker. $2=\answer[validator=fixtureCheck]{2}$.
 \end{validator}
-First note\footnote{FootnoteFirstMarker with $x^2$ and \link[LinkMarker]{https://example.com}.}.
+First note\footnote{FootnoteFirstMarker with $x^2$ and \href{https://example.com}{LinkMarker}.}.
 {\xmUsePopoverFootnotesfalse
 Second note\footnote{FootnoteSecondMarker.}.}
 Third note\footnote{FootnoteThirdMarker.}.
@@ -139,7 +139,7 @@ pdfs = {}
 for mode in ("inline", "popover", "none"):
     base = Path(mode)
     pdfs[mode] = pdf_text(base / "probe.pdf")
-    for log in (base / "pdf.txt", base / "direct" / "html.txt"):
+    for log in (base / "probe.log", base / "direct" / "probe.log"):
         text = log.read_text(errors="replace")
         # Count warnings at the start of the ClassWarning message rather
         # than counting wrapped continuation lines.
@@ -165,7 +165,16 @@ for mode in ("inline", "popover", "none"):
         if mode == "none":
             assert not p.buttons and not p.notes, path
             continue
-        assert p.answers == 2, (path, p.answers)
+        # MathJax may retain authored answer commands as TeX rather than
+        # materializing answer spans during TeX4ht compilation.
+        answer_commands = re.findall(r"\\answer(?:\[[^\]]*\])?\s*\{[12]\}", data)
+        assert p.answers == 2 or len(answer_commands) == 2, (path, p.answers, answer_commands)
+        if len(answer_commands) == 2:
+            assert any("validator=fixtureCheck" in cmd for cmd in answer_commands), (path, answer_commands)
+        if shutil.which("node"):
+            for script in scripts:
+                if "function footnotefun(" in script or "xmPopoverFootnoteInstalled" in script:
+                    subprocess.run(["node", "--check"], input=script, text=True, check=True)
         for marker in markers:
             assert marker in data, (path, marker)
         assert len(p.links) == 1, (path, p.links)
