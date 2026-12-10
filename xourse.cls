@@ -36,6 +36,7 @@
 \newif\ifxmBreakAfterActivity% Start a new PDF page after an included activity.
 \xmBreakAfterActivitytrue% Default: break pages.
 
+
 %%
 %%%%%%%% The following is from classoptions.dtx
 %%
@@ -45,7 +46,6 @@
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ximera}}
 \ProcessOptions\relax
 \LoadClass{ximera}
-
 %%
 %%%%%%%% The following is from activity.dtx
 %%
@@ -128,7 +128,6 @@
         {To use logo, make sure that the referenced image file exists}}%
   \fi%
 }
-
 
 %%
 %%%%%%%% The following is from graded.dtx
