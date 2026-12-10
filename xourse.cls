@@ -29,34 +29,6 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% UPSTREAM REVIEW GUIDE: baseline XimeraProject/ximeraLatex master 52cf7ce; candidate d2ed267.
-%% UPSTREAM REVIEW Only marked regions contain active-code differences (or nearby removed code).
-%% UPSTREAM REVIEW Unmarked code matches upstream after ignoring comments and outer whitespace.
-%% UPSTREAM REVIEW These are temporary manual-review annotations; remove after review, before docstrip sync.
-%% UPSTREAM REVIEW BEGIN XC01 -- Collection options and forwarding
-%% UPSTREAM REVIEW XC01: Upstream used negative flags ifnotoc and ifnonewpage. The current positive feature
-%% UPSTREAM REVIEW XC01: flags belong to xourse, default to a ToC and activity page breaks, and keep the
-%% UPSTREAM REVIEW XC01: original option spellings. Other options still pass to ximera. The older REVIEW OLD
-%% UPSTREAM REVIEW XC01: lines below describe an intermediate compatibility bridge, not live upstream code.
-%% UPSTREAM REVIEW XC01: Review the ownership, naming and option timing; don't restore the bridge merely
-%% UPSTREAM REVIEW XC01: because it is commented here.
-%% REVIEW PROPOSAL C — Pass documented xourse options to ximera; feature defaults and options live in one place.
-% REVIEW OLD: \newif\ifnotoc
-% REVIEW OLD: \notocfalse
-% REVIEW OLD: \let\xm@legacyNoTocTrue\notoctrue
-% REVIEW OLD: \let\xm@legacyNoTocFalse\notocfalse
-% REVIEW OLD: \def\notoctrue{\xm@legacyNoTocTrue\ifdefined\xmShowBookTOCfalse\xmShowBookTOCfalse\fi}
-% REVIEW OLD: \def\notocfalse{\xm@legacyNoTocFalse\ifdefined\xmShowBookTOCtrue\xmShowBookTOCtrue\fi}
-% REVIEW OLD: \DeclareOption{notoc}{\notoctrue}
-% REVIEW OLD: \newif\ifnonewpage
-% REVIEW OLD: \nonewpagefalse
-% REVIEW OLD: \let\xm@legacyNoNewPageTrue\nonewpagetrue
-% REVIEW OLD: \let\xm@legacyNoNewPageFalse\nonewpagefalse
-% REVIEW OLD: \def\nonewpagetrue{\xm@legacyNoNewPageTrue\ifdefined\xmBreakAfterActivityfalse\xmBreakAfterActivityfalse\fi}
-% REVIEW OLD: \def\nonewpagefalse{\xm@legacyNoNewPageFalse\ifdefined\xmBreakAfterActivitytrue\xmBreakAfterActivitytrue\fi}
-% REVIEW OLD: \DeclareOption{nonewpage}{\nonewpagetrue}
-%% Proposed replacement:
-%% MANUAL REVIEW PENDING: Review xourse.cls after the ximera.cls housekeeping pass.
 %% Collection-only options belong here.
 \newif\ifxmShowXourseTOC
 \xmShowXourseTOCtrue% Automatically print a table of contents after the xourse title page. Default: include ToC.
@@ -68,33 +40,17 @@
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ximera}}
 \ProcessOptions\relax
 \LoadClass{ximera}
-%% UPSTREAM REVIEW END XC01
 
-%% UPSTREAM REVIEW BEGIN XC02 -- Included author scope and preamble suppression
-%% UPSTREAM REVIEW XC02: Upstream only neutralized document/documentclass and restored input at the included
-%% UPSTREAM REVIEW XC02: document boundary. Current code also replaces author locally so included files inherit
-%% UPSTREAM REVIEW XC02: the collection's live author unless they explicitly supply one. The captured input and
-%% UPSTREAM REVIEW XC02: maketitle aliases remain as before. Review group scope and the assumption that the
-%% UPSTREAM REVIEW XC02: included source has its own document environment.
 %% Inclusion is already grouped. Inherit the live collection author and
 %% make any explicit activity author assignment local to that group.
 \newcommand{\xm@setIncludedAuthor}[1]{\def\@author{#1}}
 \newcommand{\skip@preamble}{%
-    % REVIEW OLD: \xm@beginActivityAuthor
     \let\author\xm@setIncludedAuthor%
     \let\document\relax\let\enddocument\relax%
     \newenvironment{document}{\let\input\otherinput}{}%
     \renewcommand{\documentclass}[2][subfiles]{}}
 \let\otherinput\input
 \let\othermaketitle\maketitle
-%% UPSTREAM REVIEW END XC02
-%% UPSTREAM REVIEW BEGIN XC03 -- Book title processor
-%% UPSTREAM REVIEW XC03: Upstream typeset the cover inline in maketitle; now xmBookTitleFormat in ximera.cls
-%% UPSTREAM REVIEW XC03: renders the same default cover, with xmRenderAuthorText scoping author separators.
-%% UPSTREAM REVIEW XC03: Page style, clearpage, optional ToC and restoring the captured activity maketitle stay
-%% UPSTREAM REVIEW XC03: here. The positive ToC flag replaces ifnotoc. Review the two successive clearpage
-%% UPSTREAM REVIEW XC03: commands and the one-shot maketitle restoration; these are inherited behavior, not new
-%% UPSTREAM REVIEW XC03: formatting.
 %% The cover renderer owns only visible title-page content. The processor
 %% retains page style, page transitions, ToC policy and the one-shot legacy
 %% restoration of the captured activity title command.
@@ -102,7 +58,6 @@
 \pagestyle{empty}
 \xmBookTitleFormat{\@title}{\xmRenderAuthorText{\@author}}{\@date}%
 \clearpage
-% REVIEW OLD: \ifxmShowBookTOC
 \ifxmShowXourseTOC
   \tableofcontents\clearpage
   \clearpage
@@ -112,19 +67,7 @@
 }
 \renewcommand{\maketitle}{\xm@processBookTitle}
 \relax
-%% UPSTREAM REVIEW END XC03
 
-%% UPSTREAM REVIEW BEGIN XC04 -- Shared activity/practice inclusion and pagination
-%% UPSTREAM REVIEW XC04: Upstream had separate activity definitions for nonewpage and separate practice
-%% UPSTREAM REVIEW XC04: definitions for handout; xake replaced both with no-ops. Current code shares input
-%% UPSTREAM REVIEW XC04: processing and chooses the role renderer locally. It saves, clears and restores the
-%% UPSTREAM REVIEW XC04: globally stored abstract, while the local author setter prevents metadata leakage.
-%% UPSTREAM REVIEW XC04: Activity pagination uses the feature flag and xmBetweenActivities; practice path
-%% UPSTREAM REVIEW XC04: display is independent of handout and uses xmPracticePathFormat. Practice keeps the
-%% UPSTREAM REVIEW XC04: historical lack of an automatic final page break. The obsolete xake no-ops are gone.
-%% UPSTREAM REVIEW XC04: Review input suppression/restoration boundaries, key application, nested input
-%% UPSTREAM REVIEW XC04: handling and grouped role/metadata state. Cross-check title dispatch and hooks in
-%% UPSTREAM REVIEW XC04: ximera.cls, plus card-only behavior in xourse.4ht.
 %% Select the renderer locally instead of tracking a parallel practice Boolean.
 \let\xm@ordinaryRoleTitle\xm@renderRoleTitle
 \def\xm@practiceRoleTitle#1#2#3#4{\xmPracticeTitleFormat{#1}{#2}{#3}{#4}}
@@ -157,10 +100,7 @@
   \xm@inputActivityFile{\let\xm@renderRoleTitle\xm@practiceRoleTitle}{#2}%
   \let\input\otherinput}
 \relax
-%% UPSTREAM REVIEW END XC04
 
-%% UPSTREAM REVIEW NOTE: The remaining ToC entry layout, logo command and graded environment match upstream
-%% UPSTREAM REVIEW NOTE: active code.
 \renewcommand*\l@section{\@dottedtocline{1}{1.5em}{4.2em}}
 \renewcommand*\l@subsection{\@dottedtocline{2}{3.8em}{4.2em}}
 \newcommand*{\logo}[1]{%
