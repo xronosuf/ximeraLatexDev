@@ -379,6 +379,9 @@
 % Inline math presentation; leave standard operators and nested styles intact.
 \newcommand{\xmInlineMathStyle}{\displaystyle}% Default: display style for inline math.
 \everymath{\xmInlineMathStyle}
+%%
+%%%%%%%% The following is from theorems.dtx
+%%
 %% Preserve amsthm's definition-style semantics, including numbered and
 %% unnumbered environments, optional notes, references and list handling.
 %% Only the PDF style is changed; the HTML adapter retains definition style.
@@ -511,10 +514,16 @@
 \newtheorem{template}{\GetTranslation{Template}}
 
 \newtheorem{warning}{\GetTranslation{Warning}}
+%%
+%%%%%%%% The following is from enumerate.dtx
+%%
 \renewcommand{\theenumi}{\textup{(\alph{enumi})}}
 \renewcommand{\labelenumi}{\theenumi}
 \renewcommand{\theenumii}{\textup{(\roman{enumii})}}
 \renewcommand{\labelenumii}{\theenumii}
+%%
+%%%%%%%% The following is from proof.dtx
+%%
 \renewcommand{\qedsymbol}{$\blacksquare$}
 \newcommand{\xmBeforeProofStyle}{}% Style hook for before proof layout.
 \newcommand{\xmProofTitleStyle}[1]{\itshape \bfseries #1{}\hspace{2ex}}% Style hook for proof heading.
@@ -533,8 +542,11 @@
 \fi
 
 
+%%
+%%%%%%%% The following is from only.dtx
+%%
 \newcommand{\xmBeforePromptStyle}{}% Style hook for before visible styled prompt layout.
-\newcommand{\xmPromptBodyBegin}{\color{gray!50!black}}% Style hook for at the start of visible styled prompt body content.
+\newcommand{\xmPromptBodyBegin}{\color{gray!50!black}}% Default: dark gray prompt text.
 \newcommand{\xmPromptBodyEnd}{}% Style hook for at the end of visible styled prompt body content.
 \newcommand{\xmAfterPromptStyle}{}% Style hook for after visible styled prompt layout.
 % HTML prompts are transparent; the PDF renderer uses the ordinary feature switches.
@@ -601,12 +613,15 @@
 \fi
 
 \providecommand{\ifonlineTF}[2]{\htmlOnly{#1}\pdfOnly{#2}}
-\newcommand{\preOutcomeLine}{\item }
-\newcommand{\postOutcomeLine}{}
-\newcommand{\preOutcomeBlock}{After completing this content, students should be able to: \begin{itemize}}
-\newcommand{\postOutcomeBlock}{\end{itemize} So go forth and learn!}
+%%
+%%%%%%%% The following is from outcomes.dtx
+%%
+\newcommand{\preOutcomeLine}{\item }% Default: item before each outcome.
+\newcommand{\postOutcomeLine}{}% Default: no trailing markup.
+\newcommand{\preOutcomeBlock}{After completing this content, students should be able to: \begin{itemize}}% Default: introduction and itemized list.
+\newcommand{\postOutcomeBlock}{\end{itemize} So go forth and learn!}% Default: close list and encouragement.
 
-\newcommand{\outcomeHeader}{Goals for this Section}
+\newcommand{\outcomeHeader}{Goals for this Section}% Default: online goals heading.
 % ximera.4ht defines \xm@outcomeHtmlBegin and replaces the begin/end hooks.
 % Keep the HTML outcomeBlock customization point available before the author
 % preamble; its adapter implementation is installed before rendering.
@@ -641,6 +656,18 @@
    \fi
 }
 
+%%
+%%%%%%%% The following is from problem.dtx
+%%
+\newcommand{\xmBeforeProblemStyle}{}% Style hook for before problem-like environments layout.
+% Default label spacing reproduces the old counter renderer's three spaces
+% before the number (four when a depth counter is first created) and one
+% trailing space, including the single separator in the heading itself.
+% Keep this presentation out of the read-only number and counter commands.
+\newcommand{\xmProblemNumberStyle}{\space\space\xm@problemNumberFirstDepthSpace\xmReadProblemNumber\space}% Style hook for displayed hierarchical problem number.
+\newcommand{\xmProblemBodyBegin}{\slshape}% Style hook for at the start of problem-like environments body content.
+\newcommand{\xmProblemBodyEnd}{}% Style hook for at the end of problem-like environments body content.
+\newcommand{\xmAfterProblemStyle}{}% Style hook for after problem-like environments layout.
 \MakeCounter{problem}
 % Create the current depth counter if needed, without typesetting anything.
 \def\xm@ensureProblemDepthCounter{%
@@ -675,15 +702,7 @@
       .\expandafter\xm@readProblemNumberAtDepth\expandafter{\number\numexpr#1+1\relax}%
    \fi
 }
-\newcommand{\xmBeforeProblemStyle}{}% Style hook for before problem-like environments layout.
-% Default label spacing reproduces the old counter renderer's three spaces
-% before the number (four when a depth counter is first created) and one
-% trailing space, including the single separator in the heading itself.
-% Keep this presentation out of the read-only number and counter commands.
-\newcommand{\xmProblemNumberStyle}{\space\space\xm@problemNumberFirstDepthSpace\xmReadProblemNumber\space}% Style hook for displayed hierarchical problem number.
-\newcommand{\xmProblemBodyBegin}{\slshape}% Style hook for at the start of problem-like environments body content.
-\newcommand{\xmProblemBodyEnd}{}% Style hook for at the end of problem-like environments body content.
-\newcommand{\xmAfterProblemStyle}{}% Style hook for after problem-like environments layout.
+
 %%%%%% Configure various problem environment commands
 \MakeCounter{problem@Depth}
 
@@ -731,6 +750,15 @@
 \createProblemEnv{exercise}{Exercise}
 \createProblemEnv{exploration}{Exploration}
 \createProblemEnv{question}{Question}
+%%
+%%%%%%%% The following is from hints.dtx
+%%
+\newcommand{\xmBeforeHintStyle}{}% Style hook for before visible hint layout.
+% The current PDF hint heading has no numeric component.
+\newcommand{\xmHintNumberStyle}[1]{\small\slshape\bfseries #1:\hspace{2ex}}% Style hook for translated hint heading (currently unnumbered).
+\newcommand{\xmHintBodyBegin}{\small\slshape}% Style hook for at the start of visible hint body content.
+\newcommand{\xmHintBodyEnd}{}% Style hook for at the end of visible hint body content.
+\newcommand{\xmAfterHintStyle}{}% Style hook for after visible hint layout.
 % Visible auxiliary text blocks share a layout, but not styling or visibility.
 % The enclosing environment group owns its end action, even when nested.
 \newcommand{\xm@visibleAuxBlock}[5]{%
@@ -745,12 +773,7 @@
    \setbox0\vbox\bgroup
 }
 
-\newcommand{\xmBeforeHintStyle}{}% Style hook for before visible hint layout.
-% The current PDF hint heading has no numeric component.
-\newcommand{\xmHintNumberStyle}[1]{\small\slshape\bfseries #1:\hspace{2ex}}% Style hook for translated hint heading (currently unnumbered).
-\newcommand{\xmHintBodyBegin}{\small\slshape}% Style hook for at the start of visible hint body content.
-\newcommand{\xmHintBodyEnd}{}% Style hook for at the end of visible hint body content.
-\newcommand{\xmAfterHintStyle}{}% Style hook for after visible hint layout.
+
 \newenvironment{hint}{%
    \ifxmShowHints
       \xm@visibleAuxBlock{\xmBeforeHintStyle}%
