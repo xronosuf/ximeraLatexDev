@@ -148,6 +148,8 @@
 \xmUseActivitySectionNumbersfalse% Default: use ordinary numbers.
 \newif\ifxmUseExpandableHints% Render online hints as expandable content.
 \xmUseExpandableHintstrue% Default: use expandable hints.
+\newif\ifxmUsePopoverFootnotes% Experimental online overlay footnotes.
+\xmUsePopoverFootnotesfalse% Default: preserve inline footnotes.
 
 %%% Additional presentation switches and internal state
 \newif\ifxmIgnoreHiddenIntroSpace% Discard trailing space after a hidden instructor introduction.
@@ -1259,6 +1261,11 @@
 %    \def\PH@Command{#1}% Use PH@Command to hold the content and be a target for "\expandafter" to expand once.
 %    \xmValidatorFormat{\PH@Command}% Now expand PH@Command once and then detokenize.
 % }{}
+% Accept legacy group validators without executing their broken group code.
+\newenvironment{validator}[1][]{%
+   \ClassWarning{ximera}{Grouped validator environment is temporarily disabled pending repair.%
+      \MessageBreak Group validation code ignored; individual answer validation remains available}%
+}{}
 \newcommand{\xmBeforeFeedbackStyle}{}% Style hook for before visible feedback layout.
 \newcommand{\xmFeedbackTitleStyle}[1]{(\expandafter\texttt{#1}):\hspace{2ex}}% Style hook for displayed feedback condition.
 \newcommand{\xmFeedbackBodyBegin}{\small\slshape}% Style hook for at the start of visible feedback body content.
