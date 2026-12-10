@@ -449,6 +449,9 @@
 {\HCode{<div class="feedback" data-feedback="script" id="feedback\arabic{identification}" titletext=" \GetTranslation{Feedback}"><script type="text/javascript">function feedback\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}}}
 \def\endfeedback{\HCode{</div>}\IgnoreIndent}
 
+%%
+%%%%%%%% The following is from labels.dtx
+%%
 \let\oldlabel\label
 \renewcommand{\label}[1]{\oldlabel{#1}\HCode{<a class="ximera-label" id="#1"></a>}}
 \renewcommand{\ref}[1]{\HCode{<a class="reference" href="\##1">#1</a>}}
@@ -481,6 +484,9 @@
 }{
 \ifvmode \IgnorePar\fi \EndP\HCode{</div>}\IgnoreIndent%
 }
+%%
+%%%%%%%% The following is from footnotes.dtx
+%%
 \newcounter{footnoteNum}% Shared numbering for both online footnote renderers.
 \colorlet{fncolor}{red!30!blue}% Author-customizable inline footnote color.
 
@@ -630,6 +636,9 @@
    \fi
 }
 
+%%
+%%%%%%%% The following is from hints.dtx
+%%
 % Existing UF server hint compatibility markup; independent of author foldables.
 % Preserve both legacy hint dialects until the specialized hint refactor.
 \ifxmUseExpandableHints
@@ -655,6 +664,9 @@
 \def\xm@outcomeBegin{\outcomeBlock}
 \def\xm@outcomeEnd{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}
 
+%%
+%%%%%%%% The following is from ending.dtx
+%%
 \Hinput{ximera}
 
 
