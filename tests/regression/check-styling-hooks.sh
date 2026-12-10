@@ -90,7 +90,13 @@ class Probe(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         classes = set(attrs.get("class", "").split())
-        if "youtube-player" in classes and attrs.get("data-youtube") == "fixture-video":
+        if "youtube-player" in classes:
+            raise AssertionError("Unexpected legacy video placeholder")
+        if "xmyoutube" in classes:
+            assert tag == "iframe", (tag, attrs)
+            assert attrs.get("data-youtube") == "fixture-video", attrs
+            assert attrs.get("src") == "https://www.youtube-nocookie.com/embed/fixture-video?enablejsapi=1", attrs
+            assert "allowfullscreen" in attrs, attrs
             self.video += 1
         if {"choice", "correct"}.issubset(classes):
             self.choice += 1
