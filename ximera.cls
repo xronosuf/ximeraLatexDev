@@ -62,9 +62,8 @@
 %%
 \NeedsTeXFormat{LaTeX2e}[1999/12/01]
 \ProvidesClass{ximera}
-   [2024/05/12 v1.5.1
-   Simultaneously write print and online interactive materials]
-
+ [2024/05/12 v1.5.1
+ Simultaneously write print and online interactive materials]
 
 
 %%
@@ -81,7 +80,6 @@
   \message{^^J}%
 }
 \xmPrintBanner
-
 %%
 %%%%%%%% The following is from features.dtx
 %%
@@ -174,6 +172,7 @@
 \xm@foldableInitialSeenfalse% Default: false.
 \newif\ifxm@foldableTitleBlank% Tracks a blank foldable title.
 \xm@foldableTitleBlankfalse% Default: false.
+
 
 %%
 %%%%%%%% The following is from classoptions.dtx
@@ -355,7 +354,6 @@
 \xmDefaultPageLayout
 \xmDefaultParagraphLayout
 
-
 %%
 %%%%%%%% The following is from metadata.dtx
 %%
@@ -365,12 +363,17 @@
 
 % Taxonomy metadata; leave amsmath's equation \tag unchanged.
 \newcommand{\xmTag}[1]{}
+
+
+
+
 %%
 %%%%%%%% The following is from macros.dtx
 %%
 % Inline math presentation; leave standard operators and nested styles intact.
 \newcommand{\xmInlineMathStyle}{\displaystyle}% Default: display style for inline math.
 \everymath{\xmInlineMathStyle}
+
 %%
 %%%%%%%% The following is from theorems.dtx
 %%
@@ -454,7 +457,6 @@
    \theoremstyle{xmdefinition}%
 \fi
 
-
 \newtheorem{theorem}{\GetTranslation{Theorem}}
 
 \newtheorem{algorithm}{\GetTranslation{Algorithm}}
@@ -532,8 +534,6 @@
       \end{trivlist}\xmAfterProofStyle%
    }
 \fi
-
-
 %%
 %%%%%%%% The following is from only.dtx
 %%
@@ -587,7 +587,6 @@
    \newenvironment{onlyHtml}{\xm@htmlOnlyEnvBegin}{\egroup}
    \newenvironment{onlineOnly}{\xm@htmlOnlyEnvBegin}{\egroup}
 \fi
-
 
 \ifonline
    \newcommand{\pdfOnly}[1]{}
