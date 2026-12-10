@@ -75,6 +75,9 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+%%
+%%%%%%%% The following is from banner.dtx
+%%
 % Print the Ximera banner without redefining existing LaTeX commands.
 \newcommand{\xmPrintBanner}{%
   \message{^^J}%
@@ -259,6 +262,9 @@
 % Apply explicit instructor visibility after all presets.
 \xm@instructorNotesOverride
 
+%%
+%%%%%%%% The following is from packages.dtx
+%%
 %%% Load Packages
 \RequirePackage[makeroom]{cancel}
 \RequirePackage[inline]{enumitem}
@@ -290,6 +296,9 @@
 \RequirePackage{nameref}
 \RequirePackage{epstopdf}
 
+%%
+%%%%%%%% The following is from hyperref.dtx
+%%
 % Page-label configuration is load-time only; preserve the explicit PDF option.
 \ifonline\else
    \PassOptionsToPackage{pdfpagelabels}{hyperref}
@@ -299,6 +308,9 @@
    \hypersetup{colorlinks=true,allcolors=blue!30!black}
    \pdfstringdefDisableCommands{\def\hskip{}}% Quiet PDF-string warnings.
 \fi
+%%
+%%%%%%%% The following is from suppress.dtx
+%%
 \font\dummyft@=dummy \relax
 \def\suppress{%
    \begingroup\par
@@ -322,37 +334,50 @@
    \frenchspacing
    \hbadness\@M}
 \def\endsuppress{\par\endgroup}
+%%
+%%%%%%%% The following is from makeCounter.dtx
+%%
 % Create a counter if necessary, then reset it.
 \newcommand{\MakeCounter}[1]{%
    \@ifundefined{c@#1}{\newcounter{#1}}{}%
    \setcounter{#1}{0}%
 }
 
+%%
+%%%%%%%% The following is from pagesetup.dtx
+%%
 %% Preserve the historical Ximera layout as the built-in default.
 %  Apply these hooks once, before loading the shared preamble and printstyle,
 %  so normal LaTeX length assignments in either file can override the defaults.
 %  Authors may also predefine either hook before \documentclass.
-\providecommand{\xmDefaultPageLayout}{% Style hook for initial page geometry.
+\providecommand{\xmDefaultPageLayout}{% Default: 62pt margins, 345pt text width, 14pt head height.
    \setlength{\oddsidemargin}{62pt}%
    \setlength{\evensidemargin}{62pt}%
    \setlength{\textwidth}{345pt}%
    \setlength{\headheight}{14pt}%
 }
-\providecommand{\xmDefaultParagraphLayout}{% Style hook for initial paragraph layout.
+\providecommand{\xmDefaultParagraphLayout}{% Default: no indentation, 5pt paragraph skip.
    \setlength{\parindent}{0pt}%
    \setlength{\parskip}{5pt}%
 }
 \xmDefaultPageLayout
 \xmDefaultParagraphLayout
 
+
+%%
+%%%%%%%% The following is from metadata.dtx
+%%
 % Metadata declarations do not produce typeset output.
 \newcommand{\license}[1]{}
 \newcommand{\acknowledgement}[1]{}
 
 % Taxonomy metadata; leave amsmath's equation \tag unchanged.
 \newcommand{\xmTag}[1]{}
+%%
+%%%%%%%% The following is from macros.dtx
+%%
 % Inline math presentation; leave standard operators and nested styles intact.
-\newcommand{\xmInlineMathStyle}{\displaystyle}% Style hook for inline mathematics.
+\newcommand{\xmInlineMathStyle}{\displaystyle}% Default: display style for inline math.
 \everymath{\xmInlineMathStyle}
 %% Preserve amsthm's definition-style semantics, including numbered and
 %% unnumbered environments, optional notes, references and list handling.
