@@ -63,6 +63,9 @@
 \newif\ifxm@popoverFootnoteScriptLoaded% Tracks emission of the popover footnote script.
 \xm@popoverFootnoteScriptLoadedfalse% Default: not emitted.
 
+%%
+%%%%%%%% The following is from pagesetup.dtx
+%%
 \usepackage{microtype}
 \DisableLigatures[f]{encoding=*}
 \NewEnviron{html}{\HCode{\BODY}}
