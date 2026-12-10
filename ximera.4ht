@@ -53,7 +53,9 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% Below is from features.dtx
+%
+%%%%%%%% The following is from features.dtx
+%
 \newif\ifxm@hallmosScriptLoaded% Tracks emission of the HaLLMos loader.
 \xm@hallmosScriptLoadedfalse% Default: not emitted.
 \newif\ifxm@inlineFootnoteScriptLoaded% Tracks emission of the inline footnote script.
