@@ -48,6 +48,9 @@
 \ProcessOptions\relax
 \LoadClass{ximera}
 
+%%
+%%%%%%%% The following is from activity.dtx
+%%
 %% Inclusion is already grouped. Inherit the live collection author and
 %% make any explicit activity author assignment local to that group.
 \newcommand{\xm@setIncludedAuthor}[1]{\def\@author{#1}}
@@ -108,8 +111,14 @@
   \let\input\otherinput}
 \relax
 
+%%
+%%%%%%%% The following is from sectioning.dtx
+%%
 \renewcommand*\l@section{\@dottedtocline{1}{1.5em}{4.2em}}
 \renewcommand*\l@subsection{\@dottedtocline{2}{3.8em}{4.2em}}
+%%
+%%%%%%%% The following is from logo.dtx
+%%
 \newcommand*{\logo}[1]{%
   \ifx\@onlypreamble\@notprerr
     \ClassError{xourse}{logo can only be used in the preamble}
@@ -123,6 +132,9 @@
 }
 
 
+%%
+%%%%%%%% The following is from graded.dtx
+%%
 \newenvironment{graded}[1]{}{}
 %% 
 %% Copyright (C) 2024 by Bart Snapp <bart.snapp@gmail.com> and Jim Fowler <kisonecat@gmail.com>
