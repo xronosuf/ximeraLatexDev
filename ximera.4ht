@@ -45,7 +45,6 @@
 %% 
 
 
-
 %%
 %%%%%%%% The following is from features.dtx
 %%
@@ -55,7 +54,6 @@
 \xm@inlineFootnoteScriptLoadedfalse% Default: not emitted.
 \newif\ifxm@popoverFootnoteScriptLoaded% Tracks emission of the popover footnote script.
 \xm@popoverFootnoteScriptLoadedfalse% Default: not emitted.
-
 %%
 %%%%%%%% The following is from pagesetup.dtx
 %%
@@ -88,7 +86,6 @@
 }
 
 \renewcommand{\maketitle}{}
-
 %%
 %%%%%%%% The following is from problem.dtx
 %%
@@ -146,7 +143,6 @@
 }}{}
 \ConfigureEnv{#1}{\stepcounter{identification}\ifvmode \IgnorePar\fi \EndP\HCode{<div class="theorem-like problem-environment #1" id="problem\arabic{identification}" titletext=" \GetTranslation{#1}">}}{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}\IgnoreIndent}{}{}%
 }
-
 
       \ConfigureTheoremEnv{theorem}
 
@@ -207,7 +203,6 @@
 \ConfigureEnv{proof}{\ifvmode\IgnorePar\fi\EndP\HCode{<div class="proof">}
 \ConfigureList{trivlist}{\ifvmode\IgnorePar\fi\EndP}{}{}{}
 }{\ifvmode\IgnorePar\fi\EndP\HCode{</div>}}{}{}
-
 %%
 %%%%%%%% The following is from image.dtx
 %%
@@ -265,13 +260,10 @@
 % Xronos production migration requires support for both this iframe and the
 % previously published youtube-player div (tests/regression/COURSE_CHECKS.md).
 \renewcommand{\youtube}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<iframe class="xmyoutube" data-youtube="#1" src="https://www.youtube-nocookie.com/embed/#1?enablejsapi=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen="allowfullscreen"></iframe>}}
-
 %%
 %%%%%%%% The following is from xkcd.dtx
 %%
 \renewcommand{\xkcd}[1]{\ifvmode \IgnorePar\fi \EndP\HCode{<img src="https://imgs.xkcd.com/comics/#1.png">}}
-
-
 %%
 %%%%%%%% The following is from link.dtx
 %%
@@ -289,13 +281,10 @@
   \IfNoValueTF{#2}{\Hurl{#3}}{#2}%
   \HCode{</a>}%
 }
-
-
 %%
 %%%%%%%% The following is from interactives/graph.dtx
 %%
 \renewcommand{\graph}[2][]{\HCode{<div class="graph" data-options="#1">}#2\HCode{</div>}}
-
 %%
 %%%%%%%% The following is from interactives/hallmos.dtx
 %%
@@ -331,7 +320,6 @@
 % The former HTML implementation is retained here for future repair.
 % \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
 % \def\endvalidator{\HCode{</div>}}
-
 %%
 %%%%%%%% The following is from choice.dtx
 %%
