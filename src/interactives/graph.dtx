@@ -1,15 +1,19 @@
-% \subsubsection{Graphs}
-% \DescribeMacro{\graph}{An embedded graph (in math mode).}
+% \subsection{graph}
+% Graph representations expose a PDF formatting hook; HTML retains graph data options.
 %    \begin{macrocode}
 %<*classXimera>
-\newcommand{\xmGraphFormat}[2]{\text{Graph of $#2$}}
+%%
+%%%%%%%% The following is from interactives/graph.dtx
+%%
+\newcommand{\xmGraphFormat}[2]{\text{Graph of $#2$}}% Style hook for printed graph representation.
 \newcommand{\graph}[2][]{\xmGraphFormat{#1}{#2}}
 %</classXimera>
 %    \end{macrocode}
-
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from interactives/graph.dtx
+%%
 \renewcommand{\graph}[2][]{\HCode{<div class="graph" data-options="#1">}#2\HCode{</div>}}
 %</htXimera>
 %    \end{macrocode}
-
