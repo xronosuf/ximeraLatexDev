@@ -558,7 +558,7 @@
             var left = rect.left + (rect.width - box.width) / 2;
             left = Math.max(gap, Math.min(left, width - box.width - gap));
             var top = rect.top - box.height - gap;
-            if (box.height + gap > rect.top) top = rect.bottom + gap;
+            if (Math.sign(top) === -1) top = rect.bottom + gap;
             top = Math.max(gap, Math.min(top, height - box.height - gap));
             note.style.inset = "auto";
             note.style.margin = "0";
