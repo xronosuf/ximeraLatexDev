@@ -1,397 +1,94 @@
-% \subsubsection{Answers}
-% \DescribeMacro{\answer}{A math answer}
+% \subsection{answer}
+% \DescribeMacro{\answer} Math answers default to given=false. PDF answer visibility and given-answer decoration are independent. Online keys tolerance, validator, id, format, onlinenoinput and onlineshowanswerbutton are accepted; MathJax handles interactive answers. Appendix keys are harmless without the optional collector.
 %    \begin{macrocode}
 %<*classXimera>
-
-\ifdefined\HCode
-\newcommand{\recordvariable}[1]{}
-\else
-\newwrite\idfile
-\immediate\openout\idfile=\jobname.ids
-\newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
-\fi
-%    \end{macrocode}
-% Determines if answer is shown in handout mode.  when |given=true|,
-% show answer in handout mode, show answer in ``given box'' outside
-% handout mode.  When |given=false|, do not show answer in handout
-% mode, show answer outside handout mode
-%    \begin{macrocode}
-\define@key{answer}{given}[true]{\def\ans@given{#1}} 
-%    \end{macrocode}
-% Used for setting numeric answer tolerance for online student input.
-%    \begin{macrocode}
-\define@key{answer}{tolerance}{\def\ans@tol{#1}}
-%    \end{macrocode}
-% Used to run dynamic js code on student provided answers. Note:
-% currently pdf outputs the validator code itself.
-%    \begin{macrocode}
-\define@key{answer}{validator}{\ifxmCollectAnswers\edef\xm@answerValidator{\detokenize{#1}}\fi}
-\define@key{answer}{collect}{\ifxmCollectAnswers\def\xm@answerCollectMode{#1}\fi}
-\define@key{answer}{appendix}{\ifxmCollectAnswers\def\xm@answerOverride{#1}\fi}
-\def\xm@resetAnswerCollectionKeys{%
-  \def\xm@answerValidator{}%
-  \def\xm@answerCollectMode{auto}%
-  \def\xm@answerInputFormat{}%
-  \let\xm@answerOverride\@undefined
-}
-%    \end{macrocode}
-% Used for assigning a js ID to answer for dynamic code (eg validators).
-%    \begin{macrocode}
-\define@key{answer}{id}{\def\ans@id{#1}}
-%    \end{macrocode}
-% Used to set anticipated input format; eg "string".
-%    \begin{macrocode}
-\define@key{answer}{format}{\ifxmCollectAnswers\def\xm@answerInputFormat{#1}\fi}
-%    \end{macrocode}
-% Used to hide the answer input box on the web.
-%    \begin{macrocode}
-\define@key{answer}{onlinenoinput}[false]{}
-%    \end{macrocode}
-% Used to add a `show answer' button to the answer blank.
-%    \begin{macrocode}
-\define@key{answer}{onlineshowanswerbutton}[false]{}
-%    \end{macrocode}
-% Set default values for |\answer| command |key=value| pairs.
-% Default values are |given = false|.
-%    \begin{macrocode}
-\setkeys{answer}{id=,given=false,onlinenoinput=false,onlineshowanswerbutton=false}
-%    \end{macrocode}
-% Basic code for |\answer|.
-%    \begin{macrocode}
-
-% Options for handout
-\newcommand{\answerFormatLength}{2cm}
+%%
+%%%%%%%% The following is from answer.dtx
+%%
+\newcommand{\answerFormatLength}{2cm}% Style hook for fixed answer-line width.
 %% Presentation values; existing named answer renderers remain the public
 %% selection interface. These are evaluated at each use.
-\newcommand{\xmAnswerRuleThickness}{0.4pt}
-\newcommand{\xmAnswerFlexibleScale}{2}
-\newcommand{\xmAnswerColor}{blue}
-\newcommand{\xmGivenAnswerAnnotation}{\scriptstyle\mathrm{given}}
-\newcommand{\xmAnswerDots}{\ldots\ldots}
+\newcommand{\xmAnswerRuleThickness}{0.4pt}% Style hook for answer-line thickness.
+\newcommand{\xmAnswerFlexibleScale}{2}% Style hook for flexible answer-box scale.
+\newcommand{\xmAnswerColor}{blue}% Style hook for visible answer color.
+\newcommand{\xmGivenAnswerAnnotation}{\scriptstyle\mathrm{given}}% Style hook for given-answer annotation.
+\newcommand{\xmAnswerDots}{\ldots\ldots}% Style hook for dotted answer placeholder.
 
-\newcommand{\answerFormatDots}[1]{\xmAnswerDots}
-\newcommand{\answerFormatLine}[1]{\protect\rule{\answerFormatLength}{\xmAnswerRuleThickness}}
-\newcommand{\answerFormatFlexibleLine}[1]{\protect\rule{\widthof{$#1$}*\xmAnswerFlexibleScale}{\xmAnswerRuleThickness}}
-\newcommand{\answerFormatFlexibleBox}[1]{\fbox{\scalebox{\xmAnswerFlexibleScale}{\phantom{$#1$}}}}
+\newcommand{\answerFormatDots}[1]{\xmAnswerDots}% Style hook for dotted answer renderer.
+\newcommand{\answerFormatLine}[1]{\protect\rule{\answerFormatLength}{\xmAnswerRuleThickness}}% Style hook for fixed-width answer-line renderer.
+\newcommand{\answerFormatFlexibleLine}[1]{\protect\rule{\widthof{$#1$}*\xmAnswerFlexibleScale}{\xmAnswerRuleThickness}}% Style hook for content-width answer-line renderer.
+\newcommand{\answerFormatFlexibleBox}[1]{\fbox{\scalebox{\xmAnswerFlexibleScale}{\phantom{$#1$}}}}% Style hook for content-width blank answer box.
 
-% options for default (i.e with answers filled in)
-\newcommand{\answerFormatPlain}[1]{\ensuremath{#1}}
-\newcommand{\answerFormatBlue}[1]{\color{\xmAnswerColor}\ensuremath{#1}}
-\newcommand{\answerFormatBoxed}[1]{\fbox{\ensuremath{#1}}}
-\newcommand{\answerFormatBoxedGiven}[1]{\underset{\xmGivenAnswerAnnotation}{\fbox{\ensuremath{#1}}}}
+\newcommand{\answerFormatPlain}[1]{\ensuremath{#1}}% Style hook for plain answer renderer.
+\newcommand{\answerFormatBlue}[1]{\color{\xmAnswerColor}\ensuremath{#1}}% Style hook for colored answer renderer.
+\newcommand{\answerFormatBoxed}[1]{\fbox{\ensuremath{#1}}}% Style hook for boxed answer renderer.
+\newcommand{\answerFormatBoxedGiven}[1]{\underset{\xmGivenAnswerAnnotation}{\fbox{\ensuremath{#1}}}}% Style hook for boxed given-answer renderer.
 
-% defaults for handout and default mode, and for \answer[given]
-\let\handoutAnswerFormat\answerFormatDots
-\let\defaultAnswerFormat\answerFormatBlue
-\let\givenAnswerFormat\answerFormatBoxedGiven
+\let\handoutAnswerFormat\answerFormatDots% Style hook for handout answer renderer selection.
+\let\defaultAnswerFormat\answerFormatBlue% Style hook for default answer renderer selection.
+\let\givenAnswerFormat\answerFormatBoxedGiven% Style hook for given-answer renderer selection.
 
-%% PDF answer records are written immediately in the original scope.
-%% Definitions are read on both backends; only PDF installs file hooks or
-%% invokes the collector. Do not skip definitions containing conditionals
-%% (notably SageTeX's ifST@paused) before those conditionals exist.
-\newwrite\xm@answerStream
-\newif\ifxm@answerStreamOpen
-\newif\ifxm@answerStreamSealed
-\newif\ifxm@answerReplay
-\def\xm@answerStringFormat{string}
-%% Public hook: normalize the resolved token-list macro in its original scope.
-%% The default is intentionally inert; courses can translate their own notation.
-\newcommand{\xmAnswerNormalizeTokens}[1]{}
-\newcount\xm@answerRecordCount
-\def\xmAnswerAppendixTitle{Answers to Selected Problems}
-\def\xmAnswerAppendixColumns{4}
-\def\xmAnswerAppendixHeading{\section*{\xmAnswerAppendixTitle}}
-\def\xmAnswerAppendixBegin{%
-  \@ifpackageloaded{multicol}{\begin{multicols}{\xmAnswerAppendixColumns}}{}%
-}
-\def\xmAnswerAppendixEnd{\@ifpackageloaded{multicol}{\end{multicols}}{}}
-\long\def\xmAnswerAppendixEntryFormat#1#2{%
-  \par\noindent\textbf{#1}\par\nobreak\noindent#2\par\smallskip
-}
-\long\def\xmAnswerAppendixValueFormat#1{\ensuremath{#1}}
-\def\xmAnswerAppendixLabelFormat#1#2#3{#1: #2 (#3)}
-\long\def\xmAnswerRecord#1#2#3#4{%
-  \xmAnswerAppendixEntryFormat{\xmAnswerAppendixLabelFormat{#1}{#2}{#3}}{\xmAnswerAppendixValueFormat{#4}}%
-}
-\def\xm@openAnswerStream{%
-  \ifxm@answerStreamOpen\else
-    \immediate\openout\xm@answerStream=\jobname.xmanswers\relax
-    \global\xm@answerStreamOpentrue
-  \fi
-}
-\def\xm@closeAnswerStream{%
-  \ifxm@answerStreamOpen
-    \immediate\closeout\xm@answerStream
-    \global\xm@answerStreamOpenfalse
-    \global\xm@answerStreamSealedtrue
-  \fi
-}
-\ifdefined\HCode\else
-\AtBeginDocument{%
-  \ifxmCollectAnswers
-    \xm@openAnswerStream
-    \xm@installAnswerRootReplayGuard
-  \fi
-}
-\AtEndDocument{\xm@closeAnswerStream}
-\fi
-\long\def\xm@writeAnswerRecord#1{%
-  \ifxm@answerStreamSealed
-    \PackageWarning{ximera}{Answer collection after appendix ignored}%
-  \else
-    \xm@openAnswerStream
-    \immediate\write\xm@answerStream{\string\xmAnswerRecord{\xm@answerLocation}{\xm@answerProblemNumber}{\xm@answerOrdinal}{\unexpanded{#1}}}%
-    \global\advance\xm@answerRecordCount\@ne
-  \fi
-}
-%% The file belongs to this compilation; never input a stale file.
-\def\xmPrintAnswerAppendix{%
-  \xm@closeAnswerStream
-  \global\xm@answerStreamSealedtrue
-  \ifnum\xm@answerRecordCount>\z@
-    \par\begingroup
-    \xmAnswerAppendixHeading
-    \xmAnswerAppendixBegin
-    \@input{\jobname.xmanswers}%
-    \xmAnswerAppendixEnd
-    \par\endgroup
-  \fi
-}
-\def\xmDeclareCollectableValidator#1{%
-  \expandafter\def\csname xm@collectValidator@\detokenize{#1}\endcsname{1}%
-}
-\xmDeclareCollectableValidator{factorCheck}
-%% Only supported mathematical notation is written. Expansion is limited
-%% to the authored mathematical expression; Sage is deliberately inert here.
-\ExplSyntaxOn
-\tl_new:N \l__xm_answer_check_tl
-\cs_new_protected:Npn \xm_answer_check:nnn #1#2#3
-  {
-    \tl_set:Nx \l__xm_answer_check_tl { \tl_to_str:n {#1} }
-    \regex_replace_all:nnN
-      { \\ (?: frac|dfrac|tfrac|sqrt|pi|left|right|big|Big|bigg|Bigg|bigl|bigr|Bigl|Bigr|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|exp|text|textrm|textnormal|mathrm|mathit|mathbf|mathbb|mathcal|infty|cdot|times|div|pm|mp|leq|geq|le|ge|neq|ne|approx|sim|equiv|operatorname|ldots|cdots|dots|alpha|beta|gamma|delta|epsilon|varepsilon|theta|vartheta|lambda|mu|sigma|phi|varphi|omega|Delta|Sigma|Omega|Gamma|Theta|Phi|Lambda|cup|cap|setminus|emptyset|varnothing|in|notin|subset|subseteq|forall|exists|mid|lvert|rvert|langle|rangle|vert|Vert|overline|underline|bar|hat|vec|angle|circ|degree|lim|sum|prod|int|partial|nabla|rightarrow|leftarrow|to|quad|qquad|colon|mod|bmod|pmod|binom|dbinom|tbinom|displaystyle|textstyle|scriptstyle|scriptscriptstyle|mathord|mathrel|mathop|limits|nolimits|arccot|arg|min|max|gcd|lceil|rceil|lfloor|rfloor|textbf|textit|texttt|enspace|not|perp|parallel|propto|ell|Re|Im) \s } {} \l__xm_answer_check_tl
-    \regex_replace_all:nnN { \\ [\{\},!;:\|_\x{24}\x{25}] } {} \l__xm_answer_check_tl
-    \exp_args:NnV \regex_match:nnTF { \\ | [\x{23}\x{25}\x{26}\x{24}] | \^\^ } \l__xm_answer_check_tl
-      {#3}{#2}
-  }
-\cs_new_eq:NN \xm@checkAnswerTokens \xm_answer_check:nnn
-%% String input can also have numeric outcomes (including fractions).
-%% Plain characters become upright text; mathematical tokens stay in math
-%% mode inside the text wrapper so mixed numeric/string generators remain safe.
-\cs_new_protected:Npn \xm@formatStringAnswer
-  {
-    \tl_set:Nx \l__xm_answer_check_tl { \tl_to_str:V \xm@resolvedAnswer }
-    \exp_args:NnV \regex_match:nnTF
-      { \\ | [\{\}\^_] } \l__xm_answer_check_tl
-      { \tl_set:Nx \xm@resolvedAnswer
-          { \exp_not:N \text { \exp_not:N \ensuremath { \exp_not:V \xm@resolvedAnswer } } } }
-      { \tl_set:Nx \xm@resolvedAnswer
-          { \exp_not:N \text { \exp_not:V \xm@resolvedAnswer } } }
-  }
-%% Recognize only an entire single Sage inline call. Composite expressions
-%% containing Sage are intentionally omitted until their sequencing is tested.
-\cs_new_protected:Npn \xm_answer_direct_sage:nnn #1#2#3
-  {
-    \int_compare:nNnTF { \tl_count:n {#1} } = {2}
-      {
-        \tl_if_head_eq_meaning:nNTF {#1} \sage {#2}
-          { \tl_if_head_eq_meaning:nNTF {#1} \sagestr {#2}{#3} }
-      } {#3}
-  }
-\cs_new_eq:NN \xm@directSageTF \xm_answer_direct_sage:nnn
-\ExplSyntaxOff
-%% Replays have no local answer ordinal and are not new candidates.
-%% Diagnose only the first construction, even when its Sage cache is absent.
-\def\xm@answerWarning#1{%
-  \ifxm@answerReplay\else
-    \PackageWarning{ximera}{#1 at location \xm@answerLocation,
-      problem \xm@answerProblemNumber, answer \xm@answerOrdinal}%
-  \fi
-}
-\def\xm@writeResolvedAnswer{%
-  \ifxm@answerReplay\else
-    \xmAnswerNormalizeTokens\xm@resolvedAnswer
-    \expandafter\xm@checkAnswerTokens\expandafter{\xm@resolvedAnswer}{%
-      \ifx\xm@answerInputFormat\xm@answerStringFormat
-        \xm@formatStringAnswer
-      \fi
-      \expandafter\xm@writeAnswerRecord\expandafter{\xm@resolvedAnswer}%
-    }{\xm@answerWarning{Unsupported answer expression omitted}}%
-  \fi
-}
-%% The label is extracted without executing its mathematical tokens.
-\long\def\xm@extractSageAnswer#1#2\@nil{\def\xm@cachedAnswer{#1}}
-\def\xm@resolveDirectSageAnswer{%
-  \edef\xm@cachedAnswerLabel{@sageinline\theST@inline}%
-  \let\xm@cachedAnswer\@undefined
-  \ifST@paused\else
-    \ifcsname r@\xm@cachedAnswerLabel\endcsname
-      \expandafter\expandafter\expandafter\xm@extractSageAnswer
-        \csname r@\xm@cachedAnswerLabel\endcsname\@nil
-    \fi
-  \fi
-  %% Consume the original Sage call once, including its script write and
-  %% counter advancement, even if the inline renderer discards the answer.
-  \setbox\z@\hbox{$\m@th\xm@resolvedAnswer$}%
-  \ifdefined\xm@cachedAnswer
-    \let\xm@answerReplacementLocal\xm@cachedAnswer
-    \let\protect\noexpand
-    \edef\xm@resolvedAnswer{\xm@cachedAnswer}%
-    \let\protect\xm@savedAnswerProtect
-    \xm@writeResolvedAnswer
-  \else
-    \ifST@paused
-      \def\xm@answerReplacementLocal{\text{(SageTeX is paused)}}%
-    \else
-      \def\xm@answerReplacementLocal{\text{??}}%
-    \fi
-    \xm@answerWarning{Missing or paused Sage answer omitted; complete the SageTeX build}%
-  \fi
-}
-%% #1=1 for the original answer, 0 for a separate appendix override.
-%% Overrides cannot introduce a new Sage invocation.
-\long\def\xm@serializeAnswer#1#2{%
-  \begingroup
-  \let\xm@savedAnswerProtect\protect
-  \let\xm@savedSage\sage \let\xm@savedSageStr\sagestr
-  \let\xm@savedSagePlot\sageplot \let\xm@savedSTsage\ST@sage
-  \let\protect\noexpand
-  \let\sage\relax \let\sagestr\relax \let\sageplot\relax \let\ST@sage\relax
-  \edef\xm@resolvedAnswer{#2}%
-  \let\protect\xm@savedAnswerProtect
-  \let\sage\xm@savedSage \let\sagestr\xm@savedSageStr
-  \let\sageplot\xm@savedSagePlot \let\ST@sage\xm@savedSTsage
-  \let\xm@answerReplacementLocal\@undefined
-  \ifnum#1=1\relax
-    \ifdefined\ST@sage
-      \expandafter\xm@directSageTF\expandafter{\xm@resolvedAnswer}%
-        {\xm@resolveDirectSageAnswer}{\xm@writeResolvedAnswer}%
-    \else
-      \xm@writeResolvedAnswer
-    \fi
-  \else
-    \xm@writeResolvedAnswer
-  \fi
-  \ifdefined\xm@answerReplacementLocal
-    \edef\xm@finishAnswerSerialization{%
-      \endgroup
-      \def\noexpand\xm@answerInlineReplacement{\unexpanded\expandafter{\xm@answerReplacementLocal}}%
-    }%
-  \else
-    \def\xm@finishAnswerSerialization{\endgroup}%
-  \fi
-  \xm@finishAnswerSerialization
-}
-\def\xm@collectModeFalse{false}
-\def\xm@collectModeTrue{true}
-\def\xm@collectModeAuto{auto}
-\long\def\xm@collectEligibleAnswer#1{%
-  \ifx\xm@answerCollectMode\xm@collectModeFalse
-  \else
-    \ifdefined\xm@answerOverride
-      \xm@serializeAnswer0{\xm@answerOverride}%
-    \else
-      \ifx\xm@answerCollectMode\xm@collectModeTrue
-        \xm@serializeAnswer1{#1}%
-      \else
-        \ifx\xm@answerCollectMode\xm@collectModeAuto\else
-          \xm@answerWarning{Unknown collect key value; using auto}%
-        \fi
-        \ifthenelse{\boolean{\ans@given}}{}{%
-          \ifx\xm@answerValidator\@empty
-            \xm@serializeAnswer1{#1}%
-          \else
-            \ifcsname xm@collectValidator@\expandafter\detokenize\expandafter{\xm@answerValidator}\endcsname
-              \xm@serializeAnswer1{#1}%
-            \fi
-          \fi
-        }%
-      \fi
-    \fi
-  \fi
-}
-%% AMS indexed roots construct the same radicand in four math styles.
-%% Keep the first encounter's ordinal and record, but still consume each
-%% original Sage invocation in the other branches to preserve its cache.
-%% The flag is local to the mathchoice branch and inherited by nested roots.
-\def\xm@installAnswerRootReplayGuard{%
-  \let\xm@savedAnswerRoot\r@@t
-  \def\r@@t##1##2{%
-    \ifxmCollectAnswers
-      \ifx##1\displaystyle\else\xm@answerReplaytrue\fi
-    \fi
-    \xm@savedAnswerRoot{##1}{##2}%
-  }%
-}
-\let\xm@replayEligibleAnswer\xm@collectEligibleAnswer
-\long\def\xm@collectAnswer#1{%
-  \ifxmCollectAnswers
-    \ifxm@answerScopeExcluded\else
-      \ifmeasuring@\else
-        \ifx\xm@answerProblemID\@empty\else
-          \ifxm@answerReplay
-            \xm@replayEligibleAnswer{#1}%
-          \else
-            \xm@nextAnswerOrdinal
-            \xm@collectEligibleAnswer{#1}%
-          \fi
-        \fi
-      \fi
-    \fi
-  \fi
-}
-\ifdefined\HCode
-\def\xmPrintAnswerAppendix{}
-\def\xmDeclareCollectableValidator#1{}
-\long\def\xm@collectAnswer#1{}
-\fi
-
-\long\def\xm@renderAnswer#1{%
-\ifthenelse{\boolean{\ans@given}}
-{% Start then statement
-\ifxmDecorateGivenAnswers
-\givenAnswerFormat{#1} %% in case the argument helps formatting
+\ifonline
+   \newcommand{\recordvariable}[1]{}
 \else
-#1
+   \newwrite\idfile
+   \immediate\openout\idfile=\jobname.ids
+   \newcommand{\recordvariable}[1]{\ifthenelse{\equal{#1}{}}{}{\immediate\write\idfile{var #1;}}}
 \fi
-}% End then statement
-{% Start else statement
-\ifxmShowAnswers
-\defaultAnswerFormat{#1} %% in case the argument helps formatting
-\else
-\handoutAnswerFormat{#1} %% in case the argument helps formatting
-\fi
-}% End else statement
-}
+\define@key{answer}{given}[true]{\def\ans@given{#1}}
+%<classXimera>% Accept answer options used by the HTML backend without PDF-only assignments.
+\define@key{answer}{tolerance}{}
+\define@key{answer}{validator}{}
+%<classXimera>% Accept appendix-specific author keys harmlessly without the optional package.
+\define@key{answer}{collect}{}
+\define@key{answer}{appendix}{}
+\define@key{answer}{id}{\def\ans@id{#1}}
+\define@key{answer}{format}{}
+%<classXimera>% Online-only options remain valid in PDF; the HTML backend handles them.
+\define@key{answer}{onlinenoinput}[false]{}
+\define@key{answer}{onlineshowanswerbutton}[false]{}
+\setkeys{answer}{id=,given=false}
+
+
+
 \newcommand{\answer}[2][]{%
-	\ifmmode%
-		\xm@resetAnswerCollectionKeys%
-		\setkeys{answer}{#1}%
-		\recordvariable{\ans@id}
-\let\xm@answerInlineReplacement\@undefined
-\xm@collectAnswer{#2}%
-\ifdefined\xm@answerInlineReplacement
-  \expandafter\xm@renderAnswer\expandafter{\xm@answerInlineReplacement}%
-\else
-  \xm@renderAnswer{#2}%
-\fi
-\else%
-		\GenericError{\space\space\space\space}% Throw an error based on... something? -- Jason
-		{Attempt to use \@backslashchar answer outside of math mode}
-		{See https://github.com/ximeraProject/ximeraLatex for explanation.}
-		{Need to use either inline or display math.}%
-	\fi
+   \ifmmode%
+      \setkeys{answer}{#1}%
+      \recordvariable{\ans@id}
+      \ifthenelse{\boolean{\ans@given}}
+         {% Start then statement
+            \ifxmDecorateGivenAnswers
+               \givenAnswerFormat{#2} %% in case the argument helps formatting
+            \else
+               #2
+            \fi
+         }% End then statement
+         {% Start else statement
+            \ifxmShowAnswers
+               \defaultAnswerFormat{#2} %% in case the argument helps formatting
+            \else
+               \handoutAnswerFormat{#2} %% in case the argument helps formatting
+            \fi
+         }% End else statement
+   \else%
+      \GenericError{\space\space\space\space}% Throw an error if the answer isn't in mathmode.
+         {Attempt to use \@backslashchar answer outside of math mode}
+         {See https://github.com/ximeraProject/ximeraLatex for explanation.}
+         {Need to use either inline or display math.}%
+   \fi
 }
 %</classXimera>
 %    \end{macrocode}
-% On the HTML side, |\answer| emits spans---but it is usually just
-% handled directly by MathJax.
 %    \begin{macrocode}
 %<*htXimera>
+%%
+%%%%%%%% The following is from answer.dtx
+%%
 \renewcommand{\answer}[2][false]{\HCode{<span class="answer respondable">}#2\HCode{</span>}}
 
-\def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
-\def\endvalidator{\HCode{</div>}}
-
+%<htXimera>% The class provides a warning-only grouped validator fallback; do not emit group JavaScript.
+%<htXimera>% The former HTML implementation is retained here for future repair.
+%<htXimera>% \def\validator[#1]{\stepcounter{identification}\HCode{<div class="validator" id="validator\arabic{identification}"><script type="text/javascript">function validator\arabic{identification}() }\{\HCode{ return \detokenize{#1}; }\}\HCode{</script>}}
+%<htXimera>% \def\endvalidator{\HCode{</div>}}
 %</htXimera>
 %    \end{macrocode}
