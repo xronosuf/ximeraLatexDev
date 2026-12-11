@@ -15,10 +15,16 @@ Comprehensive-Integration merge `6fe102b48d36f3a63808d0fdb9548ff737273472`
 
 | Comparison point | Exact SHA |
 | --- | --- |
-| Before styling PR #284 | `52cf7ceef6093c9d442d0084f8f2e29da7796db9` |
+| Earlier baseline (before #282/#283; optional) | `52cf7ceef6093c9d442d0084f8f2e29da7796db9` |
+| Immediate first parent of styling PR #284 (after #283) | `c2ee20000f5ce1ca5dea2f12505fbeb54c6cd9c1` |
 | After styling PR #284 | `0456d986d5563f53964eed89c9c2a70838075521` |
 | Tested comprehensive integration | `1b3da4c87b536873d834086e483ebb484121a09f` |
 | Accepted upstream comprehensive integration | `6fe102b48d36f3a63808d0fdb9548ff737273472` |
+
+The earlier baseline was originally identified as pre-styling, but repository
+history shows that it predates #282 and #283. Use the immediate first parent
+of #284 to attribute changes to the styling PR alone. Keep the earlier
+baseline as a separate optional comparison.
 
 Use the **same fixture sources from this branch** against historical
 checkouts. Record upstream master at its exact SHA when testing.
@@ -29,10 +35,14 @@ Python 3.10+ (standard library), LuaLaTeX and a sufficiently current LaTeX
 tagging implementation, a complete Ximera TeX installation, and the veraPDF
 CLI with PDF/UA-2 (`ua2`) support. TeX Live 2026 is preferred. The runner
 does not install them or make them mandatory for existing functional tests.
+Install veraPDF using https://docs.verapdf.org/install/ and add its executable
+to PATH, or pass `--verapdf /absolute/path/to/verapdf`. Poppler's `pdfinfo`
+(`sudo apt install poppler-utils` on Ubuntu) is optional and recommended
+for structure and metadata evidence.
 
 The LaTeX Project currently documents
-`\\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}`
-placed before `\\documentclass`. This uses LuaLaTeX math tagging. Do not
+`\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}`
+placed before `\documentclass`. This uses LuaLaTeX math tagging. Do not
 replace it with obsolete `testphase` defaults; inspect kernel-specific
 compatibility empirically.
 
@@ -42,6 +52,7 @@ compatibility empirically.
 
 Check prerequisites with:
 
+    python3 tests/accessibility/test-pdf-tools.py
     lualatex --version
     verapdf --version
     verapdf -l
@@ -56,11 +67,15 @@ The output directory must not contain existing files. It retains the
 exact fixture, styling override (if present), compilation logs, PDF,
 recorder (.fls), veraPDF XML and stderr, and `summary.json`.
 
-Initial cases:
+Seven cases (six authored documents):
 - `article-control`: standard LaTeX control including headings, lists,
   math, links, and a footnote, to isolate tagging-toolchain failures.
 - `article-amsthm`: standard `amsthm` theorem/definition/proof control,
   isolating native package tagging from Ximera-specific wrappers.
+- `article-untagged`: deliberately untagged PDF; expected nonconformance
+  checks the negative path of the actual validator. Never a Ximera defect.
+- `ximera-minimal`: class-level ordinary text, no title or theorem, to
+  isolate general class/tagging interaction.
 - `ximera-core`: Ximera problems, nested questions, sections, lists,
   math and footnotes.
 - `ximera-theorem`: native theorem/definition/example/proof and problem
@@ -75,17 +90,51 @@ Compile without veraPDF for diagnostics only:
 
 All compile-only results are marked `not_validated`, never `pass`.
 Missing tools cause explicit `dependency_missing` and a nonzero exit.
-The validator's compliance status comes from its actual XML report, not
-merely its process exit code. No PDF postprocessing or raw-byte equality
+The validator's compliance status comes from the actual XML report **and**
+its documented process exit code. The runner forces XML and UA-2 and
+requests all failed checks (no truncation), validates batch totals, and
+rejects incomplete, contradictory, wrong-profile or malformed reports.
+The negative control must produce `expected_nonconformant`, not `pass`.
+The styled case is explicitly `unsupported` before the style-hook API;
+this is not a pass or a regression. Only applicable cases count toward
+the runner's exit status. Dirty checkouts are rejected by default; use
+`--allow-dirty` only for diagnostics (not comparable results). The runner
+uses an isolated local TeX search path and user TEXMFHOME; dependencies
+must be available in the system TeX installation. Recorder inputs and
+style loading are checked. Shared external package hashes are compared.
+If installed, `pdfinfo` captures document metadata, logical structure
+and structure text in each case. These are diagnostic artifacts, not
+semantic assertions or automatic accessibility passes. No PDF postprocessing or raw-byte equality
 is used to infer accessibility.
 
 ## Historical comparisons
 
-From a clone with the upstream commits fetched:
+The matrix runner creates detached worktrees at the exact known commits,
+compiles all applicable fixtures at each, compares the summaries, and
+retains worktrees, PDFs, logs, and detailed JSON comparisons. It never
+switches the working branch or modifies the historical commits.
+
+From the accessibility branch, after fetching the relevant commits:
+
+    git fetch origin
+    # Add the upstream remote only if it is not already configured:
+    git remote add upstream https://github.com/XimeraProject/ximeraLatex.git
+    git fetch upstream
+    python3 tests/accessibility/run-pdf-matrix.py --output /tmp/xm-a11y-matrix
+
+Add `--include-older` to compare the earlier pre-#282/#283 baseline, or
+`--master-ref upstream/master` to include the fetched upstream master.
+The matrix reports comparisons for pre/post styling, post/integration,
+and default versus styled on both post-styling and integration.
+Use a new output directory for every run. When finished, remove each
+detached worktree with `git worktree remove /path/to/worktree` from the
+repository; do not delete them before collecting the results.
+
+For a manual comparison instead, from a clone with upstream commits fetched:
 
     git remote add upstream https://github.com/XimeraProject/ximeraLatex.git
     git fetch upstream
-    git worktree add --detach /tmp/xm-a11y-before 52cf7ceef6093c9d442d0084f8f2e29da7796db9
+    git worktree add --detach /tmp/xm-a11y-before c2ee20000f5ce1ca5dea2f12505fbeb54c6cd9c1
     git worktree add --detach /tmp/xm-a11y-after 0456d986d5563f53964eed89c9c2a70838075521
 
 (If `upstream` already exists, skip the add.) Use the *same testing
@@ -100,11 +149,23 @@ branch* to invoke the runner on each source tree:
       /tmp/xm-a11y-after-results/summary.json \
       --output /tmp/xm-a11y-diff.json
 
-Comparison exit codes: 0 = identical observed failing rules, 1 = observed
-differences, 2 = incomplete/incomparable results. A runner exit code of
+For a default-versus-custom style comparison, use the same summary as
+both arguments with `--style-pair`:
+
+    python3 tests/accessibility/compare-pdf.py \
+      /tmp/xm-a11y-after-results/summary.json \
+      /tmp/xm-a11y-after-results/summary.json --style-pair
+
+Comparison exit codes: 0 = matching observed failure identities and
+contexts, 1 = observed differences (including improvements), 2 =
+incomplete/incomparable results or failed basic positive/negative controls.
+The matrix returns 2 for an incomplete comparison and 1 for observed
+differences or any applicable nonconforming run. None of these codes alone
+establishes a causal regression or certification. A runner exit code of
 1 is not grounds to skip the comparison if validation XML exists:
 nonconformance itself is a substantive baseline result. The comparator
-classifies inherited/introduced/resolved failures and count changes
+classifies matching inherited/introduced/resolved failures and changes in
+existing rule counts or contexts
 without suppressing old defects. It rejects fixture or toolchain version
 differences as incomparable.
 
@@ -123,13 +184,13 @@ TeX Live 2026 environment are still required. Do not claim an
 accessibility regression or improvement before observing and comparing
 such runs.
 
-The next PDF increment should inspect structure trees, math/MathML
-associations, heading and reading order, alt text, footnotes, links,
-tables and Xourse hierarchy; then add manual review checklists for
-semantics that machines cannot reliably judge. For the amsthm
-wrappers, isolate a pure article/amsthm control from Ximera's native
-implementations and compare the pre- and post-PR #284 outputs, holding
-style differences separate. Investigate `titlesec`, title processing,
+The next PDF increment should turn captured structure diagnostics into
+fixture-specific semantic checks for math/MathML associations, heading and
+reading order, alt text, footnotes, links, tables and Xourse hierarchy;
+then add manual review checklists for semantics that machines cannot
+reliably judge. The article/amsthm control, minimal Ximera control and
+pre/post/style-pair comparisons are now present; execute and inspect them
+before drawing conclusions about the wrappers. Investigate `titlesec`, title processing,
 image capture, list formatting and author attribution similarly.
 
 Then add HTML tests using direct TeX4ht and LuaXake-baked output,
@@ -143,3 +204,14 @@ Document every independently reproduced defect with an affected
 source revision, minimal fixture, compiler/validator versions, exact
 diagnostics, and a proposed implementation-layer fix. Do not alter
 production code merely to make this new suite green.
+
+## Audit checkpoint
+
+The second development pass corrected the pre-styling comparison point,
+added positive/negative/class-minimal controls, strict XML/batch/exit
+checks, expanded dependency provenance, style-pair comparison, and a
+historical matrix driver. The self-test corpus is synthetic but matches
+the official veraPDF XML layout (including the object child element and
+batch summary). Full execution on a current LuaLaTeX/veraPDF installation
+is still required. Do not record these changes as observed accessibility
+improvements.
