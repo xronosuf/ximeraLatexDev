@@ -78,6 +78,30 @@ for name in ["article-tikz-alt","article-tikz-noalt","ximera-tikz-alt-direct","x
     TITLE_CASES[name] = "Generated graphic accessibility probe"
     BODY_CASES[name] = ["BeforeDrawingMarker", "AfterDrawingMarker"]
 
+COLLECTION_ROLES = {
+    name: [("H1", "Collection Chapter"), ("H2", "Collection Section"),
+           ("H3", "Inner Topic"), ("H2", "Collection Practice")]
+    for name in ("article-collection-hierarchy", "xourse-roles",
+                 "xourse-roles-title-diagnostic")
+}
+CONTENTS_CASES = {"xourse-toc": ["First Contents Topic", "Second Contents Topic"]}
+for name in ("article-collection-hierarchy", "xourse-inclusion", "xourse-cover",
+             "xourse-toc", "xourse-roles", "xourse-roles-title-diagnostic"):
+    TITLE_CASES[name] = "Collection accessibility probe"
+BODY_CASES.update({
+    "article-collection-hierarchy": ["ChapterBodyMarker", "SectionBodyMarker",
+                                    "InnerBodyMarker", "PracticeBodyMarker"],
+    "xourse-inclusion": ["CollectionStartMarker", "FirstIncludedMarker",
+                         "SecondIncludedMarker", "CollectionEndMarker"],
+    "xourse-cover": ["CollectionEndMarker"],
+    "xourse-toc": ["FirstContentsMarker", "SecondContentsMarker"],
+    "xourse-roles": ["ChapterBodyMarker", "SectionBodyMarker", "InnerBodyMarker",
+                     "PracticeBodyMarker", "CollectionEndMarker"],
+    "xourse-roles-title-diagnostic": ["ChapterBodyMarker", "SectionBodyMarker",
+                                      "InnerBodyMarker", "PracticeBodyMarker",
+                                      "CollectionEndMarker"],
+})
+
 NODE = re.compile(r"^(\s*)([A-Za-z][A-Za-z0-9_-]*)\s+<ID\.[^>]+>")
 QUOTED = re.compile(r'^\s*"(.*)"\s*$')
 
@@ -162,6 +186,46 @@ def heading_checks(nodes, expected, negative=False):
             "hierarchy_ok": hierarchy, "paragraph_heading_hits": paragraph_hits}
 
 
+def collection_role_checks(nodes, expected):
+    """Proposed semantic hierarchy for this no-part collection fixture."""
+    headings = [n for n in nodes if re.fullmatch(r"H[1-9][0-9]*", n["tag"])]
+    actual = [(n["tag"], text_of(n)) for n in headings]
+    matches = len(actual) == len(expected) and all(
+        a[0] == e[0] and (a[1] == e[1] or a[1].endswith(" " + e[1]))
+        for a, e in zip(actual, expected))
+    sections = [next((a for a in ancestors(n) if a["tag"] == "Sect"), None)
+                for n in headings]
+    hierarchy = bool(headings) and all(s is not None for s in sections)
+    if hierarchy:
+        for i, n in enumerate(headings):
+            level = int(n["tag"][1:])
+            if level == 1:
+                hierarchy &= not any(a["tag"] == "Sect" for a in ancestors(sections[i]))
+            else:
+                previous = next((j for j in range(i-1, -1, -1)
+                                 if int(headings[j]["tag"][1:]) < level), None)
+                hierarchy &= (previous is not None and
+                              int(headings[previous]["tag"][1:]) == level - 1 and
+                              any(a is sections[previous] for a in ancestors(sections[i])))
+    paragraph_hits = [label for _, label in expected if any(
+        n["tag"] == "P" and (text_of(n) == label or text_of(n).endswith(" " + label))
+        for n in nodes)]
+    return {"status": "pass" if matches and hierarchy else "fail",
+            "expected": expected, "actual": actual, "hierarchy_ok": bool(hierarchy),
+            "paragraph_heading_hits": paragraph_hits}
+
+
+def contents_checks(nodes, labels):
+    tocs = [n for n in nodes if n["tag"] == "TOC"]
+    entries = [text_of(n) for n in nodes if n["tag"] == "TOCI" and
+               any(a["tag"] == "TOC" for a in ancestors(n))]
+    positions = [next((i for i, entry in enumerate(entries) if label in entry), -1)
+                 for label in labels]
+    good = bool(tocs) and all(p >= 0 for p in positions) and positions == sorted(set(positions))
+    return {"status": "pass" if good else "fail", "toc_count": len(tocs),
+            "expected": labels, "entries": entries}
+
+
 def metadata_title(text):
     root = ET.fromstring(text)
     ns = {"dc": "http://purl.org/dc/elements/1.1/",
@@ -213,6 +277,10 @@ def evaluate(summary_path):
             if name in HEADING_CASES:
                 checks["headings"] = heading_checks(
                     nodes, HEADING_CASES[name], name == "article-headings-titlesec")
+            if name in COLLECTION_ROLES:
+                checks["collection_roles"] = collection_role_checks(nodes, COLLECTION_ROLES[name])
+            if name in CONTENTS_CASES:
+                checks["contents"] = contents_checks(nodes, CONTENTS_CASES[name])
             if name in TITLE_CASES:
                 titles = metadata_title(evidence(work, case, "metadata"))
                 checks["metadata_title"] = {

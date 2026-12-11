@@ -35,7 +35,7 @@ evidence from usability. Never silently reclassify failures as passes.
 | A04 | Indexed radical MathML | Native LaTeX/tagging limitation in tested traditional AMS configuration | Reproduced in matched controls; both Unicode mitigations verified in native and Ximera radical fixtures |
 | A05 | Poppler MathML and ListNumbering warnings | Unresolved inspection/structure issue | Investigate separately |
 | A06 | Boxed and decorated given-answer MathML fragmentation | Native LaTeX/tagging limitation reproduced with lua-unicode-math | Confirmed multiple-root anomaly; mitigation and usability pending |
-| A07 | xmalt-only description not assigned to PDF Figure | Ximera presentation/semantic gap; inherited source implementation | Confirmed on current branch; native graphicx alt mitigation verified |
+| A07 | xmalt-only description not assigned to PDF Figure | Ximera presentation/semantic gap; inherited source implementation | Confirmed for imported and generated graphics; native graphicx and TikZ alt mitigations verified |
 | A08 | Data table without designated headers | Authoring requirement / negative control | Reproduced in native LaTeX; explicit header rows verified |
 
 ### A01 — Unbalanced title paragraph hooks
@@ -208,3 +208,18 @@ that every headerless table is invalid or that Ximera has a table defect.
 Explicit designation is a verified mitigation. Cell contents, header
 Scope/Headers association, spanning cells and screen-reader usability
 are not yet independently checked. Evidence: /tmp/xm-a11y-objects.gcVZKWOW.
+
+### Additional verified scope for A07 — generated graphics
+
+At 2c70968ec41b00d1e24beaee175160c19ffe5ac6, all nine TikZ/PGFPlots cases
+compiled and passed UA-2 and title/body marker checks. Native direct
+TikZ, Ximera direct/wrapped TikZ and native/wrapped PGFPlots with explicit
+alt produced one Figure with exact authored /Alt and marked-content
+references. Native TikZ without alt and wrapped Ximera TikZ with only
+xmalt both produced zero Figure elements. Unlike imported-image fallback
+filename /Alt, this is an absent Figure association altogether.
+Both decorative cases produced zero Figure (content-stream artifact
+marking not independently verified). Native tikzpicture[alt={...}] is
+a verified author-level PDF mitigation including PGFPlots. No HTML or
+unified author-interface correction has been tested. Evidence:
+ /tmp/xm-a11y-drawing.ckzExYsa.

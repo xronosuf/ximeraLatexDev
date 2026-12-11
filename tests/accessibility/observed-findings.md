@@ -154,3 +154,12 @@ headers passed; native no-header negative control failed the header
 assertion. See A07 and A08. Evidence: /tmp/xm-a11y-objects.gcVZKWOW.
 The next nine TikZ/PGFPlots fixtures and three additional unit tests
 have not been executed. No generated-graphics failure is attributed yet.
+
+## Verified generated graphics
+
+All nine object unit tests passed (46 total). All nine TikZ/PGFPlots PDFs
+compiled, passed UA-2 and title/body checks. Explicit alt passed for
+native and Ximera direct/wrapped TikZ, and native/wrapped PGFPlots.
+Native no-alt and Ximera xmalt-only both had zero Figure; both decorative
+cases had zero Figure as expected. See A07. New collection fixtures and
+two semantic unit tests are not executed. No collection defect yet assigned.

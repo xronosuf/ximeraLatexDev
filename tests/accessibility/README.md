@@ -498,3 +498,37 @@ A07 documents the verified imported-image semantic gap and mitigation;
 A08 documents the data-table authoring requirement. Generated graphics
 have not yet been tested. Full corpus: 63 PDF configurations and 46
 Python unit tests. No production changes.
+
+## Xourse collection isolation
+
+Six new configurations separate a native article hierarchy control,
+title-free Xourse activity inclusion, collection cover, table of contents
+with ordinary section headings, default chapter/section/practice role
+rendering, and the latter with fixture-local raggedright title overrides
+to isolate known A01. The diagnostic case does not modify the checkout,
+does not fix title semantics, and is not a production correction.
+The runner copies and hashes the five included activity fixtures and
+verifies selected xourse.cls as well as ximera.cls and required children
+through the recorder. Metadata is explicit to isolate structure.
+
+For this no-part fixture the proposed heading hierarchy is chapter H1,
+section H2, internal topic H3, and practice H2, with nested Sect
+containers. This is a fixture-level desired semantic design, not a
+claim of a mandatory universal book hierarchy or existing role contract.
+The contents probe checks TOC/TOCI labels in order, not link destinations.
+The cover probe checks compilation, metadata and following body marker;
+it does not demand a specific cover-title tag. Separate checks for
+parts, cover text, book metadata propagation and links remain to be added.
+
+    python3 tests/accessibility/test-pdf-semantics.py
+    out=$(mktemp -d /tmp/xm-a11y-collection.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout . --output "$out" \
+        --case article-collection-hierarchy --case xourse-inclusion \
+        --case xourse-cover --case xourse-toc --case xourse-roles \
+        --case xourse-roles-title-diagnostic
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+Full corpus: 69 PDF configurations, 48 Python unit tests. New collection
+cases and two tests await execution. Compare the same harness against
+the separate titleps candidate if ordinary heading behavior differs.
+No production code changes.

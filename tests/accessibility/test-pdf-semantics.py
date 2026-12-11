@@ -80,6 +80,27 @@ class TestSemantics(unittest.TestCase):
         self.assertEqual(sem.metadata_title(xml), ["Diagnostic Title"])
         self.assertEqual(sem.metadata_title("<x/>"), [])
 
+    def test_collection_role_hierarchy(self):
+        tree = GOOD.replace('    Sect <ID.012>\n      H2', '    Sect <ID.012>\n      H2')
+        tree = tree.replace('  Sect <ID.017>', '      Sect <ID.018>\n        H3 <ID.019>\n          "Inner Topic"\n  Sect <ID.017>')
+        expected = EXPECTED[:2] + [("H3", "Inner Topic"), EXPECTED[2]]
+        self.assertEqual(sem.collection_role_checks(sem.parse_tree(tree), expected)["status"], "pass")
+        flat = tree.replace('      Sect <ID.018>\n        H3', '    Sect <ID.018>\n      H3')
+        self.assertEqual(sem.collection_role_checks(sem.parse_tree(flat), expected)["status"], "fail")
+
+    def test_contents_entries(self):
+        tree = '''Document <ID.1>
+  TOC <ID.2>
+    TOCI <ID.3>
+      "First Contents Topic"
+    TOCI <ID.4>
+      "Second Contents Topic"
+'''
+        labels = ["First Contents Topic", "Second Contents Topic"]
+        self.assertEqual(sem.contents_checks(sem.parse_tree(tree), labels)["status"], "pass")
+        self.assertEqual(sem.contents_checks(sem.parse_tree(tree), list(reversed(labels)))["status"], "fail")
+        self.assertEqual(sem.contents_checks(sem.parse_tree(tree.replace("TOCI", "P")), labels)["status"], "fail")
+
     def test_exit_status(self):
         for status, code in (("pass", 0), ("expected_defect", 0), ("fail", 1),
                              ("unavailable", 2), ("control_changed", 2),

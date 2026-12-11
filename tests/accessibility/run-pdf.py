@@ -80,6 +80,12 @@ CASES = (
     ("ximera-tikz-artifact", "ximera-tikz-artifact.tex", False),
     ("article-pgfplots-alt", "article-pgfplots-alt.tex", False),
     ("ximera-pgfplots-alt-wrapped", "ximera-pgfplots-alt-wrapped.tex", False),
+    ("article-collection-hierarchy", "article-collection-hierarchy.tex", False),
+    ("xourse-inclusion", "xourse-inclusion.tex", False),
+    ("xourse-cover", "xourse-cover.tex", False),
+    ("xourse-toc", "xourse-toc.tex", False),
+    ("xourse-roles", "xourse-roles.tex", False),
+    ("xourse-roles-title-diagnostic", "xourse-roles-title-diagnostic.tex", False),
 )
 
 
@@ -308,6 +314,20 @@ def main():
                 "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
                 "status": None, "compilation": [], "validation": None}
         summary["cases"][case_id] = info
+        if case_id.startswith("xourse-"):
+            if not (checkout / "xourse.cls").is_file():
+                info.update(status="dependency_missing", error="Selected xourse.cls missing")
+                continue
+            children = sorted(FIXTURES.glob("collection-*.tex"))
+            for child in children:
+                shutil.copyfile(child, work / child.name)
+            info["fixture_child_sha256"] = {p.name: digest(p) for p in children}
+            if case_id == "xourse-roles-title-diagnostic" and not missing and not all(
+                    hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in
+                    ("xmActivityPretitleFormat", "xmActivityTitleFormat", "xmChapterPretitleFormat",
+                     "xmChapterTitleFormat", "xmSectionPretitleFormat", "xmSectionTitleFormat")):
+                info.update(status="unsupported", error="Revision predates diagnostic title hooks")
+                continue
         if "-image-" in case_id:
             asset = work / "probe-image.png"
             write_probe_image(asset)
@@ -373,6 +393,15 @@ def main():
             info["status"] = "dependency_mismatch"
             info["error"] = "Recorder did not resolve exactly the selected ximera.cls"
             continue
+        if case_id.startswith("xourse-") and not loaded_class(inputs, checkout, "xourse.cls"):
+            info.update(status="dependency_mismatch", error="Recorder did not resolve selected xourse.cls")
+            continue
+        if case_id == "xourse-inclusion" or case_id.startswith("xourse-roles"):
+            required = ("collection-body-a.tex", "collection-body-b.tex") if case_id == "xourse-inclusion" else (
+                "collection-chapter.tex", "collection-section.tex", "collection-practice.tex")
+            if any((work / name).resolve() not in inputs for name in required):
+                info.update(status="dependency_mismatch", error="Recorder missing required included activity")
+                continue
         if case_id.startswith("article-") and (any(p.name == "ximera.cls" for p in inputs) or
                 not any(p.name == "article.cls" for p in inputs)):
             info["status"] = "dependency_mismatch"
