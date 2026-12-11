@@ -469,3 +469,19 @@ Reference stabilization remains to be checked. The installed TeX Live
 sec/end, sec/begin and sec/title/init, then passing its native level
 to @sect. This motivates a fixture-only socket remapping while retaining
 the native level. No production change.
+
+## Default-depth semantic-only probe failure
+
+
+Jason executed the default-depth pair at harness 52cc710 against the
+previously verified A01/A02 candidate. Baseline compiled and passed
+UA-2 (5.07s), retained the expected A09 semantic failure, and reproduced
+the same four label/contents records and seven reported destination
+coordinates as the prior depth-3 baseline. The semantic-only diagnostic
+failed on pass 1 (1.55s), at ProbeInstallInnerSection before maketitle:
+"Package a11y-probe Error: Expected section tagging call not found."
+No PDF was produced; semantic status unavailable. Evidence:
+ /tmp/xm-a11y-role-default.FZOv3oG9.
+This is a diagnostic patch installation failure, not evidence that
+semantic-only mapping is impossible. The precise reason (live macro
+definition, token matching, or etoolbox patchability) is unknown.

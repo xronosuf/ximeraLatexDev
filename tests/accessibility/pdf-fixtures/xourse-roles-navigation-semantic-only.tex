@@ -1,6 +1,7 @@
 \DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,tagging-setup={math/setup=mathml-SE}}
 \documentclass[notoc,nonewpage]{xourse}
 \usepackage{etoolbox}
+\tracingpatches
 \title{Collection accessibility probe}
 \author{Fixture Collection Author}
 \date{}
@@ -54,9 +55,16 @@
 }
 \newcommand{\ProbeInstallInnerSection}{%
   \let\ProbeInnerStartSection\@startsection
+  \typeout{A11Y-LIVE-STARTSECTION: \meaning\ProbeInnerStartSection}%
+  \typeout{A11Y-PATCH-ATTEMPT-1}%
   \ProbePatchSectionSocket
+  \typeout{A11Y-AFTER-PATCH-1: \meaning\ProbeInnerStartSection}%
+  \typeout{A11Y-PATCH-ATTEMPT-2}%
   \ProbePatchSectionSocket
+  \typeout{A11Y-AFTER-PATCH-2: \meaning\ProbeInnerStartSection}%
+  \typeout{A11Y-PATCH-ATTEMPT-3}%
   \ProbePatchSectionSocket
+  \typeout{A11Y-AFTER-PATCH-3: \meaning\ProbeInnerStartSection}%
   % Fail if another original socket call remains in the copied macro.
   \ifpatchable{\ProbeInnerStartSection}{\UseTaggingSocket}{%
     \PackageError{a11y-probe}{Unexpected extra section tagging call}{}%

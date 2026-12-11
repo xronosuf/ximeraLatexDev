@@ -1252,3 +1252,40 @@ of the installed latex-lab-testphase-sec.sty. Do not alter production
 code or relax assertions merely to obtain a pass. The new cases have
 not been executed; visible ToC, other native heading levels, standalone
 and part policy remain independent.
+
+
+### A09 — Inspect actual live section definition
+
+
+Jason executed the default-depth pair at harness 52cc710 against the
+previously verified A01/A02 candidate. Baseline compiled and passed
+UA-2 (5.07s), retained the expected A09 semantic failure, and reproduced
+the same four label/contents records and seven reported destination
+coordinates as the prior depth-3 baseline. The semantic-only diagnostic
+failed on pass 1 (1.55s), at ProbeInstallInnerSection before maketitle:
+"Package a11y-probe Error: Expected section tagging call not found."
+No PDF was produced; semantic status unavailable. Evidence:
+ /tmp/xm-a11y-role-default.FZOv3oG9.
+This is a diagnostic patch installation failure, not evidence that
+semantic-only mapping is impossible. The precise reason (live macro
+definition, token matching, or etoolbox patchability) is unknown.
+
+Instrument only the existing failed diagnostic with etoolbox tracing
+and typeout of the copied live @startsection definition before and
+after each attempted patch. Preserve the earlier failed artifacts.
+Do not guess at another kernel patch until inspecting the live
+definition and the relevant installed source. No functional alteration
+to the diagnostic or production code. Run just one case:
+
+    git pull --ff-only
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    out=$(mktemp -d /tmp/xm-a11y-role-patchtrace.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate" --output "$out" --case xourse-roles-navigation-semantic-only
+    log="$out/xourse-roles-navigation-semantic-only/probe.log"
+    sed -n '/A11Y-LIVE-STARTSECTION/,+75p' "$log"
+    sec=$(kpsewhich latex-lab-testphase-sec.sty)
+    sed -n '173,205p;357,425p' "$sec"
+
+No comprehensive rerun. If the patch proves brittle, prefer a narrowly
+scoped supported tagging mechanism or document the limitation rather
+than copying/patching a global kernel definition in production.
