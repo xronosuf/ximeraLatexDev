@@ -403,3 +403,22 @@ separate gates. The candidate bf0f2c0 has passed targeted tagged tests,
 real LuaXake CFG bake. No upstream merge authorized. A09 remains
 independent. The full tagged corpus has not yet been rerun against
 the combined candidate.
+
+### A01/A02 — Complete combined candidate verification
+
+Full combined candidate corpus verified at bf0f2c0180ee4135cf5149788070349c6311b28a.
+All 69 compiled; 68 positive UA-2 cases passed and the untagged native
+negative control was expected_nonconformant. General semantics: 47 pass,
+two fail (A09), one expected_defect (native titlesec). MathML: 17/27 pass,
+six A04 and four A06 failures. Objects: 14/18 pass, three A07-related
+failures (including native TikZ no-alt control) and one A08 negative
+control. Hidden: 10/10 pass, including two visible controls. All tested
+default/styled theorem topology pairs match raw and style-ignored;
+both Unicode radical mitigations remain successful. No new reported
+failure pattern. Counts are overlapping checker-specific subsets;
+not a full AT or symbol-fidelity audit. A05 warnings not independently
+resolved or re-audited by the pasted report.
+Evidence: /tmp/xm-a11y-combined-full.aYf3BAm0.
+The initial attempt was rejected due to an untracked functional-suite
+Python cache; deleting that generated cache and disabling bytecode
+writes allowed a clean run. No dirty-check waiver used.

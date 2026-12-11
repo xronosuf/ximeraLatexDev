@@ -12,6 +12,7 @@ import subprocess
 import struct
 import zlib
 import sys
+import time
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -86,6 +87,8 @@ CASES = (
     ("xourse-toc", "xourse-toc.tex", False),
     ("xourse-roles", "xourse-roles.tex", False),
     ("xourse-roles-title-diagnostic", "xourse-roles-title-diagnostic.tex", False),
+    ("article-collection-grouped", "article-collection-grouped.tex", False),
+    ("xourse-roles-native-headings", "xourse-roles-native-headings.tex", False),
 )
 
 
@@ -300,178 +303,192 @@ def main():
         "cases": {},
     }
     selected = [c for c in CASES if args.case is None or c[0] in args.case]
-    for case_id, fixture, styled in selected:
-        work = output / case_id
-        work.mkdir()
-        source = FIXTURES / fixture
-        shutil.copyfile(source, work / "probe.tex")
-        if styled:
-            shutil.copyfile(FIXTURES / "xmPrintstyle-accessibility.sty",
-                            work / "xmPrintstyle.sty")
-        negative = case_id == "article-untagged"
-        info = {"fixture": fixture, "styled": styled, "negative_control": negative,
-                "style_sha256": digest(work / "xmPrintstyle.sty") if styled else None,
-                "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-                "status": None, "compilation": [], "validation": None}
-        summary["cases"][case_id] = info
-        if case_id.startswith("xourse-"):
-            if not (checkout / "xourse.cls").is_file():
-                info.update(status="dependency_missing", error="Selected xourse.cls missing")
-                continue
-            children = sorted(FIXTURES.glob("collection-*.tex"))
-            for child in children:
-                shutil.copyfile(child, work / child.name)
-            info["fixture_child_sha256"] = {p.name: digest(p) for p in children}
-            if case_id == "xourse-roles-title-diagnostic" and not missing and not all(
-                    hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in
-                    ("xmActivityPretitleFormat", "xmActivityTitleFormat", "xmChapterPretitleFormat",
-                     "xmChapterTitleFormat", "xmSectionPretitleFormat", "xmSectionTitleFormat")):
-                info.update(status="unsupported", error="Revision predates diagnostic title hooks")
-                continue
-        if "-image-" in case_id:
-            asset = work / "probe-image.png"
-            write_probe_image(asset)
-            info["fixture_asset_sha256"] = digest(asset)
-        if styled and not missing and not all(hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in (
-                "xmBeforeProblemStyle", "xmBeforeTheoremStyle", "xmBeforeProofStyle", "xmTheoremNumberStyle")):
-            info["status"] = "unsupported"
-            info["error"] = "Selected revision predates required styling hooks"
-            continue
-        if not engine:
-            info["status"] = "dependency_missing"
-            info["error"] = "lualatex missing"
-            continue
-        if not case_id.startswith("article-") and missing:
-            info["status"] = "dependency_missing"
-            info["error"] = "Ximera class files missing: %s" % missing
-            continue
-        env = dict(os.environ)
-        # Do not inherit custom checkout paths from a previous course build.
-        for key in ("TEXINPUTS", "LUAINPUTS", "TEXMFOUTPUT", "TEXMFHOME",
-                    "TEXMFVAR", "TEXMFCONFIG", "TEXMFCNF", "XM_SETTINGSFILE"):
-            env.pop(key, None)
-        env["TEXINPUTS"] = ".:" if case_id.startswith("article-") else (
-            ".:" + str(checkout) + ":" + str(checkout / "src" / "localization") + "//:")
-        env["LUAINPUTS"] = ".:" if case_id.startswith("article-") else (
-            ".:" + str(checkout) + "//:")
-        # Isolate default per-user TeX files (e.g. xmPrintstyle.sty and xmPreamble.tex).
-        env["TEXMFHOME"] = str(work / "empty-texmf")
-        env["TEXMFOUTPUT"] = str(work)
-        env["LC_ALL"] = "C.UTF-8"
-        info["environment"] = {k: env[k] for k in ("TEXINPUTS", "LUAINPUTS", "TEXMFHOME", "TEXMFOUTPUT", "LC_ALL")}
-        cmd = [engine, "-recorder", "-no-shell-escape", "-interaction=nonstopmode",
-               "-halt-on-error", "-file-line-error", "probe.tex"]
-        info["command"] = cmd
-        for pass_num in (1, 2):
-            rc, out, err = invoke(cmd, cwd=work, env=env)
-            (work / ("latex-%s.stdout.log" % pass_num)).write_text(out)
-            (work / ("latex-%s.stderr.log" % pass_num)).write_text(err)
-            info["compilation"].append(rc)
-            if rc != 0:
-                info["status"] = "compile_error"
-                info["error"] = "LuaLaTeX pass %s returned %s" % (pass_num, rc)
-                match = re.search(r"automatic begin\s*\((\d+)\)\s*and\s*en\s*d\s*\((\d+)\)", out + "\n" + err)
-                if match:
-                    begin, end = map(int, match.groups())
-                    info["paragraph_hook_imbalance"] = {"begin": begin, "end": end, "difference": begin - end}
-                break
-        if info["status"]:
-            continue
-        pdf = work / "probe.pdf"
-        if not pdf.is_file() or pdf.stat().st_size == 0:
-            info["status"] = "compile_error"
-            info["error"] = "No nonempty PDF generated"
-            continue
-        info["pdf_sha256"] = hashlib.sha256(pdf.read_bytes()).hexdigest()
+    for index, (case_id, fixture, styled) in enumerate(selected, 1):
+        started = time.monotonic()
+        label = f"[{index}/{len(selected)}] {case_id}"
+        print(f"{label}: preparing", flush=True)
         try:
-            inputs = recorded_inputs(work / "probe.fls", work)
-        except ValueError as exc:
-            info["status"] = "dependency_mismatch"
-            info["error"] = str(exc)
-            continue
-        if not case_id.startswith("article-") and not loaded_class(inputs, checkout, "ximera.cls"):
-            info["status"] = "dependency_mismatch"
-            info["error"] = "Recorder did not resolve exactly the selected ximera.cls"
-            continue
-        if case_id.startswith("xourse-") and not loaded_class(inputs, checkout, "xourse.cls"):
-            info.update(status="dependency_mismatch", error="Recorder did not resolve selected xourse.cls")
-            continue
-        if case_id == "xourse-inclusion" or case_id.startswith("xourse-roles"):
-            required = ("collection-body-a.tex", "collection-body-b.tex") if case_id == "xourse-inclusion" else (
-                "collection-chapter.tex", "collection-section.tex", "collection-practice.tex")
-            if any((work / name).resolve() not in inputs for name in required):
-                info.update(status="dependency_mismatch", error="Recorder missing required included activity")
-                continue
-        if case_id.startswith("article-") and (any(p.name == "ximera.cls" for p in inputs) or
-                not any(p.name == "article.cls" for p in inputs)):
-            info["status"] = "dependency_mismatch"
-            info["error"] = "Article control class provenance mismatch"
-            continue
-        if any(p.name == "xmPreamble.tex" for p in inputs):
-            info["status"] = "dependency_mismatch"
-            info["error"] = "Unexpected course preamble"
-            continue
-        style_inputs = {p for p in inputs if p.name == "xmPrintstyle.sty"}
-        if style_inputs != ({(work / "xmPrintstyle.sty").resolve()} if styled else set()):
-            info["status"] = "dependency_mismatch"
-            info["error"] = "Unexpected/missing printstyle: " + str(sorted(map(str, style_inputs)))
-            continue
-        log = (work / "probe.log").read_text(errors="replace") if (work / "probe.log").exists() else ""
-        if styled and "ACCESSIBILITY-CUSTOM-PRINTSTYLE-LOADED" not in log:
-            info["status"] = "dependency_mismatch"
-            info["error"] = "Style fixture load marker not found"
-            continue
-        # Preserve concrete package provenance, including the paths used;
-        # compare shared inputs by content in the comparator.
-        packages = {}
-        for path in sorted(inputs):
-            if path.suffix in (".sty", ".cls", ".def", ".lua", ".ltx", ".cfg", ".fd", ".tex", ".fmt") and path.is_file():
-                if path.is_relative_to(work) or path.is_relative_to(checkout):
+            work = output / case_id
+            work.mkdir()
+            source = FIXTURES / fixture
+            shutil.copyfile(source, work / "probe.tex")
+            if styled:
+                shutil.copyfile(FIXTURES / "xmPrintstyle-accessibility.sty",
+                                work / "xmPrintstyle.sty")
+            negative = case_id == "article-untagged"
+            info = {"fixture": fixture, "styled": styled, "negative_control": negative,
+                    "style_sha256": digest(work / "xmPrintstyle.sty") if styled else None,
+                    "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                    "status": None, "compilation": [], "validation": None}
+            summary["cases"][case_id] = info
+            if case_id.startswith("xourse-"):
+                if not (checkout / "xourse.cls").is_file():
+                    info.update(status="dependency_missing", error="Selected xourse.cls missing")
                     continue
-                key = str(path)
-                packages[key] = digest(path)
-        info["external_inputs"] = packages
-        (work / "external-inputs.json").write_text(json.dumps(packages, indent=2) + "\n")
-        info["inspection"] = {}
-        if pdfinfo:
-            for key, options in (("general", []), ("metadata", ["-meta"]),
-                                 ("structure", ["-struct"]), ("structure-text", ["-struct-text"])):
-                command = [pdfinfo, *options, "probe.pdf"]
-                rc, out, err = invoke(command, cwd=work)
-                (work / ("pdfinfo-" + key + ".txt")).write_text(out)
-                (work / ("pdfinfo-" + key + ".stderr.log")).write_text(err)
-                info["inspection"][key] = {"status": "captured" if rc == 0 else "tool_error",
-                                           "exit_code": rc, "command": command,
-                                           "sha256": digest(work / ("pdfinfo-" + key + ".txt"))}
-        else:
-            info["inspection"]["status"] = "optional_dependency_missing"
-        if args.compile_only:
-            info["status"] = "not_validated"
-            continue
-        if not validator:
-            info["status"] = "dependency_missing"
-            info["error"] = "veraPDF CLI missing; PDF compiled but not validated"
-            continue
-        if (versions["verapdf_profiles"] or {}).get("exit_code") != 0 or not re.search(
-                r"\bua2\b", (versions["verapdf_profiles"] or {}).get("output", ""), re.I):
-            info["status"] = "dependency_missing"
-            info["error"] = "veraPDF does not advertise ua2 profile"
-            continue
-        validation_cmd = [validator, "--format", "xml", "--flavour", "ua2",
-                          "--maxfailuresdisplayed", "-1", "--maxfailures", "-1", "probe.pdf"]
-        rc, out, err = invoke(validation_cmd, cwd=work, timeout=240)
-        (work / "verapdf.xml").write_text(out)
-        (work / "verapdf.stderr.log").write_text(err)
-        info["validation_command"] = validation_cmd
-        info["validation_exit_code"] = rc
-        try:
-            info["validation"] = parse_verapdf(work / "verapdf.xml")
-            info["status"] = validation_status(info["validation"], rc, negative)
-            if info["status"] == "validator_error":
-                info["error"] = "veraPDF exit status/report inconsistent"
-        except (ET.ParseError, OSError, ValueError) as exc:
-            info["status"] = "validator_error"
-            info["error"] = str(exc)
+                children = sorted(FIXTURES.glob("collection-*.tex"))
+                for child in children:
+                    shutil.copyfile(child, work / child.name)
+                info["fixture_child_sha256"] = {p.name: digest(p) for p in children}
+                if case_id in ("xourse-roles-title-diagnostic", "xourse-roles-native-headings") and not missing and not all(
+                        hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in
+                        ("xmActivityPretitleFormat", "xmActivityTitleFormat", "xmChapterPretitleFormat",
+                         "xmChapterTitleFormat", "xmSectionPretitleFormat", "xmSectionTitleFormat")):
+                    info.update(status="unsupported", error="Revision predates diagnostic title hooks")
+                    continue
+            if "-image-" in case_id:
+                asset = work / "probe-image.png"
+                write_probe_image(asset)
+                info["fixture_asset_sha256"] = digest(asset)
+            if styled and not missing and not all(hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in (
+                    "xmBeforeProblemStyle", "xmBeforeTheoremStyle", "xmBeforeProofStyle", "xmTheoremNumberStyle")):
+                info["status"] = "unsupported"
+                info["error"] = "Selected revision predates required styling hooks"
+                continue
+            if not engine:
+                info["status"] = "dependency_missing"
+                info["error"] = "lualatex missing"
+                continue
+            if not case_id.startswith("article-") and missing:
+                info["status"] = "dependency_missing"
+                info["error"] = "Ximera class files missing: %s" % missing
+                continue
+            env = dict(os.environ)
+            # Do not inherit custom checkout paths from a previous course build.
+            for key in ("TEXINPUTS", "LUAINPUTS", "TEXMFOUTPUT", "TEXMFHOME",
+                        "TEXMFVAR", "TEXMFCONFIG", "TEXMFCNF", "XM_SETTINGSFILE"):
+                env.pop(key, None)
+            env["TEXINPUTS"] = ".:" if case_id.startswith("article-") else (
+                ".:" + str(checkout) + ":" + str(checkout / "src" / "localization") + "//:")
+            env["LUAINPUTS"] = ".:" if case_id.startswith("article-") else (
+                ".:" + str(checkout) + "//:")
+            # Isolate default per-user TeX files (e.g. xmPrintstyle.sty and xmPreamble.tex).
+            env["TEXMFHOME"] = str(work / "empty-texmf")
+            env["TEXMFOUTPUT"] = str(work)
+            env["LC_ALL"] = "C.UTF-8"
+            info["environment"] = {k: env[k] for k in ("TEXINPUTS", "LUAINPUTS", "TEXMFHOME", "TEXMFOUTPUT", "LC_ALL")}
+            cmd = [engine, "-recorder", "-no-shell-escape", "-interaction=nonstopmode",
+                   "-halt-on-error", "-file-line-error", "probe.tex"]
+            info["command"] = cmd
+            for pass_num in (1, 2):
+                print(f"{label}: LuaLaTeX pass {pass_num}/2", flush=True)
+                rc, out, err = invoke(cmd, cwd=work, env=env)
+                (work / ("latex-%s.stdout.log" % pass_num)).write_text(out)
+                (work / ("latex-%s.stderr.log" % pass_num)).write_text(err)
+                info["compilation"].append(rc)
+                if rc != 0:
+                    info["status"] = "compile_error"
+                    info["error"] = "LuaLaTeX pass %s returned %s" % (pass_num, rc)
+                    match = re.search(r"automatic begin\s*\((\d+)\)\s*and\s*en\s*d\s*\((\d+)\)", out + "\n" + err)
+                    if match:
+                        begin, end = map(int, match.groups())
+                        info["paragraph_hook_imbalance"] = {"begin": begin, "end": end, "difference": begin - end}
+                    break
+            if info["status"]:
+                continue
+            pdf = work / "probe.pdf"
+            if not pdf.is_file() or pdf.stat().st_size == 0:
+                info["status"] = "compile_error"
+                info["error"] = "No nonempty PDF generated"
+                continue
+            info["pdf_sha256"] = hashlib.sha256(pdf.read_bytes()).hexdigest()
+            try:
+                inputs = recorded_inputs(work / "probe.fls", work)
+            except ValueError as exc:
+                info["status"] = "dependency_mismatch"
+                info["error"] = str(exc)
+                continue
+            if not case_id.startswith("article-") and not loaded_class(inputs, checkout, "ximera.cls"):
+                info["status"] = "dependency_mismatch"
+                info["error"] = "Recorder did not resolve exactly the selected ximera.cls"
+                continue
+            if case_id.startswith("xourse-") and not loaded_class(inputs, checkout, "xourse.cls"):
+                info.update(status="dependency_mismatch", error="Recorder did not resolve selected xourse.cls")
+                continue
+            if case_id == "xourse-inclusion" or case_id.startswith("xourse-roles"):
+                required = ("collection-body-a.tex", "collection-body-b.tex") if case_id == "xourse-inclusion" else (
+                    "collection-chapter.tex", "collection-section.tex", "collection-practice.tex")
+                if any((work / name).resolve() not in inputs for name in required):
+                    info.update(status="dependency_mismatch", error="Recorder missing required included activity")
+                    continue
+            if case_id.startswith("article-") and (any(p.name == "ximera.cls" for p in inputs) or
+                    not any(p.name == "article.cls" for p in inputs)):
+                info["status"] = "dependency_mismatch"
+                info["error"] = "Article control class provenance mismatch"
+                continue
+            if any(p.name == "xmPreamble.tex" for p in inputs):
+                info["status"] = "dependency_mismatch"
+                info["error"] = "Unexpected course preamble"
+                continue
+            style_inputs = {p for p in inputs if p.name == "xmPrintstyle.sty"}
+            if style_inputs != ({(work / "xmPrintstyle.sty").resolve()} if styled else set()):
+                info["status"] = "dependency_mismatch"
+                info["error"] = "Unexpected/missing printstyle: " + str(sorted(map(str, style_inputs)))
+                continue
+            log = (work / "probe.log").read_text(errors="replace") if (work / "probe.log").exists() else ""
+            if styled and "ACCESSIBILITY-CUSTOM-PRINTSTYLE-LOADED" not in log:
+                info["status"] = "dependency_mismatch"
+                info["error"] = "Style fixture load marker not found"
+                continue
+            # Preserve concrete package provenance, including the paths used;
+            # compare shared inputs by content in the comparator.
+            packages = {}
+            for path in sorted(inputs):
+                if path.suffix in (".sty", ".cls", ".def", ".lua", ".ltx", ".cfg", ".fd", ".tex", ".fmt") and path.is_file():
+                    if path.is_relative_to(work) or path.is_relative_to(checkout):
+                        continue
+                    key = str(path)
+                    packages[key] = digest(path)
+            info["external_inputs"] = packages
+            (work / "external-inputs.json").write_text(json.dumps(packages, indent=2) + "\n")
+            print(f"{label}: collecting PDF evidence", flush=True)
+            info["inspection"] = {}
+            if pdfinfo:
+                for key, options in (("general", []), ("metadata", ["-meta"]),
+                                     ("structure", ["-struct"]), ("structure-text", ["-struct-text"])):
+                    command = [pdfinfo, *options, "probe.pdf"]
+                    rc, out, err = invoke(command, cwd=work)
+                    (work / ("pdfinfo-" + key + ".txt")).write_text(out)
+                    (work / ("pdfinfo-" + key + ".stderr.log")).write_text(err)
+                    info["inspection"][key] = {"status": "captured" if rc == 0 else "tool_error",
+                                               "exit_code": rc, "command": command,
+                                               "sha256": digest(work / ("pdfinfo-" + key + ".txt"))}
+            else:
+                info["inspection"]["status"] = "optional_dependency_missing"
+            if args.compile_only:
+                info["status"] = "not_validated"
+                continue
+            if not validator:
+                info["status"] = "dependency_missing"
+                info["error"] = "veraPDF CLI missing; PDF compiled but not validated"
+                continue
+            if (versions["verapdf_profiles"] or {}).get("exit_code") != 0 or not re.search(
+                    r"\bua2\b", (versions["verapdf_profiles"] or {}).get("output", ""), re.I):
+                info["status"] = "dependency_missing"
+                info["error"] = "veraPDF does not advertise ua2 profile"
+                continue
+            validation_cmd = [validator, "--format", "xml", "--flavour", "ua2",
+                              "--maxfailuresdisplayed", "-1", "--maxfailures", "-1", "probe.pdf"]
+            print(f"{label}: veraPDF validation", flush=True)
+            rc, out, err = invoke(validation_cmd, cwd=work, timeout=240)
+            (work / "verapdf.xml").write_text(out)
+            (work / "verapdf.stderr.log").write_text(err)
+            info["validation_command"] = validation_cmd
+            info["validation_exit_code"] = rc
+            try:
+                info["validation"] = parse_verapdf(work / "verapdf.xml")
+                info["status"] = validation_status(info["validation"], rc, negative)
+                if info["status"] == "validator_error":
+                    info["error"] = "veraPDF exit status/report inconsistent"
+            except (ET.ParseError, OSError, ValueError) as exc:
+                info["status"] = "validator_error"
+                info["error"] = str(exc)
+        finally:
+            elapsed = round(time.monotonic() - started, 2)
+            record = summary["cases"].get(case_id)
+            if record is not None:
+                record["elapsed_seconds"] = elapsed
+            status = (record or {}).get("status") or "interrupted_or_internal_error"
+            print(f"{label}: {status} ({elapsed:.2f}s)", flush=True)
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     for name, data in summary["cases"].items():
         print("%-27s %s%s" % (name, data["status"],

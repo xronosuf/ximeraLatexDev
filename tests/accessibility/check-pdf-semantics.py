@@ -82,7 +82,8 @@ COLLECTION_ROLES = {
     name: [("H1", "Collection Chapter"), ("H2", "Collection Section"),
            ("H3", "Inner Topic"), ("H2", "Collection Practice")]
     for name in ("article-collection-hierarchy", "xourse-roles",
-                 "xourse-roles-title-diagnostic")
+                 "xourse-roles-title-diagnostic", "article-collection-grouped",
+                 "xourse-roles-native-headings")
 }
 CONTENTS_CASES = {"xourse-toc": ["First Contents Topic", "Second Contents Topic"]}
 for name in ("article-collection-hierarchy", "xourse-inclusion", "xourse-cover",
@@ -101,6 +102,10 @@ BODY_CASES.update({
                                       "InnerBodyMarker", "PracticeBodyMarker",
                                       "CollectionEndMarker"],
 })
+
+for name in ("article-collection-grouped", "xourse-roles-native-headings"):
+    TITLE_CASES[name] = "Collection accessibility probe"
+    BODY_CASES[name] = list(BODY_CASES["xourse-roles"])
 
 NODE = re.compile(r"^(\s*)([A-Za-z][A-Za-z0-9_-]*)\s+<ID\.[^>]+>")
 QUOTED = re.compile(r'^\s*"(.*)"\s*$')

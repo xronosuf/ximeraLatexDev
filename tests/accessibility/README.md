@@ -810,3 +810,53 @@ A full run includes known nonpassing cases; it is not expected to
 return a zero exit for every checker. Review actual statuses and
 evidence against the defect register. Do not modify candidate
 production code or suppress assertions merely to obtain a green run.
+
+### Full candidate checkpoint
+
+Full combined candidate corpus verified at bf0f2c0180ee4135cf5149788070349c6311b28a.
+All 69 compiled; 68 positive UA-2 cases passed and the untagged native
+negative control was expected_nonconformant. General semantics: 47 pass,
+two fail (A09), one expected_defect (native titlesec). MathML: 17/27 pass,
+six A04 and four A06 failures. Objects: 14/18 pass, three A07-related
+failures (including native TikZ no-alt control) and one A08 negative
+control. Hidden: 10/10 pass, including two visible controls. All tested
+default/styled theorem topology pairs match raw and style-ignored;
+both Unicode radical mitigations remain successful. No new reported
+failure pattern. Counts are overlapping checker-specific subsets;
+not a full AT or symbol-fidelity audit. A05 warnings not independently
+resolved or re-audited by the pasted report.
+Evidence: /tmp/xm-a11y-combined-full.aYf3BAm0.
+The initial attempt was rejected due to an untracked functional-suite
+Python cache; deleting that generated cache and disabling bytecode
+writes allowed a clean run. No dirty-check waiver used.
+
+### Next A09 mechanism probes and progress reporting
+
+Runner now prints each case and phase with flush=True, records elapsed
+wall-clock seconds in case records, and reports final case status even
+for early exits. The existing final summary is retained. The harness
+revision/hash changes: rerun with the same harness for strict comparisons.
+No production change or claim of improved runtime. New runner behavior
+has not been executed locally.
+
+Two additional cases isolate whether native starred headings can retain
+semantic hierarchy across grouped activity inclusions. The article
+control mimics grouping. The Xourse diagnostic replaces chapter and
+section visual renderers with saved native starred heading commands
+and maps the internal section to the saved native third-level command.
+It retains collection processors and checks chapter/section counters.
+This is a test of the heading mechanism, not a proposed production
+replacement for style hooks, numbering, anchors, ToC or layout.
+Use the already verified A01/A02 candidate, not the unfixed baseline.
+The normal default role fixture remains a negative comparison.
+
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    out=$(mktemp -d /tmp/xm-a11y-role-mechanism.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate" --output "$out" \
+        --case article-collection-hierarchy --case article-collection-grouped \
+        --case xourse-roles --case xourse-roles-native-headings
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+No claim that the new probes pass, or that using native starred
+headings as-is is an acceptable production implementation. Full
+corpus now 71 PDF configurations, 48 previously verified Python tests.
