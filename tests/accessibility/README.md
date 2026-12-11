@@ -438,3 +438,36 @@ usability and screen-reader behavior remain separate manual checks.
 Exit 0 = assessed assertions met, 1 = observed failure, 2 = unavailable.
 Full corpus: 45 PDF configurations and 37 Python unit tests. New probes
 and six synthetic tests still require execution.
+
+## Image and simple table structure
+
+Nine new fixtures isolate native graphicx alt, Ximera direct and wrapped
+native alt, Ximera printed xmalt alone, native and wrapped decorative
+artifacts, and native/Ximera simple tables with one header row plus a
+native no-header negative control. The runner generates the same 16x8
+RGB image for every graphic fixture using Python stdlib, recording its
+hash. It is two adjacent colored squares; no external asset needed.
+Native syntax follows the LaTeX Tagging Project usage instructions
+(https://latex3.github.io/tagging-project/documentation/usage-instructions).
+The checker requires the exact authored description on a reachable
+Figure /Alt, not elsewhere as printed text, and a marked-content reference.
+For artifacts it checks absence of Figure only (not actual artifact
+marking in the content stream). For simple tables it checks one Table,
+three TRs and two THs followed by two rows of two TDs, accepting optional
+row groups. Header Scope/Headers attributes, cell text, content-stream
+associations and assistive-technology behavior need further inspection.
+The no-header control remains a failure, not a pass. The xmalt-only
+fixture may fail UA-2 or semantic checks; attribution awaits evidence.
+
+    python3 tests/accessibility/test-pdf-objects.py
+    out=$(mktemp -d /tmp/xm-a11y-objects.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout . --output "$out" \
+        --case article-image-alt --case ximera-image-alt-direct \
+        --case ximera-image-alt-wrapped --case ximera-image-xmalt-only \
+        --case article-image-artifact --case ximera-image-artifact \
+        --case article-table-headers --case article-table-noheaders --case ximera-table-headers
+    python3 tests/accessibility/check-pdf-objects.py "$out/summary.json" --output "$out/objects.json"
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+Full corpus: 54 PDF configurations, 43 Python unit tests. New fixtures
+and unit tests await execution. No production changes.

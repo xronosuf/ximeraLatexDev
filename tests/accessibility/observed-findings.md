@@ -126,3 +126,18 @@ decorated given cases had six. Every native/Ximera pair matched in
 mstyle-ignored topology, even for failed cases; raw topology differed.
 See A06. The hidden answer fixtures and separate checker added next
 are unrun; no leakage or hidden-answer defect is claimed yet.
+
+## Verified hidden-answer matrix
+
+All six hidden-check unit tests passed (37 total). All ten documents
+compiled and passed UA-2, and all ten bounded hidden checks passed.
+Both visible controls exposed the text sentinel in pdftotext and mfrac/
+msup in reachable MathML; the object-string sentinel was not detected
+in either visible control. All eight hidden cases retained one Formula
+and one math root but neither solution operation nor the sentinel in
+extracted text or object strings. No tested evidence of solution exposure,
+including flexible line and box. This does not certify PDF sanitization
+or hidden-placeholder usability. Evidence: /tmp/xm-a11y-hidden.fvwQhnuQ.
+
+Next increment adds image/alternative-text and simple table probes; they
+have not yet been executed. No image or table defect is attributed yet.

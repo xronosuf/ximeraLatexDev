@@ -9,6 +9,8 @@ import re
 from pathlib import Path
 import shutil
 import subprocess
+import struct
+import zlib
 import sys
 import xml.etree.ElementTree as ET
 
@@ -60,7 +62,27 @@ CASES = (
     ("ximera-hidden-answer-line", "ximera-hidden-answer-line.tex", False),
     ("ximera-hidden-answer-flexline", "ximera-hidden-answer-flexline.tex", False),
     ("ximera-hidden-answer-flexbox", "ximera-hidden-answer-flexbox.tex", False),
+    ("article-image-alt", "article-image-alt.tex", False),
+    ("ximera-image-alt-direct", "ximera-image-alt-direct.tex", False),
+    ("ximera-image-alt-wrapped", "ximera-image-alt-wrapped.tex", False),
+    ("ximera-image-xmalt-only", "ximera-image-xmalt-only.tex", False),
+    ("article-image-artifact", "article-image-artifact.tex", False),
+    ("ximera-image-artifact", "ximera-image-artifact.tex", False),
+    ("article-table-headers", "article-table-headers.tex", False),
+    ("article-table-noheaders", "article-table-noheaders.tex", False),
+    ("ximera-table-headers", "ximera-table-headers.tex", False),
 )
+
+
+def write_probe_image(path):
+    """Deterministic RGB PNG, 16x8: two adjacent 8x8 color squares."""
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data +
+                struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff))
+    row = b"\x00" + b"\xff\x00\x00" * 8 + b"\x00\x00\xff" * 8
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" +
+                     chunk(b"IHDR", struct.pack(">IIBBBBB", 16, 8, 8, 2, 0, 0, 0)) +
+                     chunk(b"IDAT", zlib.compress(row * 8)) + chunk(b"IEND", b""))
 
 
 def invoke(args, cwd=None, env=None, timeout=150):
@@ -277,6 +299,10 @@ def main():
                 "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
                 "status": None, "compilation": [], "validation": None}
         summary["cases"][case_id] = info
+        if "-image-" in case_id:
+            asset = work / "probe-image.png"
+            write_probe_image(asset)
+            info["fixture_asset_sha256"] = digest(asset)
         if styled and not missing and not all(hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in (
                 "xmBeforeProblemStyle", "xmBeforeTheoremStyle", "xmBeforeProofStyle", "xmTheoremNumberStyle")):
             info["status"] = "unsupported"

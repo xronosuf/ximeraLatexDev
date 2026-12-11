@@ -137,6 +137,7 @@ class PdfObjects:
                         raise ValueError("Invalid structure type")
                     yield {"tag": tag[1:], "namespace": self.namespace(obj),
                            "ref": ref if isinstance(ref, str) else None,
+                           "alt": self.resolve(obj.get("/Alt")),
                            "children": list(walk(obj.get("/K")))}
                 elif isinstance(obj, dict) and "/MCID" in obj:
                     mcid = obj["/MCID"]

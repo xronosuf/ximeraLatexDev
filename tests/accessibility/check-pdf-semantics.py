@@ -67,6 +67,13 @@ for cls in ("article", "ximera"):
         BODY_CASES[name] = ["SuperscriptMarker", "FractionMarker",
                             "RadicalMarker", "FinalRendererMarker"]
 
+for name in ["article-image-alt","ximera-image-alt-direct","ximera-image-alt-wrapped","ximera-image-xmalt-only","article-image-artifact","ximera-image-artifact"]:
+    TITLE_CASES[name] = "Image accessibility probe"
+    BODY_CASES[name] = ["BeforeImageMarker", "AfterImageMarker"]
+for name in ("article-table-headers", "article-table-noheaders", "ximera-table-headers"):
+    TITLE_CASES[name] = "Table accessibility probe"
+    BODY_CASES[name] = ["BeforeTableMarker", "AfterTableMarker"]
+
 NODE = re.compile(r"^(\s*)([A-Za-z][A-Za-z0-9_-]*)\s+<ID\.[^>]+>")
 QUOTED = re.compile(r'^\s*"(.*)"\s*$')
 
