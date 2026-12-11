@@ -1100,3 +1100,51 @@ that shared limitation and continue A09's navigation/counter checks
 without requiring a native text-extraction fix. If not, inspect the
 raw structure-text output and relevant marked content before assigning
 responsibility. Do not rerun the full suite at this stage.
+
+
+### A09 — Matched navigation/counter diagnostic
+
+
+Jason executed article-collection-newline at harness 0eaf9e8: compile
+and UA-2 pass (3.89 seconds), semantic fail with exactly the same four
+heading strings as the prior Xourse newline probe:
+H1 "1Collection Chapter", H2 "1.1Collection Section", H3 "Inner Topic",
+H2 "1.2Collection Practice". Hierarchy true; no paragraph heading hits.
+Evidence: /tmp/xm-a11y-native-newline.FwOXacvG.
+This reproduces the extracted-text boundary symptom in native article
+with starred headings. Treat it as a shared native tagging/extraction
+limitation under the tested configuration, not a demonstrated Ximera
+regression. Precise mechanism and AT effect remain undetermined.
+Preserve both failing assertions. The separate seven-heading result
+for alignment-dependent \\ remains an experimental wrapper limitation.
+Defer further multiline work. No production changes.
+
+Add two matched Xourse probes with identical labelled child activities,
+ordinary references and hyperlinks. The baseline uses unchanged role
+processing. The tagged diagnostic uses the verified socket wrapper
+and changes only the inner @startsection level from 2 to 3, retaining
+the existing subsection counter/name and style. Both explicitly set
+secnumdepth=3 to avoid the numbering threshold confounding this test.
+Both suppress the visible ToC to isolate heading assertions; inspect
+the aux contents records, label records and bookmark output (if present).
+This is a diagnostic, not a proposed default-depth change or proof of
+preserved navigation. The exact baseline label values may themselves
+be defective; matching them is not proof of correct destinations.
+No production code or existing fixtures changed. Corpus 79 cases.
+
+    git pull --ff-only
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    out=$(mktemp -d /tmp/xm-a11y-role-nav.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate" --output "$out" --case xourse-roles-navigation-baseline --case xourse-roles-navigation-tagged
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+    for case in xourse-roles-navigation-baseline xourse-roles-navigation-tagged; do
+        echo "===== $case ====="
+        grep -E 'newlabel|contentsline' "$out/$case/probe.aux"
+        if test -f "$out/$case/probe.out"; then cat "$out/$case/probe.out"; fi
+    done
+
+These probes are unexecuted. Expect baseline heading failure; assess
+the tagged hierarchy and compare label and contents records before
+deciding whether a semantic-only level mapping is necessary. Separate
+actual destination geometry, default-depth behavior and full ToC
+testing remain unverified. Run only these two cases.

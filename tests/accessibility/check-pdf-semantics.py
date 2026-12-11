@@ -86,7 +86,8 @@ COLLECTION_ROLES = {
                  "article-collection-newline",
                  "xourse-roles-native-headings", "xourse-roles-tagging-default",
                  "xourse-roles-tagging-styled", "xourse-roles-tagging-pretitles",
-                 "xourse-roles-tagging-multiline", "xourse-roles-tagging-newline")
+                 "xourse-roles-tagging-multiline", "xourse-roles-tagging-newline",
+                 "xourse-roles-navigation-baseline", "xourse-roles-navigation-tagged")
 }
 CONTENTS_CASES = {"xourse-toc": ["First Contents Topic", "Second Contents Topic"]}
 for name in ("article-collection-hierarchy", "xourse-inclusion", "xourse-cover",
@@ -107,7 +108,8 @@ BODY_CASES.update({
 })
 
 for name in ("article-collection-grouped", "article-collection-newline", "xourse-roles-native-headings",
-             "xourse-roles-tagging-default", "xourse-roles-tagging-styled"):
+             "xourse-roles-tagging-default", "xourse-roles-tagging-styled",
+             "xourse-roles-navigation-baseline", "xourse-roles-navigation-tagged"):
     TITLE_CASES[name] = "Collection accessibility probe"
     BODY_CASES[name] = list(BODY_CASES["xourse-roles"])
 

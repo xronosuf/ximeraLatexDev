@@ -414,3 +414,20 @@ Add a grouped native article starred-heading control with explicit
 numbers and the same line breaks to compare against the existing
 Xourse result. Native reproduction would support a shared limitation,
 not a claim of screen-reader behavior or a waiver. No core changes.
+
+## Native multiline extraction control
+
+
+Jason executed article-collection-newline at harness 0eaf9e8: compile
+and UA-2 pass (3.89 seconds), semantic fail with exactly the same four
+heading strings as the prior Xourse newline probe:
+H1 "1Collection Chapter", H2 "1.1Collection Section", H3 "Inner Topic",
+H2 "1.2Collection Practice". Hierarchy true; no paragraph heading hits.
+Evidence: /tmp/xm-a11y-native-newline.FwOXacvG.
+This reproduces the extracted-text boundary symptom in native article
+with starred headings. Treat it as a shared native tagging/extraction
+limitation under the tested configuration, not a demonstrated Ximera
+regression. Precise mechanism and AT effect remain undetermined.
+Preserve both failing assertions. The separate seven-heading result
+for alignment-dependent \\ remains an experimental wrapper limitation.
+Defer further multiline work. No production changes.

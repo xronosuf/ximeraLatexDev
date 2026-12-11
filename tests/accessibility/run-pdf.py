@@ -95,6 +95,8 @@ CASES = (
     ("xourse-roles-tagging-pretitles", "xourse-roles-tagging-pretitles.tex", False),
     ("xourse-roles-tagging-multiline", "xourse-roles-tagging-multiline.tex", False),
     ("xourse-roles-tagging-newline", "xourse-roles-tagging-newline.tex", False),
+    ("xourse-roles-navigation-baseline", "xourse-roles-navigation-baseline.tex", False),
+    ("xourse-roles-navigation-tagged", "xourse-roles-navigation-tagged.tex", False),
 )
 
 
@@ -337,7 +339,8 @@ def main():
                 info["fixture_child_sha256"] = {p.name: digest(p) for p in children}
                 if case_id in ("xourse-roles-title-diagnostic", "xourse-roles-native-headings",
                                    "xourse-roles-tagging-default", "xourse-roles-tagging-styled",
-                                   "xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline", "xourse-roles-tagging-newline") and not missing and not all(
+                                   "xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline", "xourse-roles-tagging-newline",
+                                   "xourse-roles-navigation-tagged") and not missing and not all(
                         hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in
                         ("xmActivityPretitleFormat", "xmActivityTitleFormat", "xmChapterPretitleFormat",
                          "xmChapterTitleFormat", "xmSectionPretitleFormat", "xmSectionTitleFormat")):
@@ -417,6 +420,9 @@ def main():
                     "collection-chapter.tex", "collection-section.tex", "collection-practice.tex")
                 if case_id in ("xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline", "xourse-roles-tagging-newline"):
                     required = tuple("collection-pretitle-" + kind + ".tex"
+                                     for kind in ("chapter", "section", "practice"))
+                if case_id in ("xourse-roles-navigation-baseline", "xourse-roles-navigation-tagged"):
+                    required = tuple("collection-navigation-" + kind + ".tex"
                                      for kind in ("chapter", "section", "practice"))
                 if any((work / name).resolve() not in inputs for name in required):
                     info.update(status="dependency_mismatch", error="Recorder missing required included activity")
