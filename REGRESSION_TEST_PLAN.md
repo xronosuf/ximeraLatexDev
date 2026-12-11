@@ -47,3 +47,23 @@ Run check-generated.sh and check-answer-collection.sh first, preferably with XM_
 
 ## Selected-answer regression gate result — 2026-12-06
 At fe74e47, user verified 5/5 docstrip matches, focused answer-collection suite (synthetic cache and HTML isolation), strict full matrix 27/27 against 21a86d9, and actual bake 3/3. Manual real Sage fixture passed on laptop with explicit sage.all import: n=62, answer=63, subsequent value=64, exact appendix record and counter=3, calls 0,1,2. SageTeX 3.5 emits multiline labels; test-only parser correction accepts that format. Automated opt-in real-Sage runner not yet rerun with corrected parser. Next phase: MAC1140 printstyle and actual full-course integration; runtime grading, accessibility and promotion remain pending. Preserve the verified matrix and bake artifacts.
+
+
+## Maintainer-confirmed real-document PDF acceptance gate — 2026-12-11
+
+Jason reports that Bart confirmed the following additional regression demonstrations are sufficient for his practical visual/compilation acceptance of an update, provided the project's own regression testing also passes. This is a recurring supplementary acceptance gate, not a replacement for the functional, HTML, generated-file, accessibility or runtime tests. Compile against the pinned reference and candidate using the same local toolchain, assets and authored sources, except explicitly reviewed printstyle migrations. Compare rendered pages, pagination, text, and navigation where relevant. Investigate significant deviations and record any deliberately accepted differences; raw PDF byte equality is not required.
+
+Required real-document cases:
+- XimeraProject/ximeraManuals: compile ximeraUserManual.tex and preserve the historical design as closely as possible. Reviewed hook-based printstyle adaptation is acceptable; no authored content changes should be required.
+- XimeraProject/ximeraFirstSteps: compile the main aFirstXourse.tex with no documentclass options.
+- XimeraProject/ximeraFirstSteps: compile the main aFirstXourse.tex with the handout option, comparing to the same option in the baseline.
+- XimeraProject/ximeraFirstSteps: compile aFirstFolder/aFirstActivity.tex as a standalone ximera activity, with no documentclass options.
+
+These are three First Steps configurations plus the manual. Run them again for substantive future integration candidates; do not treat a passing historical run as evidence for untested commits. Bart's stated criterion is successful compilation without significant deviation from baseline, not a requirement that all pages be pixel-identical or a waiver of accessibility testing.
+
+Recorded demonstration checkpoint (Comprehensive-Integration 6fe102b48d36f3a63808d0fdb9548ff737273472, historical reference 590672174f137a913598f78e38df831ec23ff5ba):
+- Manual: original upstream source 490a85319b52fb8adae756c4a04e828f83c3e871; hook-based style in XronosUF/ximeraManuals work/hook-based-printstyle at 5b82cee6ccd5b4d3c231e22e82e1111c4d64a924. Both compiled to 57 landscape letter pages. Jason visually accepted the remaining tiny layout differences. The reference predates the removal of the legacy ifnotoc conditional; unmodified manual.sty did not compile against current upstream or Comprehensive-Integration. The reviewed hook migration, not unchanged style source, is what passed.
+- First Steps: XronosUF/ximeraFirstSteps work/comprehensive-integration at 7e7b2faca144ae335046cfbf6a9de0120a465611 (upstream authored source f27873ff1773f70c1ecebd58c9481facad7e8b05). The only repository addition is xmScripts/test-comprehensive-pdf.sh; existing authored files/configuration unchanged. All 13 default documents compiled with both class versions (26/26), with all 42 page counts/dimensions preserved per version. The three complete xourses (28 pages) rendered pixel-identically at 144 DPI; all documents combined 38/42 pages identical. aFirstXourse default: 9/9 identical. Standalone aFirstActivity default: 3 pages in both, 2/3 identical, difference on first page; exact cause/visual significance not yet documented. Do not call that case visually accepted solely from the compile result. Handout-mode paired comparison not yet documented. Preserve actual baseline and candidate PDFs/logs.
+- Local saved artifacts: ~/sage-test/manual-integration-20261211-111259 (manual-baseline.pdf and manual-hooks-v3.pdf); ~/sage-test/firststeps-comparison/run-senZK7M3 (baseline and integration directories). These are local evidence paths, not committed artifacts.
+
+This note records the additional acceptance criterion and prior evidence only. No new compilation or implementation change is implied.
