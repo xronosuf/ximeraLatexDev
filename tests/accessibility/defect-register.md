@@ -319,3 +319,32 @@ integration commit 1b3da4c87b536873d834086e483ebb484121a09f only in
 tests/accessibility. Differential untagged PDF raster/text and HTML
 output review, real-course execution and assistive-technology usability
 remain pending. A09 remains unresolved. No upstream merge or release.
+
+### A01/A02 — Differential output comparison
+
+User execution on December 11, 2026 compared the successful 25-case
+untagged PDF/HTML matrix from bf0f2c0180ee4135cf5149788070349c6311b28a
+against a new matrix from the direct pre-fix baseline
+12bfeb05c4b3d6f66ec3ea7d003d1d102e644ace. Both matrices had 25 PDF and
+25 HTML passes. The strict comparator reported 21/25 complete matches.
+No HTML token or asset/sidecar difference was reported in any case.
+All PDF page counts matched. The four book cases require visual review:
+
+| Case | Page count | Changed raster pages |
+| --- | --- | --- |
+| book-default | 6 | 2, 6 |
+| book-handout | 6 | 2 |
+| book-nonewpage | 5 | 2, 3, 5 |
+| book-notoc | 5 | 5 |
+
+Only book-nonewpage had a reported extracted-text difference: removal
+of one blank line after "Chapter introduction." and before the
+"2.1 Representative activity" heading. No substantive text difference
+was reported. Seven page instances differ in raster output. The exact
+visual causes and acceptability are not yet established. No migration
+allowances were enabled. These are comparator-level observations, not
+a manual page inspection or real-course compatibility test.
+
+Baseline matrix: /tmp/xm-a11y-visual.0VDew6JK/baseline-matrix
+Candidate matrix: /tmp/ximera-regression-batch.BO62TnNF/matrix
+Comparator report: /tmp/xm-a11y-visual.0VDew6JK/comparison.txt

@@ -654,3 +654,62 @@ migration allowances for these two corrections.
 If needed, use the intermediate titleps-only commit 7729097 to distinguish
 the dependency substitution from the title-alignment correction. Review
 actual pages and content before deciding whether spacing needs adjustment.
+
+### Differential matrix results
+
+User execution on December 11, 2026 compared the successful 25-case
+untagged PDF/HTML matrix from bf0f2c0180ee4135cf5149788070349c6311b28a
+against a new matrix from the direct pre-fix baseline
+12bfeb05c4b3d6f66ec3ea7d003d1d102e644ace. Both matrices had 25 PDF and
+25 HTML passes. The strict comparator reported 21/25 complete matches.
+No HTML token or asset/sidecar difference was reported in any case.
+All PDF page counts matched. The four book cases require visual review:
+
+| Case | Page count | Changed raster pages |
+| --- | --- | --- |
+| book-default | 6 | 2, 6 |
+| book-handout | 6 | 2 |
+| book-nonewpage | 5 | 2, 3, 5 |
+| book-notoc | 5 | 5 |
+
+Only book-nonewpage had a reported extracted-text difference: removal
+of one blank line after "Chapter introduction." and before the
+"2.1 Representative activity" heading. No substantive text difference
+was reported. Seven page instances differ in raster output. The exact
+visual causes and acceptability are not yet established. No migration
+allowances were enabled. These are comparator-level observations, not
+a manual page inspection or real-course compatibility test.
+
+Baseline matrix: /tmp/xm-a11y-visual.0VDew6JK/baseline-matrix
+Candidate matrix: /tmp/ximera-regression-batch.BO62TnNF/matrix
+Comparator report: /tmp/xm-a11y-visual.0VDew6JK/comparison.txt
+
+### Isolate book raster differences
+
+Reuse both existing matrices. Build only the four differing book cases
+at the intermediate titleps-only commit, using the same toolchain.
+Compare each pair without migration allowances. Inspect actual changed
+pages before accepting layout changes. No production changes are needed
+for this diagnostic.
+
+    visual=/tmp/xm-a11y-visual.0VDew6JK
+    candidate=/tmp/ximera-regression-batch.BO62TnNF/matrix
+    intermediate=$(mktemp -d "$visual/titleps-only.XXXXXXXX")
+    git fetch origin
+    git worktree add --detach "$intermediate/source" 7729097436d766d237522f92dd286489b4ad0f2d
+    (
+        cd "$intermediate/source"
+        XM_MATRIX_CASES="book-default book-handout book-nonewpage book-notoc" XM_MATRIX_KEEP_GOING=1 bash tests/regression/run-option-matrix.sh "$intermediate/matrix"
+    )
+    cases=(book-default book-handout book-nonewpage book-notoc)
+    python3 tests/regression/compare-matrix.py "$visual/baseline-matrix" "$intermediate/matrix" --cases "${cases[@]}" > "$intermediate/baseline-to-titleps.txt" 2>&1
+    python3 tests/regression/compare-matrix.py "$intermediate/matrix" "$candidate" --cases "${cases[@]}" > "$intermediate/titleps-to-combined.txt" 2>&1
+    cat "$intermediate/baseline-to-titleps.txt"
+    cat "$intermediate/titleps-to-combined.txt"
+    echo "Review files: $intermediate"
+
+A nonzero comparator exit is expected when differences exist. Check
+for successful compilation and valid comparison before attributing
+changes. The four-case intermediate run isolates reported final
+differences; it does not exclude intermediate differences that cancel
+in the other 21 cases.
