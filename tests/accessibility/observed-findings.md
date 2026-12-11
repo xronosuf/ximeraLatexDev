@@ -648,3 +648,26 @@ Evidence: /tmp/xm-a11y-popover.u7hs1ZsW/{html-semantics.json,browser.json}.
 Direct SHA256 7abdb415503b5d85a17b27c681c57ef2f12910a8b1348ea47b7b9b4841bcf662;
 baked bc78a64df9d63aa52aeaa8818deb32d6b10433a55dbeee20560c3e752098bad8;
 native popover control e7818cb004dd3af02829530ad73ab7b457db503c514290b65f98b39e7577af1a.
+
+
+### Online mathematics and response compiler contracts verified
+
+Jason executed math-responses at harness 64b8e23 on candidate bf0f2c0.
+Both direct and baked builds compiled and passed all seven compiler
+assertions: unique IDs, multiple-choice, select-all, word-choice,
+free-response, prompt order, and answer representation. Both emitted
+multiple-choice problem3 (wrong, correct), select-all problem5
+(correct, wrong, correct), word-choice word-choice7 (correct, wrong),
+with matching authored choice text and order. Both retained deferred
+\\answer {3}, and raw frac, sqrt and sum commands. Neither emitted
+answer spans, MathML nodes, or native input/textarea/select/button
+controls. Both reference the MathJax 3 tex-chtml-full.js CDN loader.
+No duplicate IDs. The reported prompt offsets differ, but ordered
+markers and the tested contracts agree. No compiler-level defect
+identified by these assertions. Missing initialized controls is not
+evidence of a product defect at this intermediate stage.
+Evidence: /tmp/xm-a11y-math-online.QggzOa06.
+Direct SHA256 b1d5b6bf37e3c1320eaa340e6b8039d3ab79092d8ebb5846d8fe57436dc73694;
+baked SHA256 91258bcc98749479021819232885e803475b816fa0bb1e9fa1be9b80cd5f54ad.
+Runtime accessibility, MathJax semantic rendering, and upstream
+comparison remain unassessed. No production change.

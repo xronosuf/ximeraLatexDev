@@ -1672,3 +1672,84 @@ If a fixture or parser expectation fails, record and distinguish harness
 from product; do not chase a runtime issue using offline source markup.
 Next evaluate reproducible local MathJax and broader browser checks,
 then finalize historical/final matrix. No full PDF rerun.
+
+
+
+### Online mathematics and response compiler contracts verified
+
+Jason executed math-responses at harness 64b8e23 on candidate bf0f2c0.
+Both direct and baked builds compiled and passed all seven compiler
+assertions: unique IDs, multiple-choice, select-all, word-choice,
+free-response, prompt order, and answer representation. Both emitted
+multiple-choice problem3 (wrong, correct), select-all problem5
+(correct, wrong, correct), word-choice word-choice7 (correct, wrong),
+with matching authored choice text and order. Both retained deferred
+\\answer {3}, and raw frac, sqrt and sum commands. Neither emitted
+answer spans, MathML nodes, or native input/textarea/select/button
+controls. Both reference the MathJax 3 tex-chtml-full.js CDN loader.
+No duplicate IDs. The reported prompt offsets differ, but ordered
+markers and the tested contracts agree. No compiler-level defect
+identified by these assertions. Missing initialized controls is not
+evidence of a product defect at this intermediate stage.
+Evidence: /tmp/xm-a11y-math-online.QggzOa06.
+Direct SHA256 b1d5b6bf37e3c1320eaa340e6b8039d3ab79092d8ebb5846d8fe57436dc73694;
+baked SHA256 91258bcc98749479021819232885e803475b816fa0bb1e9fa1be9b80cd5f54ad.
+Runtime accessibility, MathJax semantic rendering, and upstream
+comparison remain unassessed. No production change.
+
+### Next: matched upstream math/response compiler comparison
+
+The math-responses fixture uses common author APIs; reuse the existing
+clean upstream master worktree at 408f0563652036b79b73f1d6505a19a0eaab6fe3
+and retained candidate output. Run only two upstream builds:
+
+    git pull --ff-only
+    master=/tmp/xm-a11y-html-attribution.6w4dvsd5/master-source
+    git -C "$master" rev-parse HEAD
+    mastermath=$(mktemp -d /tmp/xm-a11y-math-master.XXXXXXXX)
+    bash tests/accessibility/run-html.sh "$master" "$mastermath" math-responses
+    python3 tests/accessibility/check-html-semantics.py "$mastermath" --profile math-responses
+
+For runtime planning, inspect the actual generated MathJax configuration
+and script dependencies without executing them:
+
+    python3 - "$mastermath" /tmp/xm-a11y-math-online.QggzOa06 <<'PY'
+    from html.parser import HTMLParser
+    from pathlib import Path
+    import sys
+    class Scripts(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.active = None
+            self.scripts = []
+        def handle_starttag(self, tag, attrs):
+            if tag == "script":
+                self.active = [dict(attrs), ""]
+                self.scripts.append(self.active)
+        def handle_data(self, data):
+            if self.active is not None:
+                self.active[1] += data
+        def handle_endtag(self, tag):
+            if tag == "script":
+                self.active = None
+    for directory in sys.argv[1:]:
+        for mode in ("direct", "baked"):
+            path = Path(directory) / mode / "probe.html"
+            if not path.is_file():
+                print("Unavailable:", path)
+                continue
+            p = Scripts()
+            p.feed(path.read_text(encoding="utf-8"))
+            print("====", path, "====")
+            for attrs, body in p.scripts:
+                if attrs.get("src") or "MathJax" in body or "mathjax" in body:
+                    print(attrs)
+                    print(body[:6000])
+                    if len(body) > 6000:
+                        print("[configuration truncated for console; original HTML retained]")
+    PY
+
+Use actual configuration to choose reproducible local MathJax rendering
+and native controls, without silently supplying absent Ximera runtime
+components. MathJax-only and deployed response widgets are separate
+scope. No manual AT, no full PDF rerun.
