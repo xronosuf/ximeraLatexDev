@@ -85,7 +85,7 @@ COLLECTION_ROLES = {
                  "xourse-roles-title-diagnostic", "article-collection-grouped",
                  "xourse-roles-native-headings", "xourse-roles-tagging-default",
                  "xourse-roles-tagging-styled", "xourse-roles-tagging-pretitles",
-                 "xourse-roles-tagging-multiline")
+                 "xourse-roles-tagging-multiline", "xourse-roles-tagging-newline")
 }
 CONTENTS_CASES = {"xourse-toc": ["First Contents Topic", "Second Contents Topic"]}
 for name in ("article-collection-hierarchy", "xourse-inclusion", "xourse-cover",
@@ -110,7 +110,7 @@ for name in ("article-collection-grouped", "xourse-roles-native-headings",
     TITLE_CASES[name] = "Collection accessibility probe"
     BODY_CASES[name] = list(BODY_CASES["xourse-roles"])
 
-for name in ("xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline"):
+for name in ("xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline", "xourse-roles-tagging-newline"):
     TITLE_CASES[name] = "Collection accessibility probe"
     BODY_CASES[name] = ["ChapterPretitleMarker", "ChapterBodyMarker",
                         "SectionPretitleMarker", "SectionBodyMarker", "InnerBodyMarker",

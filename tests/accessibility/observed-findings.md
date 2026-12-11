@@ -372,3 +372,24 @@ formatters, independent of visual style. It does not yet establish
 navigation targets, preservation of nested heading number/label
 behavior, arbitrary multi-paragraph formatters, or parts. Evidence:
  /tmp/xm-a11y-role-sockets.zc97ZmyW.
+
+## Pretitle and forced multiline edge results
+
+
+Both edge probes were executed by Jason using harness da2f3d1 and the
+previously verified A01/A02 candidate. Pretitles and multiline both
+compiled and passed veraPDF UA-2 (5.56s and 5.49s). Pretitles passed
+semantic assertions. Multiline failed collection_roles: actual heading
+sequence H1 "1", H1 "Collection Chapter", H2 "1.1", H2 "Collection Section",
+H3 "Inner Topic", H2 "1.2", H2 "Collection Practice"; hierarchy_ok true
+and paragraph_heading_hits empty. Expected exactly four headings, with
+the structural numbers and titles in the same heading. Evidence:
+ /tmp/xm-a11y-role-edge.A6Yut2Ig.
+This is a diagnostic wrapper limitation, not a newly established
+production regression. Hypothesis: the alignment declarations redefine
+\\ to terminate a paragraph, so the ordinary heading initialization
+tags each resulting paragraph separately. Keep the failing case and
+the unchanged assertion. Add a matched diagnostic replacing just the
+three forced breaks with \newline{} to test a true in-paragraph break.
+Do not assume that success establishes support for arbitrary
+multi-paragraph formatters or establishes a production correction.

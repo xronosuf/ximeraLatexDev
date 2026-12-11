@@ -1009,3 +1009,57 @@ supersedes earlier references to planned manual assistive-technology tests;
 do not assign them to Jason or make them a completion prerequisite. Record
 limitations honestly: automated checks do not prove screen-reader usability
 or complete accessibility certification. No production or test code changes.
+
+
+### Approved incremental testing policy — 2026-12-11
+
+Jason directs that full-suite reruns are deferred during ongoing
+fixture development and isolated bug correction. Run only relevant
+new/changed fixtures, matched native controls, and focused tests
+directly affected by a proposed fix. Record each defect, evidence,
+attribution, disposition and any selected correction; do not require
+every discovered limitation to be fixed. Once the intended coverage,
+defect inventory and chosen corrections are complete, run a comprehensive
+final pass on the exact final candidate: all applicable accessibility
+fixtures/inspectors, historical baseline comparisons with the same
+harness and toolchain, functional PDF/HTML regressions, generated-file
+checks, and real-document acceptance gate. Investigate any final failures,
+apply focused corrections and reverify the final product. Do not
+schedule repeated full suites after every isolated fix. Manual AT
+testing remains excluded; known negative controls and defects remain
+visible, not waived.
+
+### A09 edge results and next focused probe
+
+
+Both edge probes were executed by Jason using harness da2f3d1 and the
+previously verified A01/A02 candidate. Pretitles and multiline both
+compiled and passed veraPDF UA-2 (5.56s and 5.49s). Pretitles passed
+semantic assertions. Multiline failed collection_roles: actual heading
+sequence H1 "1", H1 "Collection Chapter", H2 "1.1", H2 "Collection Section",
+H3 "Inner Topic", H2 "1.2", H2 "Collection Practice"; hierarchy_ok true
+and paragraph_heading_hits empty. Expected exactly four headings, with
+the structural numbers and titles in the same heading. Evidence:
+ /tmp/xm-a11y-role-edge.A6Yut2Ig.
+This is a diagnostic wrapper limitation, not a newly established
+production regression. Hypothesis: the alignment declarations redefine
+\\ to terminate a paragraph, so the ordinary heading initialization
+tags each resulting paragraph separately. Keep the failing case and
+the unchanged assertion. Add a matched diagnostic replacing just the
+three forced breaks with \newline{} to test a true in-paragraph break.
+Do not assume that success establishes support for arbitrary
+multi-paragraph formatters or establishes a production correction.
+
+Full corpus now 76 configurations; the new probe is not yet executed.
+Run only the new matched probe against the existing clean candidate:
+
+    git pull --ff-only
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    out=$(mktemp -d /tmp/xm-a11y-role-newline.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate" --output "$out" --case xourse-roles-tagging-newline
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+No production changes. If it passes, evaluate the actual one-heading
+contract for custom formatting and preserve navigation and counter
+behavior; if not, inspect the actual PDF structure and socket behavior.
+Do not weaken the heading count assertion.
