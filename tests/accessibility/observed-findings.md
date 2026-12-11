@@ -575,3 +575,26 @@ closed/open accessible names, legacy-only, modern-only and both-command
 compatibility, unique IDs and use outside image environments before
 adopting a fix. Do not claim actual computed accessible names or
 screen-reader behavior from static markup. No production change.
+
+
+### A10 — Executed upstream/candidate attribution verified
+
+Jason executed the image-labels profile at harness 335b9cb with
+upstream master 408f0563652036b79b73f1d6505a19a0eaab6fe3 and the
+A01/A02 candidate bf0f2c0. All four direct/baked builds compiled.
+All four passed body_markers, unique_ids, legacy_image_label and
+two_image_wrappers, and failed modern_image_label identically.
+image-alt-1 resolves to LegacyDescriptionMarker; image-alt-2 is
+missing and the second wrapper has no aria-label. Each contains
+the closed Show Alt Text disclosure. No duplicate IDs.
+Evidence: /tmp/xm-a11y-html-attribution.6w4dvsd5/{master,candidate}.
+SHA256 master direct e5d86904baf985c4e44ce513f0cb2d4805c0557cd2b1b36e2c1b36691bf7b773,
+master baked 1d4a83af4882d2dc67c43c5f5dfacd08ba62d45d92f854febe1c81e6388bbf1d,
+candidate direct 37769761551198aa420ae684a64b8d3ff0bad0b27b15a801b13c1e25c8796d7b,
+candidate baked 51b6f884a81401e21803ba3f1bc25db1d3a5c877f217e82ca24132f06c698339.
+This is executed evidence of an existing upstream online defect
+unchanged in the tested candidate, consistent with earlier source
+inspection across the pre/post-styling and integration revisions.
+It is not a new bake defect. Browser computed names and actual
+disclosure accessibility still require automated verification.
+No production fix applied.

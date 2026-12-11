@@ -1508,3 +1508,66 @@ proof of a semantic regression. Inspect build/provenance logs if needed.
 Retain the original full fixture results. No PDF rerun. After attribution,
 move to browser accessibility-tree and keyboard checks (automated only);
 do not spend extended time on a production fix during discovery.
+
+
+
+### A10 — Executed upstream/candidate attribution verified
+
+Jason executed the image-labels profile at harness 335b9cb with
+upstream master 408f0563652036b79b73f1d6505a19a0eaab6fe3 and the
+A01/A02 candidate bf0f2c0. All four direct/baked builds compiled.
+All four passed body_markers, unique_ids, legacy_image_label and
+two_image_wrappers, and failed modern_image_label identically.
+image-alt-1 resolves to LegacyDescriptionMarker; image-alt-2 is
+missing and the second wrapper has no aria-label. Each contains
+the closed Show Alt Text disclosure. No duplicate IDs.
+Evidence: /tmp/xm-a11y-html-attribution.6w4dvsd5/{master,candidate}.
+SHA256 master direct e5d86904baf985c4e44ce513f0cb2d4805c0557cd2b1b36e2c1b36691bf7b773,
+master baked 1d4a83af4882d2dc67c43c5f5dfacd08ba62d45d92f854febe1c81e6388bbf1d,
+candidate direct 37769761551198aa420ae684a64b8d3ff0bad0b27b15a801b13c1e25c8796d7b,
+candidate baked 51b6f884a81401e21803ba3f1bc25db1d3a5c877f217e82ca24132f06c698339.
+This is executed evidence of an existing upstream online defect
+unchanged in the tested candidate, consistent with earlier source
+inspection across the pre/post-styling and integration revisions.
+It is not a new bake defect. Browser computed names and actual
+disclosure accessibility still require automated verification.
+No production fix applied.
+
+### Automated browser inspection (initial, unexecuted)
+
+Add check-html-browser.py and a native HTML positive/negative control.
+Run on retained HTML, with SHA256 verification against static reports.
+Use headless Chromium through Python Playwright, a disposable loopback
+HTTP server, block external requests, inspect CDP Accessibility full
+trees by corresponding DOM node IDs, and observe Tab reachability and
+Enter/Space operation of disclosures and the default inline footnote.
+Compare accessible image names and summary exposure with native
+controls. Preserve exact observed role/name/ignored values, focus
+observations, blocked requests and page errors. This is an offline
+fixture-level browser test; not axe, a complete WCAG assessment,
+screen-reader testing, MathJax rendering or deployed runtime testing.
+The native negative control deliberately has an unresolved label
+and is expected to be unnamed. No Ximera assertions are waived.
+A browser/control failure or a dependency absence must be investigated
+as harness evidence, not assumed to be a product defect.
+
+Run on existing six generated HTML pages plus the native control:
+
+    git pull --ff-only
+    compare=/tmp/xm-a11y-html-attribution.6w4dvsd5
+    python3 tests/accessibility/check-html-browser.py \
+        /tmp/xm-a11y-html.bvuvVRic "$compare/master" "$compare/candidate" \
+        --output "$compare/browser.json"
+
+If Playwright/Chromium is unavailable, use a dedicated venv, not
+system Python modifications:
+
+    python3 -m venv "$HOME/sage-test/a11y-browser-venv"
+    "$HOME/sage-test/a11y-browser-venv/bin/python" -m pip install playwright
+    "$HOME/sage-test/a11y-browser-venv/bin/python" -m playwright install chromium
+
+Then use that venv's python for the preceding browser command. The
+script also accepts --executable for an existing compatible Chromium.
+Dependency installation is optional; record unavailable if not
+possible. No manual AT step. No recompilation or PDF-suite rerun.
+The new browser script/control are unexecuted; no new production code.
