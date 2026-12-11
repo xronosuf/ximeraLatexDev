@@ -174,3 +174,15 @@ The default PDF `\xmProblemNumberStyle` also preserves the historical label-box 
 ### Tagged PDF heading compatibility
 
 Ximera now loads `titleps` directly instead of `titlesec` with the `pagestyles` option. `titleps` retains the page-style API used by the class while leaving native LaTeX heading tagging intact. With the tested TeX Live 2026 tagging setup, `titlesec` produced ordinary paragraph tags instead of H1/H2 even when veraPDF reported PDF/UA-2 conformance. Do not load `titlesec` in a tagged-PDF printstyle; prefer native LaTeX heading mechanisms compatible with the installed tagging implementation. Existing untagged printstyles that rely on `\titleformat` or `\titlespacing` no longer receive those commands implicitly and must migrate or explicitly opt into their own legacy package setup, with compatibility testing. This is an intentional accessibility-driven change in the implicit package contract, not a change to Ximera's authored heading syntax.
+
+
+### Tagged PDF title formatting
+
+The six default activity/chapter/section title and pretitle renderers use
+a locally scoped `\raggedright` declaration, not an unpaired `\flushleft` environment-opening
+command. Keep the terminating paragraph inside the local group. If an
+author chooses a list-based alignment environment, balance its begin/end
+operations. Formatting hooks must not introduce unbalanced tagged
+paragraph hooks. The change addresses title compilation, not semantic
+chapter/section heading levels. Existing visual spacing should be checked
+against representative untagged PDFs.
