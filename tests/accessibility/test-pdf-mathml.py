@@ -97,6 +97,33 @@ class TestMathML(unittest.TestCase):
         self.assertEqual(m.compare_pair({"a": a, "b": b}, "a", "b", True)["status"], "fail")
         self.assertEqual(m.compare_pair({"a": a, "b": b}, "a", "b", False)["status"], "review")
 
+    def test_radical_control(self):
+        d = example()
+        obj(d, 5)["/K"] = ["6 0 R", "12 0 R", "18 0 R"]
+        obj(d, 8)["/S"] = "/msqrt"
+        obj(d, 8)["/K"] = "9 0 R"
+        obj(d, 14)["/S"] = "/mroot"
+        obj(d, 20)["/S"] = "/mroot"
+        case = "article-radicals-unicode-math"
+        self.assertEqual(m.math_report(d, case)["status"], "pass")
+        # A valid radical with the wrong index relationship must fail.
+        obj(d, 14)["/S"] = "/msqrt"
+        obj(d, 14)["/K"] = "15 0 R"
+        report = m.math_report(d, case)
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual(report["formulas"][1]["mathml_tag_counts"]["mroot"] if
+                         "mroot" in report["formulas"][1]["mathml_tag_counts"] else 0, 0)
+
+    def test_multiple_math_roots_retained(self):
+        d = example()
+        obj(d, 6)["/K"].append("25 0 R")
+        obj(d, 5)["/K"].remove("24 0 R")
+        report = m.math_report(d, "article-control")
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual(report["formulas"][0]["direct_math_roots"], 2)
+        self.assertEqual(len(report["formulas"][0]["raw_topology"]), 2)
+        self.assertNotIn("MathML elements outside recognized Formula math roots", report["errors"])
+
     def test_bad_reference(self):
         d = example()
         obj(d, 8)["/K"] = ["999 0 R"]

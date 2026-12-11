@@ -315,3 +315,29 @@ status. Known native limitations and inherited Ximera defects remain
 active failures in the underlying tests; the register is not a waiver.
 Compare matched native controls before attributing new failures. Keep
 observed-findings.md as a chronological record of experiments.
+
+## Native indexed radical mitigation controls
+
+A04 is now reproduced and mitigated in standard LaTeX: both Unicode math
+packages produced proper mroot structure for the two indexed radicals,
+where traditional AMS produced ten math roots. Six permanent fixtures
+use the same three radical expressions, differing only in class and
+math package selection. The traditional cases remain failing controls,
+not exemptions. The checker retains all observed roots and tag counts
+even on failure, checks exactly one correct radical tag, and compares
+article/Ximera topology within each configuration. It does not check
+symbol content. No default math package changes are made.
+
+    python3 tests/accessibility/test-pdf-mathml.py
+    out=$(mktemp -d /tmp/xm-a11y-radical-matrix.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout . --output "$out" \
+        --case article-radicals-traditional --case article-radicals-unicode-math --case article-radicals-lua-unicode-math \
+        --case ximera-radicals-traditional --case ximera-radicals-unicode-math --case ximera-radicals-lua-unicode-math
+    python3 tests/accessibility/check-pdf-mathml.py "$out/summary.json" --output "$out/mathml.json"
+
+Full corpus: 23 configurations. Optional Unicode packages must be
+installed to execute their fixtures; a missing package is not a native
+accessibility failure. The new Ximera fixtures test author-level package
+opt-in only, not existing course or font compatibility. All assertions
+remain active; inspect per-case results even if the overall command exits
+nonzero due to known failures. Record any new mismatch in defect-register.md.

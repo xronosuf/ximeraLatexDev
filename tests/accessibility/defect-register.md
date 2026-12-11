@@ -32,7 +32,7 @@ evidence from usability. Never silently reclassify failures as passes.
 | A01 | Activity title paragraph hooks | Inherited Ximera implementation | Confirmed; temporary correction verified |
 | A02 | Ordinary section/subsection heading tags | Inherited dependency compatibility (titlesec) | Correction committed and targeted regression verified |
 | A03 | Minimal fixture title metadata | Test fixture | Corrected; verified |
-| A04 | Indexed radical MathML | Native LaTeX/tagging limitation in tested traditional AMS configuration | Reproduced in matched native and Ximera controls; package alternatives pending |
+| A04 | Indexed radical MathML | Native LaTeX/tagging limitation in tested traditional AMS configuration | Reproduced in matched controls; two native Unicode mitigations verified; Ximera opt-in pending |
 | A05 | Poppler MathML and ListNumbering warnings | Unresolved inspection/structure issue | Investigate separately |
 
 ### A01 — Unbalanced title paragraph hooks
@@ -96,9 +96,19 @@ have not been evaluated. Do not relax the root/operation assertions.
 Follow-up native probes in /tmp/xm-a11y-radicals.LMllFw7h:
 traditional AMS, AMS + unicode-math, AMS + lua-unicode-math; each contains
 ordinary square root, cube root and variable-index root. All three
-compiled and passed UA-2; qpdf structural inspection is still pending.
-No package mitigation has yet been verified. Preserve a traditional
-negative baseline even if a Unicode configuration corrects the problem.
+compiled and passed UA-2. Subsequent qpdf inspection verified three
+Formula elements per document. The traditional configuration produced
+one math root with msqrt for the square root and ten direct math roots,
+five msqrt and zero mroot for each indexed radical. Both Unicode
+configurations produced one math root for every expression, with
+msqrt(mi) for the ordinary root, mroot(mi,mn) for the cube root, and
+mroot(mrow(mi,mo,mn),mi) for the variable-index root. This verifies
+structural mitigation in native article on the tested toolchain, not
+glyph fidelity or screen-reader behavior. Six permanent radical fixtures
+now cover traditional and both Unicode configurations in article and
+Ximera. Keep the traditional failure visible. Ximera opt-in compatibility
+and full package/font compatibility are not yet verified; do not change
+the class default on this evidence alone.
 
 ### A05 — Inspection warnings
 

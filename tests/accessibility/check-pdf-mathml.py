@@ -5,6 +5,7 @@ No glyph decoding or full MathML conformance claim is made. Raw qpdf
 objects and structural signatures are retained independently of veraPDF.
 """
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -21,6 +22,9 @@ COUNTS = {"article-control": 4, "article-amsthm": 5,
           "ximera-theorem-styled": 7, "ximera-theorem-no-title": 7,
           "ximera-theorem-no-title-styled": 7,
           "article-mathml": 9, "ximera-mathml": 9}
+RADICAL_CASES = {f"{cls}-radicals-{pkg}" for cls in ("article", "ximera")
+                 for pkg in ("traditional", "unicode-math", "lua-unicode-math")}
+COUNTS.update({name: 3 for name in RADICAL_CASES})
 ARITY = {"msup": 2, "msub": 2, "msubsup": 3, "mfrac": 2,
          "mroot": 2, "munder": 2, "mover": 2, "munderover": 3}
 PROBES = [
@@ -33,6 +37,12 @@ PROBES = [
     ("limit bound", ("msub", "munder")),
     ("integral bounds", ("msubsup", "munderover")),
     ("matrix", ("mtable",)),
+]
+
+RADICAL_PROBES = [
+    ("ordinary square root", ("msqrt",)),
+    ("cube root", ("mroot",)),
+    ("variable-index root", ("mroot",)),
 ]
 
 
@@ -148,20 +158,24 @@ def math_report(data, case):
         errors.append(f"Expected {COUNTS[case]} Formula elements, found {len(formulas)}")
     reports = []
     owned_math = set()
+    probes = RADICAL_PROBES if case in RADICAL_CASES else (PROBES if case.endswith("-mathml") else [])
     for i, formula in enumerate(formulas, 1):
         issues = []
         if formula["namespace"] != PDF2:
             issues.append("Formula not in PDF 2.0 standard namespace")
         roots = [n for n in element_children(formula)
                  if n["tag"] == "math" and n["namespace"] == MATHML]
-        raw, normalized = [], []
+        all_math_nodes = list(descendants(roots))
+        tag_counts = Counter(n["tag"] for n in all_math_nodes)
+        owned_math.update(id(n) for n in all_math_nodes)
+        raw = [s for root in roots for s in signature(root)]
+        normalized = [s for root in roots for s in signature(root, ignore_style=True)]
         content_count = 0
         if len(roots) != 1:
             issues.append(f"Expected one direct MathML math root, got {len(roots)}")
         else:
             root = roots[0]
             math_nodes = list(descendants([root]))
-            owned_math.update(id(n) for n in math_nodes)
             if any(n["namespace"] != MATHML for n in math_nodes):
                 issues.append("Non-MathML structure inside math root")
             if len(math_nodes) <= 1:
@@ -174,8 +188,8 @@ def math_report(data, case):
                                      for c in n["children"])
             if content_count == 0:
                 issues.append("No marked-content reference within MathML")
-            if case.endswith("-mathml") and i <= len(PROBES):
-                label, alternatives = PROBES[i-1]
+            if i <= len(probes):
+                label, alternatives = probes[i-1]
                 if not any(n["tag"] in alternatives for n in math_nodes):
                     issues.append(f"{label}: expected one of {alternatives}")
                 if label == "matrix":
@@ -189,9 +203,15 @@ def math_report(data, case):
                                 [c["tag"] for c in element_children(row)] != ["mtd", "mtd"]
                                 for row in rows):
                             issues.append("Expected two matrix rows of two cells")
-            raw = signature(root)
-            normalized = signature(root, ignore_style=True)
-        reports.append({"index": i, "raw_topology": raw,
+        if case in RADICAL_CASES and i <= len(RADICAL_PROBES):
+            expected = RADICAL_PROBES[i-1][1][0]
+            other = "mroot" if expected == "msqrt" else "msqrt"
+            if tag_counts[expected] != 1 or tag_counts[other] != 0:
+                issues.append(f"Expected exactly one {expected} and no {other}; observed "
+                              f"{tag_counts[expected]} and {tag_counts[other]}")
+        reports.append({"index": i, "probe": probes[i-1][0] if i <= len(probes) else None,
+                        "direct_math_roots": len(roots), "mathml_tag_counts": dict(tag_counts),
+                        "raw_topology": raw,
                         "style_ignored_topology": normalized,
                         "marked_content_refs": content_count, "errors": issues})
     if any(n["namespace"] == MATHML and id(n) not in owned_math for n in nodes):
@@ -269,6 +289,9 @@ def evaluate(summary_path, qpdf):
                 subprocess.TimeoutExpired) as exc:
             result["cases"][name] = {"status": "unavailable", "reason": str(exc)}
     for a, b, strict in (("article-mathml", "ximera-mathml", False),
+                         ("article-radicals-traditional", "ximera-radicals-traditional", False),
+                         ("article-radicals-unicode-math", "ximera-radicals-unicode-math", False),
+                         ("article-radicals-lua-unicode-math", "ximera-radicals-lua-unicode-math", False),
                          ("ximera-theorem", "ximera-theorem-styled", True),
                          ("ximera-theorem-no-title", "ximera-theorem-no-title-styled", True)):
         pair = compare_pair(result["cases"], a, b, strict)

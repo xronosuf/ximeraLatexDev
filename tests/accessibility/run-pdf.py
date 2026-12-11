@@ -32,6 +32,12 @@ CASES = (
     ("ximera-theorem-no-title-styled", "ximera-theorem-no-title.tex", True),
     ("article-mathml", "article-mathml.tex", False),
     ("ximera-mathml", "ximera-mathml.tex", False),
+    ("article-radicals-traditional", "article-radicals-traditional.tex", False),
+    ("article-radicals-unicode-math", "article-radicals-unicode-math.tex", False),
+    ("article-radicals-lua-unicode-math", "article-radicals-lua-unicode-math.tex", False),
+    ("ximera-radicals-traditional", "ximera-radicals-traditional.tex", False),
+    ("ximera-radicals-unicode-math", "ximera-radicals-unicode-math.tex", False),
+    ("ximera-radicals-lua-unicode-math", "ximera-radicals-lua-unicode-math.tex", False),
 )
 
 

@@ -75,3 +75,16 @@ control reproduction, not evidence of a refactor regression. The three
 native alternative-package probes (traditional AMS, unicode-math,
 lua-unicode-math) all compiled and passed UA-2; their structural results
 are not yet known. See defect-register.md A04 for scoped attribution.
+
+## Unicode radical mitigation and unit tests
+
+All ten original qpdf checker unit tests passed on the user's laptop
+(26 total across the three suites). The three native radical diagnostics
+all passed UA-2. Traditional AMS produced ten direct math roots and five
+msqrt nodes, with no mroot, for both cube and variable-index radicals.
+Both unicode-math and lua-unicode-math produced a single math root per
+formula and identical observed ordered topology: msqrt(mi),
+mroot(mi,mn), and mroot(mrow(mi,mo,mn),mi). This verifies native article
+structural mitigation for the tested package configurations, not a
+Ximera mitigation or glyph-content verification. New permanent matched
+radical fixtures and two additional synthetic tests await execution.
