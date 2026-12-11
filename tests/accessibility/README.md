@@ -215,3 +215,17 @@ the official veraPDF XML layout (including the object child element and
 batch summary). Full execution on a current LuaLaTeX/veraPDF installation
 is still required. Do not record these changes as observed accessibility
 improvements.
+
+Second-pass execution evidence (local audit environment, 2026-12-10):
+
+- Copied run-pdf.py, compare-pdf.py and test-pdf-tools.py into an isolated
+  local audit repository; verified each byte-for-byte against its Git blob SHA.
+- Python 3.13.5: all eight unit tests passed, including malformed reports,
+  controls, context normalization, comparison completeness and recorder paths.
+- Actual LuaLaTeX (TeX Live 2025/dev) compile-only run of the untagged
+  article fixture: both passes succeeded, status not_validated, and all
+  four optional Poppler diagnostics were captured.
+- Repeated the untagged compile with an explicitly nonexistent veraPDF
+  executable: status dependency_missing, runner exit 1, no validation claim.
+- These are runner smoke tests only; no live veraPDF result, tagged PDF/UA-2
+  conformance result, or historical Ximera matrix result is available yet.
