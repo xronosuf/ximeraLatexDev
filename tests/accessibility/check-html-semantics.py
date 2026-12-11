@@ -49,7 +49,7 @@ class Tree(HTMLParser):
     def handle_data(self, data):
         self.stack[-1].children.append(data)
 
-def assess(raw):
+def assess(raw, profile="online-semantics"):
     t = Tree()
     t.feed(raw)
     t.close()
@@ -100,6 +100,9 @@ def assess(raw):
                                  not d["open"] and d["contains_fixture_body"] for d in disclosures),
         "footnote_association": len(buttons) == 1 and buttons[0]["resolved"] and buttons[0]["contains_note"],
     }
+    if profile == "image-labels":
+        checks = {k: checks[k] for k in ("body_markers", "unique_ids", "legacy_image_label", "modern_image_label")}
+        checks["two_image_wrappers"] = len(images) == 2
     return {"status": "pass" if all(checks.values()) else "fail",
             "checks": checks, "headings": headings, "image_wrappers": images,
             "disclosures": disclosures, "footnote_buttons": buttons,
@@ -108,7 +111,12 @@ def assess(raw):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("directory", type=Path)
+    ap.add_argument("--profile", choices=("online-semantics", "image-labels"), default="online-semantics")
     args = ap.parse_args()
+    provenance = (args.directory / "provenance.txt").read_text(encoding="utf-8")
+    recorded = [line.split("=", 1)[1] for line in provenance.splitlines() if line.startswith("fixture_profile=")]
+    if (recorded or ["online-semantics"]) != [args.profile]:
+        ap.error("Fixture profile does not match build provenance")
     reports = {}
     for backend in ("direct", "baked"):
         p = args.directory / backend / "probe.html"
@@ -116,7 +124,7 @@ def main():
             reports[backend] = {"status": "unavailable", "reason": "No HTML"}
         else:
             data = p.read_bytes()
-            reports[backend] = assess(data.decode("utf-8"))
+            reports[backend] = assess(data.decode("utf-8"), args.profile)
             reports[backend]["html_sha256"] = hashlib.sha256(data).hexdigest()
         print(backend, json.dumps(reports[backend], ensure_ascii=False))
     (args.directory / "html-semantics.json").write_text(json.dumps(reports, indent=2) + "\n")

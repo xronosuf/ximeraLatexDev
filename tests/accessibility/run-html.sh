@@ -2,13 +2,19 @@
 # Generate the same authored HTML fixture through direct TeX4ht and real bake.
 # No serve, publication, installation, or browser/runtime claim.
 set -euo pipefail
-if [ "$#" -ne 2 ]; then
-  echo "Usage: run-html.sh CHECKOUT NEW_OUTPUT_DIRECTORY" >&2
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+  echo "Usage: run-html.sh CHECKOUT NEW_OUTPUT_DIRECTORY [online-semantics|image-labels]" >&2
   exit 2
 fi
 harness="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$1" && pwd)"
 out="$(realpath -m "$2")"
+profile="${3:-online-semantics}"
+case "$profile" in
+  online-semantics|image-labels) ;;
+  *) echo "Unknown fixture profile: $profile" >&2; exit 2 ;;
+esac
+fixture="$harness/html-fixtures/$profile.tex"
 if [[ "$out" == "$root" || "$out" == "$root/"* ]]; then
   echo "Output must be outside source checkout" >&2; exit 2
 fi
@@ -25,7 +31,8 @@ unset XM_SETTINGSFILE
 {
   git -C "$root" rev-parse HEAD
   git -C "$harness" rev-parse HEAD
-  sha256sum "$harness/html-fixtures/online-semantics.tex" "$harness/run-html.sh"
+  printf 'fixture_profile=%s\n' "$profile"
+  sha256sum "$fixture" "$harness/run-html.sh"
   pdflatex --version
   make4ht --version
   texlua --version
@@ -46,7 +53,7 @@ printf 'backend\tstatus\texit\n' > "$out/builds.tsv"
 failed=0
 for backend in direct baked; do
   mkdir "$out/$backend"
-  cp "$harness/html-fixtures/online-semantics.tex" "$out/$backend/probe.tex"
+  cp "$fixture" "$out/$backend/probe.tex"
   echo "Building $backend"
   if (
     cd "$out/$backend"

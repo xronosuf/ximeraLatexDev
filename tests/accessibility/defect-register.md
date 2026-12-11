@@ -605,3 +605,43 @@ maintainer direction; retain all successful and failing diagnostics.
 PDF semantic gap is inherited in source; executed historical
 attribution remains pending. Online heading hierarchy not assessed.
 No production code changed.
+
+
+### A10 — Online image wrapper has unresolved modern alternative-text reference
+
+Jason executed both HTML build paths at harness e4927c9 on the
+A01/A02 candidate bf0f2c0. Both compiled. Both passed seven of eight
+static semantic assertions: body markers, resource link name, section
+heading presence, unique IDs, legacy image label, closed disclosure,
+and footnote association. Both failed modern_image_label. Identical
+reported structure: role=img wrapper 1 references image-alt-1,
+resolved to LegacyDescriptionMarker; wrapper 2 references image-alt-2,
+which is missing, with no aria-label. The modern description is
+authored via xmalt and emitted in a closed Show Alt Text disclosure.
+Headings are h3/h4; only presence, not full document hierarchy, was
+asserted. Footnote 1 controls footnotei with aria-expanded=false.
+No duplicate IDs. Evidence: /tmp/xm-a11y-html.bvuvVRic;
+direct HTML SHA256 ad8a1334e0c2e03c5991d6c18d56c8b10c1caa8ccfa450b7ecb40b9ab07ecece;
+baked HTML SHA256 c172ad197bb170fc805f0169017e7c21951086233fa6e1a1ffffaa795283942e.
+
+Attribution: inherited Ximera online adapter issue, established by
+source inspection, with historical execution pending. The same
+image counter, role=img/aria-labelledby, legacy alt hidden target,
+and modern xmalt disclosure without target ID occur in ximera.4ht at
+pre-styling c2ee20000f5ce1ca5dea2f12505fbeb54c6cd9c1,
+post-styling 0456d986d5563f53964eed89c9c2a70838075521,
+upstream master 408f0563652036b79b73f1d6505a19a0eaab6fe3,
+and Comprehensive-Integration 6fe102b48d36f3a63808d0fdb9548ff737273472.
+The environment declaration syntax changed, but the relevant HTML
+semantics did not. Not attributable to style hooks from this evidence.
+Related PDF defect A07 is separate; do not combine the mechanisms.
+
+Potential correction: associate the modern description with a unique
+image label and ensure the disclosure remains independently accessible
+to keyboard users and exposed in the browser accessibility tree.
+A role=img wrapper may flatten descendant interactive semantics;
+adding an ID alone is not a verified complete correction. Check
+closed/open accessible names, legacy-only, modern-only and both-command
+compatibility, unique IDs and use outside image environments before
+adopting a fix. Do not claim actual computed accessible names or
+screen-reader behavior from static markup. No production change.
