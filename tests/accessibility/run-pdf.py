@@ -99,6 +99,9 @@ CASES = (
     ("xourse-roles-navigation-tagged", "xourse-roles-navigation-tagged.tex", False),
     ("xourse-roles-navigation-default-depth", "xourse-roles-navigation-default-depth.tex", False),
     ("xourse-roles-navigation-semantic-only", "xourse-roles-navigation-semantic-only.tex", False),
+    ("article-links-notes", "article-links-notes.tex", False),
+    ("ximera-links-notes-native", "ximera-links-notes-native.tex", False),
+    ("ximera-links-notes-wrapper", "ximera-links-notes-wrapper.tex", False),
 )
 
 

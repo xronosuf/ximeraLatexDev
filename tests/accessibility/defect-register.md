@@ -587,3 +587,21 @@ No PDF was produced; semantic status unavailable. Evidence:
 This is a diagnostic patch installation failure, not evidence that
 semantic-only mapping is impossible. The precise reason (live macro
 definition, token matching, or etoolbox patchability) is unknown.
+
+### A09 — Patch trace and deferred disposition
+
+
+Jason's trace at b774e7c against the A01/A02 candidate confirms the
+live @startsection contains all three intended socket calls, but
+etoolbox rejects the copied macro on the first patch attempt:
+"macro cannot be retokenized cleanly". The live macro contains
+expl3 control sequences. This identifies the immediate diagnostic
+installation failure, not a new Ximera defect; no output PDF exists.
+Evidence: /tmp/xm-a11y-role-patchtrace.TXHhfZHb.
+The installed source additionally uses the native level in the
+sec/title/hang and run-in number sockets within @sect. Do not pursue
+a brittle kernel patch. A09 production correction is DEFERRED by
+maintainer direction; retain all successful and failing diagnostics.
+PDF semantic gap is inherited in source; executed historical
+attribution remains pending. Online heading hierarchy not assessed.
+No production code changed.

@@ -1289,3 +1289,62 @@ to the diagnostic or production code. Run just one case:
 No comprehensive rerun. If the patch proves brittle, prefer a narrowly
 scoped supported tagging mechanism or document the limitation rather
 than copying/patching a global kernel definition in production.
+
+
+### Maintainer scope: baseline and attribution first (2026-12-11)
+
+Jason clarifies that the priority is a reusable automated suite and
+baseline, not resolving every defect discovered. Identify the symptom,
+affected backend (PDF, online, both, or not yet assessed), affected
+revisions, native control, earliest demonstrated occurrence, probable
+mechanism and verified workarounds if available. Distinguish source
+evidence from executed historical comparisons, and test-harness failures
+from product defects. Fix only straightforward well-isolated issues
+during discovery; defer non-obvious corrections and move on. Preserve
+known failures and unavailable diagnostics. No manual AT testing or
+full-suite reruns during incremental discovery. Final historical matrix
+must include pre-styling, post-styling, Comprehensive-Integration and
+the exact current upstream master (408f0563652036b79b73f1d6505a19a0eaab6fe3
+at this checkpoint), plus the final fixes candidate. Compare semantic
+inspectors as well as validator outcomes; mark version-specific
+experimental fixtures separately from general compatibility evidence.
+
+### A09 disposition and next coverage
+
+Jason's trace at b774e7c against the A01/A02 candidate confirms the
+live @startsection contains all three intended socket calls, but
+etoolbox rejects the copied macro on the first patch attempt:
+"macro cannot be retokenized cleanly". The live macro contains
+expl3 control sequences. This identifies the immediate diagnostic
+installation failure, not a new Ximera defect; no output PDF exists.
+Evidence: /tmp/xm-a11y-role-patchtrace.TXHhfZHb.
+The installed source additionally uses the native level in the
+sec/title/hang and run-in number sockets within @sect. Do not pursue
+a brittle kernel patch. A09 production correction is DEFERRED by
+maintainer direction; retain all successful and failing diagnostics.
+PDF semantic gap is inherited in source; executed historical
+attribution remains pending. Online heading hierarchy not assessed.
+No production code changed.
+
+Next add matched native article and Ximera link/footnote probes
+without maketitle to isolate the body. Native article and direct
+Ximera use href plus explicit URL footnote; the wrapper case uses
+the public named link command with its default PDF URL-footnote
+behavior. All contain an ordinary note, a labelled internal target
+and ordered body markers. The new semantic checks assert link text,
+two reachable Note/FENote elements with expected content, and
+tagged paragraph marker order. These are narrow fixture assertions,
+not yet annotation-target, backlink, full reading-order or usability
+checks. Keep actual native outcomes as controls; do not infer
+attribution from a failed assumption. New corpus 84 configurations.
+
+    git pull --ff-only
+    python3 tests/accessibility/test-pdf-semantics.py
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    out=$(mktemp -d /tmp/xm-a11y-links-notes.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate" --output "$out" --case article-links-notes --case ximera-links-notes-native --case ximera-links-notes-wrapper
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+New fixtures and unit test are unexecuted. Move on to further PDF
+and online coverage after recording these results, unless a simple
+correction is evident.

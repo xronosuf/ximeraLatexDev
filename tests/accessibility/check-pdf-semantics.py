@@ -121,6 +121,14 @@ for name in ("xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline",
                         "SectionPretitleMarker", "SectionBodyMarker", "InnerBodyMarker",
                         "PracticePretitleMarker", "PracticeBodyMarker", "CollectionEndMarker"]
 
+
+LINK_NOTE_CASES = {"article-links-notes", "ximera-links-notes-native",
+                   "ximera-links-notes-wrapper"}
+for name in LINK_NOTE_CASES:
+    TITLE_CASES[name] = "Link and footnote probe"
+    BODY_CASES[name] = ["BeforeLinkMarker", "AfterLinkMarker",
+                        "AfterNoteMarker", "TargetBodyMarker"]
+
 NODE = re.compile(r"^(\s*)([A-Za-z][A-Za-z0-9_-]*)\s+<ID\.[^>]+>")
 QUOTED = re.compile(r'^\s*"(.*)"\s*$')
 
@@ -234,6 +242,27 @@ def collection_role_checks(nodes, expected):
             "paragraph_heading_hits": paragraph_hits}
 
 
+def link_note_checks(nodes):
+    """Narrow marker-based semantic checks, independent of validator status."""
+    link_text = [text_of(n) for n in nodes if n["tag"] == "Link"]
+    notes = [n for n in nodes if n["tag"] in ("FENote", "Note")]
+    note_text = [text_of(n) for n in notes]
+    expected_links = ["ExternalResourceMarker", "InternalTargetMarker"]
+    # The native and wrapper versions intentionally include a URL note;
+    # footnote label/return links and the URL itself are additional links.
+    links_ok = all(sum(marker in text for text in link_text) == 1
+                   for marker in expected_links)
+    # The URL note repeats the external link label as ordinary text.
+    # Use unique body markers to avoid treating a repeated label as a note.
+    ordinary = [text for text in note_text if "OrdinaryNoteMarker" in text]
+    url = [text for text in note_text if "ExternalResourceMarker" in text
+           and "example.org" in text]
+    notes_ok = len(notes) == 2 and len(ordinary) == 1 and len(url) == 1
+    return {"status": "pass" if links_ok and notes_ok else "fail",
+            "links_ok": links_ok, "notes_ok": notes_ok,
+            "link_text": link_text, "note_text": note_text}
+
+
 def contents_checks(nodes, labels):
     tocs = [n for n in nodes if n["tag"] == "TOC"]
     entries = [text_of(n) for n in nodes if n["tag"] == "TOCI" and
@@ -298,6 +327,8 @@ def evaluate(summary_path):
                     nodes, HEADING_CASES[name], name == "article-headings-titlesec")
             if name in COLLECTION_ROLES:
                 checks["collection_roles"] = collection_role_checks(nodes, COLLECTION_ROLES[name])
+            if name in LINK_NOTE_CASES:
+                checks["link_notes"] = link_note_checks(nodes)
             if name in CONTENTS_CASES:
                 checks["contents"] = contents_checks(nodes, CONTENTS_CASES[name])
             if name in TITLE_CASES:

@@ -101,6 +101,28 @@ class TestSemantics(unittest.TestCase):
         self.assertEqual(sem.contents_checks(sem.parse_tree(tree), list(reversed(labels)))["status"], "fail")
         self.assertEqual(sem.contents_checks(sem.parse_tree(tree.replace("TOCI", "P")), labels)["status"], "fail")
 
+    def test_link_note_markers(self):
+        tree = """Document <ID.1>
+  P <ID.2>
+    Link <ID.3>
+      "ExternalResourceMarker"
+    Link <ID.4>
+      "InternalTargetMarker"
+  FENote <ID.5>
+    P <ID.6>
+      "See ExternalResourceMarker at"
+      Link <ID.7>
+        "https://example.org/"
+  FENote <ID.8>
+    P <ID.9>
+      "OrdinaryNoteMarker"
+"""
+        self.assertEqual(sem.link_note_checks(sem.parse_tree(tree))["status"], "pass")
+        for altered in (tree.replace("Link <ID.3>", "Span <ID.3>"),
+                        tree.replace("FENote <ID.8>", "P <ID.8>"),
+                        tree.replace("OrdinaryNoteMarker", "WrongNote")):
+            self.assertEqual(sem.link_note_checks(sem.parse_tree(altered))["status"], "fail")
+
     def test_exit_status(self):
         for status, code in (("pass", 0), ("expected_defect", 0), ("fail", 1),
                              ("unavailable", 2), ("control_changed", 2),
