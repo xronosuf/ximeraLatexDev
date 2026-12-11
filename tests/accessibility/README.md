@@ -713,3 +713,50 @@ for successful compilation and valid comparison before attributing
 changes. The four-case intermediate run isolates reported final
 differences; it does not exclude intermediate differences that cancel
 in the other 21 cases.
+
+### Isolated comparison results
+
+User execution on December 11, 2026 of the four-case intermediate
+matrix at 7729097436d766d237522f92dd286489b4ad0f2d passed PDF and HTML
+compilation in all four cases. The strict pairwise comparisons isolated
+the previously observed seven changed page instances:
+
+| Case | A02 baseline to titleps | A01 titleps to combined |
+| --- | --- | --- |
+| book-default | page 2 | page 6 |
+| book-handout | page 2 | match |
+| book-nonewpage | page 2 | pages 3, 5 |
+| book-notoc | match | page 5 |
+
+A02 differences are confined to the contents page in the three tested
+books with a ToC. A01 differences are confined to four content-page
+instances. All page counts are unchanged. No HTML token, sidecar or
+asset differences were reported in either comparison. The only
+extracted-text difference is the previously recorded blank-line
+removal in book-nonewpage, attributable to A01. No substantive text
+difference was reported. These observations isolate the changes but
+do not yet establish their exact visual causes or acceptability.
+Intermediate matrix and reports:
+ /tmp/xm-a11y-visual.0VDew6JK/titleps-only.r8ubTh4K
+The intermediate comparison covers only the four differing final cases;
+it does not establish isolated equivalence for the other 21 cases.
+
+### Position diagnostics for isolated page differences
+
+Use the existing three matrices; no further compilation is needed.
+The diagnostic script reports exact extracted word-sequence edits and
+groups corresponding words by differences in their bounding boxes
+(rounded to 0.01 PDF points). Positive y means downward movement
+in the extraction coordinate system. This supplements, rather than
+replaces, inspection of the actual PDF pages and raster differences.
+
+    visual=/tmp/xm-a11y-visual.0VDew6JK
+    middle="$visual/titleps-only.r8ubTh4K/matrix"
+    candidate=/tmp/ximera-regression-batch.BO62TnNF/matrix
+    python3 tests/accessibility/review-matrix-positions.py "$visual/baseline-matrix" "$middle" book-default:2 book-handout:2 book-nonewpage:2
+    python3 tests/accessibility/review-matrix-positions.py "$middle" "$candidate" book-default:6 book-nonewpage:3,5 book-notoc:5
+
+The script has not yet been executed on these PDFs. Review actual
+pages if the reported shifts do not account for the raster difference,
+or if a shift suggests undesirable spacing. Do not infer that a
+matching word sequence excludes non-text visual differences.

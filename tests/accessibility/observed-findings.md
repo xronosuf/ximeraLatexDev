@@ -246,3 +246,30 @@ a manual page inspection or real-course compatibility test.
 Baseline matrix: /tmp/xm-a11y-visual.0VDew6JK/baseline-matrix
 Candidate matrix: /tmp/ximera-regression-batch.BO62TnNF/matrix
 Comparator report: /tmp/xm-a11y-visual.0VDew6JK/comparison.txt
+
+## Verified intermediate visual comparison
+
+User execution on December 11, 2026 of the four-case intermediate
+matrix at 7729097436d766d237522f92dd286489b4ad0f2d passed PDF and HTML
+compilation in all four cases. The strict pairwise comparisons isolated
+the previously observed seven changed page instances:
+
+| Case | A02 baseline to titleps | A01 titleps to combined |
+| --- | --- | --- |
+| book-default | page 2 | page 6 |
+| book-handout | page 2 | match |
+| book-nonewpage | page 2 | pages 3, 5 |
+| book-notoc | match | page 5 |
+
+A02 differences are confined to the contents page in the three tested
+books with a ToC. A01 differences are confined to four content-page
+instances. All page counts are unchanged. No HTML token, sidecar or
+asset differences were reported in either comparison. The only
+extracted-text difference is the previously recorded blank-line
+removal in book-nonewpage, attributable to A01. No substantive text
+difference was reported. These observations isolate the changes but
+do not yet establish their exact visual causes or acceptability.
+Intermediate matrix and reports:
+ /tmp/xm-a11y-visual.0VDew6JK/titleps-only.r8ubTh4K
+The intermediate comparison covers only the four differing final cases;
+it does not establish isolated equivalence for the other 21 cases.
