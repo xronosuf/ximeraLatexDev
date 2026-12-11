@@ -192,3 +192,28 @@ all 16 formula assertions; raw and normalized theorem/style topologies
 were identical. This confirms the committed A01 correction alongside
 A02, not a full accessibility or functional release gate.
 Evidence: /tmp/xm-a11y-title-fixed.7Eip2tbM/results.
+
+## Verified functional batch for A01/A02
+
+User execution of bf0f2c0180ee4135cf5149788070349c6311b28a on
+December 11, 2026: the explicit --all-candidate functional batch completed
+29/29 suites with exit 0 for each. Docstrip matched all eleven comparisons
+through the installer and root DTX. The option matrix passed all 25 PDF
+and 25 HTML configurations. The direct/baked HTML review, real LuaXake
+CFG bake, structural roles, counters, numbering, author and styling
+checks passed. Sage plot markup passed; this is not evidence of actual
+Sage-generated mathematics in tagged PDF or of live server grading.
+Batch: /tmp/ximera-regression-batch.BO62TnNF
+Matrix: /tmp/ximera-regression-batch.BO62TnNF/matrix
+Docstrip: /tmp/ximera-docstrip.G5kUF6l0
+CFG bake: /tmp/ximera-cfg-bake.g9mE3tCW
+
+Remote comparison against the direct pre-fix baseline
+12bfeb05c4b3d6f66ec3ea7d003d1d102e644ace shows exactly two correction
+commits, with seven production-line substitutions in ximera.cls and
+matching source substitutions in src/packages.dtx and src/title.dtx;
+other changes are documentation. The baseline differs from the tested
+integration commit 1b3da4c87b536873d834086e483ebb484121a09f only in
+tests/accessibility. Differential untagged PDF raster/text and HTML
+output review, real-course execution and assistive-technology usability
+remain pending. A09 remains unresolved. No upstream merge or release.

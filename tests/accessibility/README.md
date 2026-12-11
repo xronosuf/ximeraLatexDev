@@ -602,3 +602,55 @@ the required tools are installed. Untagged PDF layout comparison should
 use separate baseline/candidate matrices; differences in spacing are
 possible and require review, not blanket normalization. No release or
 upstream merge authorized.
+
+### Verified functional batch and differential output gate
+
+User execution of bf0f2c0180ee4135cf5149788070349c6311b28a on
+December 11, 2026: the explicit --all-candidate functional batch completed
+29/29 suites with exit 0 for each. Docstrip matched all eleven comparisons
+through the installer and root DTX. The option matrix passed all 25 PDF
+and 25 HTML configurations. The direct/baked HTML review, real LuaXake
+CFG bake, structural roles, counters, numbering, author and styling
+checks passed. Sage plot markup passed; this is not evidence of actual
+Sage-generated mathematics in tagged PDF or of live server grading.
+Batch: /tmp/ximera-regression-batch.BO62TnNF
+Matrix: /tmp/ximera-regression-batch.BO62TnNF/matrix
+Docstrip: /tmp/ximera-docstrip.G5kUF6l0
+CFG bake: /tmp/ximera-cfg-bake.g9mE3tCW
+
+Remote comparison against the direct pre-fix baseline
+12bfeb05c4b3d6f66ec3ea7d003d1d102e644ace shows exactly two correction
+commits, with seven production-line substitutions in ximera.cls and
+matching source substitutions in src/packages.dtx and src/title.dtx;
+other changes are documentation. The baseline differs from the tested
+integration commit 1b3da4c87b536873d834086e483ebb484121a09f only in
+tests/accessibility. Differential untagged PDF raster/text and HTML
+output review, real-course execution and assistive-technology usability
+remain pending. A09 remains unresolved. No upstream merge or release.
+
+Reuse the completed candidate matrix. Generate a fresh baseline matrix
+at the direct pre-fix commit using the same local toolchain and fixture
+sources. Do not compare outputs built with different TeX/font versions.
+The existing strict comparator reports PDF page-raster and extracted
+text differences, HTML token differences and relevant sidecar hashes.
+It returns nonzero for any difference, which is a review signal rather
+than automatically an accessibility regression. Do not enable historical
+migration allowances for these two corrections.
+
+    git fetch origin
+    visual=$(mktemp -d /tmp/xm-a11y-visual.XXXXXXXX)
+    git worktree add --detach "$visual/baseline" 12bfeb05c4b3d6f66ec3ea7d003d1d102e644ace
+    (
+        cd "$visual/baseline"
+        env -u XM_MATRIX_CASES XM_MATRIX_KEEP_GOING=1 bash tests/regression/run-option-matrix.sh "$visual/baseline-matrix"
+    )
+    python3 tests/regression/compare-matrix.py \
+        "$visual/baseline-matrix" \
+        /tmp/ximera-regression-batch.BO62TnNF/matrix \
+        > "$visual/comparison.txt" 2>&1
+    cat "$visual/comparison.txt"
+    echo "Review files: $visual"
+
+If needed, use the intermediate titleps-only commit 7729097 to distinguish
+the dependency substitution from the title-alignment correction. Review
+actual pages and content before deciding whether spacing needs adjustment.
