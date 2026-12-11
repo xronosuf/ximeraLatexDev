@@ -1198,3 +1198,57 @@ assuming private socket contracts from a different TeX Live version.
 
 No new fixtures or full rerun for this checkpoint. Use the actual
 destination and kernel evidence to select the next narrow test.
+
+
+### A09 — Default-depth semantic-only diagnostic
+
+
+Jason's Poppler pdfinfo -dests comparison of the saved navigation pair
+(/tmp/xm-a11y-role-nav.28iLat6b) returned an empty diff. All seven names,
+page numbers and displayed XYZ coordinates match, including Doc-Start,
+page.1, page.2, section*.1, section*.2, section*.3 and subsection.1.1.
+This is parity at Poppler's reported coordinate precision, not a
+complete annotation/structure-destination audit. Both final logs
+reported the same label-rerun warning and seven named destinations;
+no duplicate or undefined-reference warning was shown by the filter.
+Reference stabilization remains to be checked. The installed TeX Live
+2026 latex-lab-testphase-sec.sty grep shows @startsection invoking
+sec/end, sec/begin and sec/title/init, then passing its native level
+to @sect. This motivates a fixture-only socket remapping while retaining
+the native level. No production change.
+
+Two matched new cases retain the actual default secnumdepth=2 (asserted),
+the existing labelled child files, and notoc/nonewpage. The tagged case
+copies the installed @startsection after begin document, substitutes the
+three UseTaggingSocket calls using etoolbox, and supplies semantic level
+3 only to those calls. It keeps native subsection counter/name, level 2,
+style and original counter/anchor/ToC operations. The diagnostic checks
+for exactly three replaceable calls and errors on an extra/unknown
+socket. The global kernel definition is not patched. This is an
+experiment against the installed kernel, not a recommended production
+implementation or a portable API commitment. No new code in core.
+Full corpus 81 configurations. Run only this matched pair.
+
+    git pull --ff-only
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    out=$(mktemp -d /tmp/xm-a11y-role-default.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate" --output "$out" --case xourse-roles-navigation-default-depth --case xourse-roles-navigation-semantic-only
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+    for case in xourse-roles-navigation-default-depth xourse-roles-navigation-semantic-only; do
+        d="$out/$case"
+        echo "===== $case ====="
+        if test -f "$d/probe.pdf"; then
+            grep -E 'newlabel|contentsline' "$d/probe.aux"
+            pdfinfo -dests "$d/probe.pdf" > "$d/destinations.txt"
+            cat "$d/destinations.txt"
+        else
+            tail -n 60 "$d/probe.log"
+        fi
+    done
+    diff -u "$out/xourse-roles-navigation-default-depth/destinations.txt" "$out/xourse-roles-navigation-semantic-only/destinations.txt" || true
+
+If the fixture patch cannot apply, inspect sed -n '173,205p;357,425p'
+of the installed latex-lab-testphase-sec.sty. Do not alter production
+code or relax assertions merely to obtain a pass. The new cases have
+not been executed; visible ToC, other native heading levels, standalone
+and part policy remain independent.

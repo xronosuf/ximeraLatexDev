@@ -97,6 +97,8 @@ CASES = (
     ("xourse-roles-tagging-newline", "xourse-roles-tagging-newline.tex", False),
     ("xourse-roles-navigation-baseline", "xourse-roles-navigation-baseline.tex", False),
     ("xourse-roles-navigation-tagged", "xourse-roles-navigation-tagged.tex", False),
+    ("xourse-roles-navigation-default-depth", "xourse-roles-navigation-default-depth.tex", False),
+    ("xourse-roles-navigation-semantic-only", "xourse-roles-navigation-semantic-only.tex", False),
 )
 
 
@@ -340,7 +342,7 @@ def main():
                 if case_id in ("xourse-roles-title-diagnostic", "xourse-roles-native-headings",
                                    "xourse-roles-tagging-default", "xourse-roles-tagging-styled",
                                    "xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline", "xourse-roles-tagging-newline",
-                                   "xourse-roles-navigation-tagged") and not missing and not all(
+                                   "xourse-roles-navigation-tagged", "xourse-roles-navigation-semantic-only") and not missing and not all(
                         hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in
                         ("xmActivityPretitleFormat", "xmActivityTitleFormat", "xmChapterPretitleFormat",
                          "xmChapterTitleFormat", "xmSectionPretitleFormat", "xmSectionTitleFormat")):
@@ -421,7 +423,8 @@ def main():
                 if case_id in ("xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline", "xourse-roles-tagging-newline"):
                     required = tuple("collection-pretitle-" + kind + ".tex"
                                      for kind in ("chapter", "section", "practice"))
-                if case_id in ("xourse-roles-navigation-baseline", "xourse-roles-navigation-tagged"):
+                if case_id in ("xourse-roles-navigation-baseline", "xourse-roles-navigation-tagged",
+                               "xourse-roles-navigation-default-depth", "xourse-roles-navigation-semantic-only"):
                     required = tuple("collection-navigation-" + kind + ".tex"
                                      for kind in ("chapter", "section", "practice"))
                 if any((work / name).resolve() not in inputs for name in required):

@@ -452,3 +452,20 @@ Evidence: /tmp/xm-a11y-role-nav.28iLat6b.
 This establishes the tested semantic hierarchy and auxiliary record
 parity, not actual destination geometry, default-depth numbering,
 or preservation across every structural role. No production correction.
+
+## Verified named destination parity
+
+
+Jason's Poppler pdfinfo -dests comparison of the saved navigation pair
+(/tmp/xm-a11y-role-nav.28iLat6b) returned an empty diff. All seven names,
+page numbers and displayed XYZ coordinates match, including Doc-Start,
+page.1, page.2, section*.1, section*.2, section*.3 and subsection.1.1.
+This is parity at Poppler's reported coordinate precision, not a
+complete annotation/structure-destination audit. Both final logs
+reported the same label-rerun warning and seven named destinations;
+no duplicate or undefined-reference warning was shown by the filter.
+Reference stabilization remains to be checked. The installed TeX Live
+2026 latex-lab-testphase-sec.sty grep shows @startsection invoking
+sec/end, sec/begin and sec/title/init, then passing its native level
+to @sect. This motivates a fixture-only socket remapping while retaining
+the native level. No production change.
