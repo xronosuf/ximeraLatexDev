@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import json
 import os
+import platform
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -15,6 +17,7 @@ FIXTURES = Path(__file__).resolve().parent / "pdf-fixtures"
 CASES = (
     ("article-control", "article-control.tex", False),
     ("article-amsthm", "article-amsthm.tex", False),
+    ("article-untagged", "article-untagged.tex", False),
     ("ximera-core", "ximera-core.tex", False),
     ("ximera-theorem", "ximera-theorem.tex", False),
     ("ximera-theorem-styled", "ximera-theorem.tex", True),
@@ -25,9 +28,13 @@ def invoke(args, cwd=None, env=None, timeout=150):
     try:
         result = subprocess.run(args, cwd=cwd, env=env, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                timeout=timeout, check=False)
+                                timeout=timeout, check=False, encoding="utf-8", errors="replace")
         return result.returncode, result.stdout, result.stderr
-    except (OSError, subprocess.TimeoutExpired) as exc:
+    except subprocess.TimeoutExpired as exc:
+        def decode(value):
+            return value.decode("utf-8", errors="replace") if isinstance(value, bytes) else (value or "")
+        return 124, decode(exc.stdout), decode(exc.stderr) + "\n" + str(exc)
+    except OSError as exc:
         return 127, "", str(exc)
 
 
@@ -35,8 +42,23 @@ def localname(tag):
     return tag.rsplit("}", 1)[-1]
 
 
+def child(parent, name):
+    return next((e for e in parent if localname(e.tag) == name), None)
+
+
+def text_of(node):
+    return " ".join("".join(node.itertext()).split()) if node is not None else ""
+
+
+def number(node, key):
+    value = node.get(key)
+    if value is None or not value.isdigit():
+        raise ValueError("Missing/invalid count: " + key)
+    return int(value)
+
+
 def parse_verapdf(path):
-    """Parse standard veraPDF XML, preserving rule IDs, counts and contexts."""
+    """Read exactly one complete machine-readable PDF/UA-2 validation report."""
     root = ET.parse(path).getroot()
     reports = [e for e in root.iter() if localname(e.tag) == "validationReport"]
     if len(reports) != 1:
@@ -44,41 +66,104 @@ def parse_verapdf(path):
     report = reports[0]
     if report.get("isCompliant") not in ("true", "false"):
         raise ValueError("Missing isCompliant in validationReport")
-    if "PDF/UA-2" not in report.get("profileName", ""):
+    if not re.search(r"PDF/UA[- ]2\b", report.get("profileName", ""), re.I):
         raise ValueError("Not a PDF/UA-2 report: %s" % report.get("profileName"))
-    details = next((e for e in report if localname(e.tag) == "details"), None)
+    details = child(report, "details")
     if details is None:
         raise ValueError("Missing validation details")
+    summary = child(root, "batchSummary")
+    if summary is None or number(summary, "totalJobs") != 1:
+        raise ValueError("Missing or incomplete batch summary")
+    for key in ("failedToParse", "encrypted", "outOfMemory", "veraExceptions"):
+        if number(summary, key):
+            raise ValueError("Validator batch error: " + key)
+    totals = child(summary, "validationReports")
+    if totals is None or number(totals, "failedJobs") or (
+            number(totals, "compliant") + number(totals, "nonCompliant") != 1):
+        raise ValueError("Incomplete validation batch")
+    compliant = report.get("isCompliant") == "true"
+    if number(totals, "compliant") != int(compliant):
+        raise ValueError("Batch and document compliance disagree")
+    counts = {key: number(details, xml_key) for key, xml_key in (
+        ("passed_rules", "passedRules"), ("failed_rules", "failedRules"),
+        ("passed_checks", "passedChecks"), ("failed_checks", "failedChecks"))}
     rules = []
+    seen = set()
     for rule in details:
         if localname(rule.tag) != "rule" or rule.get("status") != "failed":
             continue
         ident = {key: rule.get(key, "") for key in
-                 ("specification", "clause", "testNumber", "object")}
-        ident["id"] = ":".join(ident[k] for k in ("specification", "clause", "testNumber", "object"))
-        ident["failed_checks"] = int(rule.get("failedChecks", "0"))
-        ident["description"] = " ".join("".join(
-            node.itertext()).split()) if (node := next(
-            (x for x in rule if localname(x.tag) == "description"), None)) is not None else ""
-        ident["contexts"] = [" ".join("".join(x.itertext()).split()) for x in rule.iter()
-                             if localname(x.tag) == "context"]
+                 ("specification", "clause", "testNumber")}
+        if not all(ident.values()):
+            raise ValueError("Incomplete failed rule identifier")
+        # In actual veraPDF XML object is a child element, not an attribute.
+        ident["object"] = text_of(child(rule, "object")) or rule.get("object", "")
+        ident["id"] = ":".join(ident[k] for k in ("specification", "clause", "testNumber"))
+        if ident["id"] in seen:
+            raise ValueError("Duplicate rule identifier: " + ident["id"])
+        seen.add(ident["id"])
+        ident["failed_checks"] = number(rule, "failedChecks")
+        ident["description"] = text_of(child(rule, "description"))
+        ident["test"] = text_of(child(rule, "test"))
+        checks = [x for x in rule if localname(x.tag) == "check" and x.get("status") == "failed"]
+        ident["contexts"] = [text_of(child(x, "context")) for x in checks]
+        ident["checks"] = [{"context": text_of(child(x, "context")),
+                            "detail_xml": ET.tostring(x, encoding="unicode")} for x in checks]
+        ident["reported_checks"] = len(checks)
+        if not ident["failed_checks"] or len(checks) != ident["failed_checks"]:
+            raise ValueError("Truncated/inconsistent failed-check details: " + ident["id"])
         rules.append(ident)
-    return {
-        "is_compliant": report.get("isCompliant") == "true",
-        "profile": report.get("profileName"),
-        "passed_rules": int(details.get("passedRules", "0")),
-        "failed_rules": int(details.get("failedRules", "0")),
-        "passed_checks": int(details.get("passedChecks", "0")),
-        "failed_checks": int(details.get("failedChecks", "0")),
-        "rules": rules,
-    }
+    if len(rules) != counts["failed_rules"] or sum(
+            r["failed_checks"] for r in rules) != counts["failed_checks"]:
+        raise ValueError("Failed-rule totals disagree with report details")
+    if compliant != (counts["failed_rules"] == 0 and counts["failed_checks"] == 0):
+        raise ValueError("Compliance contradicts failure totals")
+    if counts["passed_checks"] + counts["failed_checks"] == 0:
+        raise ValueError("No checks executed")
+    return {"is_compliant": compliant, "profile": report.get("profileName"),
+            **counts, "rules": rules}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def corpus_digest(directory):
+    entries = [(p.name, digest(p)) for p in sorted(directory.iterdir()) if p.is_file()]
+    return hashlib.sha256(json.dumps(entries).encode()).hexdigest()
+
+
+def recorded_inputs(recorder, work):
+    if not recorder.is_file():
+        raise ValueError("Missing LuaLaTeX recorder")
+    cwd = work
+    inputs = set()
+    for line in recorder.read_text(errors="replace").splitlines():
+        if line.startswith("PWD "):
+            cwd = Path(line[4:])
+        if line.startswith("INPUT "):
+            p = Path(line[6:])
+            inputs.add((p if p.is_absolute() else cwd / p).resolve())
+    return inputs
+
+
+def loaded_class(inputs, checkout, name):
+    return {p for p in inputs if p.name == name} == {(checkout / name).resolve()}
+
+
+def validation_status(validation, rc, negative=False):
+    if rc not in (0, 1) or (rc == 0) != validation["is_compliant"]:
+        return "validator_error"
+    if negative:
+        return "expected_nonconformant" if not validation["is_compliant"] else "unexpected_compliance"
+    return "pass" if validation["is_compliant"] else "nonconformant"
 
 
 def tool_version(command):
     if not shutil.which(command[0]):
         return None
     rc, out, err = invoke(command, timeout=25)
-    return {"exit_code": rc, "output": (out + err)[:1200].strip()}
+    return {"exit_code": rc, "output": (out + err).strip()}
 
 
 def main():
@@ -89,6 +174,8 @@ def main():
                     help="New or empty directory; logs and PDFs are retained")
     ap.add_argument("--compile-only", action="store_true",
                     help="Do not validate; never reports a PASS")
+    ap.add_argument("--verapdf", default="verapdf", help="Executable or absolute path to veraPDF")
+    ap.add_argument("--allow-dirty", action="store_true", help="Diagnostic only; dirty runs cannot be compared")
     ap.add_argument("--case", choices=[x[0] for x in CASES], action="append",
                     help="Selected cases (default all)")
     args = ap.parse_args()
@@ -100,22 +187,30 @@ def main():
         ap.error("Output directory must be empty: %s" % output)
     output.mkdir(parents=True, exist_ok=True)
     git_rc, sha, git_err = invoke(["git", "-C", str(checkout), "rev-parse", "HEAD"])
+    status_rc, status_text, _ = invoke(["git", "-C", str(checkout), "status", "--porcelain", "--untracked-files=all"])
+    if git_rc or status_rc:
+        ap.error("Checkout must be a readable Git worktree")
+    if status_text.strip() and not args.allow_dirty:
+        ap.error("Checkout is dirty; commit/stash changes or use --allow-dirty for diagnostics")
     repo_files = ["ximera.cls"]
     missing = [x for x in repo_files if not (checkout / x).is_file()]
     engine = shutil.which("lualatex")
-    validator = shutil.which("verapdf")
+    validator = shutil.which(args.verapdf)
     versions = {"lualatex": tool_version(["lualatex", "--version"]),
-                "verapdf": tool_version(["verapdf", "--version"])}
+                "verapdf": tool_version([validator, "--version"]) if validator else None,
+                "platform": platform.platform(), "python": platform.python_version(),
+                "texlive": tool_version(["tlmgr", "--version"])}
     if validator:
-        versions["verapdf_profiles"] = tool_version(["verapdf", "-l"])
+        versions["verapdf_profiles"] = tool_version([validator, "-l"])
     summary = {
-        "schema": 1, "checkout": str(checkout),
+        "schema": 2, "checkout": str(checkout),
+        "dirty": bool(status_text.strip()), "git_status": status_text,
+        "runner_sha256": digest(Path(__file__)),
+        "executables": {"lualatex": engine, "verapdf": validator},
         "commit": sha.strip() if git_rc == 0 else None,
         "git_error": git_err.strip() if git_rc else None,
         "tool_versions": versions,
-        "fixtures_revision": hashlib.sha256(b"".join(
-            (FIXTURES / name).read_bytes() for name in sorted(
-                x.name for x in FIXTURES.iterdir() if x.is_file()))).hexdigest(),
+        "fixtures_revision": corpus_digest(FIXTURES),
         "compile_only": args.compile_only,
         "cases": {},
     }
@@ -128,10 +223,17 @@ def main():
         if styled:
             shutil.copyfile(FIXTURES / "xmPrintstyle-accessibility.sty",
                             work / "xmPrintstyle.sty")
-        info = {"fixture": fixture, "styled": styled,
+        negative = case_id == "article-untagged"
+        info = {"fixture": fixture, "styled": styled, "negative_control": negative,
+                "style_sha256": digest(work / "xmPrintstyle.sty") if styled else None,
                 "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
                 "status": None, "compilation": [], "validation": None}
         summary["cases"][case_id] = info
+        if styled and not missing and not all(hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in (
+                "xmBeforeProblemStyle", "xmBeforeTheoremStyle", "xmBeforeProofStyle", "xmTheoremNumberStyle")):
+            info["status"] = "unsupported"
+            info["error"] = "Selected revision predates required styling hooks"
+            continue
         if not engine:
             info["status"] = "dependency_missing"
             info["error"] = "lualatex missing"
@@ -141,13 +243,20 @@ def main():
             info["error"] = "Ximera class files missing: %s" % missing
             continue
         env = dict(os.environ)
-        # Use the selected checkout, not the tester's checkout or a TeX installation.
-        # TeX's final empty path component retains normal system package lookup.
-        env["TEXINPUTS"] = (str(checkout) + ":" +
-            str(checkout / "src" / "localization") + "//:" +
-            env.get("TEXINPUTS", ""))
+        # Do not inherit custom checkout paths from a previous course build.
+        for key in ("TEXINPUTS", "LUAINPUTS", "TEXMFOUTPUT", "TEXMFHOME",
+                    "TEXMFVAR", "TEXMFCONFIG", "TEXMFCNF", "XM_SETTINGSFILE"):
+            env.pop(key, None)
+        env["TEXINPUTS"] = ".:" if case_id.startswith("article-") else (
+            ".:" + str(checkout) + ":" + str(checkout / "src" / "localization") + "//:")
+        env["LUAINPUTS"] = ".:" if case_id.startswith("article-") else (
+            ".:" + str(checkout) + "//:")
+        # Isolate default per-user TeX files (e.g. xmPrintstyle.sty and xmPreamble.tex).
+        env["TEXMFHOME"] = str(work / "empty-texmf")
         env["TEXMFOUTPUT"] = str(work)
-        cmd = ["lualatex", "-recorder", "-interaction=nonstopmode",
+        env["LC_ALL"] = "C.UTF-8"
+        info["environment"] = {k: env[k] for k in ("TEXINPUTS", "LUAINPUTS", "TEXMFHOME", "TEXMFOUTPUT", "LC_ALL")}
+        cmd = [engine, "-recorder", "-no-shell-escape", "-interaction=nonstopmode",
                "-halt-on-error", "-file-line-error", "probe.tex"]
         info["command"] = cmd
         for pass_num in (1, 2):
@@ -167,15 +276,45 @@ def main():
             info["error"] = "No nonempty PDF generated"
             continue
         info["pdf_sha256"] = hashlib.sha256(pdf.read_bytes()).hexdigest()
-        if case_id != "article-control":
-            recorder = (work / "probe.fls").read_text(errors="replace") if (work / "probe.fls").exists() else ""
-            for cls in repo_files:
-                if str(checkout / cls) not in recorder:
-                    info["status"] = "dependency_mismatch"
-                    info["error"] = "Recorder did not resolve local " + cls
-                    break
-            if info["status"]:
-                continue
+        try:
+            inputs = recorded_inputs(work / "probe.fls", work)
+        except ValueError as exc:
+            info["status"] = "dependency_mismatch"
+            info["error"] = str(exc)
+            continue
+        if not case_id.startswith("article-") and not loaded_class(inputs, checkout, "ximera.cls"):
+            info["status"] = "dependency_mismatch"
+            info["error"] = "Recorder did not resolve exactly the selected ximera.cls"
+            continue
+        if case_id.startswith("article-") and any(p.name == "ximera.cls" for p in inputs):
+            info["status"] = "dependency_mismatch"
+            info["error"] = "Article control unexpectedly loaded Ximera"
+            continue
+        if any(p.name == "xmPreamble.tex" for p in inputs):
+            info["status"] = "dependency_mismatch"
+            info["error"] = "Unexpected course preamble"
+            continue
+        style_inputs = {p for p in inputs if p.name == "xmPrintstyle.sty"}
+        if style_inputs != ({(work / "xmPrintstyle.sty").resolve()} if styled else set()):
+            info["status"] = "dependency_mismatch"
+            info["error"] = "Unexpected/missing printstyle: " + str(sorted(map(str, style_inputs)))
+            continue
+        log = (work / "probe.log").read_text(errors="replace") if (work / "probe.log").exists() else ""
+        if styled and "ACCESSIBILITY-CUSTOM-PRINTSTYLE-LOADED" not in log:
+            info["status"] = "dependency_mismatch"
+            info["error"] = "Style fixture load marker not found"
+            continue
+        # Preserve concrete package provenance. Paths may differ across machines;
+        # compare normalized package names/content in the comparator.
+        packages = {}
+        for path in sorted(inputs):
+            if path.suffix in (".sty", ".cls", ".def", ".lua", ".ltx", ".cfg", ".fd", ".tex", ".fmt") and path.is_file():
+                if path.is_relative_to(work) or path.is_relative_to(checkout):
+                    continue
+                key = str(path)
+                packages[key] = digest(path)
+        info["external_inputs"] = packages
+        (work / "external-inputs.json").write_text(json.dumps(packages, indent=2) + "\n")
         if args.compile_only:
             info["status"] = "not_validated"
             continue
@@ -187,7 +326,8 @@ def main():
             info["status"] = "dependency_missing"
             info["error"] = "veraPDF does not advertise ua2 profile"
             continue
-        validation_cmd = ["verapdf", "-f", "ua2", "probe.pdf"]
+        validation_cmd = [validator, "--format", "xml", "--flavour", "ua2",
+                          "--maxfailuresdisplayed", "-1", "--maxfailures", "-1", "probe.pdf"]
         rc, out, err = invoke(validation_cmd, cwd=work, timeout=240)
         (work / "verapdf.xml").write_text(out)
         (work / "verapdf.stderr.log").write_text(err)
@@ -195,9 +335,8 @@ def main():
         info["validation_exit_code"] = rc
         try:
             info["validation"] = parse_verapdf(work / "verapdf.xml")
-            info["status"] = "pass" if info["validation"]["is_compliant"] else "nonconformant"
-            if rc not in (0, 1) or (rc == 0) != info["validation"]["is_compliant"]:
-                info["status"] = "validator_error"
+            info["status"] = validation_status(info["validation"], rc, negative)
+            if info["status"] == "validator_error":
                 info["error"] = "veraPDF exit status/report inconsistent"
         except (ET.ParseError, OSError, ValueError) as exc:
             info["status"] = "validator_error"
@@ -207,9 +346,11 @@ def main():
         print("%-27s %s%s" % (name, data["status"],
                              ": " + data["error"] if data.get("error") else ""))
     print("Summary:", output / "summary.json")
-    return 0 if selected and all(
-        c["status"] == ("not_validated" if args.compile_only else "pass")
-        for c in summary["cases"].values()) else 1
+    evaluated = [c for c in summary["cases"].values() if c["status"] != "unsupported"]
+    return 0 if evaluated and all(
+        c["status"] == ("not_validated" if args.compile_only else
+                        "expected_nonconformant" if c["negative_control"] else "pass")
+        for c in evaluated) else 1
 
 
 if __name__ == "__main__":
