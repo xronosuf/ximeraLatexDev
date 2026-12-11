@@ -578,3 +578,27 @@ Role hierarchy may still fail (A09). Treat remaining assertion failures
 as evidence requiring diagnosis, not automatically as regressions.
 After targeted tests run the complete existing functional regression
 suites, docstrip verification and visual comparison. No upstream merge.
+
+### Functional release gates for the combined candidate
+
+The targeted tagged execution above is verified. The candidate's
+existing regression runner registers 29 candidate suites, 17 of which
+are selected by its default profile. Use explicit --all-candidate for
+full acceptance coverage (including docstrip); do not confuse the
+default profile with full execution. Compare against the integration
+production baseline on the same toolchain. Existing candidate suites
+can contain intermediate-baseline assumptions; investigate failures
+rather than disabling assertions.
+
+    (
+        cd /tmp/xm-a11y-title-fixed.7Eip2tbM/source
+        git rev-parse HEAD
+        bash tests/regression/run-regression-batch.sh --all-candidate
+    )
+
+The batch retains a manifest, per-suite logs and option matrix.
+A separate real LuaXake CFG bake is also an existing release gate when
+the required tools are installed. Untagged PDF layout comparison should
+use separate baseline/candidate matrices; differences in spacing are
+possible and require review, not blanket normalization. No release or
+upstream merge authorized.

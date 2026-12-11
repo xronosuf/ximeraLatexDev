@@ -29,7 +29,7 @@ evidence from usability. Never silently reclassify failures as passes.
 
 | ID | Feature | Attribution | Status |
 | --- | --- | --- | --- |
-| A01 | Activity title paragraph hooks | Inherited Ximera implementation | Confirmed; correction committed on separate candidate; execution pending |
+| A01 | Activity title paragraph hooks | Inherited Ximera implementation | Correction committed and targeted tagged regression verified |
 | A02 | Ordinary section/subsection heading tags | Inherited dependency compatibility (titlesec) | Correction committed and targeted regression verified |
 | A03 | Minimal fixture title metadata | Test fixture | Corrected; verified |
 | A04 | Indexed radical MathML | Native LaTeX/tagging limitation in tested traditional AMS configuration | Reproduced in matched controls; both Unicode mitigations verified in native and Ximera radical fixtures |
@@ -278,3 +278,19 @@ also documents the correction. The exact new candidate awaits
 execution, functional regressions, generated-file check, and visual
 spacing review. The regression branch keeps the original implementation.
 A09 is independent and not corrected by these changes.
+
+### A01/A02 — Verified combined candidate
+
+User execution against bf0f2c0180ee4135cf5149788070349c6311b28a with
+the 69-case harness (ten selected configurations) verified that all ten
+compiled and passed UA-2. The previously blocked core, theorem, styled
+theorem, title, pretitle and default Xourse roles compiled successfully.
+Eight semantic cases passed; both default and locally overridden Xourse
+role cases retained the same A09 heading failure (only H2 "1.1 Inner
+Topic"; chapter, section and practice titles in P). Core (2 formulas),
+theorem (7) and styled theorem (7) passed MathML checks. Both theorem
+topologies matched exactly, even before ignoring mstyle. A01 and A02
+are verified for these targeted tagged fixtures; A09 remains unresolved.
+Evidence: /tmp/xm-a11y-title-fixed.7Eip2tbM/results.
+No docstrip, full candidate functional suite, differential untagged
+layout or real-course run has been reported for this exact candidate.

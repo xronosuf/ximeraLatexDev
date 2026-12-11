@@ -182,3 +182,13 @@ and diagnostic heading results. New separate candidate bf0f2c0180ee4135cf5149788
 changes only the six title formatting declarations in production
 source/generated class, retaining existing signatures and semantic
 processors. Tagged tests and functional/visual review not yet run.
+
+## Verified committed title correction
+
+Candidate bf0f2c0: all ten selected configurations compiled and passed
+UA-2; eight passed semantic assertions and the two collection role
+cases failed A09 identically. Core and both theorem fixtures passed
+all 16 formula assertions; raw and normalized theorem/style topologies
+were identical. This confirms the committed A01 correction alongside
+A02, not a full accessibility or functional release gate.
+Evidence: /tmp/xm-a11y-title-fixed.7Eip2tbM/results.
