@@ -18,6 +18,7 @@ CASES = (
     ("article-control", "article-control.tex", False),
     ("article-amsthm", "article-amsthm.tex", False),
     ("article-untagged", "article-untagged.tex", False),
+    ("ximera-minimal", "ximera-minimal.tex", False),
     ("ximera-core", "ximera-core.tex", False),
     ("ximera-theorem", "ximera-theorem.tex", False),
     ("ximera-theorem-styled", "ximera-theorem.tex", True),
@@ -185,21 +186,29 @@ def main():
         ap.error("Checkout does not exist: %s" % checkout)
     if output.exists() and any(output.iterdir()):
         ap.error("Output directory must be empty: %s" % output)
-    output.mkdir(parents=True, exist_ok=True)
+    if output.is_relative_to(checkout):
+        ap.error("Output directory must be outside the source checkout")
     git_rc, sha, git_err = invoke(["git", "-C", str(checkout), "rev-parse", "HEAD"])
     status_rc, status_text, _ = invoke(["git", "-C", str(checkout), "status", "--porcelain", "--untracked-files=all"])
     if git_rc or status_rc:
         ap.error("Checkout must be a readable Git worktree")
     if status_text.strip() and not args.allow_dirty:
         ap.error("Checkout is dirty; commit/stash changes or use --allow-dirty for diagnostics")
+    output.mkdir(parents=True, exist_ok=True)
     repo_files = ["ximera.cls"]
     missing = [x for x in repo_files if not (checkout / x).is_file()]
     engine = shutil.which("lualatex")
     validator = shutil.which(args.verapdf)
+    if validator:
+        validator = str(Path(validator).resolve())
+    if engine:
+        engine = str(Path(engine).absolute())
+    pdfinfo = shutil.which("pdfinfo")
     versions = {"lualatex": tool_version(["lualatex", "--version"]),
                 "verapdf": tool_version([validator, "--version"]) if validator else None,
                 "platform": platform.platform(), "python": platform.python_version(),
-                "texlive": tool_version(["tlmgr", "--version"])}
+                "texlive": tool_version(["tlmgr", "--version"]),
+                "pdfinfo": tool_version(["pdfinfo", "-v"])}
     if validator:
         versions["verapdf_profiles"] = tool_version([validator, "-l"])
     summary = {
@@ -212,6 +221,7 @@ def main():
         "tool_versions": versions,
         "fixtures_revision": corpus_digest(FIXTURES),
         "compile_only": args.compile_only,
+        "inspection_scope": "Poppler structure/text and metadata diagnostics only; not a conformance assertion",
         "cases": {},
     }
     selected = [c for c in CASES if args.case is None or c[0] in args.case]
@@ -286,9 +296,10 @@ def main():
             info["status"] = "dependency_mismatch"
             info["error"] = "Recorder did not resolve exactly the selected ximera.cls"
             continue
-        if case_id.startswith("article-") and any(p.name == "ximera.cls" for p in inputs):
+        if case_id.startswith("article-") and (any(p.name == "ximera.cls" for p in inputs) or
+                not any(p.name == "article.cls" for p in inputs)):
             info["status"] = "dependency_mismatch"
-            info["error"] = "Article control unexpectedly loaded Ximera"
+            info["error"] = "Article control class provenance mismatch"
             continue
         if any(p.name == "xmPreamble.tex" for p in inputs):
             info["status"] = "dependency_mismatch"
@@ -304,8 +315,8 @@ def main():
             info["status"] = "dependency_mismatch"
             info["error"] = "Style fixture load marker not found"
             continue
-        # Preserve concrete package provenance. Paths may differ across machines;
-        # compare normalized package names/content in the comparator.
+        # Preserve concrete package provenance, including the paths used;
+        # compare shared inputs by content in the comparator.
         packages = {}
         for path in sorted(inputs):
             if path.suffix in (".sty", ".cls", ".def", ".lua", ".ltx", ".cfg", ".fd", ".tex", ".fmt") and path.is_file():
@@ -315,6 +326,18 @@ def main():
                 packages[key] = digest(path)
         info["external_inputs"] = packages
         (work / "external-inputs.json").write_text(json.dumps(packages, indent=2) + "\n")
+        info["inspection"] = {}
+        if pdfinfo:
+            for key, options in (("general", []), ("metadata", ["-meta"]),
+                                 ("structure", ["-struct"]), ("structure-text", ["-struct-text"])):
+                command = [pdfinfo, *options, "probe.pdf"]
+                rc, out, err = invoke(command, cwd=work)
+                (work / ("pdfinfo-" + key + ".txt")).write_text(out)
+                (work / ("pdfinfo-" + key + ".stderr.log")).write_text(err)
+                info["inspection"][key] = {"status": "captured" if rc == 0 else "tool_error",
+                                           "exit_code": rc, "command": command}
+        else:
+            info["inspection"]["status"] = "optional_dependency_missing"
         if args.compile_only:
             info["status"] = "not_validated"
             continue
@@ -322,7 +345,8 @@ def main():
             info["status"] = "dependency_missing"
             info["error"] = "veraPDF CLI missing; PDF compiled but not validated"
             continue
-        if "ua2" not in (versions["verapdf_profiles"] or {}).get("output", "").lower():
+        if (versions["verapdf_profiles"] or {}).get("exit_code") != 0 or not re.search(
+                r"\bua2\b", (versions["verapdf_profiles"] or {}).get("output", ""), re.I):
             info["status"] = "dependency_missing"
             info["error"] = "veraPDF does not advertise ua2 profile"
             continue
