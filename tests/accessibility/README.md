@@ -555,3 +555,26 @@ correction. Keep the default failing title case and report the actual
 compile error. Historical source evidence for role rendering is already
 recorded; historical tagged execution with a carefully identified
 workaround is still pending.
+
+### A01 title correction candidate
+
+The separate accessibility-fixes candidate bf0f2c0180ee4135cf5149788070349c6311b28a
+contains the titleps correction and six scoped raggedright replacements.
+Use this branch's runner and fixtures against a detached candidate
+checkout, retaining the original baseline branch:
+
+    git fetch origin
+    candidate=$(mktemp -d /tmp/xm-a11y-title-fixed.XXXXXXXX)
+    git worktree add --detach "$candidate/source" bf0f2c0180ee4135cf5149788070349c6311b28a
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate/source" --output "$candidate/results" \
+        --case ximera-title --case ximera-title-pretitle --case ximera-core \
+        --case ximera-theorem --case ximera-theorem-styled \
+        --case ximera-headings --case xourse-cover --case xourse-toc \
+        --case xourse-roles --case xourse-roles-title-diagnostic
+    python3 tests/accessibility/check-pdf-semantics.py "$candidate/results/summary.json" --output "$candidate/results/semantics.json"
+    python3 tests/accessibility/check-pdf-mathml.py "$candidate/results/summary.json" --output "$candidate/results/mathml.json"
+
+Role hierarchy may still fail (A09). Treat remaining assertion failures
+as evidence requiring diagnosis, not automatically as regressions.
+After targeted tests run the complete existing functional regression
+suites, docstrip verification and visual comparison. No upstream merge.

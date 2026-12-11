@@ -173,3 +173,12 @@ compile; exact error not yet examined. Fixture-local title diagnostic
 passed validation, title and body checks but failed role hierarchy:
 only H2 "1.1 Inner Topic", three role titles as P. See A09.
 Evidence: /tmp/xm-a11y-collection.jCw5avIY.
+
+## Collection titleps comparison and title correction candidate
+
+Baseline collection error confirmed: automatic paragraph begin 11,
+end 5. Titleps-only candidate 7729097 has identical collection statuses
+and diagnostic heading results. New separate candidate bf0f2c0180ee4135cf5149788070349c6311b28a
+changes only the six title formatting declarations in production
+source/generated class, retaining existing signatures and semantic
+processors. Tagged tests and functional/visual review not yet run.

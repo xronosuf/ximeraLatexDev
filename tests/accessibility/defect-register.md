@@ -29,7 +29,7 @@ evidence from usability. Never silently reclassify failures as passes.
 
 | ID | Feature | Attribution | Status |
 | --- | --- | --- | --- |
-| A01 | Activity title paragraph hooks | Inherited Ximera implementation | Confirmed; temporary correction verified |
+| A01 | Activity title paragraph hooks | Inherited Ximera implementation | Confirmed; correction committed on separate candidate; execution pending |
 | A02 | Ordinary section/subsection heading tags | Inherited dependency compatibility (titlesec) | Correction committed and targeted regression verified |
 | A03 | Minimal fixture title metadata | Test fixture | Corrected; verified |
 | A04 | Indexed radical MathML | Native LaTeX/tagging limitation in tested traditional AMS configuration | Reproduced in matched controls; both Unicode mitigations verified in native and Ximera radical fixtures |
@@ -37,7 +37,7 @@ evidence from usability. Never silently reclassify failures as passes.
 | A06 | Boxed and decorated given-answer MathML fragmentation | Native LaTeX/tagging limitation reproduced with lua-unicode-math | Confirmed multiple-root anomaly; mitigation and usability pending |
 | A07 | xmalt-only description not assigned to PDF Figure | Ximera presentation/semantic gap; inherited source implementation | Confirmed for imported and generated graphics; native graphicx and TikZ alt mitigations verified |
 | A08 | Data table without designated headers | Authoring requirement / negative control | Reproduced in native LaTeX; explicit header rows verified |
-| A09 | Collection role title hierarchy | Ximera semantic gap; inherited source mechanism | Current diagnostic reproduces missing headings; historical execution and correction pending |
+| A09 | Collection role title hierarchy | Ximera semantic gap; inherited source mechanism | Both baseline and titleps-only diagnostic reproduce missing headings; historical execution and correction pending |
 
 ### A01 — Unbalanced title paragraph hooks
 
@@ -255,3 +255,26 @@ claim that diagnostic overrides are production fixes.
 Evidence: /tmp/xm-a11y-collection.jCw5avIY.
 The collection cover/contents tests are narrow, not complete navigation
 or reading-order audits. No production correction committed.
+
+### A01/A09 — Collection candidate comparison and A01 correction
+
+The baseline xourse-roles log at /tmp/xm-a11y-collection.jCw5avIY
+reports automatic begin 11, end 5, at end document. This confirms
+the paragraph-hook failure class for the collection; six unmatched
+begins are consistent with the three role titles invoking two unpaired
+flushleft commands each. The fixture-local raggedright overrides
+compiled and passed UA-2. User execution against the titleps-only
+candidate 7729097436d766d237522f92dd286489b4ad0f2d produced the same
+six collection case outcomes, including identical A09 diagnostic
+heading list and paragraph-title hits. Evidence:
+ /tmp/xm-a11y-collection-candidate.WU929ohu/results.
+The candidate's exact role compilation log was not provided.
+
+On the separate accessibility-fixes branch, bf0f2c0180ee4135cf5149788070349c6311b28a
+replaces the six unpaired flushleft commands with local raggedright
+declarations in src/title.dtx and ximera.cls. Source and generated
+class changes are restricted to those six replacements; the commit
+also documents the correction. The exact new candidate awaits
+execution, functional regressions, generated-file check, and visual
+spacing review. The regression branch keeps the original implementation.
+A09 is independent and not corrected by these changes.
