@@ -89,6 +89,8 @@ CASES = (
     ("xourse-roles-title-diagnostic", "xourse-roles-title-diagnostic.tex", False),
     ("article-collection-grouped", "article-collection-grouped.tex", False),
     ("xourse-roles-native-headings", "xourse-roles-native-headings.tex", False),
+    ("xourse-roles-tagging-default", "xourse-roles-tagging-default.tex", False),
+    ("xourse-roles-tagging-styled", "xourse-roles-tagging-styled.tex", False),
 )
 
 
@@ -329,7 +331,8 @@ def main():
                 for child in children:
                     shutil.copyfile(child, work / child.name)
                 info["fixture_child_sha256"] = {p.name: digest(p) for p in children}
-                if case_id in ("xourse-roles-title-diagnostic", "xourse-roles-native-headings") and not missing and not all(
+                if case_id in ("xourse-roles-title-diagnostic", "xourse-roles-native-headings",
+                                   "xourse-roles-tagging-default", "xourse-roles-tagging-styled") and not missing and not all(
                         hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in
                         ("xmActivityPretitleFormat", "xmActivityTitleFormat", "xmChapterPretitleFormat",
                          "xmChapterTitleFormat", "xmSectionPretitleFormat", "xmSectionTitleFormat")):

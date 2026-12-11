@@ -83,7 +83,8 @@ COLLECTION_ROLES = {
            ("H3", "Inner Topic"), ("H2", "Collection Practice")]
     for name in ("article-collection-hierarchy", "xourse-roles",
                  "xourse-roles-title-diagnostic", "article-collection-grouped",
-                 "xourse-roles-native-headings")
+                 "xourse-roles-native-headings", "xourse-roles-tagging-default",
+                 "xourse-roles-tagging-styled")
 }
 CONTENTS_CASES = {"xourse-toc": ["First Contents Topic", "Second Contents Topic"]}
 for name in ("article-collection-hierarchy", "xourse-inclusion", "xourse-cover",
@@ -103,7 +104,8 @@ BODY_CASES.update({
                                       "CollectionEndMarker"],
 })
 
-for name in ("article-collection-grouped", "xourse-roles-native-headings"):
+for name in ("article-collection-grouped", "xourse-roles-native-headings",
+             "xourse-roles-tagging-default", "xourse-roles-tagging-styled"):
     TITLE_CASES[name] = "Collection accessibility probe"
     BODY_CASES[name] = list(BODY_CASES["xourse-roles"])
 

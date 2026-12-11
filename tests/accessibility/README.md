@@ -860,3 +860,49 @@ The normal default role fixture remains a negative comparison.
 No claim that the new probes pass, or that using native starred
 headings as-is is an acceptable production implementation. Full
 corpus now 71 PDF configurations, 48 previously verified Python tests.
+
+### Verified native role mechanism and socket isolation
+
+The four-case A09 mechanism run against bf0f2c0 using harness c691ef5
+compiled and passed UA-2 in every case. Native article hierarchy and
+native grouped starred headings passed the full role hierarchy
+assertion. Default Xourse roles failed identically to prior runs.
+The Xourse fixture that invokes native starred section/subsection
+commands in the title renderers and maps its internal section to
+subsubsection passed the heading order, nested Sect, body and metadata
+assertions, and its compile-time chapter/section/practice counter
+assertions. Thus neither inclusion grouping nor the tested counters
+preclude native hierarchy. This is a diagnostic, not a production
+renderer replacement or a test of unchanged navigation/number labels.
+Live phase reporting and elapsed timings worked (4.19–5.45 seconds
+per case in this run). Evidence: /tmp/xm-a11y-role-mechanism.Fp99p9GU.
+
+The next two experimental fixtures wrap the existing ordinary and
+practice dispatchers with native section tagging sockets rather than
+replace the visual renderers. One retains default title formatting;
+one overrides chapter, section and practice presentation with different
+alignment/font commands and no tagging calls. Both reuse the previously
+verified native third-level remapping for the internal topic. They
+assert the same desired hierarchy, body markers, and counters.
+The socket calls follow the latex-lab-sec implementation of custom
+display headings: sec/end, sec/begin, sec/title/begin, sec/title/end.
+The title-begin argument contract varies between versions; a fixture-only
+private-name check selects the older two-argument or newer three-argument
+implementation and explicitly errors for unknown versions. Source:
+https://tug.ctan.org/macros/latex2e/required/latex-lab/latex-lab-sec.pdf
+This is an exploratory compatibility test, not a stable public API
+commitment. Grouping, anchor/structure destinations, native section
+numbering, part-level policy, and arbitrary formatter behavior need
+further verification. No production modifications.
+
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    out=$(mktemp -d /tmp/xm-a11y-role-sockets.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate" --output "$out" \
+        --case xourse-roles --case xourse-roles-native-headings \
+        --case xourse-roles-tagging-default --case xourse-roles-tagging-styled
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+If the socket experiments fail, retain their exact error or semantic
+evidence and inspect the installed latex-lab-testphase-sec.sty definitions
+before changing the experiment. Full corpus now 73 PDF configurations,
+48 previously verified unit tests. Two new configurations unexecuted.

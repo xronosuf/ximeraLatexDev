@@ -422,3 +422,19 @@ Evidence: /tmp/xm-a11y-combined-full.aYf3BAm0.
 The initial attempt was rejected due to an untracked functional-suite
 Python cache; deleting that generated cache and disabling bytecode
 writes allowed a clean run. No dirty-check waiver used.
+
+### A09 — Verified native heading mechanism
+
+The four-case A09 mechanism run against bf0f2c0 using harness c691ef5
+compiled and passed UA-2 in every case. Native article hierarchy and
+native grouped starred headings passed the full role hierarchy
+assertion. Default Xourse roles failed identically to prior runs.
+The Xourse fixture that invokes native starred section/subsection
+commands in the title renderers and maps its internal section to
+subsubsection passed the heading order, nested Sect, body and metadata
+assertions, and its compile-time chapter/section/practice counter
+assertions. Thus neither inclusion grouping nor the tested counters
+preclude native hierarchy. This is a diagnostic, not a production
+renderer replacement or a test of unchanged navigation/number labels.
+Live phase reporting and elapsed timings worked (4.19–5.45 seconds
+per case in this run). Evidence: /tmp/xm-a11y-role-mechanism.Fp99p9GU.
