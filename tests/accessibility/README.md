@@ -2153,3 +2153,20 @@ are necessary. No production changes. New driver not execution-verified.
 Expected nonzero exit for A10 and possibly historical preflight gaps.
 No full PDF rerun. Review output, then complete functional acceptance
 and preserve previous targeted evidence before report consolidation.
+
+
+### Maintainer decision: report and proposed corrections remain separate
+
+The accessibility investigation establishes the baseline on the accepted
+implementation independently of the fixes candidate. Include the A01/A02
+proposed corrections, rationale, exact changes, tests, historical evidence,
+remaining limitations and observed visual differences in the final report.
+The candidate remains isolated on work/accessibility-fixes; do not merge
+or propagate the corrections to master, Comprehensive-Integration or
+other development branches. At report delivery, prepare a separate
+reviewable fixes branch/PR against the agreed upstream base, accompanied
+by the report, for the other maintainers to decide whether to adopt.
+Do not open the upstream PR prematurely or merge it on their behalf.
+Keep the regression infrastructure and report independently reviewable.
+Distinguish accepted implementation results from proposed-candidate results.
+This is a delivery/approval decision, not a new production change.
