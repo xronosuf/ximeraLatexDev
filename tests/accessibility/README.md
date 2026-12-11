@@ -67,7 +67,7 @@ The output directory must not contain existing files. It retains the
 exact fixture, styling override (if present), compilation logs, PDF,
 recorder (.fls), veraPDF XML and stderr, and `summary.json`.
 
-Seven cases (six authored documents):
+Original seven cases (six authored documents), plus the isolation probes below:
 - `article-control`: standard LaTeX control including headings, lists,
   math, links, and a footnote, to isolate tagging-toolchain failures.
 - `article-amsthm`: standard `amsthm` theorem/definition/proof control,
@@ -103,8 +103,7 @@ uses an isolated local TeX search path and user TEXMFHOME; dependencies
 must be available in the system TeX installation. Recorder inputs and
 style loading are checked. Shared external package hashes are compared.
 If installed, `pdfinfo` captures document metadata, logical structure
-and structure text in each case. These are diagnostic artifacts, not
-semantic assertions or automatic accessibility passes. No PDF postprocessing or raw-byte equality
+and structure text in each case. These captures are diagnostic artifacts; run the independent fixture-specific semantic checker below for narrow assertions. No PDF postprocessing or raw-byte equality
 is used to infer accessibility.
 
 ## Historical comparisons
@@ -178,15 +177,9 @@ before assigning responsibility.
 
 ## Current status and next phases
 
-The runner and initial corpus constitute **infrastructure, not validated
-baseline results**. Runs on historical checkouts and a veraPDF-enabled
-TeX Live 2026 environment are still required. Do not claim an
-accessibility regression or improvement before observing and comparing
-such runs.
+The initial corpus has now been exercised on the user's TeX Live 2026 and veraPDF 1.30.4 installation; see observed-findings.md. The expanded corpus and semantic checker require a fresh run.
 
-The next PDF increment should turn captured structure diagnostics into
-fixture-specific semantic checks for math/MathML associations, heading and
-reading order, alt text, footnotes, links, tables and Xourse hierarchy;
+The next PDF increment should extend the initial fixture-specific heading, metadata and tagged-body checks to math/MathML associations, reading order, alt text, footnotes, links, tables and Xourse hierarchy;
 then add manual review checklists for semantics that machines cannot
 reliably judge. The article/amsthm control, minimal Ximera control and
 pre/post/style-pair comparisons are now present; execute and inspect them
@@ -229,3 +222,51 @@ Second-pass execution evidence (local audit environment, 2026-12-10):
   executable: status dependency_missing, runner exit 1, no validation claim.
 - These are runner smoke tests only; no live veraPDF result, tagged PDF/UA-2
   conformance result, or historical Ximera matrix result is available yet.
+
+## Isolation and semantic checks (third increment)
+
+New fixtures: article-headings, article-headings-titlesec,
+article-headings-titleps, ximera-headings, ximera-title,
+ximera-title-pretitle, ximera-theorem-no-title and its styled pair.
+Minimal Ximera now supplies title metadata explicitly, without calling
+maketitle. The title probes deliberately rely on automatic metadata.
+The theorem isolation pair removes maketitle and section commands so a
+title or heading defect cannot mask theorem/style behavior.
+
+Run both unit suites and then the PDF runner and semantic checker:
+
+    python3 tests/accessibility/test-pdf-tools.py
+    python3 tests/accessibility/test-pdf-semantics.py
+    out=$(mktemp -d /tmp/xm-a11y-third.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout . --output "$out"
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+The original runner's exit status still reflects compilation and veraPDF;
+the independent checker evaluates the retained, hashed pdfinfo outputs.
+It checks expected H1/H2 text and hierarchy, XMP title and ordered
+tagged paragraph markers. It deliberately recognizes the titlesec
+article negative semantic control as expected_defect, not an accessible
+pass. If the control changes, investigate the installed LaTeX version.
+A failed compile or missing inspection is unavailable, not a semantic
+failure or a pass. Exit codes: 0 all evaluated assertions met (including
+the expected negative control), 1 observed semantic failure, 2 missing
+evidence or changed control. A partial run covers only the selected
+cases, not the full corpus. The check does not infer correct MathML,
+theorem roles, reading order outside markers, or full conformance.
+Poppler is required for this semantic check, but optional for the
+validator runner. Keep stderr for manual investigation.
+
+Run the same updated test harness against a separate clean checkout of
+the dependency-only fix, without modifying historical checkouts:
+
+    git fetch origin
+    candidate=$(mktemp -d /tmp/xm-a11y-candidate.XXXXXXXX)
+    git worktree add --detach "$candidate/source" 7729097436d766d237522f92dd286489b4ad0f2d
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate/source" --output "$candidate/results"
+    python3 tests/accessibility/check-pdf-semantics.py "$candidate/results/summary.json" --output "$candidate/results/semantics.json"
+
+The baseline is expected to fail headings and title compilation; the
+dependency-only candidate should restore ordinary headings but still
+fail title compilation. Compare per-case semantics.json and the
+validation comparator separately. Do not compare these summaries to the
+earlier fixture revision. The older audit checkpoint above is historical.

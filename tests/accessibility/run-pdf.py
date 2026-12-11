@@ -22,6 +22,14 @@ CASES = (
     ("ximera-core", "ximera-core.tex", False),
     ("ximera-theorem", "ximera-theorem.tex", False),
     ("ximera-theorem-styled", "ximera-theorem.tex", True),
+    ("article-headings", "article-headings.tex", False),
+    ("article-headings-titlesec", "article-headings-titlesec.tex", False),
+    ("article-headings-titleps", "article-headings-titleps.tex", False),
+    ("ximera-headings", "ximera-headings.tex", False),
+    ("ximera-title", "ximera-title.tex", False),
+    ("ximera-title-pretitle", "ximera-title-pretitle.tex", False),
+    ("ximera-theorem-no-title", "ximera-theorem-no-title.tex", False),
+    ("ximera-theorem-no-title-styled", "ximera-theorem-no-title.tex", True),
 )
 
 
@@ -277,6 +285,10 @@ def main():
             if rc != 0:
                 info["status"] = "compile_error"
                 info["error"] = "LuaLaTeX pass %s returned %s" % (pass_num, rc)
+                match = re.search(r"automatic begin\s*\((\d+)\)\s*and\s*en\s*d\s*\((\d+)\)", out + "\n" + err)
+                if match:
+                    begin, end = map(int, match.groups())
+                    info["paragraph_hook_imbalance"] = {"begin": begin, "end": end, "difference": begin - end}
                 break
         if info["status"]:
             continue
@@ -335,7 +347,8 @@ def main():
                 (work / ("pdfinfo-" + key + ".txt")).write_text(out)
                 (work / ("pdfinfo-" + key + ".stderr.log")).write_text(err)
                 info["inspection"][key] = {"status": "captured" if rc == 0 else "tool_error",
-                                           "exit_code": rc, "command": command}
+                                           "exit_code": rc, "command": command,
+                                           "sha256": digest(work / ("pdfinfo-" + key + ".txt"))}
         else:
             info["inspection"]["status"] = "optional_dependency_missing"
         if args.compile_only:
