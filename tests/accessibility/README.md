@@ -1753,3 +1753,61 @@ Use actual configuration to choose reproducible local MathJax rendering
 and native controls, without silently supplying absent Ximera runtime
 components. MathJax-only and deployed response widgets are separate
 scope. No manual AT, no full PDF rerun.
+
+
+
+### Matched upstream online mathematics/response comparison verified
+
+Jason ran math-responses with harness 30c357f on upstream master
+408f0563652036b79b73f1d6505a19a0eaab6fe3. Both builds compiled and
+passed all seven compiler contract checks, matching both candidate
+bf0f2c0 results. Same response IDs, choice text/order/correctness,
+deferred answer command and raw frac/sqrt/sum commands. Neither
+revision emits initialized native controls or MathML at this boundary.
+All four generated documents use the same window.MathJax configuration
+(tex.tags = "ams") and MathJax 3 tex-chtml-full.js CDN loader. Upstream
+also references standalone.min.js; its removal is intentional in the
+candidate. Both baked outputs contain math/tex preamble scripts;
+contents differ consistent with refactoring, not proof of complete
+runtime equivalence. No compiler regression identified by these tests.
+Evidence: /tmp/xm-a11y-math-master.6Xkbrzek and
+/tmp/xm-a11y-math-online.QggzOa06.
+Master direct SHA256 454774c34a80872626bfabd331ad43db813145891b50e583c448034b7363c916;
+baked af840282a5944ead7be75fda1b08790cfb60e69b4637779854035d7569f21293.
+
+Maintainer scope clarification: the accessible answer-box component
+is a separate project. Retain the compiler-to-runtime answer contract
+checks, but do not recreate or comprehensively test that component
+or grading/validation internals here. Ordinary mathematical rendering
+and practical integration checks are in scope; defer difficult
+runtime/component-specific investigations with explicit limitations.
+Do not infer answer-box accessibility from compiler-level passes.
+No production correction.
+
+### Bounded local MathJax rendering probe (unexecuted)
+
+Use the existing four generated math-responses HTML files and a matched
+ordinary MathJax HTML control. Pin npm mathjax@3.2.2, a chosen reproducible
+MathJax 3 reference, not a claim about the live CDN's exact version.
+Serve its local es5 files only in response to the existing CDN URL;
+block other external requests, including legacy standalone. Do not
+change authored MathJax configuration or stub the answer macro.
+Check the first two ordinary expressions for rendered CHTML containers,
+assistive MathML fraction/indexed root/power and summation limits,
+and absence of error nodes. Record AX observations, not a guarantee of
+screen-reader speech. Later answer containers and errors are diagnostic
+only; no answer-box pass/fail assertion. Native control failure or
+missing dependency means investigate attribution or defer, not assume
+a Ximera regression. If this narrow test proves difficult, record the
+limitation and move to broader checks and final historical matrix.
+
+    git pull --ff-only
+    source "$HOME/sage-test/a11y-browser-venv/bin/activate"
+    npm install --prefix "$HOME/sage-test/a11y-mathjax" --ignore-scripts --no-audit --no-fund --save-exact mathjax@3.2.2
+    python tests/accessibility/check-html-mathjax.py \
+        /tmp/xm-a11y-math-master.6Xkbrzek \
+        /tmp/xm-a11y-math-online.QggzOa06 \
+        --mathjax "$HOME/sage-test/a11y-mathjax/node_modules/mathjax" \
+        --output /tmp/xm-a11y-math-online.QggzOa06/mathjax.json
+
+No recompilation. No production changes. New probe not executed.
