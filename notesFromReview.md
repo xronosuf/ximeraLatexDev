@@ -1057,3 +1057,28 @@ Static extraction audit: all five outputs were compared in module order using an
 ## 87. Explicit upstream design and migration documentation
 
 Jason confirmed the file-type ownership rule must be enforced for all refactor changes: shared/PDF class implementation, HTML rendering in corresponding .4ht where possible, TeX4ht configuration in .cfg, documented early/shared exceptions. Explicitly communicate absolute instructor-note show/hide (old relative inversion no longer applies; hide wins). Canonical foldable and retirement of competing generic disclosure APIs must be its own PR, with external usage audit and migration examples, not folded into options or styling. See updated DEVELOPMENT_GUIDE.md, FEATURE_REFERENCE.md and AI_REVIEW_HANDOFF.md. Documentation only; verified implementation unchanged.
+
+
+## 88. Comprehensive-Integration demonstration: maintainer follow-up notes — 2026-12-11
+
+Reference implementation: XimeraProject/ximeraLatex, Comprehensive-Integration at 6fe102b48d36f3a63808d0fdb9548ff737273472. Record these items for the next development pass; this entry is not an implementation or a diagnosis.
+
+### CI-01 — Incorrect structural numbering (reported bug; open)
+
+Jason observed an erroneous section numbered 1.4 in the PDF table of contents under a later chapter/section (3 or 4; exact location and reproduction case still to be established). Investigate whether structural counters, role transitions, title processing, or ToC entry generation produce the wrong number. Compare the actual body heading, ToC entry, and hyperlink target. Reproduce on the tested integration revision before fixing; add a regression fixture for transitions among chapters and sections. Do not assume the cause or that the historical implementation was correct.
+
+### CI-02 — Independent structural numbering suppression (requested feature; open)
+
+Provide a gateway/setting to suppress structural labels and numbers broadly. In the PDF ToC, retain title text, page numbers, and working links without visible structural numbers. In the body, a title such as "Chapter 3: XYZ" must render as simply "XYZ", omitting both the label and number. Apply the policy across part/chapter/section/subsection levels, including relevant native headings and activity roles. Practice must remain numbered even with structural numbering suppressed.
+
+Keep semantic hierarchy, internal counters, stable identities, hyperlink targets, and accessibility structure independent of visible numbering. Audit interactions with existing activity/section numbering settings and presets; avoid overlapping or conflicting gateways. Do not silently change separate problem/theorem numbering policies. Tentative feature name: \ifxmShowStructuralNumbers (not approved API). Preserve defaults unless a deliberate compatibility decision is made. Test both states, nested/mixed structural roles, practice numbering, ToC page numbers and destinations, and tagged heading structure.
+
+### CI-03 — Explicit file inclusion with structural roles (design proposal; open)
+
+Investigate extending or supplementing \activity so an author can directly include a file at a declared structural level. For example, \xmChapter{foo.tex} would be equivalent in intent to \chapterstyle followed by \activity{foo.tex}; \xmSection{foo.tex} would include foo.tex at section level in the PDF. Consider analogous part, chapter, section, and subsection commands, including the proposed lowercase \xmsection spelling. Command names, role semantics, and whether to extend \activity itself remain design questions. Prefer avoiding collisions with native LaTeX \chapter/\section commands. Evaluate a shared role-aware inclusion mechanism, state scoping, counters, navigation, nested xourses, and PDF/HTML adapter ownership; preserve existing \activity, \practice, \chapterstyle and \sectionstyle authoring compatibility. Do not treat this proposal as authorization to replace the existing API.
+
+### COMP-01 — Components architecture functional parity (longer-term goal; open)
+
+Use the Comprehensive-Integration version of XimeraLaTeX as a functional reference when designing/reworking the components architecture. Inventory its gateways/features, presets, styling hooks, structural roles, title/numbering/ToC logic, problem and answerable functionality, visibility, metadata, navigation, and accessibility behavior. Map these capabilities to the components design rather than blindly copying TeX code. Reuse or adapt regression fixtures as executable behavioral specifications, distinguish deliberately deferred features from current integrated functionality, and verify PDF and online parity. This is a future planning/development objective, separate from the immediate bug and numbering feature.
+
+No implementation, class regeneration, production publishing, or upstream branch update in this notes-only checkpoint.
