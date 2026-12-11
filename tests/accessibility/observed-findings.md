@@ -518,3 +518,20 @@ footnote. No new defect identified by these narrow checks. This does
 not verify actual annotation targets, full reading order, backlinks,
 online output or all link variants. Historical execution pending.
 Evidence: /tmp/xm-a11y-links-notes.LibgaVvU.
+
+## Verified PDF link annotation parity
+
+
+Jason executed the expanded object inspector at harness 9a444da on
+the three retained link/note PDFs (compiled at be840f8 against bf0f2c0).
+All ten object-inspector unit tests passed; all three object checks passed.
+Identical reported annotations in all three PDFs: page 1 URI actions
+28 0 R and 37 0 R to https://example.org/; GoTo actions 31 0 R to
+footnote*.1, 40 0 R to footnote*.3, and 48 0 R to section.1.
+All three internal destinations resolve, each of the five annotations
+has exactly one reachable Link owner, and no inspection errors occurred.
+This is positive evidence for the tested PDF link wrapper, not a full
+ParentTree, label-to-annotation, backlink, geometry or AT audit.
+No new defect. Historical and online comparisons remain separate.
+Evidence: /tmp/xm-a11y-links-notes.LibgaVvU/objects.json.
+Total verified Python unit tests across existing suites: 50.

@@ -1396,3 +1396,49 @@ and commands in persistent storage outside temporary directories,
 with hashes and exact source/harness revisions. Local /tmp paths
 in historical notes are not proof that artifacts still exist.
 Do not commit large artifacts without agreement. No manual AT gate.
+
+
+### Verified PDF annotation results; initial HTML phase
+
+
+Jason executed the expanded object inspector at harness 9a444da on
+the three retained link/note PDFs (compiled at be840f8 against bf0f2c0).
+All ten object-inspector unit tests passed; all three object checks passed.
+Identical reported annotations in all three PDFs: page 1 URI actions
+28 0 R and 37 0 R to https://example.org/; GoTo actions 31 0 R to
+footnote*.1, 40 0 R to footnote*.3, and 48 0 R to section.1.
+All three internal destinations resolve, each of the five annotations
+has exactly one reachable Link owner, and no inspection errors occurred.
+This is positive evidence for the tested PDF link wrapper, not a full
+ParentTree, label-to-annotation, backlink, geometry or AT audit.
+No new defect. Historical and online comparisons remain separate.
+Evidence: /tmp/xm-a11y-links-notes.LibgaVvU/objects.json.
+Total verified Python unit tests across existing suites: 50.
+
+Start a separate opt-in HTML harness. One fixture contains two headings,
+a named link, list, legacy alt and xmalt image wrappers, a closed foldable
+and default footnote. Compile identical sources through direct TeX4ht
+and actual LuaXake bake using a clean selected checkout. Retain source
+and tool provenance, build status, HTML and logs. The static inspector
+reports heading tags, resolved image labels, duplicate IDs, link text,
+disclosure structure and footnote targets. These are fixture-specific
+markup hypotheses, not computed accessible names, browser parsing,
+keyboard tests, MathJax rendering or a full WCAG assessment. In particular,
+the existing HTML adapter uses aria-labelledby pointing at the legacy
+alt element but xmalt emits a disclosure; a modern-only image may
+therefore have an unresolved label. Verify generated output before
+recording a defect; compare historical implementation before attribution.
+Historical builds missing APIs may be unavailable rather than failures
+of the supported feature. No production changes or full PDF rerun.
+
+    git pull --ff-only
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    htmlout=$(mktemp -d /tmp/xm-a11y-html.XXXXXXXX)
+    bash tests/accessibility/run-html.sh "$candidate" "$htmlout"
+    python3 tests/accessibility/check-html-semantics.py "$htmlout"
+
+The new runner and inspector are unexecuted. Review both outputs even
+if semantic checks fail. Next build automated browser coverage and
+native HTML controls; distinguish compiled/baked markup from production
+server/component behavior. Corpus remains 84 PDF configurations, plus
+one HTML fixture with two build paths.
