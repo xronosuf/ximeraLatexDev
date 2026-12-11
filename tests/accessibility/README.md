@@ -306,3 +306,12 @@ against earlier schema-2 summaries with PDF hashes; comparisons between
 different fixture versions are not valid historical regression comparisons.
 Exit 0 = assessed assertions met, 1 = failed assertion or review difference,
 2 = unavailable evidence. See observed-findings.md for actual results.
+
+## Defect attribution
+
+See [defect-register.md](defect-register.md) for stable identifiers,
+reproductions, observed evidence, attribution categories and mitigation
+status. Known native limitations and inherited Ximera defects remain
+active failures in the underlying tests; the register is not a waiver.
+Compare matched native controls before attributing new failures. Keep
+observed-findings.md as a chronological record of experiments.

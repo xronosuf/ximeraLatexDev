@@ -56,3 +56,22 @@ the three Ximera PDFs had matching topology and MCID pattern; Ximera used an
 mstyle wrapper. Native article used math/msup/mi/mn/mo directly. The remaining
 formulas and new mathematical assertions have not yet been executed; the
 presence of marked-content references is not proof of correct glyph content.
+
+## MathML execution and indexed radical isolation
+
+The qpdf checker was executed against both retained 15-case runs. All
+four compiled mathematical fixtures (article-control, article-amsthm,
+ximera-theorem-no-title and its styled pair) passed. The full seven-formula
+default/styled raw tag topology matched on both revisions. Title-bearing
+Ximera fixtures remain unavailable because of the known compilation defect.
+The ten new synthetic MathML unit tests have not been reported as run.
+
+The two new nine-formula fixtures both compiled and passed UA-2. Each
+failed formula 5 (indexed radical) with ten direct MathML math roots,
+including repeated msqrt structures, separately represented root index,
+empty wrappers and nested math in mtext; neither contains mroot in that
+formula. The other eight formula assertions passed. This is a native
+control reproduction, not evidence of a refactor regression. The three
+native alternative-package probes (traditional AMS, unicode-math,
+lua-unicode-math) all compiled and passed UA-2; their structural results
+are not yet known. See defect-register.md A04 for scoped attribution.
