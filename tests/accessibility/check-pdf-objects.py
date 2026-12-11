@@ -50,9 +50,110 @@ def table_rows(node):
             yield from table_rows(child)
 
 
+LINK_CASES = {"article-links-notes", "ximera-links-notes-native",
+              "ximera-links-notes-wrapper"}
+
+
+def link_annotations(pdf, nodes):
+    """Check fixture link annotations, structure ownership, and named targets."""
+    catalog = pdf.dictionary(pdf.objects["trailer"]["value"]["/Root"])
+    pages = []
+    def walk_pages(ref):
+        obj = pdf.dictionary(ref)
+        if obj.get("/Type") == "/Page":
+            pages.append((ref, obj))
+        elif obj.get("/Type") == "/Pages":
+            for child in pdf.resolve(obj["/Kids"]):
+                walk_pages(child)
+        else:
+            raise ValueError("Unexpected page tree node")
+    walk_pages(catalog["/Pages"])
+
+    def name(value):
+        value = pdf.resolve(value)
+        if isinstance(value, str) and value.startswith("/"):
+            return value[1:]
+        return pdf_string(value)
+
+    destinations = {}
+    def walk_names(ref):
+        obj = pdf.dictionary(ref)
+        pairs = pdf.resolve(obj.get("/Names", []))
+        if len(pairs) % 2:
+            raise ValueError("Odd destination name tree")
+        for i in range(0, len(pairs), 2):
+            key = name(pairs[i])
+            if key is None or key in destinations:
+                raise ValueError("Invalid or duplicate destination name")
+            destinations[key] = pairs[i + 1]
+        for child in pdf.resolve(obj.get("/Kids", [])):
+            walk_names(child)
+
+    names = pdf.dictionary(catalog.get("/Names", {}))
+    if "/Dests" in names:
+        walk_names(names["/Dests"])
+    for key, value in pdf.dictionary(catalog.get("/Dests", {})).items():
+        destinations[key.lstrip("/")] = value
+
+    # Recover OBJR targets from the raw /K entries of reachable Link nodes.
+    # Do not attribute OBJRs belonging to nested independent Link elements.
+    owners = {}
+    def owned_objects(value):
+        for _, obj in pdf.entries(value):
+            if isinstance(obj, dict):
+                if obj.get("/Type") == "/OBJR":
+                    yield obj.get("/Obj")
+                elif "/S" in obj and obj["/S"] != "/Link":
+                    yield from owned_objects(obj.get("/K"))
+    for node in nodes:
+        if node["tag"] == "Link" and node["ref"]:
+            for ref in owned_objects(pdf.dictionary(node["ref"]).get("/K")):
+                owners[ref] = owners.get(ref, 0) + 1
+
+    errors, records = [], []
+    page_refs = {ref for ref, _ in pages}
+    for page_number, (_, page) in enumerate(pages, 1):
+        for ref in pdf.resolve(page.get("/Annots", [])):
+            annot = pdf.dictionary(ref)
+            if annot.get("/Subtype") != "/Link":
+                continue
+            action = pdf.dictionary(annot.get("/A", {}))
+            kind = action.get("/S", "/GoTo" if "/Dest" in annot else None)
+            target, resolves = None, None
+            if kind == "/URI":
+                target = pdf_string(pdf.resolve(action.get("/URI")))
+            elif kind == "/GoTo":
+                dest = pdf.resolve(action.get("/D", annot.get("/Dest")))
+                if isinstance(dest, str):
+                    target = name(dest)
+                    dest = pdf.resolve(destinations.get(target))
+                if isinstance(dest, dict):
+                    dest = pdf.resolve(dest.get("/D"))
+                resolves = isinstance(dest, list) and bool(dest) and isinstance(dest[0], str) and dest[0] in page_refs
+                if not resolves:
+                    errors.append(f"Unresolved internal link {ref}")
+            else:
+                errors.append(f"Unexpected link action {kind}")
+            if owners.get(ref, 0) != 1:
+                errors.append(f"Link annotation {ref} does not have exactly one reachable Link owner")
+            records.append({"page": page_number, "ref": ref, "action": kind,
+                            "target": target, "destination_resolves": resolves,
+                            "structure_owners": owners.get(ref, 0)})
+    if sum(r["action"] == "/URI" and r["target"] == "https://example.org/"
+           for r in records) < 2:
+        errors.append("Expected external link and URL-footnote link")
+    if not any(r["action"] == "/GoTo" and r["destination_resolves"] for r in records):
+        errors.append("Expected a resolvable internal link")
+    return {"status": "fail" if errors else "pass", "errors": errors,
+            "link_annotations": records}
+
+
 def inspect(data, name):
-    _, tree = m.PdfObjects(data).structure()
+    pdf = m.PdfObjects(data)
+    _, tree = pdf.structure()
     nodes = list(m.descendants(tree))
+    if name in LINK_CASES:
+        return link_annotations(pdf, nodes)
     errors = []
     if name in GRAPHIC_CASES:
         figures = [n for n in nodes if n["tag"] == "Figure"]
@@ -102,7 +203,7 @@ def evaluate(summary_path, qpdf):
               "fixtures_revision": summary.get("fixtures_revision"),
               "qpdf_version": version.stdout.strip(), "cases": {}}
     for name, case in summary["cases"].items():
-        if name not in GRAPHIC_CASES | TABLE_CASES:
+        if name not in GRAPHIC_CASES | TABLE_CASES | LINK_CASES:
             continue
         if case["status"] not in ("pass", "nonconformant", "not_validated"):
             result["cases"][name] = {"status": "unavailable", "reason": case["status"]}

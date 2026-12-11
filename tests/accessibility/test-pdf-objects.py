@@ -70,6 +70,28 @@ class TestObjects(unittest.TestCase):
         self.assertEqual(o.inspect(d, "ximera-tikz-xmalt-only")["status"], "fail")
         self.assertEqual(o.inspect(d, "ximera-tikz-artifact")["status"], "pass")
 
+    def test_link_annotations(self):
+        d = fixture(["3 0 R"])
+        objs = d["qpdf"][1]
+        objs["obj:1 0 R"]["value"].update({
+            "/Pages": "4 0 R", "/Names": {"/Dests": {"/Names": [
+                "u:target", ["5 0 R", "/Fit"]]}}})
+        objs["obj:3 0 R"] = {"value": node("Link", [
+            {"/Type": "/OBJR", "/Obj": ref} for ref in ("6 0 R", "7 0 R", "8 0 R")])}
+        objs["obj:4 0 R"] = {"value": {"/Type": "/Pages", "/Kids": ["5 0 R"]}}
+        objs["obj:5 0 R"] = {"value": {"/Type": "/Page", "/Annots": ["6 0 R", "7 0 R", "8 0 R"]}}
+        for ref in ("6 0 R", "7 0 R"):
+            objs["obj:" + ref] = {"value": {"/Subtype": "/Link", "/A": {
+                "/S": "/URI", "/URI": "u:https://example.org/"}}}
+        objs["obj:8 0 R"] = {"value": {"/Subtype": "/Link", "/A": {
+            "/S": "/GoTo", "/D": "u:target"}}}
+        self.assertEqual(o.inspect(d, "article-links-notes")["status"], "pass")
+        objs["obj:8 0 R"]["value"]["/A"]["/D"] = "u:missing"
+        self.assertEqual(o.inspect(d, "article-links-notes")["status"], "fail")
+        objs["obj:8 0 R"]["value"]["/A"]["/D"] = "u:target"
+        objs["obj:3 0 R"]["value"]["/K"].pop()
+        self.assertEqual(o.inspect(d, "article-links-notes")["status"], "fail")
+
     def test_alt_encoding(self):
         self.assertEqual(o.pdf_string("b:feff" + o.ALT.encode("utf-16-be").hex()), o.ALT)
 

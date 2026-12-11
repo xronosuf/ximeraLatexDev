@@ -503,3 +503,18 @@ maintainer direction; retain all successful and failing diagnostics.
 PDF semantic gap is inherited in source; executed historical
 attribution remains pending. Online heading hierarchy not assessed.
 No production code changed.
+
+## Verified initial link and footnote semantics
+
+
+Jason executed the three link/note probes at harness be840f8 against
+the A01/A02 candidate bf0f2c0. All 11 semantic checker unit tests
+passed. All three compiled and passed UA-2 and semantic assertions:
+article-links-notes (4.15s), ximera-links-notes-native (5.09s),
+ximera-links-notes-wrapper (4.98s). The tested external and internal
+Link text, two tagged notes and ordered paragraph markers were
+preserved, including the public named-link wrapper and automatic URL
+footnote. No new defect identified by these narrow checks. This does
+not verify actual annotation targets, full reading order, backlinks,
+online output or all link variants. Historical execution pending.
+Evidence: /tmp/xm-a11y-links-notes.LibgaVvU.

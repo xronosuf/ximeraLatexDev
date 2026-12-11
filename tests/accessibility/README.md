@@ -1348,3 +1348,51 @@ attribution from a failed assumption. New corpus 84 configurations.
 New fixtures and unit test are unexecuted. Move on to further PDF
 and online coverage after recording these results, unless a simple
 correction is evident.
+
+
+### Links and notes — initial semantics verified
+
+
+Jason executed the three link/note probes at harness be840f8 against
+the A01/A02 candidate bf0f2c0. All 11 semantic checker unit tests
+passed. All three compiled and passed UA-2 and semantic assertions:
+article-links-notes (4.15s), ximera-links-notes-native (5.09s),
+ximera-links-notes-wrapper (4.98s). The tested external and internal
+Link text, two tagged notes and ordered paragraph markers were
+preserved, including the public named-link wrapper and automatic URL
+footnote. No new defect identified by these narrow checks. This does
+not verify actual annotation targets, full reading order, backlinks,
+online output or all link variants. Historical execution pending.
+Evidence: /tmp/xm-a11y-links-notes.LibgaVvU.
+
+Extend the existing PDF object inspector to report page link annotations,
+reachable Link/OBJR ownership, expected URI actions and resolvable
+internal destination arrays or names. This is deliberately narrow:
+it does not associate particular extracted label strings with individual
+annotations, establish target geometry or backlink correctness, or
+validate the whole ParentTree. Use the retained three PDFs without
+recompilation; the new object assertion and synthetic unit test are
+unexecuted.
+
+    git pull --ff-only
+    python3 tests/accessibility/test-pdf-objects.py
+    out=/tmp/xm-a11y-links-notes.LibgaVvU
+    python3 tests/accessibility/check-pdf-objects.py "$out/summary.json" --output "$out/objects.json"
+
+### Final report and evidence retention
+
+Maintain the defect register, observed findings, README, committed
+fixtures and exact revisions as the report sources. The final report
+should include scope and tool versions; historical comparison matrix;
+positive results as well as failures; backend affected and attribution
+(native, dependency, inherited, introduced, unresolved, fixture);
+minimal reproduction, mechanism, evidence confidence, verified fixes
+and mitigations, deferred issues, and limits of automated inspection.
+Preserve original failure statuses and distinguish source inspection
+from executed evidence. Record explicitly whether the online backend
+was tested for each issue. Before final reporting, archive important
+baseline/final PDFs, logs, validator XML, inspection JSON, manifests
+and commands in persistent storage outside temporary directories,
+with hashes and exact source/harness revisions. Local /tmp paths
+in historical notes are not proof that artifacts still exist.
+Do not commit large artifacts without agreement. No manual AT gate.
