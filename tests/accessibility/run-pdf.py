@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).resolve().parent / "pdf-fixtures"
 CASES = (
     ("article-control", "article-control.tex", False),
+    ("article-amsthm", "article-amsthm.tex", False),
     ("ximera-core", "ximera-core.tex", False),
     ("ximera-theorem", "ximera-theorem.tex", False),
     ("ximera-theorem-styled", "ximera-theorem.tex", True),
@@ -135,7 +136,7 @@ def main():
             info["status"] = "dependency_missing"
             info["error"] = "lualatex missing"
             continue
-        if case_id != "article-control" and missing:
+        if not case_id.startswith("article-") and missing:
             info["status"] = "dependency_missing"
             info["error"] = "Ximera class files missing: %s" % missing
             continue
