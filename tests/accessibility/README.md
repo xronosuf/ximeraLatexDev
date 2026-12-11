@@ -59,6 +59,8 @@ recorder (.fls), veraPDF XML and stderr, and `summary.json`.
 Initial cases:
 - `article-control`: standard LaTeX control including headings, lists,
   math, links, and a footnote, to isolate tagging-toolchain failures.
+- `article-amsthm`: standard `amsthm` theorem/definition/proof control,
+  isolating native package tagging from Ximera-specific wrappers.
 - `ximera-core`: Ximera problems, nested questions, sections, lists,
   math and footnotes.
 - `ximera-theorem`: native theorem/definition/example/proof and problem
