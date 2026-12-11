@@ -495,3 +495,24 @@ the unchanged assertion. Add a matched diagnostic replacing just the
 three forced breaks with \newline{} to test a true in-paragraph break.
 Do not assume that success establishes support for arbitrary
 multi-paragraph formatters or establishes a production correction.
+
+### A09 — Single-paragraph multiline heading count restored
+
+
+Jason's targeted run at harness 42b269c, using the previously verified
+A01/A02 candidate, compiled and passed UA-2 for xourse-roles-tagging-newline
+(5.02 seconds). The semantic check still failed, but now reports exactly
+four headings with correct hierarchy and no paragraph heading hits:
+H1 "1Collection Chapter", H2 "1.1Collection Section", H3 "Inner Topic",
+H2 "1.2Collection Practice". Evidence:
+ /tmp/xm-a11y-role-newline.52bJEMYF.
+Replacing the three alignment-dependent forced breaks with explicit
+in-paragraph line breaks eliminates the separate number-only headings.
+The remaining concatenation is an extracted-text boundary issue;
+its origin (native tagging, PDF text extraction, or wrapper) is not
+established. The checker already joins distinct reported text fragments
+with spaces. Preserve the exact heading-count and text assertions.
+Add a grouped native article starred-heading control with explicit
+numbers and the same line breaks to compare against the existing
+Xourse result. Native reproduction would support a shared limitation,
+not a claim of screen-reader behavior or a waiver. No core changes.

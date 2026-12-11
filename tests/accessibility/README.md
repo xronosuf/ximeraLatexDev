@@ -1063,3 +1063,40 @@ No production changes. If it passes, evaluate the actual one-heading
 contract for custom formatting and preserve navigation and counter
 behavior; if not, inspect the actual PDF structure and socket behavior.
 Do not weaken the heading count assertion.
+
+### A09 — Single-paragraph multiline result and native control
+
+
+Jason's targeted run at harness 42b269c, using the previously verified
+A01/A02 candidate, compiled and passed UA-2 for xourse-roles-tagging-newline
+(5.02 seconds). The semantic check still failed, but now reports exactly
+four headings with correct hierarchy and no paragraph heading hits:
+H1 "1Collection Chapter", H2 "1.1Collection Section", H3 "Inner Topic",
+H2 "1.2Collection Practice". Evidence:
+ /tmp/xm-a11y-role-newline.52bJEMYF.
+Replacing the three alignment-dependent forced breaks with explicit
+in-paragraph line breaks eliminates the separate number-only headings.
+The remaining concatenation is an extracted-text boundary issue;
+its origin (native tagging, PDF text extraction, or wrapper) is not
+established. The checker already joins distinct reported text fragments
+with spaces. Preserve the exact heading-count and text assertions.
+Add a grouped native article starred-heading control with explicit
+numbers and the same line breaks to compare against the existing
+Xourse result. Native reproduction would support a shared limitation,
+not a claim of screen-reader behavior or a waiver. No core changes.
+
+Full corpus now 77 configurations. Run only the new control on the
+same candidate/toolchain; retain the previously executed Xourse result
+as diagnostic evidence (not a strict cross-harness matrix comparison).
+
+    git pull --ff-only
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    out=$(mktemp -d /tmp/xm-a11y-native-newline.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate" --output "$out" --case article-collection-newline
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+The control is unexecuted. If it reproduces concatenation, record
+that shared limitation and continue A09's navigation/counter checks
+without requiring a native text-extraction fix. If not, inspect the
+raw structure-text output and relevant marked content before assigning
+responsibility. Do not rerun the full suite at this stage.

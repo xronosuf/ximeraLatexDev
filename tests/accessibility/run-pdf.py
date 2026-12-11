@@ -88,6 +88,7 @@ CASES = (
     ("xourse-roles", "xourse-roles.tex", False),
     ("xourse-roles-title-diagnostic", "xourse-roles-title-diagnostic.tex", False),
     ("article-collection-grouped", "article-collection-grouped.tex", False),
+    ("article-collection-newline", "article-collection-newline.tex", False),
     ("xourse-roles-native-headings", "xourse-roles-native-headings.tex", False),
     ("xourse-roles-tagging-default", "xourse-roles-tagging-default.tex", False),
     ("xourse-roles-tagging-styled", "xourse-roles-tagging-styled.tex", False),
