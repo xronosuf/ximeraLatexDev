@@ -2020,3 +2020,56 @@ This is the planned comprehensive historical/final PDF execution,
 not an incremental repeated full run. Check matrix path and output
 before cleaning worktrees. HTML historical comparison, final
 functional acceptance and persistent evidence consolidation follow.
+
+
+
+### Comprehensive historical PDF matrix — executed aggregate results
+
+Jason ran the full matrix at harness 6af0d53, with 84 configurations
+at each of six pinned revisions (504 case entries, including unsupported
+cases). Evidence retained in persistent storage:
+ /home/jason/sage-test/a11y-final-pdf.hBvYn26Z
+Console log at the same path with -console.log suffix.
+Matrix exit 2; all six runners and all 24 inspector reports present;
+status_collection_error null. This is a completed evidence collection
+with known failures/incomparabilities, not a passing suite.
+
+| Revision | UA2 pass | Compile error | Unsupported | Expected negative | Sem pass/fail/expected defect/unavailable/unsupported | MathML pass/fail/unavailable/unsupported | Objects pass/fail | Hidden pass |
+| --- | ---: | ---: | ---: | ---: | --- | --- | --- | ---: |
+| older-baseline 52cf7ce | 65 | 7 | 11 | 1 | 44/2/1/7/11 | 13/10/2/2 | 17/4 | 10 |
+| pre-styling c2ee200 | 65 | 7 | 11 | 1 | 44/2/1/7/11 | 13/10/2/2 | 17/4 | 10 |
+| post-styling 0456d98 | 67 | 16 | 0 | 1 | 45/3/1/16/0 | 14/10/3/0 | 17/4 | 10 |
+| integration 1b3da4c | 67 | 16 | 0 | 1 | 45/3/1/16/0 | 14/10/3/0 | 17/4 | 10 |
+| upstream-master 408f056 | 67 | 16 | 0 | 1 | 45/3/1/16/0 | 14/10/3/0 | 17/4 | 10 |
+| fixes-candidate bf0f2c0 | 82 | 1 | 0 | 1 | 56/7/1/1/0 | 17/10/0/0 | 17/4 | 10 |
+
+All successfully compiled positive cases passed UA2; negative control
+nonconformant as expected in every revision. The candidate has 15
+fewer compile errors than the three immediate historical comparators,
+and four more semantic fail statuses, with 15 fewer unavailable
+semantic inspections. Must inspect case transitions before attributing
+these differences to particular corrections or counting defects.
+Equal failure counts do not establish identical failures. Distinguish
+native controls, product cases, diagnostic interventions and
+unsupported historical APIs. No newly confirmed defect from counts
+alone. Do not rerun matrix; read retained status-matrix.tsv,
+per-revision summaries, inspector reports, error logs and comparator
+details for attribution. No production changes.
+
+### Extract case-level historical attribution (no rebuild)
+
+Run the read-only matrix triage script against the existing output.
+It prints case/layer transitions, failed cases with grouped first
+TeX error excerpts, semantic failure details and comparator counts.
+The raw reports remain the authoritative evidence; first-error
+excerpts are a diagnostic convenience, not automatic root-cause
+classification. New script not executed yet.
+
+    git pull --ff-only
+    matrix="$HOME/sage-test/a11y-final-pdf.hBvYn26Z"
+    python3 tests/accessibility/review-pdf-matrix.py "$matrix"
+
+Next review case-level attribution and determine whether any apparent
+post-styling issues are actual production regressions rather than
+newly applicable diagnostic cases. Then historical HTML, real-course
+and final functional checks, and consolidated report.
