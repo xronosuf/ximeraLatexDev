@@ -19,6 +19,11 @@ ALT = "A red square on the left and a blue square on the right."
 IMAGE_CASES = {"article-image-alt", "ximera-image-alt-direct",
                "ximera-image-alt-wrapped", "ximera-image-xmalt-only",
                "article-image-artifact", "ximera-image-artifact"}
+TIKZ_ALT = "A line segment rises from the origin to the point two comma one."
+PLOT_ALT = "The graph of y equals x squared is an upward-opening parabola with vertex at the origin."
+TIKZ_CASES = {"article-tikz-alt","article-tikz-noalt","ximera-tikz-alt-direct","ximera-tikz-alt-wrapped","ximera-tikz-xmalt-only","article-tikz-artifact","ximera-tikz-artifact"}
+PLOT_CASES = {"article-pgfplots-alt", "ximera-pgfplots-alt-wrapped"}
+GRAPHIC_CASES = IMAGE_CASES | TIKZ_CASES | PLOT_CASES
 TABLE_CASES = {"article-table-headers", "article-table-noheaders",
                "ximera-table-headers"}
 
@@ -49,7 +54,7 @@ def inspect(data, name):
     _, tree = m.PdfObjects(data).structure()
     nodes = list(m.descendants(tree))
     errors = []
-    if name in IMAGE_CASES:
+    if name in GRAPHIC_CASES:
         figures = [n for n in nodes if n["tag"] == "Figure"]
         descriptions = [pdf_string(n.get("alt")) for n in figures]
         artifact = name.endswith("-artifact")
@@ -59,7 +64,8 @@ def inspect(data, name):
         else:
             if len(figures) != 1:
                 errors.append(f"Expected one Figure, got {len(figures)}")
-            if descriptions != [ALT]:
+            expected_alt = TIKZ_ALT if name in TIKZ_CASES else PLOT_ALT if name in PLOT_CASES else ALT
+            if descriptions != [expected_alt]:
                 errors.append("Expected authored description on Figure /Alt")
             if len(figures) == 1 and not any(
                     c.get("content") in ("MCID", "MCR")
@@ -96,7 +102,7 @@ def evaluate(summary_path, qpdf):
               "fixtures_revision": summary.get("fixtures_revision"),
               "qpdf_version": version.stdout.strip(), "cases": {}}
     for name, case in summary["cases"].items():
-        if name not in IMAGE_CASES | TABLE_CASES:
+        if name not in GRAPHIC_CASES | TABLE_CASES:
             continue
         if case["status"] not in ("pass", "nonconformant", "not_validated"):
             result["cases"][name] = {"status": "unavailable", "reason": case["status"]}

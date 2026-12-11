@@ -35,6 +35,8 @@ evidence from usability. Never silently reclassify failures as passes.
 | A04 | Indexed radical MathML | Native LaTeX/tagging limitation in tested traditional AMS configuration | Reproduced in matched controls; both Unicode mitigations verified in native and Ximera radical fixtures |
 | A05 | Poppler MathML and ListNumbering warnings | Unresolved inspection/structure issue | Investigate separately |
 | A06 | Boxed and decorated given-answer MathML fragmentation | Native LaTeX/tagging limitation reproduced with lua-unicode-math | Confirmed multiple-root anomaly; mitigation and usability pending |
+| A07 | xmalt-only description not assigned to PDF Figure | Ximera presentation/semantic gap; inherited source implementation | Confirmed on current branch; native graphicx alt mitigation verified |
+| A08 | Data table without designated headers | Authoring requirement / negative control | Reproduced in native LaTeX; explicit header rows verified |
 
 ### A01 — Unbalanced title paragraph hooks
 
@@ -161,3 +163,48 @@ fidelity, or actual assistive-technology effect. Keep assertions active.
 Inspect raw root structures and test alternative renderers separately.
 Evidence: /tmp/xm-a11y-answer-renderers.pZmrkPRy.
 No production fix or workaround for A06 has been verified.
+
+
+### A07 — Printed xmalt not attached to Figure
+
+User execution at 932eef0e1254541d54539879d040cd5fd51e9546 on the
+previously recorded TeX Live 2026/veraPDF/qpdf toolchain. Native
+includegraphics with alt, Ximera direct includegraphics with alt, and
+Ximera image wrapper with alt each produced one reachable Figure with
+the exact authored /Alt and marked-content reference. Ximera wrapped
+graphic with only \xmalt printed the description but the Figure /Alt
+was the filename "probe-image.png". All four passed UA-2 and the
+surrounding body marker checks. Both decorative controls had no Figure;
+actual artifact content-stream marking has not been independently checked.
+Evidence: /tmp/xm-a11y-objects.gcVZKWOW.
+
+Source inspection of src/image.dtx at the immediate pre-#284 commit
+c2ee20000f5ce1ca5dea2f12505fbeb54c6cd9c1 shows the old xmalt PDF
+implementation only prints its argument, gated by xmShowPrintedAltText
+and xmaltprint. The current implementation delegates that printed
+formatting to a hook. Neither attaches the argument to a Figure.
+This is source evidence of an inherited semantic gap, not an executed
+historical reproduction. The verified mitigation for imported images
+is native \includegraphics[alt={description}]{file}, including inside
+image. Printed description and semantic Figure description are distinct;
+changing the print-alt switch must not discard semantic alternative text.
+Do not infer that the printed text is entirely inaccessible; it is not
+associated as Figure /Alt. A future unified author interface should
+explicitly associate the description with the graphic in both PDF and
+HTML. A label/reference approach requires actual resolution and semantic
+attachment, not proximity or printed text. HTML accessible naming, TikZ,
+multiple graphics per wrapper, and a unified author interface remain
+separate. No production fix committed.
+
+### A08 — Data table authoring requirement
+
+At the same revision and toolchain, native article and Ximera with
+\tagpdfsetup{table/header-rows={1}} produced Table with three rows,
+the first TH/TH and the next two TD/TD. Native article without explicit
+header designation produced three TD/TD rows. All passed UA-2.
+The fixture is a data table whose first row is intentionally a header;
+absence of headers is a semantic failure for that fixture, not evidence
+that every headerless table is invalid or that Ximera has a table defect.
+Explicit designation is a verified mitigation. Cell contents, header
+Scope/Headers association, spanning cells and screen-reader usability
+are not yet independently checked. Evidence: /tmp/xm-a11y-objects.gcVZKWOW.

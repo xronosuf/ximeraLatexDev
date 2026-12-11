@@ -74,6 +74,10 @@ for name in ("article-table-headers", "article-table-noheaders", "ximera-table-h
     TITLE_CASES[name] = "Table accessibility probe"
     BODY_CASES[name] = ["BeforeTableMarker", "AfterTableMarker"]
 
+for name in ["article-tikz-alt","article-tikz-noalt","ximera-tikz-alt-direct","ximera-tikz-alt-wrapped","ximera-tikz-xmalt-only","article-tikz-artifact","ximera-tikz-artifact","article-pgfplots-alt","ximera-pgfplots-alt-wrapped"]:
+    TITLE_CASES[name] = "Generated graphic accessibility probe"
+    BODY_CASES[name] = ["BeforeDrawingMarker", "AfterDrawingMarker"]
+
 NODE = re.compile(r"^(\s*)([A-Za-z][A-Za-z0-9_-]*)\s+<ID\.[^>]+>")
 QUOTED = re.compile(r'^\s*"(.*)"\s*$')
 

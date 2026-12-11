@@ -141,3 +141,16 @@ or hidden-placeholder usability. Evidence: /tmp/xm-a11y-hidden.fvwQhnuQ.
 
 Next increment adds image/alternative-text and simple table probes; they
 have not yet been executed. No image or table defect is attributed yet.
+
+## Verified image and table matrix
+
+All six object checker unit tests passed (43 total). All nine PDFs
+compiled and passed UA-2 and surrounding content/title semantic checks.
+Native explicit graphicx alt, Ximera direct and wrapped explicit alt
+passed Figure checks; xmalt-only produced one Figure with filename
+probe-image.png as /Alt rather than the authored description.
+Both decorative cases had no Figure. Native and Ximera explicit table
+headers passed; native no-header negative control failed the header
+assertion. See A07 and A08. Evidence: /tmp/xm-a11y-objects.gcVZKWOW.
+The next nine TikZ/PGFPlots fixtures and three additional unit tests
+have not been executed. No generated-graphics failure is attributed yet.

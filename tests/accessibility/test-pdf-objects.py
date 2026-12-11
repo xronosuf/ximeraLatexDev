@@ -53,6 +53,23 @@ class TestObjects(unittest.TestCase):
         d = fixture([node("Table", [row, row, row])])
         self.assertEqual(o.inspect(d, "article-table-noheaders")["status"], "fail")
 
+    def test_tikz_alt(self):
+        d = fixture([node("Figure", 1, **{"/Alt": "u:" + o.TIKZ_ALT})])
+        for name in ("article-tikz-alt", "ximera-tikz-alt-direct",
+                     "ximera-tikz-alt-wrapped"):
+            self.assertEqual(o.inspect(d, name)["status"], "pass")
+        self.assertEqual(o.inspect(d, "article-pgfplots-alt")["status"], "fail")
+
+    def test_pgfplots_alt(self):
+        d = fixture([node("Figure", 1, **{"/Alt": "u:" + o.PLOT_ALT})])
+        self.assertEqual(o.inspect(d, "ximera-pgfplots-alt-wrapped")["status"], "pass")
+
+    def test_tikz_missing_figure(self):
+        d = fixture([node("P", 1)])
+        self.assertEqual(o.inspect(d, "article-tikz-noalt")["status"], "fail")
+        self.assertEqual(o.inspect(d, "ximera-tikz-xmalt-only")["status"], "fail")
+        self.assertEqual(o.inspect(d, "ximera-tikz-artifact")["status"], "pass")
+
     def test_alt_encoding(self):
         self.assertEqual(o.pdf_string("b:feff" + o.ALT.encode("utf-16-be").hex()), o.ALT)
 

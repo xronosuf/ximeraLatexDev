@@ -471,3 +471,30 @@ fixture may fail UA-2 or semantic checks; attribution awaits evidence.
 
 Full corpus: 54 PDF configurations, 43 Python unit tests. New fixtures
 and unit tests await execution. No production changes.
+
+## Generated graphic structure
+
+Nine fixtures test TikZ and PGFPlots with the native alt/artifact keys
+documented at https://latex3.github.io/tagging-project/documentation/usage-instructions.html.
+Native and direct/wrapped Ximera line diagrams use identical drawing code.
+The no-alt and xmalt-only line diagrams are negative controls for the
+authored Figure description. Decorative controls check absence of Figure
+(not actual artifact content-stream marking). PGFPlots uses a parabola
+with mathematical axis labels and an explicit alternative description.
+All cases keep title rendering and ordinary sectioning out of the probe.
+
+    python3 tests/accessibility/test-pdf-objects.py
+    out=$(mktemp -d /tmp/xm-a11y-drawing.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout . --output "$out" \
+        --case article-tikz-alt --case article-tikz-noalt \
+        --case ximera-tikz-alt-direct --case ximera-tikz-alt-wrapped \
+        --case ximera-tikz-xmalt-only --case article-tikz-artifact \
+        --case ximera-tikz-artifact --case article-pgfplots-alt \
+        --case ximera-pgfplots-alt-wrapped
+    python3 tests/accessibility/check-pdf-objects.py "$out/summary.json" --output "$out/objects.json"
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+A07 documents the verified imported-image semantic gap and mitigation;
+A08 documents the data-table authoring requirement. Generated graphics
+have not yet been tested. Full corpus: 63 PDF configurations and 46
+Python unit tests. No production changes.

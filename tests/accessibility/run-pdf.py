@@ -71,6 +71,15 @@ CASES = (
     ("article-table-headers", "article-table-headers.tex", False),
     ("article-table-noheaders", "article-table-noheaders.tex", False),
     ("ximera-table-headers", "ximera-table-headers.tex", False),
+    ("article-tikz-alt", "article-tikz-alt.tex", False),
+    ("article-tikz-noalt", "article-tikz-noalt.tex", False),
+    ("ximera-tikz-alt-direct", "ximera-tikz-alt-direct.tex", False),
+    ("ximera-tikz-alt-wrapped", "ximera-tikz-alt-wrapped.tex", False),
+    ("ximera-tikz-xmalt-only", "ximera-tikz-xmalt-only.tex", False),
+    ("article-tikz-artifact", "article-tikz-artifact.tex", False),
+    ("ximera-tikz-artifact", "ximera-tikz-artifact.tex", False),
+    ("article-pgfplots-alt", "article-pgfplots-alt.tex", False),
+    ("ximera-pgfplots-alt-wrapped", "ximera-pgfplots-alt-wrapped.tex", False),
 )
 
 
