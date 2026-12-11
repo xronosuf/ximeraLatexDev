@@ -740,3 +740,38 @@ deployment/page-shell findings; do not assume that server supplies
 missing landmarks or h1 until tested. target-size is styling/geometry
 dependent, and external CSS is blocked. All reports are offline initial
 HTML, not deployed WCAG conformance assessments. No production changes.
+
+
+### Final axe element-level triage
+
+Jason extracted rule targets and failure summaries from the saved
+axe.json on native inline and representative direct pages for each
+profile/revision (baked rule counts already matched). Both role-img-alt
+and nested-interactive target div[aria-labelledby="image-alt-2"]
+with role=img, an img alt="[Picture]" and a details/summary Show Alt
+Text descendant. Upstream and candidate contain the same relevant
+markup. A10 has two related subfindings: A10a missing accessible name
+and A10b focusable disclosure within semantic image (axe serious
+nested-interactive). aria-valid-attr-value incomplete explicitly
+reports the missing image-alt-2 ID, corroborating A10a. Prior browser
+tests showed the summary exposed and operable; do not assert actual
+keyboard failure or universal AT behavior. No correction during
+baseline discovery.
+
+The two target-size violations in both full candidate profiles target
+Show Alt Text summary and #foldable1 > summary (1264 x 18 CSS px;
+axe reports 12px safe clickable space rather than 24px). Neither
+targets the Ximera footnote button. Native inline control reports
+the same summary geometry plus its own small button (23.4 x 21px).
+Matched image-only pages had no target-size finding. This is
+initial offline layout/spacing evidence, not proven deployed CSS
+failure or historical regression; defer as styling-dependent
+recommendation (24px target or qualifying spacing). No new core
+defect ID. The incomplete color-contrast check targets the modern
+alt disclosure and reports an overlapping element prevents background
+determination, not a failed contrast ratio. Missing main, h1 and
+region landmarks remain page-shell/deployment-dependent observations
+on both revisions; server provision unverified. No production changes.
+Evidence: /tmp/xm-a11y-html-attribution.6w4dvsd5/axe.json and Jason's
+element-level console extract. Initial discovery phase closed, subject
+to significant new findings from the final historical matrix.
