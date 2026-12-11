@@ -3,12 +3,20 @@
 import argparse
 from collections import Counter
 import json
+import re
 from pathlib import Path
 import sys
 
 
 def index_rules(validation):
     return {r["id"]: r for r in validation["rules"]}
+
+
+def normalized_contexts(rule):
+    # PDF object references are not stable across equivalent builds.
+    # Retain structural paths so meaningful shifts remain visible.
+    return sorted(set(re.sub(r"\(\d+ \d+ obj[^)]*\)", "(PDF-object)", context)
+                      for context in rule.get("contexts", [])))
 
 
 def compare(left, right):
@@ -49,6 +57,10 @@ def compare(left, right):
                 {"id": k, "before": x[k]["failed_checks"],
                  "after": y[k]["failed_checks"]}
                 for k in common if x[k]["failed_checks"] != y[k]["failed_checks"]],
+            "changed_contexts": [
+                {"id": k, "before": normalized_contexts(x[k]),
+                 "after": normalized_contexts(y[k])}
+                for k in common if normalized_contexts(x[k]) != normalized_contexts(y[k])],
         })
     return result
 
@@ -74,14 +86,17 @@ def main():
         added, resolved, changed = (
             len(case[k]) for k in ("introduced_failures", "resolved_failures",
                                    "changed_failure_counts"))
-        print("%s: inherited=%d introduced=%d resolved=%d count-changed=%d" %
-              (name, len(case["inherited_failures"]), added, resolved, changed))
+        context_changed = len(case["changed_contexts"])
+        print("%s: inherited=%d introduced=%d resolved=%d count-changed=%d context-changed=%d" %
+              (name, len(case["inherited_failures"]), added, resolved, changed, context_changed))
         for k in ("introduced_failures", "resolved_failures"):
             for rule in case[k]:
                 print("  %s: %s (%s checks)" % (k, rule["id"], rule["failed_checks"]))
         for change in case["changed_failure_counts"]:
             print("  changed count: %(id)s %(before)s -> %(after)s" % change)
-        if added or resolved or changed:
+        for change in case["changed_contexts"]:
+            print("  changed context: %(id)s" % change)
+        if added or resolved or changed or context_changed:
             different = True
     # Exit 2 for incomplete comparisons, 1 for detected differences, 0 for identical rules.
     if any(c["status"] == "incomparable" for c in result["cases"].values()):
