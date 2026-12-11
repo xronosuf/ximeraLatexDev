@@ -982,7 +982,30 @@ prior Comprehensive-Integration evidence are recorded in
 [the rewrite branch regression plan](https://github.com/XronosUF/ximeraLatexDev/blob/work/feature-and-styling-refactor/REGRESSION_TEST_PLAN.md#maintainer-confirmed-real-document-pdf-acceptance-gate--2026-12-11).
 The earlier results do not certify the accessibility-fixes candidate;
 rerun the real-document gate before recommending a substantive update.
-The paired handout comparison and visual assessment of the differing
-standalone first page are not yet documented. This is not a waiver of
-tagged PDF, HTML or assistive-technology testing, and no new tests were
-executed for this note.
+Jason subsequently confirmed that Bart personally reviewed and accepted
+all three required First Steps PDFs from Comprehensive-Integration
+6fe102b48d36f3a63808d0fdb9548ff737273472. All three are COMPLETE for that
+revision, as is the earlier manual comparison. Do not reopen that gate
+for the same candidate merely because automated handout comparison
+results or the precise standalone first-page difference were not
+recorded. This is maintainer visual acceptance, not a new automated
+comparison or an accessibility result. Rerun for substantive future
+candidates when ready.
+
+
+### Approved scope clarification — 2026-12-11
+
+The suite is developed incrementally: create fixtures, execute, isolate
+failures with native controls, investigate corrections, and expand coverage.
+The full 69-case candidate run is a verified checkpoint, not completion of
+all intended accessibility coverage. Continue the remaining automated PDF,
+historical baseline, real-course and HTML accessibility goals, including
+A09 and the planned link, footnote, reading-order and keyboard/focus checks.
+Jason explicitly excludes manual assistive-technology/screen-reader testing
+from this project. Only revisit assistive-technology-specific tests if a
+reliable automated method can be established. Automated accessibility-tree,
+semantic and behavioral checks remain in scope. This clarification
+supersedes earlier references to planned manual assistive-technology tests;
+do not assign them to Jason or make them a completion prerequisite. Record
+limitations honestly: automated checks do not prove screen-reader usability
+or complete accessibility certification. No production or test code changes.
