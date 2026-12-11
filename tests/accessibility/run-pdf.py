@@ -30,6 +30,8 @@ CASES = (
     ("ximera-title-pretitle", "ximera-title-pretitle.tex", False),
     ("ximera-theorem-no-title", "ximera-theorem-no-title.tex", False),
     ("ximera-theorem-no-title-styled", "ximera-theorem-no-title.tex", True),
+    ("article-mathml", "article-mathml.tex", False),
+    ("ximera-mathml", "ximera-mathml.tex", False),
 )
 
 

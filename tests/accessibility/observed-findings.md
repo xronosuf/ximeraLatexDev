@@ -37,3 +37,22 @@ tests and documentation only. The expanded corpus and new semantic unit
 tests have not yet been executed in the user's environment. Remaining:
 Xourse hierarchy, starred/role-specific headings, MathML, alt text,
 links/tables, broader styles and HTML/keyboard/accessibility checks.
+
+## Verified third increment and dependency-only candidate
+
+User executed all 16 Python unit tests successfully and all 15 expanded PDF
+configurations matched the predicted baseline outcomes. Minimal, native
+controls and isolated theorem/style cases passed; five title-containing
+Ximera cases failed compilation. The baseline Ximera headings case passed
+veraPDF but failed the semantic checker. On commit 7729097436d766d237522f92dd286489b4ad0f2d
+the same suite restored Ximera heading semantics with no other status changes.
+Full existing functional and docstrip checks remain separate.
+
+qpdf 12.3.2 user inspection of existing PDFs found the MathML namespace and
+4 Formula elements in article-control, 5 in article-amsthm, and 7 each in
+baseline theorem isolation, styled theorem isolation, and dependency-only
+candidate theorem isolation. The first two inspected formulas in each of
+the three Ximera PDFs had matching topology and MCID pattern; Ximera used an
+mstyle wrapper. Native article used math/msup/mi/mn/mo directly. The remaining
+formulas and new mathematical assertions have not yet been executed; the
+presence of marked-content references is not proof of correct glyph content.

@@ -270,3 +270,39 @@ dependency-only candidate should restore ordinary headings but still
 fail title compilation. Compare per-case semantics.json and the
 validation comparator separately. Do not compare these summaries to the
 earlier fixture revision. The older audit checkpoint above is historical.
+
+## MathML structure inspection (fourth increment)
+
+Requires qpdf with JSON v2 support (user has 12.3.2). No Python packages
+are required. The checker reads the reachable PDF structure tree, resolves
+indirect objects and verifies namespace and Formula-to-math relationships,
+operation child counts, marked-content references, and ordered topology.
+It retains raw qpdf JSON, stderr, PDF hashes and a JSON assessment.
+It does not decode glyphs, validate full MathML, test page/MCID mappings,
+or certify assistive-technology usability. A qpdf warning/failed inspection
+is unavailable, not a pass. A comparison of identical theorem fixtures
+with/without styling ignores only mstyle wrappers for topology; the raw
+topology remains available. Differences between matched article and Ximera
+are marked review, not automatically classified as Ximera defects.
+
+First, test the Python implementation and use previously generated PDFs:
+
+    python3 tests/accessibility/test-pdf-mathml.py
+    python3 tests/accessibility/check-pdf-mathml.py /tmp/xm-a11y-third.dIooqQq5/summary.json --output /tmp/xm-a11y-third.dIooqQq5/mathml.json
+
+Existing title compilation failures remain unavailable. Then run the two new
+matched fixtures (same ordinary AMS mathematics body, no title/heading):
+
+    out=$(mktemp -d /tmp/xm-a11y-mathml.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout . --output "$out" --case article-mathml --case ximera-mathml
+    python3 tests/accessibility/check-pdf-mathml.py "$out/summary.json" --output "$out/mathml.json"
+
+These nine-formula fixtures exercise superscript, subscript, fraction,
+square root, indexed radical, sum, limit, integral and a 2x2 matrix. Expected
+operation tags are hypotheses to verify on the installed tagging toolchain;
+a native-control failure needs investigation before blaming Ximera.
+The full PDF runner now has 17 configurations. The checker may be run
+against earlier schema-2 summaries with PDF hashes; comparisons between
+different fixture versions are not valid historical regression comparisons.
+Exit 0 = assessed assertions met, 1 = failed assertion or review difference,
+2 = unavailable evidence. See observed-findings.md for actual results.
