@@ -137,6 +137,27 @@ class TestMathML(unittest.TestCase):
         self.assertEqual(list(m.formula_list_depths(tree)), m.PROBLEM_DEPTHS)
         self.assertEqual(list(m.formula_list_depths([formula])), [0])
 
+    def test_failed_pair_retains_evidence(self):
+        d = example()
+        obj(d, 8)["/K"] = "9 0 R"
+        report = m.math_report(d, "article-control")
+        pair = m.compare_pair({"a": report, "b": report}, "a", "b", True)
+        self.assertEqual(pair["status"], "fail")
+        self.assertTrue(pair["raw_topology_equal"])
+        self.assertEqual(pair["left_failed_formula_indices"], [1])
+        self.assertEqual(pair["right_failed_formula_indices"], [1])
+        self.assertEqual(m.exit_status({"cases": {"a": report}, "pairs": {"p": pair}}), 1)
+        self.assertEqual(m.compare_pair({"a": report, "b": {"status": "unavailable"}},
+                                        "a", "b", True)["status"], "unavailable")
+
+    def test_renderer_probe_operations(self):
+        d = example()
+        obj(d, 5)["/K"] = ["6 0 R", "12 0 R", "18 0 R"]
+        obj(d, 14)["/S"] = "/mfrac"
+        obj(d, 20)["/S"] = "/mroot"
+        self.assertEqual(m.math_report(d, "article-answer-renderer-plain")["status"], "pass")
+        self.assertEqual(m.math_report(d, "article-answer-renderer-given")["status"], "fail")
+
     def test_bad_reference(self):
         d = example()
         obj(d, 8)["/K"] = ["999 0 R"]

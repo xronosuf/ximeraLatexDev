@@ -127,3 +127,15 @@ in default and styled Ximera theorem isolation. The raw ordered tag
 topology matches for that style pair on baseline and titleps candidate.
 This is not a glyph-content, attribute, ParentTree or screen-reader
 verification. Determine cause and significance of each warning separately.
+
+### Additional verified scope for A04
+
+At 02cd83548184d941a61c39429396e6ca1c9cc96f, all six nested problem
+mathematics cases compiled and passed UA-2 and the title/body marker
+checks. Both traditional cases failed only formula 4 (ten direct MathML
+roots). All four Unicode cases passed the mathematical structure and
+formula depth checks; direct and default visible answer rendering had
+identical raw tag topology within each Unicode package. This verifies
+ordinary visible answers and the tested nested problems, not all answer
+renderers, attributes, glyph content or screen-reader behavior.
+Evidence: /tmp/xm-a11y-problem-math.XwIRli4M.

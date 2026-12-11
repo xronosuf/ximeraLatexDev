@@ -102,3 +102,16 @@ traditional failure remains active. See A04 in the defect register.
 Next increment adds six nested problem math fixtures pairing direct
 math with ordinary visible answer rendering under each math package.
 These new fixtures and one additional depth unit test are not yet run.
+
+## Verified nested problem and ordinary visible answer cases
+
+All 13 MathML unit tests passed (29 total across the three suites).
+All six cases compiled, passed UA-2, and passed semantic title and body
+marker checks. Traditional direct and answer cases both failed only the
+known indexed radical assertion (formula 4, ten roots). Both Unicode
+pairs passed all six mathematical operation and list-body depth checks.
+Raw and mstyle-ignored topology matched for direct/answer pairs under
+each Unicode package. No additional observed structural failure from
+ordinary answer rendering. Next increment tests plain, boxed and given
+visible renderers against native equivalents, using lua-unicode-math to
+remove the A04 confounder. These new probes and two unit tests are unrun.

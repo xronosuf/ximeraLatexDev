@@ -29,6 +29,9 @@ PROBLEM_MATH_CASES = {f"ximera-problem-math-{kind}-{pkg}"
                       for kind in ("plain", "answer")
                       for pkg in ("traditional", "unicode-math", "lua-unicode-math")}
 COUNTS.update({name: 6 for name in PROBLEM_MATH_CASES})
+RENDERER_CASES = {f"{cls}-answer-renderer-{kind}" for cls in ("article", "ximera")
+                  for kind in ("plain", "boxed", "given")}
+COUNTS.update({name: 3 for name in RENDERER_CASES})
 PROBLEM_DEPTHS = [1, 1, 2, 2, 2, 0]
 ARITY = {"msup": 2, "msub": 2, "msubsup": 3, "mfrac": 2,
          "mroot": 2, "munder": 2, "mover": 2, "munderover": 3}
@@ -57,6 +60,12 @@ PROBLEM_PROBES = [
     ("inner indexed radical", ("mroot",)),
     ("inner subscript", ("msub",)),
     ("display integral", ("msubsup", "munderover")),
+]
+
+RENDERER_PROBES = [
+    ("superscript", ("msup",)),
+    ("fraction", ("mfrac",)),
+    ("indexed radical", ("mroot",)),
 ]
 
 
@@ -185,6 +194,7 @@ def math_report(data, case):
     owned_math = set()
     probes = (RADICAL_PROBES if case in RADICAL_CASES else
               PROBLEM_PROBES if case in PROBLEM_MATH_CASES else
+              RENDERER_PROBES if case in RENDERER_CASES else
               PROBES if case.endswith("-mathml") else [])
     depths = list(formula_list_depths(tree))
     if case in PROBLEM_MATH_CASES and depths != PROBLEM_DEPTHS:
@@ -238,6 +248,9 @@ def math_report(data, case):
             if tag_counts[expected] != 1 or tag_counts[other] != 0:
                 issues.append(f"Expected exactly one {expected} and no {other}; observed "
                               f"{tag_counts[expected]} and {tag_counts[other]}")
+        if case in RENDERER_CASES and case.endswith("-given") and not any(
+                tag_counts[t] for t in ("munder", "munderover", "msub", "msubsup")):
+            issues.append("No under/subscript operation for given-answer annotation")
         reports.append({"index": i, "probe": probes[i-1][0] if i <= len(probes) else None,
                         "direct_math_roots": len(roots), "mathml_tag_counts": dict(tag_counts),
                         "list_body_depth": depths[i-1],
@@ -263,13 +276,21 @@ def compare_pair(cases, a, b, strict):
     if a not in cases or b not in cases:
         return None
     left, right = cases[a], cases[b]
-    if left["status"] != "pass" or right["status"] != "pass":
-        return {"status": "unavailable", "reason": "One or both case checks not passed"}
+    if "unsupported" in (left["status"], right["status"]):
+        return {"status": "unsupported", "reason": "At least one case unsupported"}
+    if any(c["status"] not in ("pass", "fail") for c in (left, right)):
+        return {"status": "unavailable", "reason": "One or both case observations unavailable"}
     raw_a = [f["raw_topology"] for f in left["formulas"]]
     raw_b = [f["raw_topology"] for f in right["formulas"]]
     norm_a = [f["style_ignored_topology"] for f in left["formulas"]]
     norm_b = [f["style_ignored_topology"] for f in right["formulas"]]
-    return {"status": "pass" if norm_a == norm_b else ("fail" if strict else "review"),
+    # Compare actual structural evidence even when assertions failed. A matched
+    # failure is not an accessibility pass; unavailable means evidence missing.
+    status = ("fail" if "fail" in (left["status"], right["status"]) else
+              "pass" if norm_a == norm_b else ("fail" if strict else "review"))
+    return {"status": status, "left_status": left["status"], "right_status": right["status"],
+            "left_failed_formula_indices": [f["index"] for f in left["formulas"] if f["errors"]],
+            "right_failed_formula_indices": [f["index"] for f in right["formulas"] if f["errors"]],
             "raw_topology_equal": raw_a == raw_b,
             "style_ignored_topology_equal": norm_a == norm_b,
             "different_formula_indices": [i+1 for i in range(max(len(norm_a), len(norm_b)))
@@ -325,6 +346,9 @@ def evaluate(summary_path, qpdf):
                          ("ximera-problem-math-plain-traditional", "ximera-problem-math-answer-traditional", True),
                          ("ximera-problem-math-plain-unicode-math", "ximera-problem-math-answer-unicode-math", True),
                          ("ximera-problem-math-plain-lua-unicode-math", "ximera-problem-math-answer-lua-unicode-math", True),
+                         ("article-answer-renderer-plain", "ximera-answer-renderer-plain", False),
+                         ("article-answer-renderer-boxed", "ximera-answer-renderer-boxed", False),
+                         ("article-answer-renderer-given", "ximera-answer-renderer-given", False),
                          ("ximera-theorem", "ximera-theorem-styled", True),
                          ("ximera-theorem-no-title", "ximera-theorem-no-title-styled", True)):
         pair = compare_pair(result["cases"], a, b, strict)
@@ -336,7 +360,7 @@ def evaluate(summary_path, qpdf):
 def exit_status(result):
     statuses = [c["status"] for c in result["cases"].values()
                 if c["status"] != "unsupported"]
-    statuses += [p["status"] for p in result["pairs"].values()]
+    statuses += [p["status"] for p in result["pairs"].values() if p["status"] != "unsupported"]
     if not statuses or "unavailable" in statuses:
         return 2
     return int(any(s in ("fail", "review") for s in statuses))

@@ -60,6 +60,13 @@ for kind in ("plain", "answer"):
         TITLE_CASES[name] = "Nested problem mathematical answer probe"
         BODY_CASES[name] = ["OuterMathMarker", "InnerMathMarker", "FinalMathMarker"]
 
+for cls in ("article", "ximera"):
+    for kind in ("plain", "boxed", "given"):
+        name = f"{cls}-answer-renderer-{kind}"
+        TITLE_CASES[name] = "Visible answer renderer probe"
+        BODY_CASES[name] = ["SuperscriptMarker", "FractionMarker",
+                            "RadicalMarker", "FinalRendererMarker"]
+
 NODE = re.compile(r"^(\s*)([A-Za-z][A-Za-z0-9_-]*)\s+<ID\.[^>]+>")
 QUOTED = re.compile(r'^\s*"(.*)"\s*$')
 

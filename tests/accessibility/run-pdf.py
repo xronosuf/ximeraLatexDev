@@ -44,6 +44,12 @@ CASES = (
     ("ximera-problem-math-answer-unicode-math", "ximera-problem-math-answer-unicode-math.tex", False),
     ("ximera-problem-math-plain-lua-unicode-math", "ximera-problem-math-plain-lua-unicode-math.tex", False),
     ("ximera-problem-math-answer-lua-unicode-math", "ximera-problem-math-answer-lua-unicode-math.tex", False),
+    ("article-answer-renderer-plain", "article-answer-renderer-plain.tex", False),
+    ("article-answer-renderer-boxed", "article-answer-renderer-boxed.tex", False),
+    ("article-answer-renderer-given", "article-answer-renderer-given.tex", False),
+    ("ximera-answer-renderer-plain", "ximera-answer-renderer-plain.tex", False),
+    ("ximera-answer-renderer-boxed", "ximera-answer-renderer-boxed.tex", False),
+    ("ximera-answer-renderer-given", "ximera-answer-renderer-given.tex", False),
 )
 
 

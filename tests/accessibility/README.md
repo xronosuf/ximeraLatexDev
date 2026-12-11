@@ -373,3 +373,31 @@ Full corpus: 29 PDF configurations and 29 Python unit tests across three
 suites. The new probes test current default visible answer rendering,
 without title or heading commands. If the direct and answer pair diverges,
 inspect raw topology and actual source before assigning attribution.
+
+## Visible answer presentation controls
+
+Six new fixtures compare Ximera's plain, boxed and default decorated
+given answers against native LaTeX equivalents of the actual renderer
+definitions in src/answer.dtx. All use lua-unicode-math (one verified
+indexed-radical mitigation) and the same three mathematical expressions.
+The checker expects three formulas, preserves all topology, checks the
+three operations and requires a script/under operation for the given
+annotation; this is an initial structural expectation, not a full
+semantic proof for boxes or labels. If a native control also fails,
+investigate before attributing the problem to Ximera. The checker now
+compares failed but available cases too; matching failures remain
+failures (exit 1), while missing evidence is unavailable (exit 2).
+Hidden answers need separate expectations: their mathematical solution
+must not be required to appear in the accessible output.
+
+    python3 tests/accessibility/test-pdf-mathml.py
+    out=$(mktemp -d /tmp/xm-a11y-answer-renderers.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout . --output "$out" \
+        --case article-answer-renderer-plain --case article-answer-renderer-boxed --case article-answer-renderer-given \
+        --case ximera-answer-renderer-plain --case ximera-answer-renderer-boxed --case ximera-answer-renderer-given
+    python3 tests/accessibility/check-pdf-mathml.py "$out/summary.json" --output "$out/mathml.json"
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+Full corpus: 35 PDF configurations and 31 Python unit tests. The new
+cases are not yet executed. They do not test hidden or flexible-width
+answers, un-decorated given answers, Sage, or assistive technology.
