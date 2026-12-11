@@ -831,3 +831,31 @@ resolutions. No new ordinary PDF accessibility defect established
 by these historical comparisons; no universal accessibility claim.
 No production change. Case-level evidence retained in matrix reports
 and Jason's console extract; no PDF rerun.
+
+
+### Historical HTML matrix — complete
+
+Jason ran run-html-matrix.py at harness 571b857, using the six pinned
+PDF worktrees. Persistent evidence:
+ /home/jason/sage-test/a11y-final-html.mpDWj4Ap/html-matrix.json
+All 24 HTML builds compiled (12 direct, 12 baked), with no unavailable
+cases. Each of the 12 image-labels pages passed 4/5 assertions;
+modern_image_label alone failed on every revision, including the
+older pre-#282/#283 baseline. Each of the 12 math-responses pages
+passed all seven compiler contract assertions. Overall 132/144
+assertions pass; 12 failures are repeated A10, not twelve defects.
+This establishes the missing modern accessible label predates
+styling. Earlier matched Chromium and axe tests establish the
+computed name and nesting findings on master/candidate; do not
+claim those browser tests executed across all six revisions.
+
+For both profiles, integration 1b3da4c and proposed fixes bf0f2c0
+generated identical HTML SHA256 hashes on each backend:
+image direct 37769761551198aa420ae684a64b8d3ff0bad0b27b15a801b13c1e25c8796d7b;
+image baked 51b6f884a81401e21803ba3f1bc25db1d3a5c877f217e82ca24132f06c698339;
+math direct b1d5b6bf37e3c1320eaa340e6b8039d3ab79092d8ebb5846d8fe57436dc73694;
+math baked 91258bcc98749479021819232885e803475b816fa0bb1e9fa1be9b80cd5f54ad.
+Post-styling and upstream master also match those profiles' HTML
+hashes pairwise (not all six revisions are byte-identical). Generated
+HTML documents only, not a universal runtime or asset-equality claim.
+No new defect or production change. Historical matrix phase complete.

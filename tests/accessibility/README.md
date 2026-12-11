@@ -2170,3 +2170,70 @@ Do not open the upstream PR prematurely or merge it on their behalf.
 Keep the regression infrastructure and report independently reviewable.
 Distinguish accepted implementation results from proposed-candidate results.
 This is a delivery/approval decision, not a new production change.
+
+
+
+### Historical HTML matrix — complete
+
+Jason ran run-html-matrix.py at harness 571b857, using the six pinned
+PDF worktrees. Persistent evidence:
+ /home/jason/sage-test/a11y-final-html.mpDWj4Ap/html-matrix.json
+All 24 HTML builds compiled (12 direct, 12 baked), with no unavailable
+cases. Each of the 12 image-labels pages passed 4/5 assertions;
+modern_image_label alone failed on every revision, including the
+older pre-#282/#283 baseline. Each of the 12 math-responses pages
+passed all seven compiler contract assertions. Overall 132/144
+assertions pass; 12 failures are repeated A10, not twelve defects.
+This establishes the missing modern accessible label predates
+styling. Earlier matched Chromium and axe tests establish the
+computed name and nesting findings on master/candidate; do not
+claim those browser tests executed across all six revisions.
+
+For both profiles, integration 1b3da4c and proposed fixes bf0f2c0
+generated identical HTML SHA256 hashes on each backend:
+image direct 37769761551198aa420ae684a64b8d3ff0bad0b27b15a801b13c1e25c8796d7b;
+image baked 51b6f884a81401e21803ba3f1bc25db1d3a5c877f217e82ca24132f06c698339;
+math direct b1d5b6bf37e3c1320eaa340e6b8039d3ab79092d8ebb5846d8fe57436dc73694;
+math baked 91258bcc98749479021819232885e803475b816fa0bb1e9fa1be9b80cd5f54ad.
+Post-styling and upstream master also match those profiles' HTML
+hashes pairwise (not all six revisions are byte-identical). Generated
+HTML documents only, not a universal runtime or asset-equality claim.
+No new defect or production change. Historical matrix phase complete.
+
+### Final bounded authored-document tagged PDF smoke gate (unexecuted)
+
+The exact fixes candidate already passed 29/29 existing functional
+suites, 11/11 docstrip comparisons and the 25/25 PDF and HTML matrices
+as recorded above. Do not repeat those unchanged tests. The manual
+and First Steps acceptance at Comprehensive-Integration remains
+accepted; no claim of acceptance of the proposed fixes yet.
+
+Add only six tagged builds: official First Steps standalone activity
+and xourse at f27873f, plus actual MAC1140 reasoning activity at
+dafdea2, each with integration and proposed fixes. Use archived copies
+of exact authored commits with only DocumentMetadata prepended to
+the root document. Existing course preamble and dependencies remain.
+No authored accessibility cleanup, no full textbook rebuild, no Sage
+exercise execution, no specialized answer-box work. Record validator
+reports, actual class resolution, source hashes and errors; authored
+content failures (e.g. image alt/metadata) may occur and must not be
+mistaken for newly introduced class regressions. If local dependencies
+prevent execution, document limitation rather than chase it. This is
+a narrow real-document smoke test, not full-course conformance or
+manual visual acceptance of the fixes. New driver unexecuted.
+
+    git pull --ff-only
+    matrix="$HOME/sage-test/a11y-final-pdf.hBvYn26Z"
+    authored=$(mktemp -d "$HOME/sage-test/a11y-authored.XXXXXXXX")
+    git clone --no-checkout https://github.com/XimeraProject/ximeraFirstSteps.git "$authored/firststeps-repo"
+    git clone --no-checkout git@github-xronosuf:XronosUF/mac1140.git "$authored/mac1140-repo"
+    python3 tests/accessibility/run-authored-pdf.py "$matrix" \
+        --firststeps "$authored/firststeps-repo" \
+        --mac1140 "$authored/mac1140-repo" \
+        --output "$authored/results"
+
+Existing local repos containing pinned author commits can substitute
+for both clones. Preserve source archives/extracted evidence locally;
+do not commit generated PDFs or class changes. Remaining: classify
+smoke results, retain earlier temporary evidence, consolidate report
+and separate proposed fixes PR for maintainer review.
