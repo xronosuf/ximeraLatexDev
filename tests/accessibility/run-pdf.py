@@ -99,7 +99,7 @@ def main():
         ap.error("Output directory must be empty: %s" % output)
     output.mkdir(parents=True, exist_ok=True)
     git_rc, sha, git_err = invoke(["git", "-C", str(checkout), "rev-parse", "HEAD"])
-    repo_files = ["ximera.cls", "xourse.cls"]
+    repo_files = ["ximera.cls"]
     missing = [x for x in repo_files if not (checkout / x).is_file()]
     engine = shutil.which("lualatex")
     validator = shutil.which("verapdf")
