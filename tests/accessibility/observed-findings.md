@@ -598,3 +598,33 @@ inspection across the pre/post-styling and integration revisions.
 It is not a new bake defect. Browser computed names and actual
 disclosure accessibility still require automated verification.
 No production fix applied.
+
+
+### A10 — Browser-confirmed unnamed image, disclosure operation passes
+
+Jason resolved the Python venv prerequisite (Ubuntu Python 3.14),
+installed Playwright 1.66.0 and greenlet 3.5.6, and downloaded Chromium
+160.0.8195.19 (Playwright revision 1259) plus system dependencies.
+Browser run at harness 4b61aa1 on six retained generated HTML pages
+and native control: native control passed all 12 checks including the
+deliberate unnamed negative image. Both full online-semantics pages
+passed 10/11 checks; all four upstream/candidate image-labels pages
+passed 5/6. The only failure in each generated page was
+modern_computed_name. Both image wrappers were non-ignored image
+nodes, legacy name LegacyDescriptionMarker, modern name empty.
+Thus A10 is confirmed in Chromium's computed accessibility tree.
+Show Alt Text was a named non-ignored DisclosureTriangle on all
+six generated pages, Tab-reachable, Enter opened, Space closed,
+focus retained. The feared disclosure-exposure failure was not
+reproduced. On both candidate full pages the foldable and inline
+footnote also passed AX exposure, Tab, Enter/Space, and retained
+focus; note visibility and aria-expanded states matched.
+No JS page errors. MathJax CDN requests blocked in all six pages;
+legacy standalone CSS/JS requests additionally blocked on upstream
+pages. Offline browser evidence only, not deployed runtime,
+manual AT, or historical foldable/footnote comparison. No new defect
+or production correction. Retain A10 as inherited and deferred.
+Evidence: /tmp/xm-a11y-html-attribution.6w4dvsd5/browser.json.
+Native control SHA256 ed3246e80a182d0e7cab300f1269a638af59e8a394e3acdf0bec3fdfa1b8cc28.
+Generated HTML hashes match earlier static reports. Record exact
+browser.version from the report at final evidence collection.
