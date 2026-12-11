@@ -760,3 +760,53 @@ The script has not yet been executed on these PDFs. Review actual
 pages if the reported shifts do not account for the raster difference,
 or if a shift suggests undesirable spacing. Do not infer that a
 matching word sequence excludes non-text visual differences.
+
+### Word-position results and next candidate gate
+
+User execution of review-matrix-positions.py on the seven differing
+page instances isolated all extracted-word differences to vertical
+displacement, with no word-sequence edits, horizontal displacement,
+or material bounding-box dimension changes at the reported precision.
+All seven page sizes remained 612 x 792 PDF points. A02 moved the
+Contents heading up 2.59 pt and its 147 other words up 3.93 pt in
+each of the three contents pages. A01 moved 15 words up 7.97 pt in
+book-default p6 and book-notoc p5, and up 8.97 pt in book-nonewpage p5
+(one further word moved up 1 pt). In book-nonewpage p3, 22 words were
+unchanged and the remaining 102 moved up by approximately 9.04–9.77
+pt; one rounded bounding-box height difference was 0.01 pt. This
+explains the text-position changes without substantive text or
+pagination changes. The strict comparator had no reported HTML or
+sidecar changes. No additional LaTeX compilation was necessary.
+
+Recommendation: accept the minor vertical spacing changes rather
+than reproduce incidental spacing from the old incompatible
+implementations. Positional evidence does not establish equivalence
+of non-text graphics, font appearance, color, or clipping. Actual
+visual page inspection and representative real-course testing remain
+separate gates. The candidate bf0f2c0 has passed targeted tagged tests,
+29 functional suites, all 11 generated-file comparisons, and the
+real LuaXake CFG bake. No upstream merge authorized. A09 remains
+independent. The full tagged corpus has not yet been rerun against
+the combined candidate.
+
+The next useful accessibility test is a complete run of the current
+69-case corpus against the exact combined candidate, with all five
+inspection suites. The negative controls and known failures remain
+active, and nonzero exits need review. Reuse the existing detached
+candidate checkout only if it is still clean and at the exact SHA.
+
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    git -C "$candidate" rev-parse HEAD
+    git -C "$candidate" status --short
+    full=$(mktemp -d /tmp/xm-a11y-combined-full.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate" --output "$full"
+    python3 tests/accessibility/check-pdf-semantics.py "$full/summary.json" --output "$full/semantics.json"
+    python3 tests/accessibility/check-pdf-mathml.py "$full/summary.json" --output "$full/mathml.json"
+    python3 tests/accessibility/check-pdf-objects.py "$full/summary.json" --output "$full/objects.json"
+    python3 tests/accessibility/check-pdf-hidden.py "$full/summary.json" --output "$full/hidden.json"
+    echo "Full results: $full"
+
+A full run includes known nonpassing cases; it is not expected to
+return a zero exit for every checker. Review actual statuses and
+evidence against the defect register. Do not modify candidate
+production code or suppress assertions merely to obtain a green run.
