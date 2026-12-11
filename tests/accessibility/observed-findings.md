@@ -828,3 +828,59 @@ unsupported historical APIs. No newly confirmed defect from counts
 alone. Do not rerun matrix; read retained status-matrix.tsv,
 per-revision summaries, inspector reports, error logs and comparator
 details for attribution. No production changes.
+
+
+### Historical PDF case-level attribution verified
+
+Jason executed review-pdf-matrix.py at harness a325afc on the retained
+six-revision matrix at ~/sage-test/a11y-final-pdf.hBvYn26Z. Of the 16
+compile errors in post-styling, integration and master, 15 recover in
+bf0f2c0: eight product fixtures (core, theorem, theorem-styled, title,
+title-pretitle, xourse roles, navigation baseline and default-depth)
+and seven experimental heading diagnostics. All 15 previously failed
+with tagpdf paragraph begin/end imbalance. The remaining compile error
+is experimental xourse-roles-navigation-semantic-only, whose tagging
+patch cannot find the expected section call; not a product failure.
+Older/pre-styling core and theorem both have imbalance +2, establishing
+A01 predates styling. Older/pre-styling title, title-pretitle and three
+ordinary xourse roles/navigation fixtures instead stop on undefined
+theabstract; post-styling fixes that earlier obstacle but exposes the
+inherited paragraph imbalance (+2 for activity titles, +6 for xourse).
+The old API absence explains 11 unsupported fixtures, not regression.
+A02 ordinary ximera-headings fails semantic heading checks in every
+historical comparator, passes in fixes; article-headings-titlesec
+reproduces the same missing headings across all six.
+
+The seven candidate semantic failures are: A09 four cases (ordinary
+xourse-roles, navigation-baseline, navigation-default-depth, and
+title-diagnostic); native article-collection-newline and experimental
+xourse-roles-tagging-newline both concatenate number/title text despite
+correct hierarchy; experimental xourse-roles-tagging-multiline splits
+number/title into separate heading nodes. A09 title-diagnostic already
+fails identically post-styling/integration/master; the other three
+ordinary cases were unavailable before the compilation fix. Native
+titlesec is a separate expected_defect control. Do not count recovered
+diagnostic failures as introduced product defects.
+
+Ten persistent MathML failing case identities match across all six:
+native article-mathml, radicals-traditional, answer-renderer-boxed,
+answer-renderer-given; Ximera mathml, radicals-traditional,
+problem-math-plain-traditional, problem-math-answer-traditional,
+answer-renderer-boxed, answer-renderer-given. Four persistent object
+failure identities: native table-noheaders and tikz-noalt authoring
+controls, Ximera image-xmalt-only and tikz-xmalt-only. All 60 hidden
+answer inspections passed. Identity parity does not by itself prove
+every individual semantic detail identical.
+
+Validator comparisons: older to pre and pre to post each 66 compared,
+7 incomparable, 11 unsupported; post to integration, master to
+integration, integration to fixes, master to fixes each 68 compared,
+16 incomparable. All compared cases had zero introduced/resolved/
+changed failed rules and no control warnings. Candidate default to
+styled theorem comparison passes (1 comparable pair); earlier
+post-styling/integration theorem style pairs incomparable because
+of compile errors. Recovered compilations are not validator rule
+resolutions. No new ordinary PDF accessibility defect established
+by these historical comparisons; no universal accessibility claim.
+No production change. Case-level evidence retained in matrix reports
+and Jason's console extract; no PDF rerun.
