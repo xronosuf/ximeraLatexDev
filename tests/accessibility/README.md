@@ -967,3 +967,22 @@ has 75 configurations and 48 previously verified Python unit tests.
 If these pass, investigate navigation and preservation of native
 nested counter/label behavior before deciding on the production
 interface and part/standalone/ordinary-activity heading policies.
+
+
+### Supplementary real-document acceptance gate (Bart, 2026-12-11)
+
+In addition to the project's own regression and accessibility checks, Jason
+reports Bart confirmed a practical PDF compatibility gate: Ximera User
+Manual with its existing visual design preserved as closely as possible;
+First Steps main aFirstXourse.tex with no options and separately with
+handout; and First Steps aFirstFolder/aFirstActivity.tex standalone with
+no options. Compare each against a pinned baseline using the same
+toolchain and investigate significant deviations. The full criterion and
+prior Comprehensive-Integration evidence are recorded in
+[the rewrite branch regression plan](https://github.com/XronosUF/ximeraLatexDev/blob/work/feature-and-styling-refactor/REGRESSION_TEST_PLAN.md#maintainer-confirmed-real-document-pdf-acceptance-gate--2026-12-11).
+The earlier results do not certify the accessibility-fixes candidate;
+rerun the real-document gate before recommending a substantive update.
+The paired handout comparison and visual assessment of the differing
+standalone first page are not yet documented. This is not a waiver of
+tagged PDF, HTML or assistive-technology testing, and no new tests were
+executed for this note.
