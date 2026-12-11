@@ -2303,3 +2303,15 @@ and must not be published automatically. New helper unexecuted.
 Keep the source directories/worktrees until the report and review
 are complete. The report and PR are independent; no production merge
 without maintainer approval.
+
+
+### Evidence archive verified and report consolidated
+
+Jason executed archive-evidence.py at cf2b049: persistent local archive
+ximera-accessibility-evidence.Ix0LSjMX, 19,919 files hashed, 289 MB,
+zero copy errors, nine missing earlier temporary directories. The
+sha256sum --quiet verification printed no errors. All final matrices,
+authored smoke reports, browser/MathJax/axe and functional evidence
+were copied. Missing intermediate evidence is disclosed in the final
+report; no reruns. See [final report](ACCESSIBILITY_REPORT.md) for
+consolidated findings and limitations. No production merge.
