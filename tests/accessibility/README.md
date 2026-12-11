@@ -2315,3 +2315,28 @@ authored smoke reports, browser/MathJax/axe and functional evidence
 were copied. Missing intermediate evidence is disclosed in the final
 report; no reruns. See [final report](ACCESSIBILITY_REPORT.md) for
 consolidated findings and limitations. No production merge.
+
+
+### Final delivery checkpoint
+
+Consolidated report committed at 1ccbcf38f800c9d0cf8dc98409086c9b5a272356
+(tests/accessibility/ACCESSIBILITY_REPORT.md). Clean proposed-fixes
+review branch work/accessibility-fixes-review at
+4524bb42b47feb862b986fd2df87a98d74025c75 starts directly from accepted
+upstream Comprehensive-Integration 6fe102b48d36f3a63808d0fdb9548ff737273472.
+Verified comparison: one commit ahead, zero behind; exactly five
+changed files (ximera.cls, src/title.dtx, src/packages.dtx,
+DEVELOPMENT_GUIDE.md, STYLING_REFERENCE.md). All five blob hashes
+match the tested candidate bf0f2c0. No new execution on the clean
+review commit itself; no unrelated infrastructure or regression
+history in the review branch. Upstream master differs in other
+production content and is not used as the PR target.
+
+The attempt to open the upstream PR from the Xronos Team connector
+returned HTTP 403 "Resource not accessible by integration". No PR
+created, no merge performed. Maintainer can open the review PR via
+GitHub using head XronosUF:work/accessibility-fixes-review and base
+XimeraProject/ximeraLatex:Comprehensive-Integration. Link the
+consolidated report above in the PR description. The original
+work/accessibility-fixes branch and the independent regression
+branch remain intact. Await maintainer adoption decision.
