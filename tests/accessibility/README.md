@@ -906,3 +906,30 @@ If the socket experiments fail, retain their exact error or semantic
 evidence and inspect the installed latex-lab-testphase-sec.sty definitions
 before changing the experiment. Full corpus now 73 PDF configurations,
 48 previously verified unit tests. Two new configurations unexecuted.
+
+### Socket diagnostic revision
+
+Initial socket probes at 4bbc967 failed first-pass LuaLaTeX at
+collection-chapter.tex:4, with unknown tag
+\l__tag_name_sec/1/titleline_tl, Empty NS, then invalid Lua escape
+sequence near '\l'. Both failures occurred before validation.
+The native-heading diagnostic continued to pass. Evidence:
+ /tmp/xm-a11y-role-sockets.YdfkEbJZ.
+The installed latex-lab-testphase-sec.sty excerpt supplied by the user
+shows sec/title/begin:nn opens a title structure and sets the paragraph
+tag to sec/level/titleline, used for part (-1) and chapter (0).
+Ordinary @startsection instead calls sec/end, sec/begin with Sect
+fallback, and sec/title/init; the latter sets the paragraph tag to
+the heading structure name and enables flattened paragraphs.
+The fixture incorrectly used the part/chapter title path at article
+levels 1 and 2. Revise both fixtures to use the ordinary section
+initialization, explicitly tag the grouping as Sect, and restore
+paragraph state via para/restore after the formatted title paragraph.
+Remove speculative private-name arity detection. This follows the
+installed initialization logic; the revised wrapper is still an
+unverified experiment, not a guarantee of proper heading closure,
+arbitrary renderer compatibility or navigation. No production changes.
+
+Repeat the preceding four-case command with a new output directory.
+The current fixtures supersede the original title/begin version. Keep
+all prior evidence. The full corpus remains 73 configurations.
