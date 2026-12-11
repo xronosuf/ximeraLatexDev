@@ -257,7 +257,7 @@
 
 \RequirePackage[makeroom]{cancel}
 \RequirePackage[inline]{enumitem}
-\RequirePackage[pagestyles]{titlesec}
+\RequirePackage{titleps}
 \RequirePackage{titletoc}
 \RequirePackage{titling}
 \RequirePackage{url}
