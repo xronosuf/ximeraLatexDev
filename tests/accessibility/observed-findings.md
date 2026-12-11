@@ -628,3 +628,23 @@ Evidence: /tmp/xm-a11y-html-attribution.6w4dvsd5/browser.json.
 Native control SHA256 ed3246e80a182d0e7cab300f1269a638af59e8a394e3acdf0bec3fdfa1b8cc28.
 Generated HTML hashes match earlier static reports. Record exact
 browser.version from the report at final evidence collection.
+
+
+### Verified native popover footnote behavior
+
+Jason executed online-popover at harness db9fe2f on candidate bf0f2c0.
+Both direct and baked builds compiled; both static reports passed 7/8
+assertions, with A10 modern_image_label the sole failure.
+Both native browser controls passed all 12 assertions. Both generated
+pages passed 10/11; modern_computed_name alone failed (known A10).
+The Footnote 1 trigger is a non-ignored named button, reachable by Tab.
+Native popover state/visibility: initial closed/hidden, Enter open/visible,
+Space closed/hidden, Enter reopened, Escape closed/hidden. Valid target
+throughout; focus retained. Both disclosures also passed. No page errors.
+MathJax CDN blocked as before. No new defect, no production change.
+This tests the native Chromium popover path, not older-browser fallback,
+positioning at all viewport sizes, or production runtime.
+Evidence: /tmp/xm-a11y-popover.u7hs1ZsW/{html-semantics.json,browser.json}.
+Direct SHA256 7abdb415503b5d85a17b27c681c57ef2f12910a8b1348ea47b7b9b4841bcf662;
+baked bc78a64df9d63aa52aeaa8818deb32d6b10433a55dbeee20560c3e752098bad8;
+native popover control e7818cb004dd3af02829530ad73ab7b457db503c514290b65f98b39e7577af1a.

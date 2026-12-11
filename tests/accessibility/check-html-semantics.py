@@ -50,6 +50,8 @@ class Tree(HTMLParser):
         self.stack[-1].children.append(data)
 
 def assess(raw, profile="online-semantics"):
+    if profile == "math-responses":
+        return assess_math_responses(raw)
     t = Tree()
     t.feed(raw)
     t.close()
@@ -108,10 +110,72 @@ def assess(raw, profile="online-semantics"):
             "disclosures": disclosures, "footnote_buttons": buttons,
             "duplicate_ids": [k for k, v in ids.items() if v != 1]}
 
+def assess_math_responses(raw):
+    """Inspect compiler output, not initialized grading widgets or MathJax AX."""
+    import re
+    t = Tree()
+    t.feed(raw)
+    t.close()
+    ids = Counter(n.attrs["id"] for n in t.nodes if n.attrs.get("id"))
+
+    def has_class(n, name):
+        return name in n.attrs.get("class", "").split()
+
+    def descendants(n):
+        for child in n.children:
+            if isinstance(child, Node):
+                yield child
+                yield from descendants(child)
+
+    groups = {}
+    expected = {
+        "multiple-choice": [("SingleWrongMarker", False), ("SingleCorrectMarker", True)],
+        "select-all": [("MultiFirstMarker", True), ("MultiWrongMarker", False),
+                       ("MultiLastMarker", True)],
+        "word-choice": [("WordCorrectMarker", True), ("WordWrongMarker", False)],
+    }
+    checks = {"unique_ids": all(v == 1 for v in ids.values())}
+    for kind, want in expected.items():
+        containers = [n for n in t.nodes if has_class(n, kind)]
+        records = [{"id": n.attrs.get("id"),
+                    "choices": [(c.text(), has_class(c, "correct"))
+                                for c in descendants(n) if has_class(c, "choice")]}
+                   for n in containers]
+        groups[kind] = records
+        checks[kind + "_contract"] = (len(records) == 1 and bool(records[0]["id"])
+                                     and records[0]["choices"] == want)
+    free = [n for n in t.nodes if has_class(n, "free-response")]
+    checks["free_response_contract"] = len(free) == 1 and bool(free[0].attrs.get("id")) and \
+        "FreeBodyMarker" in free[0].text()
+    body = next((n.text() for n in t.nodes if n.tag == "body"), "")
+    compact = "".join(body.split())
+    markers = ["BeforeMathMarker", "AnswerPromptMarker", "ChoicePromptMarker",
+               "SelectPromptMarker", "WordPromptMarker", "FreePromptMarker", "AfterMathMarker"]
+    positions = [compact.find(m) for m in markers]
+    checks["prompt_order"] = all(p >= 0 for p in positions) and positions == sorted(set(positions))
+    answer_spans = [n.text() for n in t.nodes if has_class(n, "answer") and has_class(n, "respondable")]
+    # TeX4ht can defer answer expansion to MathJax rather than emit spans.
+    answer_tex = re.findall(r"\\answer\s*(?:\[[^\]]*\])?\s*\{\s*3\s*\}", body)
+    checks["answer_contract"] = answer_spans == ["3"] or len(answer_tex) == 1
+    math_sources = [cmd for cmd in ("frac", "sqrt", "sum") if re.search(r"\\" + cmd + r"\b", body)]
+    math_nodes = [n.tag for n in t.nodes if n.tag in ("math", "mfrac", "mroot", "msup")]
+    # Diagnostic inventory only: raw TeX is expected at this boundary.
+    scripts = [n.attrs["src"] for n in t.nodes if n.tag == "script" and n.attrs.get("src")]
+    controls = [{"tag": n.tag, "attrs": n.attrs} for n in t.nodes
+                if n.tag in ("input", "textarea", "select", "button")]
+    return {"status": "pass" if all(checks.values()) else "fail",
+            "checks": checks, "choice_groups": groups, "answer_spans": answer_spans,
+            "deferred_answer_tex": answer_tex, "raw_math_commands": math_sources,
+            "mathml_nodes": math_nodes, "script_sources": scripts,
+            "native_controls": controls, "prompt_positions": positions,
+            "duplicate_ids": [k for k, v in ids.items() if v != 1],
+            "scope": "compiler contract only; runtime accessibility unassessed"}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("directory", type=Path)
-    ap.add_argument("--profile", choices=("online-semantics", "image-labels", "online-popover"), default="online-semantics")
+    ap.add_argument("--profile", choices=("online-semantics", "image-labels", "online-popover", "math-responses"), default="online-semantics")
     args = ap.parse_args()
     provenance = (args.directory / "provenance.txt").read_text(encoding="utf-8")
     recorded = [line.split("=", 1)[1] for line in provenance.splitlines() if line.startswith("fixture_profile=")]

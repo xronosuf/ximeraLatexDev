@@ -3,7 +3,7 @@
 # No serve, publication, installation, or browser/runtime claim.
 set -euo pipefail
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
-  echo "Usage: run-html.sh CHECKOUT NEW_OUTPUT_DIRECTORY [online-semantics|image-labels|online-popover]" >&2
+  echo "Usage: run-html.sh CHECKOUT NEW_OUTPUT_DIRECTORY [online-semantics|image-labels|online-popover|math-responses]" >&2
   exit 2
 fi
 harness="$(cd "$(dirname "$0")" && pwd)"
@@ -11,7 +11,7 @@ root="$(cd "$1" && pwd)"
 out="$(realpath -m "$2")"
 profile="${3:-online-semantics}"
 case "$profile" in
-  online-semantics|image-labels|online-popover) ;;
+  online-semantics|image-labels|online-popover|math-responses) ;;
   *) echo "Unknown fixture profile: $profile" >&2; exit 2 ;;
 esac
 fixture="$harness/html-fixtures/$profile.tex"

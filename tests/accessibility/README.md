@@ -1626,3 +1626,49 @@ No production edits. Run only the two new generated pages:
 No comprehensive rerun. The new profile, control and browser code
 are unexecuted. Next math/response markup and broader automated
 checks, followed by historical/final matrix and report.
+
+
+
+### Verified native popover footnote behavior
+
+Jason executed online-popover at harness db9fe2f on candidate bf0f2c0.
+Both direct and baked builds compiled; both static reports passed 7/8
+assertions, with A10 modern_image_label the sole failure.
+Both native browser controls passed all 12 assertions. Both generated
+pages passed 10/11; modern_computed_name alone failed (known A10).
+The Footnote 1 trigger is a non-ignored named button, reachable by Tab.
+Native popover state/visibility: initial closed/hidden, Enter open/visible,
+Space closed/hidden, Enter reopened, Escape closed/hidden. Valid target
+throughout; focus retained. Both disclosures also passed. No page errors.
+MathJax CDN blocked as before. No new defect, no production change.
+This tests the native Chromium popover path, not older-browser fallback,
+positioning at all viewport sizes, or production runtime.
+Evidence: /tmp/xm-a11y-popover.u7hs1ZsW/{html-semantics.json,browser.json}.
+Direct SHA256 7abdb415503b5d85a17b27c681c57ef2f12910a8b1348ea47b7b9b4841bcf662;
+baked bc78a64df9d63aa52aeaa8818deb32d6b10433a55dbeee20560c3e752098bad8;
+native popover control e7818cb004dd3af02829530ad73ab7b457db503c514290b65f98b39e7577af1a.
+
+### Next: mathematics and response compiler/runtime boundary (unexecuted)
+
+Add math-responses profile with inline fraction/indexed radical, display
+sum, answer, multipleChoice, selectAll, wordChoice and freeResponse.
+Check compiler-level prompt order, IDs, response container/choice
+contracts and preserved answer representation (deferred TeX or span).
+Inventory raw math commands, MathML tags, script sources and native
+controls. These inventory fields are NOT runtime accessibility assertions:
+MathJax and server/component scripts may materialize controls later.
+Absence of initialized inputs in compiler output alone is not a defect.
+The browser harness intentionally does not yet accept this profile.
+Compile identical authored input with both build paths; compare upstream
+as well as candidate once the fixture is confirmed. No production edits.
+
+    git pull --ff-only
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    mathout=$(mktemp -d /tmp/xm-a11y-math-online.XXXXXXXX)
+    bash tests/accessibility/run-html.sh "$candidate" "$mathout" math-responses
+    python3 tests/accessibility/check-html-semantics.py "$mathout" --profile math-responses
+
+If a fixture or parser expectation fails, record and distinguish harness
+from product; do not chase a runtime issue using offline source markup.
+Next evaluate reproducible local MathJax and broader browser checks,
+then finalize historical/final matrix. No full PDF rerun.
