@@ -2237,3 +2237,32 @@ for both clones. Preserve source archives/extracted evidence locally;
 do not commit generated PDFs or class changes. Remaining: classify
 smoke results, retain earlier temporary evidence, consolidate report
 and separate proposed fixes PR for maintainer review.
+
+
+### Authored-document tagged PDF smoke gate — executed
+
+Jason ran run-authored-pdf.py at harness 3b8a2b3 on pinned integration
+1b3da4c and proposed fixes bf0f2c0 with pinned First Steps f27873f and
+MAC1140 dafdea2 author sources. All three integration cases stopped
+on LuaLaTeX pass 1 (exit 1); no validation result. All three proposed
+fixes cases completed both passes (0,0) and passed strict PDF/UA-2
+validation with no failed rules: first-activity, first-xourse, reasoning.
+Only root DocumentMetadata was prepended in archived author sources.
+No authored accessibility cleanup or production change. Exact
+integration error signatures remain to be extracted before attributing
+all three failures to A01. Evidence:
+ /home/jason/sage-test/a11y-authored.OHFUb0jI/results/authored-pdf.json
+and per-case PDF/log/XML/structure evidence. This is three actual
+authored-document smoke checks, not a full textbook certification,
+manual visual acceptance, or screen-reader assessment. Candidate
+remains a proposal; no upstream merge or PR yet.
+
+Extract the first relevant compiler diagnostics from retained logs,
+without recompiling:
+
+    authored="$HOME/sage-test/a11y-authored.OHFUb0jI/results"
+    find "$authored/integration" -name 'latex-1.stdout.log' -print \
+        -exec grep -m 3 -A 4 -E 'Package tagpdf Error|^!|^.*\.tex:[0-9]+:|^.*\.cls:[0-9]+:|^.*\.sty:[0-9]+:' {} \;
+
+Then consolidate persistent evidence and report. Do not repeat the
+completed historical or functional matrices.
