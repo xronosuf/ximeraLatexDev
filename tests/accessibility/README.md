@@ -532,3 +532,26 @@ Full corpus: 69 PDF configurations, 48 Python unit tests. New collection
 cases and two tests await execution. Compare the same harness against
 the separate titleps candidate if ordinary heading behavior differs.
 No production code changes.
+
+### Collection follow-up
+
+The initial six collection cases have now been run. All except the
+default role case compiled and passed UA-2. The diagnostic case failed
+the role hierarchy assertion, as documented in A09. To distinguish
+ordinary heading dependency behavior from the custom title mechanisms,
+run the same harness against the existing titleps-only candidate:
+
+    git fetch origin
+    candidate=$(mktemp -d /tmp/xm-a11y-collection-candidate.XXXXXXXX)
+    git worktree add --detach "$candidate/source" 7729097436d766d237522f92dd286489b4ad0f2d
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate/source" --output "$candidate/results" \
+        --case article-collection-hierarchy --case xourse-inclusion \
+        --case xourse-cover --case xourse-toc --case xourse-roles \
+        --case xourse-roles-title-diagnostic
+    python3 tests/accessibility/check-pdf-semantics.py "$candidate/results/summary.json" --output "$candidate/results/semantics.json"
+
+This compares identical fixture sources but is not a production title
+correction. Keep the default failing title case and report the actual
+compile error. Historical source evidence for role rendering is already
+recorded; historical tagged execution with a carefully identified
+workaround is still pending.

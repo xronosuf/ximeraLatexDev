@@ -163,3 +163,13 @@ native and Ximera direct/wrapped TikZ, and native/wrapped PGFPlots.
 Native no-alt and Ximera xmalt-only both had zero Figure; both decorative
 cases had zero Figure as expected. See A07. New collection fixtures and
 two semantic unit tests are not executed. No collection defect yet assigned.
+
+## Verified collection isolation
+
+All ten semantic checker unit tests passed (48 total). Native article
+hierarchy, title-free Xourse inclusion, cover and ordinary contents
+passed validation and their semantic checks. Default roles failed first
+compile; exact error not yet examined. Fixture-local title diagnostic
+passed validation, title and body checks but failed role hierarchy:
+only H2 "1.1 Inner Topic", three role titles as P. See A09.
+Evidence: /tmp/xm-a11y-collection.jCw5avIY.

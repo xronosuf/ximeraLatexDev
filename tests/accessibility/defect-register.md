@@ -37,6 +37,7 @@ evidence from usability. Never silently reclassify failures as passes.
 | A06 | Boxed and decorated given-answer MathML fragmentation | Native LaTeX/tagging limitation reproduced with lua-unicode-math | Confirmed multiple-root anomaly; mitigation and usability pending |
 | A07 | xmalt-only description not assigned to PDF Figure | Ximera presentation/semantic gap; inherited source implementation | Confirmed for imported and generated graphics; native graphicx and TikZ alt mitigations verified |
 | A08 | Data table without designated headers | Authoring requirement / negative control | Reproduced in native LaTeX; explicit header rows verified |
+| A09 | Collection role title hierarchy | Ximera semantic gap; inherited source mechanism | Current diagnostic reproduces missing headings; historical execution and correction pending |
 
 ### A01 — Unbalanced title paragraph hooks
 
@@ -223,3 +224,34 @@ marking not independently verified). Native tikzpicture[alt={...}] is
 a verified author-level PDF mitigation including PGFPlots. No HTML or
 unified author-interface correction has been tested. Evidence:
  /tmp/xm-a11y-drawing.ckzExYsa.
+
+### A09 — Collection chapter/section/practice heading semantics
+
+User execution of 0024149f1d38f38d21c9279c5562976df8991764:
+native hierarchy, title-free inclusion, cover and ordinary contents cases
+compiled, passed UA-2 and passed their semantic assertions. Default
+xourse-roles failed first-pass compilation; inspect the exact log before
+assigning its cause. The fixture-local six raggedright title overrides
+allowed xourse-roles-title-diagnostic to compile and pass UA-2 and body
+marker/metadata checks. The expected no-part hierarchy was H1 chapter,
+H2 section, H3 internal topic and H2 practice. Actual heading list was
+only H2 "1.1 Inner Topic"; the three role title strings occurred in P.
+The fixture's expected hierarchy is an explicit proposed design for this
+collection, not a claim that one heading-level scheme fits all books.
+
+Source inspection of src/title.dtx at c2ee20000f5ce1ca5dea2f12505fbeb54c6cd9c1
+shows historical chapter/section renderers manually typeset bold text
+and write ToC records, rather than invoking a semantic heading operation.
+The same historical section-role mapping redefines section via
+startsection{subsection}{2} and subsection via startsection{subsubsection}{3}.
+The current processors preserve that role mapping and delegate visible
+title formatting to hooks. This supports inherited source behavior,
+not yet an executed pre-refactor structural reproduction.
+The next diagnostic should compare the same test against the titleps-only
+candidate and, if feasible, a historical copy with only the necessary
+paragraph-hook workaround. Do not silently patch historical source or
+claim that diagnostic overrides are production fixes.
+
+Evidence: /tmp/xm-a11y-collection.jCw5avIY.
+The collection cover/contents tests are narrow, not complete navigation
+or reading-order audits. No production correction committed.
