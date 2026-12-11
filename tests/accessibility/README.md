@@ -1811,3 +1811,54 @@ limitation and move to broader checks and final historical matrix.
         --output /tmp/xm-a11y-math-online.QggzOa06/mathjax.json
 
 No recompilation. No production changes. New probe not executed.
+
+
+
+### Verified ordinary MathJax rendering parity
+
+Jason installed the pinned npm mathjax@3.2.2 package and ran the
+ordinary MathJax probe at harness 6755f8f. All five cases passed all
+four assertions (20/20): native HTML MathJax control, upstream master
+408f056 direct/baked and candidate bf0f2c0 direct/baked.
+Ordinary expressions rendered as CHTML; assistive MathML contained
+fraction, indexed radical and superscript elements, and summation
+limits; no error nodes in the two ordinary expressions. The script
+checks the runtime MathJax version and hashes of retained generated
+HTML. No regression identified by these bounded checks.
+Evidence: /tmp/xm-a11y-math-online.QggzOa06/mathjax.json.
+Raw MathML, AX observations, asset hashes, later container errors
+and browser versions are retained in JSON but were not printed in
+the supplied console output. Do not assert that those observations
+passed additional checks. The answer-box and production response
+runtime were explicitly excluded. No production changes.
+
+### Broad offline axe-core audit (unexecuted)
+
+Use pinned axe-core@4.10.3 with the already retained HTML. Audit
+WCAG 2 A/AA, 2.1 A/AA, 2.2 AA and best-practice rule tags available
+in that version. Preserve full rule/node results, including incomplete
+and inapplicable checks. The two native controls intentionally contain
+an unnamed image as a negative control, so their raw violations are
+not counted as generated-product regressions. No rule suppression.
+Static initial-state inspection with external scripts/styles blocked
+is deliberately not a deployed-page audit, full WCAG conformance
+assessment or substitute for targeted browser interactions. The
+math-responses pages in this audit remain uninitialized; do not
+interpret their absent runtime controls as a compiler defect. MathJax
+rendered results are separate. Review rule targets and affected
+revisions before making attribution. New audit script unexecuted.
+
+    git pull --ff-only
+    source "$HOME/sage-test/a11y-browser-venv/bin/activate"
+    npm install --prefix "$HOME/sage-test/a11y-mathjax" --ignore-scripts --no-audit --no-fund --save-exact axe-core@4.10.3
+    compare=/tmp/xm-a11y-html-attribution.6w4dvsd5
+    python tests/accessibility/check-html-axe.py \
+        /tmp/xm-a11y-html.bvuvVRic "$compare/master" "$compare/candidate" \
+        /tmp/xm-a11y-popover.u7hs1ZsW \
+        /tmp/xm-a11y-math-master.6Xkbrzek /tmp/xm-a11y-math-online.QggzOa06 \
+        --axe "$HOME/sage-test/a11y-mathjax/node_modules/axe-core" \
+        --output "$compare/axe.json"
+
+No recompilation. No production changes. After this bounded audit,
+classify actionable findings, then focus on final historical matrix
+and report rather than open-ended rule remediation.

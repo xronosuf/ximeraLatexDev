@@ -700,3 +700,22 @@ and practical integration checks are in scope; defer difficult
 runtime/component-specific investigations with explicit limitations.
 Do not infer answer-box accessibility from compiler-level passes.
 No production correction.
+
+
+### Verified ordinary MathJax rendering parity
+
+Jason installed the pinned npm mathjax@3.2.2 package and ran the
+ordinary MathJax probe at harness 6755f8f. All five cases passed all
+four assertions (20/20): native HTML MathJax control, upstream master
+408f056 direct/baked and candidate bf0f2c0 direct/baked.
+Ordinary expressions rendered as CHTML; assistive MathML contained
+fraction, indexed radical and superscript elements, and summation
+limits; no error nodes in the two ordinary expressions. The script
+checks the runtime MathJax version and hashes of retained generated
+HTML. No regression identified by these bounded checks.
+Evidence: /tmp/xm-a11y-math-online.QggzOa06/mathjax.json.
+Raw MathML, AX observations, asset hashes, later container errors
+and browser versions are retained in JSON but were not printed in
+the supplied console output. Do not assert that those observations
+passed additional checks. The answer-box and production response
+runtime were explicitly excluded. No production changes.
