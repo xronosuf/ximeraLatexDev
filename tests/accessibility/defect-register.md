@@ -34,6 +34,7 @@ evidence from usability. Never silently reclassify failures as passes.
 | A03 | Minimal fixture title metadata | Test fixture | Corrected; verified |
 | A04 | Indexed radical MathML | Native LaTeX/tagging limitation in tested traditional AMS configuration | Reproduced in matched controls; both Unicode mitigations verified in native and Ximera radical fixtures |
 | A05 | Poppler MathML and ListNumbering warnings | Unresolved inspection/structure issue | Investigate separately |
+| A06 | Boxed and decorated given-answer MathML fragmentation | Native LaTeX/tagging limitation reproduced with lua-unicode-math | Confirmed multiple-root anomaly; mitigation and usability pending |
 
 ### A01 — Unbalanced title paragraph hooks
 
@@ -139,3 +140,24 @@ identical raw tag topology within each Unicode package. This verifies
 ordinary visible answers and the tested nested problems, not all answer
 renderers, attributes, glyph content or screen-reader behavior.
 Evidence: /tmp/xm-a11y-problem-math.XwIRli4M.
+
+
+### A06 — Boxed and decorated mathematical structure fragmentation
+
+User execution at 6dc740d85fac4cd3252cc74a4da4c809c2e87e65, TeX Live 2026,
+LuaHBTeX 1.24.0, veraPDF 1.30.4, qpdf 12.3.2. Six matched native/Ximera
+visible renderer fixtures use lua-unicode-math to remove A04 as a confounder.
+The native equivalent is \ensuremath{#1} for plain,
+\fbox{\ensuremath{#1}} for boxed, and
+\underset{\scriptstyle\mathrm{given}}{\fbox{\ensuremath{#1}}} for given.
+All six compiled and passed UA-2 and tagged title/body marker assertions.
+Plain passed all three MathML checks. Every boxed formula (superscript,
+fraction, indexed radical) had two direct math roots; every decorated
+given formula had six. Native and Ximera pairs had identical ordered
+topology after removing mstyle wrappers, though raw topology differed.
+This reproduces the anomaly without Ximera, but does not establish its
+precise upstream implementation cause, historical Ximera scope, glyph
+fidelity, or actual assistive-technology effect. Keep assertions active.
+Inspect raw root structures and test alternative renderers separately.
+Evidence: /tmp/xm-a11y-answer-renderers.pZmrkPRy.
+No production fix or workaround for A06 has been verified.

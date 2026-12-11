@@ -401,3 +401,40 @@ must not be required to appear in the accessible output.
 Full corpus: 35 PDF configurations and 31 Python unit tests. The new
 cases are not yet executed. They do not test hidden or flexible-width
 answers, un-decorated given answers, Sage, or assistive technology.
+
+## Hidden-answer isolation
+
+The verified visible boxed and given-answer multiple-root anomaly is A06.
+The next ten fixtures compare native and Ximera versions of ordinary
+visible, dotted, fixed-line, flexible-line and flexible-box answer
+rendering with identical mathematical solution content. All use
+lua-unicode-math. Ximera hidden cases use the handout option and the
+selected handoutAnswerFormat, while native cases use equivalent macros
+from src/answer.dtx. A unique solution-only text sentinel and distinctive
+fraction/superscript topology allow bounded leakage checks. A hidden
+placeholder may legitimately have no math root; do not require hidden
+solution mathematics to appear. The separate checker checks pdftotext,
+non-stream qpdf object strings and reachable MathML tags, plus surrounding
+text markers and multiple-root diagnostics. A visible positive control
+for the same class is required before a hidden case may pass.
+
+    python3 tests/accessibility/test-pdf-hidden.py
+    out=$(mktemp -d /tmp/xm-a11y-hidden.XXXXXXXX)
+    cases=()
+    for cls in article ximera; do
+        for kind in visible dots line flexline flexbox; do
+            cases+=(--case "$cls-hidden-answer-$kind")
+        done
+    done
+    python3 tests/accessibility/run-pdf.py --checkout . --output "$out" "${cases[@]}"
+    python3 tests/accessibility/check-pdf-hidden.py "$out/summary.json" --output "$out/hidden.json"
+
+This is not a complete PDF sanitization, content-stream or glyph/MCID
+audit. No absence-of-leakage guarantee is made: encoded/fragmented text,
+unused streams and non-text content may require separate inspection.
+A retained operation without rendered text is a structural finding,
+not proof that a student can recover the solution. Blank-placeholder
+usability and screen-reader behavior remain separate manual checks.
+Exit 0 = assessed assertions met, 1 = observed failure, 2 = unavailable.
+Full corpus: 45 PDF configurations and 37 Python unit tests. New probes
+and six synthetic tests still require execution.

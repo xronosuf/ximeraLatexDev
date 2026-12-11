@@ -50,6 +50,16 @@ CASES = (
     ("ximera-answer-renderer-plain", "ximera-answer-renderer-plain.tex", False),
     ("ximera-answer-renderer-boxed", "ximera-answer-renderer-boxed.tex", False),
     ("ximera-answer-renderer-given", "ximera-answer-renderer-given.tex", False),
+    ("article-hidden-answer-visible", "article-hidden-answer-visible.tex", False),
+    ("article-hidden-answer-dots", "article-hidden-answer-dots.tex", False),
+    ("article-hidden-answer-line", "article-hidden-answer-line.tex", False),
+    ("article-hidden-answer-flexline", "article-hidden-answer-flexline.tex", False),
+    ("article-hidden-answer-flexbox", "article-hidden-answer-flexbox.tex", False),
+    ("ximera-hidden-answer-visible", "ximera-hidden-answer-visible.tex", False),
+    ("ximera-hidden-answer-dots", "ximera-hidden-answer-dots.tex", False),
+    ("ximera-hidden-answer-line", "ximera-hidden-answer-line.tex", False),
+    ("ximera-hidden-answer-flexline", "ximera-hidden-answer-flexline.tex", False),
+    ("ximera-hidden-answer-flexbox", "ximera-hidden-answer-flexbox.tex", False),
 )
 
 

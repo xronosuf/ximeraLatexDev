@@ -115,3 +115,14 @@ each Unicode package. No additional observed structural failure from
 ordinary answer rendering. Next increment tests plain, boxed and given
 visible renderers against native equivalents, using lua-unicode-math to
 remove the A04 confounder. These new probes and two unit tests are unrun.
+
+## Verified visible answer renderer matrix
+
+All fifteen MathML unit tests passed (31 total across the three suites).
+All six native/Ximera renderer cases compiled, passed UA-2, and passed
+tagged title/body marker checks. Both plain cases passed MathML; both
+boxed cases had two direct math roots for all three formulas; both
+decorated given cases had six. Every native/Ximera pair matched in
+mstyle-ignored topology, even for failed cases; raw topology differed.
+See A06. The hidden answer fixtures and separate checker added next
+are unrun; no leakage or hidden-answer defect is claimed yet.
