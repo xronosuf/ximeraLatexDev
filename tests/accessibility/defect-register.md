@@ -859,3 +859,17 @@ Post-styling and upstream master also match those profiles' HTML
 hashes pairwise (not all six revisions are byte-identical). Generated
 HTML documents only, not a universal runtime or asset-equality claim.
 No new defect or production change. Historical matrix phase complete.
+
+
+### Authored-document compilation attribution confirmed
+
+The retained integration logs confirm tagpdf automatic text-unit
+paragraph-hook imbalance on all three real documents: MAC1140 reasoning
+59 begin / 57 end; First Steps standalone activity 53 / 51; First Steps
+xourse 85 / 79. These match the +2 standalone and +6 collection
+imbalance signatures from the synthetic corpus. No PDF produced.
+The combined A01/A02 candidate passed all three strict UA-2 validations.
+This is additional real-document evidence for A01; A02 has independent
+native and Ximera heading comparisons. The authored-document gate is
+complete. No new production changes, merges or PRs. Preserve evidence
+and prepare the report and separate proposed corrections for review.
