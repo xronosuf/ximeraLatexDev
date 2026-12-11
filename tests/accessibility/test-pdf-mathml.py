@@ -124,6 +124,19 @@ class TestMathML(unittest.TestCase):
         self.assertEqual(len(report["formulas"][0]["raw_topology"]), 2)
         self.assertNotIn("MathML elements outside recognized Formula math roots", report["errors"])
 
+    def test_formula_list_depths(self):
+        def node(tag, *children):
+            return {"tag": tag, "children": list(children)}
+        formula = node("Formula")
+        tree = [node("Document",
+                     node("L", node("LI", node("LBody",
+                         formula, formula,
+                         node("L", node("LI", node("LBody",
+                             formula, formula, formula)))))),
+                     formula)]
+        self.assertEqual(list(m.formula_list_depths(tree)), m.PROBLEM_DEPTHS)
+        self.assertEqual(list(m.formula_list_depths([formula])), [0])
+
     def test_bad_reference(self):
         d = example()
         obj(d, 8)["/K"] = ["999 0 R"]

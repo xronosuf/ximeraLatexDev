@@ -25,6 +25,11 @@ COUNTS = {"article-control": 4, "article-amsthm": 5,
 RADICAL_CASES = {f"{cls}-radicals-{pkg}" for cls in ("article", "ximera")
                  for pkg in ("traditional", "unicode-math", "lua-unicode-math")}
 COUNTS.update({name: 3 for name in RADICAL_CASES})
+PROBLEM_MATH_CASES = {f"ximera-problem-math-{kind}-{pkg}"
+                      for kind in ("plain", "answer")
+                      for pkg in ("traditional", "unicode-math", "lua-unicode-math")}
+COUNTS.update({name: 6 for name in PROBLEM_MATH_CASES})
+PROBLEM_DEPTHS = [1, 1, 2, 2, 2, 0]
 ARITY = {"msup": 2, "msub": 2, "msubsup": 3, "mfrac": 2,
          "mroot": 2, "munder": 2, "mover": 2, "munderover": 3}
 PROBES = [
@@ -43,6 +48,15 @@ RADICAL_PROBES = [
     ("ordinary square root", ("msqrt",)),
     ("cube root", ("mroot",)),
     ("variable-index root", ("mroot",)),
+]
+
+PROBLEM_PROBES = [
+    ("outer superscript", ("msup",)),
+    ("outer fraction", ("mfrac",)),
+    ("inner square root", ("msqrt",)),
+    ("inner indexed radical", ("mroot",)),
+    ("inner subscript", ("msub",)),
+    ("display integral", ("msubsup", "munderover")),
 ]
 
 
@@ -134,6 +148,17 @@ def descendants(nodes):
             yield from descendants(node["children"])
 
 
+def formula_list_depths(nodes, depth=0):
+    """Count nested list-item body ancestors for each reachable Formula."""
+    for node in nodes:
+        if "tag" not in node:
+            continue
+        current = depth + int(node["tag"] == "LBody")
+        if node["tag"] == "Formula":
+            yield current
+        yield from formula_list_depths(node["children"], current)
+
+
 def element_children(node):
     return [x for x in node["children"] if "tag" in x]
 
@@ -158,7 +183,12 @@ def math_report(data, case):
         errors.append(f"Expected {COUNTS[case]} Formula elements, found {len(formulas)}")
     reports = []
     owned_math = set()
-    probes = RADICAL_PROBES if case in RADICAL_CASES else (PROBES if case.endswith("-mathml") else [])
+    probes = (RADICAL_PROBES if case in RADICAL_CASES else
+              PROBLEM_PROBES if case in PROBLEM_MATH_CASES else
+              PROBES if case.endswith("-mathml") else [])
+    depths = list(formula_list_depths(tree))
+    if case in PROBLEM_MATH_CASES and depths != PROBLEM_DEPTHS:
+        errors.append(f"Expected formula LBody depths {PROBLEM_DEPTHS}, found {depths}")
     for i, formula in enumerate(formulas, 1):
         issues = []
         if formula["namespace"] != PDF2:
@@ -170,7 +200,8 @@ def math_report(data, case):
         owned_math.update(id(n) for n in all_math_nodes)
         raw = [s for root in roots for s in signature(root)]
         normalized = [s for root in roots for s in signature(root, ignore_style=True)]
-        content_count = 0
+        content_count = sum(c.get("content") in ("MCID", "MCR")
+                            for n in all_math_nodes for c in n["children"])
         if len(roots) != 1:
             issues.append(f"Expected one direct MathML math root, got {len(roots)}")
         else:
@@ -184,8 +215,6 @@ def math_report(data, case):
                 count = len(element_children(n))
                 if n["tag"] in ARITY and count != ARITY[n["tag"]]:
                     issues.append(f"{n['tag']} has {count} children, expected {ARITY[n['tag']]}")
-                content_count += sum(c.get("content") in ("MCID", "MCR")
-                                     for c in n["children"])
             if content_count == 0:
                 issues.append("No marked-content reference within MathML")
             if i <= len(probes):
@@ -211,6 +240,7 @@ def math_report(data, case):
                               f"{tag_counts[expected]} and {tag_counts[other]}")
         reports.append({"index": i, "probe": probes[i-1][0] if i <= len(probes) else None,
                         "direct_math_roots": len(roots), "mathml_tag_counts": dict(tag_counts),
+                        "list_body_depth": depths[i-1],
                         "raw_topology": raw,
                         "style_ignored_topology": normalized,
                         "marked_content_refs": content_count, "errors": issues})
@@ -292,6 +322,9 @@ def evaluate(summary_path, qpdf):
                          ("article-radicals-traditional", "ximera-radicals-traditional", False),
                          ("article-radicals-unicode-math", "ximera-radicals-unicode-math", False),
                          ("article-radicals-lua-unicode-math", "ximera-radicals-lua-unicode-math", False),
+                         ("ximera-problem-math-plain-traditional", "ximera-problem-math-answer-traditional", True),
+                         ("ximera-problem-math-plain-unicode-math", "ximera-problem-math-answer-unicode-math", True),
+                         ("ximera-problem-math-plain-lua-unicode-math", "ximera-problem-math-answer-lua-unicode-math", True),
                          ("ximera-theorem", "ximera-theorem-styled", True),
                          ("ximera-theorem-no-title", "ximera-theorem-no-title-styled", True)):
         pair = compare_pair(result["cases"], a, b, strict)

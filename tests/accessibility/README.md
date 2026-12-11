@@ -341,3 +341,35 @@ accessibility failure. The new Ximera fixtures test author-level package
 opt-in only, not existing course or font compatibility. All assertions
 remain active; inspect per-case results even if the overall command exits
 nonzero due to known failures. Record any new mismatch in defect-register.md.
+
+## Nested problem and visible answer mathematics
+
+The six radical configurations were verified on the user's TeX Live 2026
+installation. Both Unicode packages worked when explicitly loaded in a
+Ximera preamble; traditional AMS retains the known A04 failure. No class
+default is changed. Use only one Unicode package at a time.
+
+Six additional fixtures pair ordinary visible default answer rendering
+with direct math inside identical problem/question environments under each
+of the three package configurations. They test superscript, fraction,
+square root, indexed radical, subscript and a display integral. The qpdf
+checker additionally asserts Formula list-body depths [1,1,2,2,2,0],
+checks mathematical operations, and compares complete style-ignored ordered
+tag topology for each direct/answer pair if both pass. The semantic checker
+checks the three body markers and XMP title. This is not a test of hidden,
+given, boxed or flexible-width answers, Sage, HTML, or symbol fidelity.
+Traditional indexed radical failures are expected but not suppressed.
+
+    python3 tests/accessibility/test-pdf-mathml.py
+    out=$(mktemp -d /tmp/xm-a11y-problem-math.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout . --output "$out" \
+        --case ximera-problem-math-plain-traditional --case ximera-problem-math-answer-traditional \
+        --case ximera-problem-math-plain-unicode-math --case ximera-problem-math-answer-unicode-math \
+        --case ximera-problem-math-plain-lua-unicode-math --case ximera-problem-math-answer-lua-unicode-math
+    python3 tests/accessibility/check-pdf-mathml.py "$out/summary.json" --output "$out/mathml.json"
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+Full corpus: 29 PDF configurations and 29 Python unit tests across three
+suites. The new probes test current default visible answer rendering,
+without title or heading commands. If the direct and answer pair diverges,
+inspect raw topology and actual source before assigning attribution.

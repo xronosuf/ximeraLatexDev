@@ -88,3 +88,17 @@ mroot(mi,mn), and mroot(mrow(mi,mo,mn),mi). This verifies native article
 structural mitigation for the tested package configurations, not a
 Ximera mitigation or glyph-content verification. New permanent matched
 radical fixtures and two additional synthetic tests await execution.
+
+## Verified matched radical matrix
+
+All twelve MathML unit tests passed (28 total across the three Python
+suites). All six permanent radical fixtures compiled and passed UA-2.
+Traditional article and Ximera both failed formula 2 and 3 with ten roots,
+zero mroot and five msqrt. Native and Ximera passed in both Unicode
+configurations. Within each Unicode package pair raw topology differed,
+but mstyle-ignored topology was equal for all three formulas. The
+traditional failure remains active. See A04 in the defect register.
+
+Next increment adds six nested problem math fixtures pairing direct
+math with ordinary visible answer rendering under each math package.
+These new fixtures and one additional depth unit test are not yet run.

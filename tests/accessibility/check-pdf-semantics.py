@@ -54,6 +54,12 @@ for name in ("article-amsthm", "ximera-theorem", "ximera-theorem-styled",
     BODY_CASES[name] = ["DefinitionBodyMarker", "ExampleBodyMarker",
                         "TheoremBodyMarker", "ProofBodyMarker", "TheoremEndMarker"]
 
+for kind in ("plain", "answer"):
+    for pkg in ("traditional", "unicode-math", "lua-unicode-math"):
+        name = f"ximera-problem-math-{kind}-{pkg}"
+        TITLE_CASES[name] = "Nested problem mathematical answer probe"
+        BODY_CASES[name] = ["OuterMathMarker", "InnerMathMarker", "FinalMathMarker"]
+
 NODE = re.compile(r"^(\s*)([A-Za-z][A-Za-z0-9_-]*)\s+<ID\.[^>]+>")
 QUOTED = re.compile(r'^\s*"(.*)"\s*$')
 

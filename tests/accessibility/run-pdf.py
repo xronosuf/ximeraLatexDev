@@ -38,6 +38,12 @@ CASES = (
     ("ximera-radicals-traditional", "ximera-radicals-traditional.tex", False),
     ("ximera-radicals-unicode-math", "ximera-radicals-unicode-math.tex", False),
     ("ximera-radicals-lua-unicode-math", "ximera-radicals-lua-unicode-math.tex", False),
+    ("ximera-problem-math-plain-traditional", "ximera-problem-math-plain-traditional.tex", False),
+    ("ximera-problem-math-answer-traditional", "ximera-problem-math-answer-traditional.tex", False),
+    ("ximera-problem-math-plain-unicode-math", "ximera-problem-math-plain-unicode-math.tex", False),
+    ("ximera-problem-math-answer-unicode-math", "ximera-problem-math-answer-unicode-math.tex", False),
+    ("ximera-problem-math-plain-lua-unicode-math", "ximera-problem-math-plain-lua-unicode-math.tex", False),
+    ("ximera-problem-math-answer-lua-unicode-math", "ximera-problem-math-answer-lua-unicode-math.tex", False),
 )
 
 

@@ -32,7 +32,7 @@ evidence from usability. Never silently reclassify failures as passes.
 | A01 | Activity title paragraph hooks | Inherited Ximera implementation | Confirmed; temporary correction verified |
 | A02 | Ordinary section/subsection heading tags | Inherited dependency compatibility (titlesec) | Correction committed and targeted regression verified |
 | A03 | Minimal fixture title metadata | Test fixture | Corrected; verified |
-| A04 | Indexed radical MathML | Native LaTeX/tagging limitation in tested traditional AMS configuration | Reproduced in matched controls; two native Unicode mitigations verified; Ximera opt-in pending |
+| A04 | Indexed radical MathML | Native LaTeX/tagging limitation in tested traditional AMS configuration | Reproduced in matched controls; both Unicode mitigations verified in native and Ximera radical fixtures |
 | A05 | Poppler MathML and ListNumbering warnings | Unresolved inspection/structure issue | Investigate separately |
 
 ### A01 — Unbalanced title paragraph hooks
@@ -106,9 +106,16 @@ mroot(mrow(mi,mo,mn),mi) for the variable-index root. This verifies
 structural mitigation in native article on the tested toolchain, not
 glyph fidelity or screen-reader behavior. Six permanent radical fixtures
 now cover traditional and both Unicode configurations in article and
-Ximera. Keep the traditional failure visible. Ximera opt-in compatibility
-and full package/font compatibility are not yet verified; do not change
-the class default on this evidence alone.
+Ximera. Keep the traditional failure visible. The user ran all six permanent radical fixtures at 73aa6f7efd778ba244ec0e206af69bd9be74283e:
+all compiled and passed UA-2, both traditional cases failed the two
+indexed radical checks identically, and all four Unicode cases passed.
+Within each Unicode package pair the article and Ximera topologies
+matched after removing mstyle wrappers (raw topology differed).
+Author-level opt-in to either package is therefore a verified mitigation
+for the tested Ximera radical fixtures. Do not load both packages together.
+Evidence: /tmp/xm-a11y-radical-matrix.VjM3NI1u. Full math/font, HTML,
+answer and Sage compatibility and assistive-technology usability remain
+unverified; do not change the class default on this evidence alone.
 
 ### A05 — Inspection warnings
 
