@@ -84,7 +84,8 @@ COLLECTION_ROLES = {
     for name in ("article-collection-hierarchy", "xourse-roles",
                  "xourse-roles-title-diagnostic", "article-collection-grouped",
                  "xourse-roles-native-headings", "xourse-roles-tagging-default",
-                 "xourse-roles-tagging-styled")
+                 "xourse-roles-tagging-styled", "xourse-roles-tagging-pretitles",
+                 "xourse-roles-tagging-multiline")
 }
 CONTENTS_CASES = {"xourse-toc": ["First Contents Topic", "Second Contents Topic"]}
 for name in ("article-collection-hierarchy", "xourse-inclusion", "xourse-cover",
@@ -108,6 +109,12 @@ for name in ("article-collection-grouped", "xourse-roles-native-headings",
              "xourse-roles-tagging-default", "xourse-roles-tagging-styled"):
     TITLE_CASES[name] = "Collection accessibility probe"
     BODY_CASES[name] = list(BODY_CASES["xourse-roles"])
+
+for name in ("xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline"):
+    TITLE_CASES[name] = "Collection accessibility probe"
+    BODY_CASES[name] = ["ChapterPretitleMarker", "ChapterBodyMarker",
+                        "SectionPretitleMarker", "SectionBodyMarker", "InnerBodyMarker",
+                        "PracticePretitleMarker", "PracticeBodyMarker", "CollectionEndMarker"]
 
 NODE = re.compile(r"^(\s*)([A-Za-z][A-Za-z0-9_-]*)\s+<ID\.[^>]+>")
 QUOTED = re.compile(r'^\s*"(.*)"\s*$')

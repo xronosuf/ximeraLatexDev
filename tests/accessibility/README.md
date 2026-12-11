@@ -933,3 +933,37 @@ arbitrary renderer compatibility or navigation. No production changes.
 Repeat the preceding four-case command with a new output directory.
 The current fixtures supersede the original title/begin version. Keep
 all prior evidence. The full corpus remains 73 configurations.
+
+### Verified socket wrapper and title edge cases
+
+Revised section socket probes at b57d928 against bf0f2c0: all four
+cases compiled and passed UA-2. Default roles retained A09. Native
+heading diagnostic and both socket wrappers (default and custom
+presentation) passed heading order and hierarchy, body and metadata
+checks and compile-time role counter assertions. This demonstrates
+semantic initialization/restoration around the tested existing visual
+formatters, independent of visual style. It does not yet establish
+navigation targets, preservation of nested heading number/label
+behavior, arbitrary multi-paragraph formatters, or parts. Evidence:
+ /tmp/xm-a11y-role-sockets.zc97ZmyW.
+
+Two new cases use actual optional title pretitles on three separately
+authored included activities. The first retains default visual hooks;
+the second uses custom alignment/font and a forced line break between
+the displayed number and title, within one paragraph. Both retain the
+verified socket wrapper, counter assertions and expected H1/H2/H3/H2
+hierarchy. Require the three pretitle markers in the ordinary paragraph
+body-marker sequence and actual recorder resolution of the three new
+child files. The multiline case is not a multi-paragraph title.
+No production change. These two probes are unexecuted; the corpus now
+has 75 configurations and 48 previously verified Python unit tests.
+
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    out=$(mktemp -d /tmp/xm-a11y-role-edge.XXXXXXXX)
+    python3 tests/accessibility/run-pdf.py --checkout "$candidate" --output "$out" \
+        --case xourse-roles-tagging-pretitles --case xourse-roles-tagging-multiline
+    python3 tests/accessibility/check-pdf-semantics.py "$out/summary.json" --output "$out/semantics.json"
+
+If these pass, investigate navigation and preservation of native
+nested counter/label behavior before deciding on the production
+interface and part/standalone/ordinary-activity heading policies.

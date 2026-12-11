@@ -359,3 +359,16 @@ Remove speculative private-name arity detection. This follows the
 installed initialization logic; the revised wrapper is still an
 unverified experiment, not a guarantee of proper heading closure,
 arbitrary renderer compatibility or navigation. No production changes.
+
+## Verified default and custom role socket wrappers
+
+Revised section socket probes at b57d928 against bf0f2c0: all four
+cases compiled and passed UA-2. Default roles retained A09. Native
+heading diagnostic and both socket wrappers (default and custom
+presentation) passed heading order and hierarchy, body and metadata
+checks and compile-time role counter assertions. This demonstrates
+semantic initialization/restoration around the tested existing visual
+formatters, independent of visual style. It does not yet establish
+navigation targets, preservation of nested heading number/label
+behavior, arbitrary multi-paragraph formatters, or parts. Evidence:
+ /tmp/xm-a11y-role-sockets.zc97ZmyW.

@@ -91,6 +91,8 @@ CASES = (
     ("xourse-roles-native-headings", "xourse-roles-native-headings.tex", False),
     ("xourse-roles-tagging-default", "xourse-roles-tagging-default.tex", False),
     ("xourse-roles-tagging-styled", "xourse-roles-tagging-styled.tex", False),
+    ("xourse-roles-tagging-pretitles", "xourse-roles-tagging-pretitles.tex", False),
+    ("xourse-roles-tagging-multiline", "xourse-roles-tagging-multiline.tex", False),
 )
 
 
@@ -332,7 +334,8 @@ def main():
                     shutil.copyfile(child, work / child.name)
                 info["fixture_child_sha256"] = {p.name: digest(p) for p in children}
                 if case_id in ("xourse-roles-title-diagnostic", "xourse-roles-native-headings",
-                                   "xourse-roles-tagging-default", "xourse-roles-tagging-styled") and not missing and not all(
+                                   "xourse-roles-tagging-default", "xourse-roles-tagging-styled",
+                                   "xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline") and not missing and not all(
                         hook in (checkout / "ximera.cls").read_text(errors="replace") for hook in
                         ("xmActivityPretitleFormat", "xmActivityTitleFormat", "xmChapterPretitleFormat",
                          "xmChapterTitleFormat", "xmSectionPretitleFormat", "xmSectionTitleFormat")):
@@ -410,6 +413,9 @@ def main():
             if case_id == "xourse-inclusion" or case_id.startswith("xourse-roles"):
                 required = ("collection-body-a.tex", "collection-body-b.tex") if case_id == "xourse-inclusion" else (
                     "collection-chapter.tex", "collection-section.tex", "collection-practice.tex")
+                if case_id in ("xourse-roles-tagging-pretitles", "xourse-roles-tagging-multiline"):
+                    required = tuple("collection-pretitle-" + kind + ".tex"
+                                     for kind in ("chapter", "section", "practice"))
                 if any((work / name).resolve() not in inputs for name in required):
                     info.update(status="dependency_mismatch", error="Recorder missing required included activity")
                     continue
