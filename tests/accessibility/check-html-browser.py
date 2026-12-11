@@ -104,6 +104,38 @@ def toggle_note(locator):
             "after_enter": opened, "after_space": closed, "focus_retained": focused}
 
 
+def toggle_popover(locator, page):
+    """Use native popover state, not an explicit aria-expanded attribute."""
+    if locator.count() != 1:
+        return {"status": "fail", "reason": "Expected one popover trigger"}
+
+    def state():
+        return locator.evaluate("""el => {
+            const target = document.getElementById(el.getAttribute('popovertarget'));
+            return {valid: !!target && target.getAttribute('popover') === 'auto',
+                    open: !!target && target.matches(':popover-open'),
+                    visible: !!target && !!target.getClientRects().length};
+        }""")
+    initial = state()
+    locator.focus()
+    locator.press("Enter")
+    opened = state()
+    locator.press("Space")
+    closed = state()
+    locator.press("Enter")
+    reopened = state()
+    page.keyboard.press("Escape")
+    escaped = state()
+    focused = locator.evaluate("(el) => el === document.activeElement")
+    hidden = {"valid": True, "open": False, "visible": False}
+    shown = {"valid": True, "open": True, "visible": True}
+    good = initial == hidden and opened == shown and closed == hidden and \
+           reopened == shown and escaped == hidden and focused
+    return {"status": "pass" if good else "fail", "initial": initial,
+            "after_enter": opened, "after_space": closed,
+            "reopened": reopened, "after_escape": escaped, "focus_retained": focused}
+
+
 def inspect(page, context, profile):
     cdp = context.new_cdp_session(page)
     cdp.send("Accessibility.enable")
@@ -111,7 +143,7 @@ def inspect(page, context, profile):
     images = ax_summary(cdp, '[role="img"]')
     summaries = ax_summary(cdp, "summary")
     buttons = ax_summary(cdp, 'button[aria-label^="Footnote "]')
-    expected_count = 3 if profile == "native" else 2
+    expected_count = 3 if profile.startswith("native") else 2
 
     def named(index, marker):
         return len(images) > index and images[index]["present"] and \
@@ -121,7 +153,7 @@ def inspect(page, context, profile):
     checks = {"image_count": len(images) == expected_count,
               "legacy_computed_name": named(0, "LegacyDescriptionMarker"),
               "modern_computed_name": named(1, "ModernDescriptionMarker")}
-    if profile == "native":
+    if profile.startswith("native"):
         checks["negative_missing_label_control"] = len(images) == 3 and \
             not (images[2]["name"] or "").strip()
 
@@ -132,7 +164,11 @@ def inspect(page, context, profile):
     order, seen = observe_tab_order(page, targets)
     interactions = {}
     for key, locator in targets.items():
-        interactions[key] = toggle_note(locator) if key == "footnote" else toggle_disclosure(locator)
+        if key == "footnote":
+            interactions[key] = (toggle_popover(locator, page) if profile in ("online-popover", "native-popover")
+                                 else toggle_note(locator))
+        else:
+            interactions[key] = toggle_disclosure(locator)
         checks[key + "_tab_reachable"] = key in seen
         checks[key + "_keyboard_toggle"] = interactions[key]["status"] == "pass"
     # A focusable summary can still be ignored in the browser AX tree.
@@ -211,8 +247,10 @@ def main():
         profiles = [line.split("=", 1)[1] for line in provenance.splitlines()
                     if line.startswith("fixture_profile=")]
         profile = profiles[0] if profiles else "online-semantics"
-        if profile not in ("online-semantics", "image-labels"):
+        if profile not in ("online-semantics", "image-labels", "online-popover"):
             ap.error("Unexpected fixture profile: " + profile)
+        if profile == "online-popover" and not any(c[1] == "native-popover" for c in cases):
+            cases.append((Path(__file__).resolve().parent / "html-fixtures/native-popover-control.html", "native-popover", None))
         for backend in ("direct", "baked"):
             cases.append((directory / backend / "probe.html", profile,
                           static.get(backend, {}).get("html_sha256")))
@@ -224,7 +262,7 @@ def main():
             try:
                 for path, profile, expected_hash in cases:
                     try:
-                        if profile != "native" and (not expected_hash or
+                        if not profile.startswith("native") and (not expected_hash or
                                 hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash):
                             raise ValueError("Missing/mismatched retained HTML evidence")
                         result = run_page(browser, path, profile)

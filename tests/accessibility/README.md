@@ -1603,3 +1603,26 @@ Generated HTML hashes match earlier static reports. Record exact
 browser.version from the report at final evidence collection.
 
 Next coverage: opt-in native popover footnotes, then math/response markup and broader automated checks. Do not reopen A10 during discovery.
+
+
+### Opt-in native popover footnotes (unexecuted)
+
+The online-popover profile is identical to online-semantics except
+xmUsePopoverFootnotestrue. The browser checks native popover
+open/visible states on Enter, Space, reopening, Escape and retained
+focus, rather than requiring an explicit aria-expanded attribute.
+A native HTML popover control is included, alongside the existing
+inline control. Existing assertions and A10 failures are retained.
+No production edits. Run only the two new generated pages:
+
+    git pull --ff-only
+    source "$HOME/sage-test/a11y-browser-venv/bin/activate"
+    candidate=/tmp/xm-a11y-title-fixed.7Eip2tbM/source
+    popout=$(mktemp -d /tmp/xm-a11y-popover.XXXXXXXX)
+    bash tests/accessibility/run-html.sh "$candidate" "$popout" online-popover
+    python tests/accessibility/check-html-semantics.py "$popout" --profile online-popover
+    python tests/accessibility/check-html-browser.py "$popout" --output "$popout/browser.json"
+
+No comprehensive rerun. The new profile, control and browser code
+are unexecuted. Next math/response markup and broader automated
+checks, followed by historical/final matrix and report.

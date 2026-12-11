@@ -111,7 +111,7 @@ def assess(raw, profile="online-semantics"):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("directory", type=Path)
-    ap.add_argument("--profile", choices=("online-semantics", "image-labels"), default="online-semantics")
+    ap.add_argument("--profile", choices=("online-semantics", "image-labels", "online-popover"), default="online-semantics")
     args = ap.parse_args()
     provenance = (args.directory / "provenance.txt").read_text(encoding="utf-8")
     recorded = [line.split("=", 1)[1] for line in provenance.splitlines() if line.startswith("fixture_profile=")]
