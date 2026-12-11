@@ -1148,3 +1148,53 @@ the tagged hierarchy and compare label and contents records before
 deciding whether a semantic-only level mapping is necessary. Separate
 actual destination geometry, default-depth behavior and full ToC
 testing remain unverified. Run only these two cases.
+
+
+### A09 — Navigation parity verified; isolate semantic-only level mapping
+
+
+Jason executed the two navigation probes at harness 7323dd5 on the
+previously verified A01/A02 candidate. Both compiled and passed UA-2
+(4.91s baseline, 4.96s tagged). Baseline semantics failed with only
+H2 "1.1 Inner Topic" and three role titles in P. Tagged semantics
+passed the expected H1/H2/H3/H2 hierarchy, and both passed the
+compile-time role counter assertions. All four reported contents
+records and all four newlabel records are exactly identical between
+the two variants: page 2 throughout; role anchors section*.1,
+section*.2, section*.3; inner heading subsection.1.1 and reference
+number 1.1. The existing role labels have empty reference text/name
+fields; preserve as evidence, not proof that baseline references
+are ideal. No bookmark output was supplied. The visible ToC was
+disabled, and secnumdepth was explicitly 3 in both probes.
+Evidence: /tmp/xm-a11y-role-nav.28iLat6b.
+This establishes the tested semantic hierarchy and auxiliary record
+parity, not actual destination geometry, default-depth numbering,
+or preservation across every structural role. No production correction.
+
+Next use the existing artifacts, without compilation. Compare named
+destination coordinates with Poppler, inspect warnings, and inspect the
+actual installed kernel section implementation before choosing how to
+preserve the legacy native heading level for numbering while supplying
+a distinct semantic level to tagging. Avoid globally changing
+secnumdepth or silently changing the counter name. The earlier
+@startsection level-3 experiment changes both semantic and native
+numbering depth. The goal is semantic-only remapping, not a new
+numbering policy. Use the exact installed kernel source rather than
+assuming private socket contracts from a different TeX Live version.
+
+    out=/tmp/xm-a11y-role-nav.28iLat6b
+    for kind in baseline tagged; do
+        d="$out/xourse-roles-navigation-$kind"
+        pdfinfo -dests "$d/probe.pdf" > "$d/destinations.txt"
+        echo "===== $kind destinations ====="
+        cat "$d/destinations.txt"
+        echo "===== $kind relevant log warnings ====="
+        grep -Ei 'duplicate|destination|undefined references|Rerun to get cross-references' "$d/probe.log" || true
+    done
+    diff -u "$out/xourse-roles-navigation-baseline/destinations.txt" "$out/xourse-roles-navigation-tagged/destinations.txt" || true
+    sec=$(kpsewhich latex-lab-testphase-sec.sty)
+    echo "===== $sec ====="
+    grep -n -E '@startsection|@sect|@ssect|sec/(begin|end|title/init)' "$sec"
+
+No new fixtures or full rerun for this checkpoint. Use the actual
+destination and kernel evidence to select the next narrow test.

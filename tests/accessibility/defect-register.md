@@ -533,3 +533,24 @@ regression. Precise mechanism and AT effect remain undetermined.
 Preserve both failing assertions. The separate seven-heading result
 for alignment-dependent \\ remains an experimental wrapper limitation.
 Defer further multiline work. No production changes.
+
+### A09 — Matched navigation and counter results
+
+
+Jason executed the two navigation probes at harness 7323dd5 on the
+previously verified A01/A02 candidate. Both compiled and passed UA-2
+(4.91s baseline, 4.96s tagged). Baseline semantics failed with only
+H2 "1.1 Inner Topic" and three role titles in P. Tagged semantics
+passed the expected H1/H2/H3/H2 hierarchy, and both passed the
+compile-time role counter assertions. All four reported contents
+records and all four newlabel records are exactly identical between
+the two variants: page 2 throughout; role anchors section*.1,
+section*.2, section*.3; inner heading subsection.1.1 and reference
+number 1.1. The existing role labels have empty reference text/name
+fields; preserve as evidence, not proof that baseline references
+are ideal. No bookmark output was supplied. The visible ToC was
+disabled, and secnumdepth was explicitly 3 in both probes.
+Evidence: /tmp/xm-a11y-role-nav.28iLat6b.
+This establishes the tested semantic hierarchy and auxiliary record
+parity, not actual destination geometry, default-depth numbering,
+or preservation across every structural role. No production correction.
