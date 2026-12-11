@@ -719,3 +719,43 @@ and browser versions are retained in JSON but were not printed in
 the supplied console output. Do not assert that those observations
 passed additional checks. The answer-box and production response
 runtime were explicitly excluded. No production changes.
+
+
+### Broad offline axe-core audit — initial results
+
+Jason executed axe-core 4.10.3 at harness a5f43f5 on twelve retained
+generated HTML pages and two native HTML controls. All fourteen audits
+completed and reported violations. The controls intentionally include
+an unnamed role=img and lack full page landmarks. Raw results retained:
+ /tmp/xm-a11y-html-attribution.6w4dvsd5/axe.json.
+
+Rule counts per page (not counts of distinct underlying defects):
+| Profile/revision (each direct and baked) | landmark-one-main | nested-interactive | page-has-heading-one | region | role-img-alt | target-size | passes | inapplicable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native inline and popover controls (one each) | 1 | 0 | 0 | 6 | 1 | 3 | 23 | 65 |
+| Candidate online-semantics | 1 | 1 | 1 | 10 | 1 | 2 | 34 | 54 |
+| Master image-labels | 1 | 1 | 1 | 5 | 1 | 0 | 25 | 63 |
+| Candidate image-labels | 1 | 1 | 1 | 5 | 1 | 0 | 25 | 63 |
+| Candidate online-popover | 1 | 1 | 1 | 10 | 1 | 2 | 33 | 55 |
+| Master math-responses | 1 | 0 | 1 | 9 | 0 | 0 | 13 | 75 |
+| Candidate math-responses | 1 | 0 | 1 | 9 | 0 | 0 | 13 | 75 |
+
+Axe impact: serious for nested-interactive, role-img-alt and target-size;
+moderate for the three page-structure rules. Incomplete checks:
+aria-valid-attr-value in both native controls and all generated
+image-containing profiles; color-contrast additionally in generated
+image-containing profiles. Neither incomplete rule is a confirmed
+violation. No incomplete checks on math-responses.
+Matched master/candidate image and math fixtures have identical
+rule IDs and affected-node counts; direct/baked agree in every profile.
+Inline and popover profiles are not historically matched, so target-size
+attribution remains pending. No new regression demonstrated by matched
+comparisons. A10 reinforced by role-img-alt; nested-interactive may
+relate to the same image wrapper and disclosure, but node evidence
+must be inspected before assigning cause. Chromium previously exposed
+and operated the disclosure successfully; axe structural finding does
+not invalidate those observations. Page structure rules are potential
+deployment/page-shell findings; do not assume that server supplies
+missing landmarks or h1 until tested. target-size is styling/geometry
+dependent, and external CSS is blocked. All reports are offline initial
+HTML, not deployed WCAG conformance assessments. No production changes.

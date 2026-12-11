@@ -1862,3 +1862,78 @@ revisions before making attribution. New audit script unexecuted.
 No recompilation. No production changes. After this bounded audit,
 classify actionable findings, then focus on final historical matrix
 and report rather than open-ended rule remediation.
+
+
+### Broad offline axe-core audit — initial results
+
+Jason executed axe-core 4.10.3 at harness a5f43f5 on twelve retained
+generated HTML pages and two native HTML controls. All fourteen audits
+completed and reported violations. The controls intentionally include
+an unnamed role=img and lack full page landmarks. Raw results retained:
+ /tmp/xm-a11y-html-attribution.6w4dvsd5/axe.json.
+
+Rule counts per page (not counts of distinct underlying defects):
+| Profile/revision (each direct and baked) | landmark-one-main | nested-interactive | page-has-heading-one | region | role-img-alt | target-size | passes | inapplicable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native inline and popover controls (one each) | 1 | 0 | 0 | 6 | 1 | 3 | 23 | 65 |
+| Candidate online-semantics | 1 | 1 | 1 | 10 | 1 | 2 | 34 | 54 |
+| Master image-labels | 1 | 1 | 1 | 5 | 1 | 0 | 25 | 63 |
+| Candidate image-labels | 1 | 1 | 1 | 5 | 1 | 0 | 25 | 63 |
+| Candidate online-popover | 1 | 1 | 1 | 10 | 1 | 2 | 33 | 55 |
+| Master math-responses | 1 | 0 | 1 | 9 | 0 | 0 | 13 | 75 |
+| Candidate math-responses | 1 | 0 | 1 | 9 | 0 | 0 | 13 | 75 |
+
+Axe impact: serious for nested-interactive, role-img-alt and target-size;
+moderate for the three page-structure rules. Incomplete checks:
+aria-valid-attr-value in both native controls and all generated
+image-containing profiles; color-contrast additionally in generated
+image-containing profiles. Neither incomplete rule is a confirmed
+violation. No incomplete checks on math-responses.
+Matched master/candidate image and math fixtures have identical
+rule IDs and affected-node counts; direct/baked agree in every profile.
+Inline and popover profiles are not historically matched, so target-size
+attribution remains pending. No new regression demonstrated by matched
+comparisons. A10 reinforced by role-img-alt; nested-interactive may
+relate to the same image wrapper and disclosure, but node evidence
+must be inspected before assigning cause. Chromium previously exposed
+and operated the disclosure successfully; axe structural finding does
+not invalidate those observations. Page structure rules are potential
+deployment/page-shell findings; do not assume that server supplies
+missing landmarks or h1 until tested. target-size is styling/geometry
+dependent, and external CSS is blocked. All reports are offline initial
+HTML, not deployed WCAG conformance assessments. No production changes.
+
+### Finish axe triage without recompiling
+
+Print affected elements for serious rules in one representative direct
+page per profile/revision, plus native inline control. Print incomplete
+rule details separately. Full direct and baked reports remain retained.
+
+    python3 - /tmp/xm-a11y-html-attribution.6w4dvsd5/axe.json <<'PY'
+    import json
+    import sys
+    from pathlib import Path
+    report = json.loads(Path(sys.argv[1]).read_text())
+    for path, case in report["cases"].items():
+        if "/baked/" in path or path.endswith("native-popover-control.html"):
+            continue
+        print("\n====", path, "====")
+        axe = case.get("axe", {})
+        for category in ("violations", "incomplete"):
+            for rule in axe.get(category, []):
+                if category == "violations" and rule["id"] not in (
+                    "nested-interactive", "target-size", "role-img-alt"
+                ):
+                    continue
+                print(category, rule["id"])
+                for node in rule["nodes"]:
+                    print("  target:", node.get("target"))
+                    print("  html:", node.get("html"))
+                    print("  detail:", node.get("failureSummary"))
+    PY
+
+Then finish classification, defer difficult fixes, and prepare the
+final historical matrix (older, pre/post styling, integration, master,
+final fixes candidate) with all PDF semantic inspectors and matching
+HTML coverage. Preserve all unavailable/failed diagnostics. No further
+open-ended accessibility remediation during baseline discovery.
