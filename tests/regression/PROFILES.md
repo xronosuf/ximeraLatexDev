@@ -170,3 +170,10 @@ workstation, not rerun by the connector:
 - This establishes real-toolchain parity for the tested cases and justifies
   enabling the shared default. Other profiles, including central-runner
   compilation in a temporary worktree, still need verification.
+
+## Functional external-source baseline
+
+The 30 non-optional functional suites passed against an implementation tree
+with no tests/ directory. See [the timing and verification record](FUNCTIONAL_BASELINE.md).
+The optional collector, alternate master contracts and centralized accessibility
+execution are still separate verification tasks.
