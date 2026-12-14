@@ -185,18 +185,19 @@ The representative activity's existing HTML build now also checks the theorem
 wrapper CSS tokens and unique IDs; this adds no TeX compilation. See
 [historical coverage review](HISTORICAL_COVERAGE.md).
 
-## Experimental shared review control
+## Shared review control
 
 The mixed HTML review and standalone online footnote tests have distinct
 substantive fixtures. Their authored no-feature control, however, is exactly
 identical, as are its direct PDF/HTML and LuaXake bake commands. Both now use
-a small common build helper. Set XM_TEST_REUSE_REVIEW_CONTROL=1 when running
-both through the central runner under the integration contract to copy the
+a small common build helper. By default, when running both through the
+central runner under the integration contract, the helper copies the
 completed control build once into the other suite's isolated work directory.
 The helper compares the authored input before reuse; each original assertion
 still executes against its own retained artifacts. No reuse occurs across
-runs, with a mismatching fixture, or when running just one suite. The default
-remains independent pending real-toolchain parity verification.
+runs, with a mismatching fixture, or when running just one suite. Set
+XM_TEST_REUSE_REVIEW_CONTROL=0 for independent compilation and diagnosis.
+The shared default was adopted after the real-toolchain parity check below.
 
 ## Experimental suite-level parallelism
 
@@ -261,3 +262,34 @@ PDF binary metadata is not compared. No differences are silently waived.
 The combined verification can also select run-smoke and use --jobs 2
 on the second run to exercise parallel scheduling. Compare wall time;
 this combined measurement does not isolate the individual speedups.
+
+## Maintainer verification: shared review and two-job trial (2026-12-14)
+
+Maintainer-reported run on the same Linux workstation and source commit
+e49b49858fee2ce62131e99416ac557b7dfa1732 as FUNCTIONAL_BASELINE.md.
+Harness 339fa3851733734f2657ceaa7654877de28968e6; integration contract;
+--jobs 2; XM_TEST_REUSE_REVIEW_CONTROL=1.
+
+- All 12 runner unit tests passed (0.125 s).
+- run-smoke PASS (71.79 s), including the new theorem wrapper assertion.
+- check-html-review PASS (52.34 s).
+- check-online-footnotes PASS (35.47 s).
+- compare-review.py: 6/6 MATCH, zero require review, exit 0.
+  Both fixtures' inline, popover and none cases were compared with retained
+  independent baseline artifacts.
+- Runner exit 0; real 87.94 s, user 112.10 s, sys 9.82 s.
+  Baseline sum for these three serial suites: 177.19 s
+  (72.74 + 52.36 + 52.09). The combined trial saved approximately 89.25 s
+  (50.37%); this is a comparison with summed suite durations from the
+  previous full run, not a separate matched three-suite wall-time benchmark.
+  The trial combines reuse and parallel execution, so it cannot attribute
+  the entire improvement to either mechanism alone.
+- The console reports reuse enabled by the requested environment and the
+  suite timings; the cache-hit message is in the retained suite log, not
+  the supplied console output. The output comparison passed regardless.
+- Evidence: /tmp/ximera-regression-zs5e0gem and baseline
+  /tmp/ximera-regression-5hgzam_z on the maintainer's system.
+- Enable review-control reuse by default for eligible paired runs, retaining
+  the independent mode. Keep --jobs 1 as default until all nine eligible
+  functional suites have been exercised together at --jobs 2.
+- No new production-code changes; optional collector still deferred.

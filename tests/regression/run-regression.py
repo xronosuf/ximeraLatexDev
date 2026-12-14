@@ -155,7 +155,7 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
     env.pop("XM_TEST_SHARED_REVIEW_CONTROL", None)
     selected_ids = {t["id"] for t in tests}
     if (args.contract == "integration"
-            and os.environ.get("XM_TEST_REUSE_REVIEW_CONTROL") == "1"
+            and os.environ.get("XM_TEST_REUSE_REVIEW_CONTROL", "1") == "1"
             and {"check-html-review", "check-online-footnotes"} <= selected_ids):
         env["XM_TEST_SHARED_REVIEW_CONTROL"] = str(out / "shared-review-control")
     if args.real_sage:
