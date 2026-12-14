@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-foldable.XXXXXXXX)"
 echo "Foldable test outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
 cd "$out"
-cp "$root/tests/regression/feature-fixtures/foldable.tex" .
+cp "$harness/tests/regression/feature-fixtures/foldable.tex" .
 pdflatex -halt-on-error -interaction=nonstopmode foldable.tex > pdf.txt 2>&1 || { tail -n 80 pdf.txt; exit 1; }
 grep -q FOLDABLE-FIXTURE-PASS pdf.txt
 grep -q 'Deprecated expandable environment' pdf.txt

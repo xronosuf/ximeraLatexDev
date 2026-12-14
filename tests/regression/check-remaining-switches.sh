@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-remaining-switches.XXXXXXXX)"
 echo "Remaining-switch test outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
@@ -31,7 +32,7 @@ for case in default legacy override; do
   mkdir "$out/book-$case"
   (
     cd "$out/book-$case"
-    cp "$root/tests/regression/feature-fixtures/remaining-book.tex" "$root/tests/regression/feature-fixtures/remaining-child.tex" .
+    cp "$harness/tests/regression/feature-fixtures/remaining-book.tex" "$harness/tests/regression/feature-fixtures/remaining-child.tex" .
     if [ "$case" != default ]; then
       sed -i 's/\\documentclass{xourse}/\\documentclass[notoc,nonewpage,handout]{xourse}/' remaining-book.tex
     fi
@@ -71,7 +72,7 @@ for case in default no-printstyle legacy-review; do
   mkdir "$out/activity-$case"
   (
     cd "$out/activity-$case"
-    cp "$root/tests/regression/feature-fixtures/remaining-activity.tex" .
+    cp "$harness/tests/regression/feature-fixtures/remaining-activity.tex" .
     printf '%s\n' '\typeout{REMAINING-PRINTSTYLE-LOADED}' > xmPrintstyle.sty
     if [ "$case" = no-printstyle ]; then
       printf '%s\n' '\xmLoadPrintstylefalse\xmUseExpandableHintsfalse' > xmPreamble.tex

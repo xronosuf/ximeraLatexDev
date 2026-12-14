@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Check generated markup, not remote player execution or grading.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-youtube-api.XXXXXXXX)"
 echo "YouTube API outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
@@ -9,7 +10,7 @@ cd "$out"
 for f in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg; do
   test "$(realpath "$(kpsewhich "$f")")" = "$root/$f"
 done
-cp "$root/tests/regression/fixtures/video.tex" activity.tex
+cp "$harness/tests/regression/fixtures/video.tex" activity.tex
 cat > book.tex <<'EOF'
 \documentclass{xourse}
 \title{Collection video contract}

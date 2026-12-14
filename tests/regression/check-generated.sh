@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d "${TMPDIR:-/tmp}/ximera-docstrip.XXXXXXXX")"
 echo "Docstrip work directory: $out"
 cp -r "$root/src" "$out/"

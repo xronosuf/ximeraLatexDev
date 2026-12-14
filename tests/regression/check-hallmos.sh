@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Independent HaLLMos compile and HTML contract test; no remote script execution.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-hallmos.XXXXXXXX)"
 echo "HaLLMos outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"

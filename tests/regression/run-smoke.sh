@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d "${TMPDIR:-/tmp}/ximera-smoke.XXXXXXXX")"
 echo "Smoke-test outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:${TEXINPUTS:-}"
 cd "$out"
-cp "$root/tests/regression/fixtures/"*.tex .
+cp "$harness/tests/regression/fixtures/"*.tex .
 {
   pdflatex --version
   make4ht --version
@@ -85,7 +86,7 @@ then
   status=1
 fi
 if command -v python3 >/dev/null && { command -v pdftotext >/dev/null || command -v mutool >/dev/null; }; then
-  python3 "$root/tests/regression/check-authors.py" "$out" || status=1
+  python3 "$harness/tests/regression/check-authors.py" "$out" || status=1
 else
   echo "Author assertions not run: python3 and either pdftotext or mutool are required"
   status=1

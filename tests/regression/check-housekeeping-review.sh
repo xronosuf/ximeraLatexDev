@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Focused tests for review-stage author inheritance, backend detection and xourse cards.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d "${TMPDIR:-/tmp}/ximera-housekeeping.XXXXXXXX")"
 echo "Housekeeping test outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:${TEXINPUTS:-}"

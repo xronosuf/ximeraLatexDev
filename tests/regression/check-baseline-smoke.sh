@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Minimal common API probe, deliberately independent of pending refactor features.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-baseline-smoke.XXXXXXXX)"
 echo "Baseline smoke outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"

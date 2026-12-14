@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d "${TMPDIR:-/tmp}/ximera-choice-marks.XXXXXXXX")"
 echo "Choice-mark test outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:${TEXINPUTS:-}"
@@ -11,7 +12,7 @@ for case in default handout; do
   mkdir "$out/$case"
   (
     cd "$out/$case"
-    cp "$root/tests/regression/feature-fixtures/choice-marks.tex" .
+    cp "$harness/tests/regression/feature-fixtures/choice-marks.tex" .
     if [ "$case" = handout ]; then
       sed -i 's/\\documentclass{ximera}/\\documentclass[handout]{ximera}/' choice-marks.tex
       # printf preserves literal TeX backslashes; sed's append command does not.

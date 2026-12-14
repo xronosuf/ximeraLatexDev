@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-localization.XXXXXXXX)"
 echo "Localization outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
@@ -9,7 +10,7 @@ for doc in localization localization-no-babel; do
   for backend in pdf html; do
     (
       cd "$out/$doc/$backend"
-      cp "$root/tests/regression/feature-fixtures/$doc.tex" .
+      cp "$harness/tests/regression/feature-fixtures/$doc.tex" .
       if [ "$backend" = pdf ]; then
         pdflatex -halt-on-error -interaction=nonstopmode "$doc.tex" > build.txt 2>&1 || { tail -80 build.txt; exit 1; }
       else

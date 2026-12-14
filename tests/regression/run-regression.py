@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Select and run existing Ximera tests; share tagged PDF builds per invocation."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = Path(__file__).resolve().parent
+HARNESS = HERE.parents[1]
+A11Y = HARNESS / "tests/accessibility"
+REGISTRY = json.loads((HERE / "registry.json").read_text())
+TESTS = {test["id"]: test for test in REGISTRY}
+CONFIG = HERE / "custom-tests.conf"
+
+
+def custom_selection():
+    if not CONFIG.exists():
+        CONFIG.write_text((HERE / "custom-tests.example.conf").read_text())
+        print(f"Created {CONFIG}; uncomment the desired tests.")
+    names = []
+    invalid = False
+    for number, line in enumerate(CONFIG.read_text().splitlines(), 1):
+        words = line.split("#", 1)[0].split()
+        if not words:
+            continue
+        if len(words) != 2 or words[0] != "include":
+            print(f"WARNING: {CONFIG}:{number}: expected include TEST", file=sys.stderr)
+            invalid = True
+        else:
+            names.append(words[1])
+    return names, invalid
+
+
+def select(names):
+    selected = set()
+    invalid = False
+    for name in names:
+        if name == "all":
+            selected.update(TESTS)
+        elif name in TESTS:
+            selected.add(name)
+        else:
+            matches = [t["id"] for t in REGISTRY if name in t["tags"]]
+            if matches:
+                selected.update(matches)
+            else:
+                print(f"WARNING: unknown test or profile: {name}", file=sys.stderr)
+                invalid = True
+    return [t for t in REGISTRY if t["id"] in selected], invalid
+
+
+def pdf_cases(tests):
+    groups = [t["cases"] for t in tests if t["kind"] == "pdf"]
+    if not groups:
+        return None
+    if any(not group for group in groups):
+        return []
+    return list(dict.fromkeys(case for group in groups for case in group))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("selection", nargs="*", help="test names or profile names")
+    parser.add_argument("--checkout", type=Path, default=Path.cwd())
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--list", action="store_true")
+    args = parser.parse_args()
+    if args.list:
+        for test in REGISTRY:
+            print(f'{test["id"]:34} {test["description"]}')
+        return 0
+    names = args.selection
+    invalid = False
+    if "custom" in names:
+        custom, invalid = custom_selection()
+        names = [name for name in names if name != "custom"] + custom
+    tests, bad = select(names)
+    invalid |= bad
+    if not tests:
+        print("WARNING: no tests selected", file=sys.stderr)
+        return 2
+    print("Selected:", ", ".join(t["id"] for t in tests))
+    print("Not selected:", ", ".join(name for name in TESTS if name not in {t["id"] for t in tests}) or "none")
+    cases = pdf_cases(tests)
+    if cases is not None:
+        print("Shared tagged PDF build:", ", ".join(cases) if cases else "all cases")
+    if args.dry_run:
+        return 2 if invalid else 0
+    source = args.checkout.resolve()
+    if not (source / "ximera.cls").is_file():
+        parser.error(f"not a Ximera source checkout: {source}")
+    out = Path(tempfile.mkdtemp(prefix="ximera-regression-"))
+    env = dict(os.environ, XM_TEST_CHECKOUT=str(source), PYTHONDONTWRITEBYTECODE="1")
+    env.pop("XM_MATRIX_CASES", None)
+    env["XM_MATRIX_KEEP_GOING"] = "1"
+    print("Evidence:", out, flush=True)
+    provenance = {}
+    for name, path in (("harness", HARNESS), ("source", source)):
+        provenance[name] = {"path": str(path)}
+        for key, command in (("commit", ["rev-parse", "HEAD"]), ("status", ["status", "--porcelain"])):
+            proc = subprocess.run(["git", "-C", str(path), *command], capture_output=True, text=True)
+            if proc.returncode:
+                print(f"WARNING: cannot establish {name} {key}", file=sys.stderr)
+                return 2
+            provenance[name][key] = proc.stdout.strip()
+    (out / "provenance.json").write_text(json.dumps(provenance, indent=2))
+    results = []
+
+    def run(name, command):
+        start = time.monotonic()
+        log = out / (name + ".log")
+        print(f"Running {name} ...", flush=True)
+        with log.open("w") as stream:
+            try:
+                code = subprocess.run([str(c) for c in command], cwd=source, env=env,
+                                      stdout=stream, stderr=subprocess.STDOUT).returncode
+            except OSError as exc:
+                print(exc, file=stream)
+                code = 2
+        results.append({"test": name, "exit": code, "seconds": round(time.monotonic()-start, 2), "log": str(log)})
+        print(f"{name}: {'PASS' if code == 0 else 'NONZERO'} ({results[-1]['seconds']}s)")
+        return code
+
+    py = sys.executable
+    for test in tests:
+        name, kind = test["id"], test["kind"]
+        if kind == "functional":
+            if name == "test-compare-matrix":
+                cmd = [py, HERE / (name + ".py")]
+            else:
+                cmd = ["bash", HERE / (name + ".sh")]
+                if name == "run-option-matrix":
+                    cmd.append(out / "matrix")
+            run(name, cmd)
+        elif kind == "unit":
+            run(name, [py, A11Y / test["file"]])
+        elif kind == "html":
+            profile = test["profile"]
+            target = out / name
+            run(name + "-build", ["bash", A11Y / "run-html.sh", source, target, profile])
+            if (target / "builds.tsv").exists():
+                run(name + "-inspect", [py, A11Y / "check-html-semantics.py", target, "--profile", profile])
+            else:
+                results.append({"test": name + "-inspect", "exit": 2, "status": "unavailable"})
+    if cases is not None:
+        target = out / "tagged-pdf"
+        cmd = [py, A11Y / "run-pdf.py", "--checkout", source, "--output", target]
+        for case in cases:
+            cmd.extend(["--case", case])
+        run("tagged-pdf-build", cmd)
+        # Partial targeted groups only use the inspectors with relevant assertions.
+        layers = ["semantics", "mathml", "objects", "hidden"] if not cases else ["semantics", "mathml"]
+        for layer in layers:
+            name = "tagged-pdf-" + layer
+            if (target / "summary.json").exists():
+                run(name, [py, A11Y / f"check-pdf-{layer}.py", target / "summary.json", "--output", target / f"{layer}.json"])
+            else:
+                results.append({"test": name, "exit": 2, "status": "unavailable"})
+    (out / "results.json").write_text(json.dumps(results, indent=2))
+    print("Evidence:", out)
+    print(f"{sum(r['exit']==0 for r in results)} steps passed; {sum(r['exit']!=0 for r in results)} nonzero")
+    return 2 if invalid else int(any(r["exit"] for r in results))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

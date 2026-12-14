@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Targeted review tests: historical default layout, math styles, metadata, and counters.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d /tmp/ximera-review-presentation.XXXXXXXX)"
 echo "Review presentation outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:${TEXINPUTS:-}"

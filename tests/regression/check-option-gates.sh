@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Direct option-state probe; does not depend on later public style hooks.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-option-gates.XXXXXXXX)"
 echo "Option gateway outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"

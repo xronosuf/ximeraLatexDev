@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-structural-roles.XXXXXXXX)"
 echo "Structural fixture outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
@@ -11,7 +12,7 @@ for doc in structural-book structural-problems; do
   mkdir "$out/$doc"
   (
     cd "$out/$doc"
-    cp "$root/tests/regression/structural-fixtures/"*.tex .
+    cp "$harness/tests/regression/structural-fixtures/"*.tex .
     for pass in 1 2; do
       if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error "$doc.tex" > "pdf-$pass.txt" 2>&1; then
         tail -n 80 "pdf-$pass.txt"; exit 1

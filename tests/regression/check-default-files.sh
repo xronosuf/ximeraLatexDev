@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-default-files.XXXXXXXX)"
 echo "Default file outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
@@ -10,7 +11,7 @@ for variant in default absent options shared-off author-css-off custom nearest x
       dir="$out/$variant/$backend"
       mkdir -p "$dir/child/grandchild"
       cd "$dir"
-      cp "$root/tests/regression/feature-fixtures/default-files.tex" child/grandchild/probe.tex
+      cp "$harness/tests/regression/feature-fixtures/default-files.tex" child/grandchild/probe.tex
       if [ "$variant" != absent ]; then
         printf '%s\n' '\typeout{DEFAULT-PREAMBLE-MARKER}' '\makeatother' > xmPreamble.tex
         printf '%s\n' '\typeout{DEFAULT-PRINTSTYLE-MARKER}' '\makeatother' > xmPrintstyle.sty

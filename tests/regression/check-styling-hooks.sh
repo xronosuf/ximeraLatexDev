@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-styling-hooks.XXXXXXXX)"
 echo "Styling-hook fixture outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
@@ -11,9 +12,9 @@ for variant in default styled; do
   mkdir "$out/$variant"
   (
     cd "$out/$variant"
-    cp "$root/tests/regression/styling-fixtures/styling-activity.tex" .
+    cp "$harness/tests/regression/styling-fixtures/styling-activity.tex" .
     if [ "$variant" = styled ]; then
-      cp "$root/tests/regression/styling-fixtures/xmPrintstyle.sty" .
+      cp "$harness/tests/regression/styling-fixtures/xmPrintstyle.sty" .
     fi
     for pass in 1 2; do
       if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error styling-activity.tex > "pdf-$pass.txt" 2>&1; then
@@ -66,7 +67,7 @@ PY
     )
   )
 done
-python3 - "$root/tests/regression/compare-matrix.py" "$out" <<'PY'
+python3 - "$harness/tests/regression/compare-matrix.py" "$out" <<'PY'
 from pathlib import Path
 from html.parser import HTMLParser
 import importlib.util, sys

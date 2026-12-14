@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d "${TMPDIR:-/tmp}/ximera-visibility.XXXXXXXX")"
 echo "Visibility test outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:${TEXINPUTS:-}"
@@ -11,7 +12,7 @@ for case in default handout handout-hints-instructor instructor explicit-show ex
   mkdir "$out/$case"
   (
     cd "$out/$case"
-    cp "$root/tests/regression/feature-fixtures/block-visibility.tex" .
+    cp "$harness/tests/regression/feature-fixtures/block-visibility.tex" .
     case "$case" in
       default) ;;
       handout) sed -i 's/\\documentclass{ximera}/\\documentclass[handout]{ximera}/' block-visibility.tex ;;

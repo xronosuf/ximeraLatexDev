@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Exercise the actual LuaXake course CSS/metadata path, without frost or serve.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-cfg-bake.XXXXXXXX)"
 echo "CFG bake outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"

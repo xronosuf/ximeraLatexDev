@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d "${TMPDIR:-/tmp}/ximera-response-switches.XXXXXXXX")"
 echo "Response-switch test outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:${TEXINPUTS:-}"
@@ -11,7 +12,7 @@ for case in default handout; do
   mkdir "$out/$case"
   (
     cd "$out/$case"
-    cp "$root/tests/regression/feature-fixtures/response-switches.tex" .
+    cp "$harness/tests/regression/feature-fixtures/response-switches.tex" .
     if [ "$case" = handout ]; then
       sed -i 's/\\documentclass{ximera}/\\documentclass[handout,wordchoicegiven,numbers]{ximera}/' response-switches.tex
     fi

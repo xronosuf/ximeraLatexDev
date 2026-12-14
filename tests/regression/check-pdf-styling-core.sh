@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-core-styling.XXXXXXXX)"
 echo "Core PDF style outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
@@ -72,7 +73,7 @@ PY
     ! grep -q 'StyledProblemMarker\|StyledHintMarker\|StyledTheoremMarker' probe.html
   )
 done
-python3 - "$root/tests/regression/compare-matrix.py" "$out" <<'PY'
+python3 - "$harness/tests/regression/compare-matrix.py" "$out" <<'PY'
 from pathlib import Path
 import importlib.util, sys
 spec=importlib.util.spec_from_file_location("matrix",sys.argv[1])

@@ -1,0 +1,465 @@
+[
+  {
+    "id": "test-compare-matrix",
+    "description": "Comparator self-tests",
+    "tags": [
+      "build"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-baseline-smoke",
+    "description": "Common PDF and HTML smoke",
+    "tags": [
+      "smoke",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-option-gates",
+    "description": "Feature options and precedence",
+    "tags": [
+      "features",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-generated",
+    "description": "Exact docstrip generation",
+    "tags": [
+      "build",
+      "smoke"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-housekeeping-review",
+    "description": "Housekeeping behavior",
+    "tags": [
+      "build",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-core-housekeeping",
+    "description": "Core class housekeeping",
+    "tags": [
+      "build",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-review-presentation",
+    "description": "Presentation corrections",
+    "tags": [
+      "styling",
+      "pdf"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-choice-marks",
+    "description": "Choice correctness and mark visibility",
+    "tags": [
+      "grading",
+      "problems",
+      "styling",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-presentation-switches",
+    "description": "Presentation presets and metadata",
+    "tags": [
+      "styling",
+      "features",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-block-visibility",
+    "description": "Hints feedback and grouped validators",
+    "tags": [
+      "problems",
+      "grading",
+      "features",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-response-switches",
+    "description": "Responses and answer visibility",
+    "tags": [
+      "grading",
+      "problems",
+      "features",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-remaining-switches",
+    "description": "Links decoration review and numbering",
+    "tags": [
+      "features",
+      "styling",
+      "structure",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-structural-roles",
+    "description": "Collection and problem structure",
+    "tags": [
+      "structure",
+      "problems",
+      "styling",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-numbering-style",
+    "description": "Counter identity and numbering hooks",
+    "tags": [
+      "structure",
+      "problems",
+      "theorems",
+      "styling",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-styling-hooks",
+    "description": "Printstyle hooks and HTML independence",
+    "tags": [
+      "styling",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-pdf-styling-core",
+    "description": "Core styling contracts",
+    "tags": [
+      "styling",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-foldable",
+    "description": "Disclosure behavior and markup",
+    "tags": [
+      "interactives",
+      "html",
+      "pdf"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-localization",
+    "description": "Babel and translation fallback",
+    "tags": [
+      "localization",
+      "theorems",
+      "problems",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-default-files",
+    "description": "Shared course defaults and lookup",
+    "tags": [
+      "build",
+      "styling",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-course-css-bake",
+    "description": "Course CSS through LuaXake",
+    "tags": [
+      "build",
+      "styling",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-html-review",
+    "description": "Interactive markup validators and footnotes",
+    "tags": [
+      "html",
+      "grading",
+      "interactives"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-online-footnotes",
+    "description": "Inline and popover footnotes",
+    "tags": [
+      "html",
+      "interactives",
+      "pdf"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-grouped-validator",
+    "description": "Grouped validator compatibility",
+    "tags": [
+      "grading",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-hallmos",
+    "description": "HaLLMos loading",
+    "tags": [
+      "interactives",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-sageplot",
+    "description": "SagePlot integration",
+    "tags": [
+      "sage",
+      "html",
+      "pdf"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-youtube-api",
+    "description": "YouTube compiler markup",
+    "tags": [
+      "interactives",
+      "grading",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-mathjax-rgb",
+    "description": "MathJax RGB transformation",
+    "tags": [
+      "styling",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "run-smoke",
+    "description": "Representative activity and book fixtures",
+    "tags": [
+      "smoke",
+      "pdf",
+      "html",
+      "theorems"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "run-option-matrix",
+    "description": "Complete PDF and HTML option matrix",
+    "tags": [
+      "features",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-answer-collection",
+    "description": "Optional answer collector and Sage replay",
+    "tags": [
+      "grading",
+      "sage",
+      "pdf",
+      "html"
+    ],
+    "kind": "functional",
+    "optional": true
+  },
+  {
+    "id": "check-cfg-bake",
+    "description": "Actual configuration bake",
+    "tags": [
+      "build",
+      "html"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "a11y-unit-tools",
+    "description": "Accessibility tools inspector unit tests",
+    "tags": [
+      "accessibility"
+    ],
+    "kind": "unit",
+    "file": "test-pdf-tools.py"
+  },
+  {
+    "id": "a11y-unit-semantics",
+    "description": "Accessibility semantics inspector unit tests",
+    "tags": [
+      "accessibility"
+    ],
+    "kind": "unit",
+    "file": "test-pdf-semantics.py"
+  },
+  {
+    "id": "a11y-unit-mathml",
+    "description": "Accessibility mathml inspector unit tests",
+    "tags": [
+      "accessibility"
+    ],
+    "kind": "unit",
+    "file": "test-pdf-mathml.py"
+  },
+  {
+    "id": "a11y-unit-objects",
+    "description": "Accessibility objects inspector unit tests",
+    "tags": [
+      "accessibility"
+    ],
+    "kind": "unit",
+    "file": "test-pdf-objects.py"
+  },
+  {
+    "id": "a11y-unit-hidden",
+    "description": "Accessibility hidden inspector unit tests",
+    "tags": [
+      "accessibility"
+    ],
+    "kind": "unit",
+    "file": "test-pdf-hidden.py"
+  },
+  {
+    "id": "a11y-pdf",
+    "description": "All 84 tagged PDF configurations and four inspectors",
+    "tags": [
+      "accessibility",
+      "pdf"
+    ],
+    "kind": "pdf",
+    "cases": []
+  },
+  {
+    "id": "a11y-theorems",
+    "description": "Tagged theorem controls and default/styled theorem pairs",
+    "tags": [
+      "theorems",
+      "styling",
+      "accessibility"
+    ],
+    "kind": "pdf",
+    "cases": [
+      "article-control",
+      "article-amsthm",
+      "article-untagged",
+      "ximera-minimal",
+      "ximera-theorem",
+      "ximera-theorem-styled",
+      "ximera-theorem-no-title",
+      "ximera-theorem-no-title-styled"
+    ]
+  },
+  {
+    "id": "a11y-problems",
+    "description": "Tagged core and problem math configurations",
+    "tags": [
+      "problems",
+      "grading",
+      "accessibility"
+    ],
+    "kind": "pdf",
+    "cases": [
+      "article-control",
+      "article-untagged",
+      "ximera-core",
+      "ximera-problem-math-plain-traditional",
+      "ximera-problem-math-answer-traditional",
+      "ximera-problem-math-plain-unicode-math",
+      "ximera-problem-math-answer-unicode-math",
+      "ximera-problem-math-plain-lua-unicode-math",
+      "ximera-problem-math-answer-lua-unicode-math"
+    ]
+  },
+  {
+    "id": "a11y-html-image-labels",
+    "description": "Direct and baked HTML accessibility: image-labels",
+    "kind": "html",
+    "profile": "image-labels",
+    "tags": [
+      "accessibility",
+      "html",
+      "styling"
+    ]
+  },
+  {
+    "id": "a11y-html-math-responses",
+    "description": "Direct and baked HTML accessibility: math-responses",
+    "kind": "html",
+    "profile": "math-responses",
+    "tags": [
+      "accessibility",
+      "html",
+      "grading",
+      "problems"
+    ]
+  },
+  {
+    "id": "a11y-html-online-semantics",
+    "description": "Direct and baked HTML accessibility: online-semantics",
+    "kind": "html",
+    "profile": "online-semantics",
+    "tags": [
+      "accessibility",
+      "html",
+      "interactives"
+    ]
+  },
+  {
+    "id": "a11y-html-online-popover",
+    "description": "Direct and baked HTML accessibility: online-popover",
+    "kind": "html",
+    "profile": "online-popover",
+    "tags": [
+      "accessibility",
+      "html",
+      "interactives"
+    ]
+  }
+]

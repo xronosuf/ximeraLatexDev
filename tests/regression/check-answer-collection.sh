@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-answers.XXXXXXXX)"
 echo "Answer collection fixture outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
 for file in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg; do
   test "$(realpath "$(kpsewhich "$file")")" = "$root/$file"
 done
-fixtures="$root/tests/regression/answer-fixtures"
+fixtures="$harness/tests/regression/answer-fixtures"
 compile() {
   if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error "$1.tex" > "$1-$2.txt" 2>&1; then
     tail -n 100 "$1-$2.txt"; exit 1
@@ -236,7 +237,7 @@ for variant in enabled disabled; do
     test ! -e answers.xmanswers
   )
 done
-python3 - "$root/tests/regression/compare-matrix.py" "$out" <<'PY'
+python3 - "$harness/tests/regression/compare-matrix.py" "$out" <<'PY'
 import importlib.util,sys
 from pathlib import Path
 spec=importlib.util.spec_from_file_location("matrix",sys.argv[1])

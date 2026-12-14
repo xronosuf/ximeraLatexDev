@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-mathjax-rgb.XXXXXXXX)"
 python3 - "$root/luaxake/luaxake-transform-html.lua" "$out/probe.lua" <<'PY'
 from pathlib import Path

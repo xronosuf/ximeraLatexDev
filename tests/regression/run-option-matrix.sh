@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Capture current behavior before changing feature implementation.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="${1:-$(mktemp -d "${TMPDIR:-/tmp}/ximera-matrix.XXXXXXXX")}"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
@@ -27,7 +28,7 @@ run_case() {
   if [[ -n "${XM_MATRIX_CASES:-}" && " ${XM_MATRIX_CASES} " != *" $name "* ]]; then return 0; fi
   local dir="$out/$name"
   mkdir -p "$dir"
-  cp "$root/tests/regression/fixtures/"*.tex "$dir/"
+  cp "$harness/tests/regression/fixtures/"*.tex "$dir/"
   # Same document filename and title in every case; only options/setup differ.
   python3 - "$dir/$doc.tex" "$options" "$extra" <<'PY'
 import pathlib, re, sys
