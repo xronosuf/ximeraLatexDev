@@ -3,7 +3,8 @@
 # No wrapper symlink changes, frost, serve, or publish.
 set -euo pipefail
 if [ "$#" -ne 1 ]; then echo "Usage: check-baked-fixtures.sh BASELINE_WORKTREE"; exit 2; fi
-candidate="$(cd "$(dirname "$0")/../.." && pwd)"
+harness="$(cd "$(dirname "$0")/../.." && pwd)"
+candidate="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 baseline="$(cd "$1" && pwd)"
 out="$(mktemp -d -t ximera-baked-fixtures.XXXXXXXX)"
 echo "Baked fixture outputs: $out"
@@ -21,7 +22,7 @@ for variant in baseline candidate; do
     done
     mkdir "$out/$variant"
     cd "$out/$variant"
-    cp "$root/tests/regression/fixtures/"*.tex .
+    cp "$harness/tests/regression/fixtures/"*.tex .
     # Book dependency discovery compiles its handful of children as needed.
     if ! texlua "$root/luaxake/luaxake" bake --compile pdf,html --noclean -j 1 --configfile "$root/ximera.cfg" options.tex recovered.tex book.tex > bake.txt 2>&1; then
       tail -n 100 bake.txt
@@ -33,7 +34,7 @@ for variant in baseline candidate; do
     echo "PASS: $variant bake produced fixture HTML"
   )
 done
-python3 - "$candidate/tests/regression/compare-matrix.py" "$out" <<'PY'
+python3 - "$harness/tests/regression/compare-matrix.py" "$out" <<'PY'
 import importlib.util
 import sys
 from pathlib import Path

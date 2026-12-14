@@ -28,6 +28,23 @@ Examples:
 /path/to/harness/tests/scripts/test-all.sh --checkout /path/to/source
 python3 /path/to/harness/tests/regression/run-regression.py styling problems --dry-run
 ```
+## Contract selection
+
+Use `--contract master` (or XM_TEST_CONTRACT=master) for the archived master
+foldable and HTML review contracts. The default is integration. This is an
+explicit expected-API choice, not an inference from a mutable branch name.
+The other suites retain their assertions; the master option does not declare
+that every candidate suite is applicable to master. Original preserved files
+under profiles/master remain unchanged; the runnable versions are under
+contracts/master, using the same source checkout and archived fixture.
+
+The historical baked comparison now uses identical fixtures from the harness
+on both source checkouts, rather than requiring tests in both sources:
+
+```sh
+XM_TEST_CHECKOUT=/path/to/candidate bash tests/regression/check-baked-fixtures.sh /path/to/baseline
+```
+
 ## Profiles
 
 - basic: ordinary compilation and basic consistency checks (formerly smoke;
@@ -52,15 +69,19 @@ build (full selection supersedes subsets). It does not yet merge overlapping
 functional fixture compilations. Timings are per step, not per TeX invocation.
 No persistent cache or automatic parallelism. Existing assertions are preserved.
 The full profile currently includes candidate and deferred answer-collector tests:
-it is intentionally not a green master-compatible gate. The preserved master
-variants are not yet routed by the new runner. Browser/MathJax/axe checks,
-historical comparisons, authored smoke gates, actual Sage opt-in and baseline
-comparisons are not yet integrated into the full profile. Existing entry points
+it is intentionally not a green master-compatible gate. Browser/MathJax/axe checks are now selected by accessibility and all.
+They depend on the same four static HTML test entries and consume their
+retained artifacts instead of recompiling. Missing evidence or dependencies
+returns nonzero, not a pass. Install Playwright/Chromium and pinned packages
+as documented in accessibility/README.md; activate the Python environment and
+set XM_TEST_MATHJAX and XM_TEST_AXE to the pinned npm package directories
+(or pass --mathjax and --axe). The all and sage selections require real Sage
+in the optional collector test; --real-sage can enable it for custom runs.
+Historical comparisons and authored-document gates remain separate. Existing entry points
 remain available; see accessibility/README.md and regression/README.md.
-The complete external-source migration and profile execution need verification.
-The 30 routine functional shell runners now distinguish fixture/harness and
-source paths; the historical two-checkout check-baked-fixtures.sh and preserved
-master-specific variants still require migration. The new runner's Git and
+The external-source migration and profile execution still need toolchain verification.
+The 30 routine functional shell runners and historical two-checkout baked
+comparison now distinguish fixture/harness and source paths. The new runner's Git and
 selection self-tests can be executed with python3 tests/regression/test-regression-runner.py.
 Tagged PDF and HTML accessibility runners require clean source checkouts.
 A failing check or unsupported feature must be inspected, not counted as a pass.

@@ -471,5 +471,43 @@
       "html",
       "interactives"
     ]
+  },
+  {
+    "id": "a11y-browser",
+    "description": "Offline Chromium accessibility and keyboard checks",
+    "tags": [
+      "accessibility"
+    ],
+    "kind": "runtime",
+    "requires": [
+      "a11y-html-image-labels",
+      "a11y-html-online-semantics",
+      "a11y-html-online-popover"
+    ]
+  },
+  {
+    "id": "a11y-mathjax",
+    "description": "Pinned ordinary MathJax browser rendering and math structure",
+    "tags": [
+      "accessibility"
+    ],
+    "kind": "runtime",
+    "requires": [
+      "a11y-html-math-responses"
+    ]
+  },
+  {
+    "id": "a11y-axe",
+    "description": "Pinned axe-core offline automated accessibility audit",
+    "tags": [
+      "accessibility"
+    ],
+    "kind": "runtime",
+    "requires": [
+      "a11y-html-image-labels",
+      "a11y-html-math-responses",
+      "a11y-html-online-semantics",
+      "a11y-html-online-popover"
+    ]
   }
 ]

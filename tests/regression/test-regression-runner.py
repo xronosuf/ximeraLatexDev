@@ -36,6 +36,24 @@ class SelectionTests(unittest.TestCase):
         self.assertIn("WARNING", stderr.getvalue())
         self.assertEqual([t["id"] for t in tests], ["check-generated"])
 
+    def test_runtime_dependencies_are_selected_once(self):
+        tests, invalid = runner.select(["a11y-mathjax", "a11y-html-math-responses"])
+        self.assertFalse(invalid)
+        self.assertEqual([t["id"] for t in tests],
+                         ["a11y-html-math-responses", "a11y-mathjax"])
+        tests, invalid = runner.select(["a11y-browser", "a11y-axe"])
+        self.assertFalse(invalid)
+        self.assertEqual(sum(t["kind"] == "html" for t in tests), 4)
+
+    def test_pdf_case_union(self):
+        tests, _ = runner.select(["a11y-theorems", "a11y-problems"])
+        cases = runner.pdf_cases(tests)
+        self.assertEqual(cases.count("article-control"), 1)
+        self.assertIn("ximera-theorem-styled", cases)
+        self.assertIn("ximera-problem-math-answer-traditional", cases)
+        tests, _ = runner.select(["a11y-theorems", "a11y-pdf"])
+        self.assertEqual(runner.pdf_cases(tests), [])
+
     def test_template_matches_registry(self):
         lines = (runner.HERE / "custom-tests.example.conf").read_text().splitlines()
         names = [line.split()[2] for line in lines if line.startswith("# include ")]
