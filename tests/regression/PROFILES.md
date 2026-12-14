@@ -376,7 +376,7 @@ This verifies the common helper and the new default job selection.
   sentinel or leaked markers and checks the actual TeX log. The broader
   styling suite checks the actual TeX log as well. This preserves and
   strengthens the existing intent, not a new authored fixture.
-  These two changes still require real-toolchain execution.
+  Both strengthened styling checks subsequently passed (see below).
 
 With the 30 functional suites passing in 449.30 s (36.69% below the
 serial baseline) and the common CSS/review helpers verified, no further
@@ -384,3 +384,35 @@ large functional build consolidation is currently justified by this
 audit. Revisit if later profiling identifies identical build contexts.
 The central accessibility run, alternate contracts, and any additional
 historical regression coverage remain distinct work.
+
+## Maintainer verification: targeted static accessibility (2026-12-14)
+
+Harness 09820e12229c65bdf1bae3154f551ca4af3ae43a; source
+e49b49858fee2ce62131e99416ac557b7dfa1732. Evidence on maintainer machine:
+ /tmp/ximera-regression-qwk1f77u. Real 128.68 s; overall exit 1.
+
+- Both strengthened functional styling suites PASS (12.03 s, 12.36 s).
+- Both HTML fixture builds PASS. Image-label inspection nonzero,
+  math-response inspection PASS.
+- The theorem/problem profiles selected one union of 15 PDF configurations.
+  Build/validation, semantics and MathML steps all returned nonzero.
+- The central runner continued through the inspectors. Five zero-exit
+  steps, four nonzero. This confirms orchestration, but individual PDF
+  failure causes, unsupported cases and HTML check details cannot be
+  established from the console summary alone. Do not classify these as
+  implementation defects until retained case reports have been reviewed.
+
+The runner now summarizes native case statuses from retained static
+accessibility reports, including expected defects, unsupported cases,
+failures and unavailable evidence. It does not change inspector exit
+codes or claim conformance. A zero-exit accessibility step is labeled
+EXIT 0 rather than PASS because an expected defect can return zero.
+Browser/runtime reports are not included in this static summary.
+The standalone reporter can also read evidence from older runner versions:
+
+```sh
+python3 tests/regression/report_accessibility.py /tmp/ximera-regression-qwk1f77u
+```
+
+It never recompiles. The reporter and new unit tests still require
+execution verification.

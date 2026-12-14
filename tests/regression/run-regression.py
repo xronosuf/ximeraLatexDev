@@ -11,6 +11,7 @@ import time
 
 from source_checkout import repository, source_checkout
 from parallel_suites import PARALLEL_ORDER, run_batches
+from report_accessibility import summarize
 
 HERE = Path(__file__).resolve().parent
 HARNESS = HERE.parents[1]
@@ -207,7 +208,9 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
                 code = 2
         result = {"test": name, "exit": code,
                   "seconds": round(time.monotonic()-start, 2), "log": str(log)}
-        print(f"{name}: {'PASS' if code == 0 else 'NONZERO'} ({result['seconds']}s)", flush=True)
+        # A diagnostic may return zero while retaining an expected defect.
+        label = ("EXIT 0" if name.startswith(("a11y-", "tagged-pdf-")) else "PASS") if code == 0 else "NONZERO"
+        print(f"{name}: {label} ({result['seconds']}s)", flush=True)
         return result
 
     def run(name, command):
@@ -290,8 +293,12 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
             else:
                 unavailable(name, "missing tagged PDF summary")
     (out / "results.json").write_text(json.dumps(results, indent=2))
+    diagnostics = summarize(out, results)
+    if diagnostics:
+        print("Static accessibility evidence (native case statuses):")
+        print("\n".join(diagnostics))
     print("Evidence:", out)
-    print(f"{sum(r['exit']==0 for r in results)} steps passed; {sum(r['exit']!=0 for r in results)} nonzero")
+    print(f"{sum(r['exit']==0 for r in results)} zero-exit steps; {sum(r['exit']!=0 for r in results)} nonzero")
     if invalid:
         print("WARNING: requested selection was incomplete; overall exit 2", file=sys.stderr)
     return 2 if invalid else int(any(r["exit"] for r in results))

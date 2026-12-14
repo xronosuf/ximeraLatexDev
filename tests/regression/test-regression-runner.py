@@ -3,6 +3,7 @@
 import contextlib
 import importlib.util
 import io
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -10,6 +11,7 @@ import unittest
 
 from source_checkout import resolve_branch, source_checkout
 from parallel_suites import batches, run_batches
+from report_accessibility import summarize
 
 spec = importlib.util.spec_from_file_location(
     "runner", Path(__file__).with_name("run-regression.py"))
@@ -133,6 +135,42 @@ class ParallelTests(unittest.TestCase):
         self.assertLess(seen.index("check-html-review"),
                         seen.index("check-online-footnotes"))
         self.assertEqual([r["exit"] for r in results], [0, 1, 0])
+
+
+class AccessibilityReportingTests(unittest.TestCase):
+    def test_expected_defects_and_missing_reports_are_visible(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target = root / "tagged-pdf"
+            target.mkdir()
+            (target / "semantics.json").write_text(json.dumps({"cases": {
+                "control": {"status": "pass"},
+                "diagnostic": {"status": "expected_defect", "checks": {
+                    "headings": {"status": "expected_defect"}}},
+                "other": {"status": "unsupported"}}}))
+            lines = summarize(root, [
+                {"test": "tagged-pdf-semantics", "exit": 0},
+                {"test": "tagged-pdf-mathml", "exit": 2}])
+            text = "\n".join(lines)
+            self.assertIn("expected_defect=1", text)
+            self.assertIn("diagnostic: expected_defect", text)
+            self.assertIn("unsupported=1", text)
+            self.assertIn("report unavailable", text)
+
+    def test_html_reports_false_checks(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target = root / "a11y-html-image-labels"
+            target.mkdir()
+            (target / "html-semantics.json").write_text(json.dumps({
+                "direct": {"status": "fail", "checks": {
+                    "modern_image_label": False, "unique_ids": True}},
+                "baked": {"status": "pass"}}))
+            text = "\n".join(summarize(root, [
+                {"test": "a11y-html-image-labels-inspect", "exit": 1}]))
+            self.assertIn("fail=1, pass=1", text)
+            self.assertIn("checks: modern_image_label", text)
+            self.assertNotIn("checks: unique_ids", text)
 
 
 class SourceTests(unittest.TestCase):
