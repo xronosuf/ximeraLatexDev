@@ -38,6 +38,23 @@ class SelectionTests(unittest.TestCase):
         self.assertNotIn("check-answer-collection", ids("grading"))
         self.assertIn("check-answer-collection", ids("check-answer-collection"))
 
+    def test_functional_profile_excludes_deferred_and_accessibility(self):
+        tests, invalid = runner.select(["functional"])
+        self.assertFalse(invalid)
+        self.assertEqual([t["id"] for t in tests],
+                         [t["id"] for t in runner.REGISTRY
+                          if t["kind"] == "functional" and not t.get("optional")])
+
+    def test_default_jobs_respect_contract_and_working_tree(self):
+        from unittest.mock import patch
+        with patch.object(runner.os, "cpu_count", return_value=8):
+            self.assertEqual(runner.default_jobs("integration", False), 2)
+            self.assertEqual(runner.default_jobs("integration", True), 1)
+            self.assertEqual(runner.default_jobs("master", False), 1)
+        for count in (1, None):
+            with patch.object(runner.os, "cpu_count", return_value=count):
+                self.assertEqual(runner.default_jobs("integration", False), 1)
+
     def test_unknown_warns_and_preserves_valid(self):
         with contextlib.redirect_stderr(io.StringIO()) as stderr:
             tests, invalid = runner.select(["check-generated", "bad-name", "check-generated"])

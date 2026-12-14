@@ -49,6 +49,9 @@ def select(names):
                             if {"pdf-styling", "html-styling"} & set(t["tags"]))
         elif name == "all":
             selected.update(t["id"] for t in REGISTRY if not t.get("optional"))
+        elif name == "functional":
+            selected.update(t["id"] for t in REGISTRY
+                            if t["kind"] == "functional" and not t.get("optional"))
         elif name in TESTS:
             selected.add(name)
         else:
@@ -75,6 +78,13 @@ def pdf_cases(tests):
     return list(dict.fromkeys(case for group in groups for case in group))
 
 
+def default_jobs(contract, working_tree):
+    """Use the verified two-job schedule only for eligible snapshots."""
+    if working_tree or contract != "integration":
+        return 1
+    return min(2, os.cpu_count() or 1)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("selection", nargs="*", help="test names or profile names")
@@ -96,11 +106,14 @@ def main():
                         help="pinned axe-core npm directory (or XM_TEST_AXE)")
     parser.add_argument("--real-sage", action="store_true",
                         help="require actual Sage execution in the answer collector test")
-    parser.add_argument("--jobs", type=int, default=1,
-                        help="maximum independent functional suites in parallel (experimental; default 1)")
+    parser.add_argument("--jobs", type=int,
+                        help="maximum independent functional suites in parallel "
+                             "(default: up to 2 for committed integration snapshots, otherwise 1)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
+    if args.jobs is None:
+        args.jobs = default_jobs(args.contract, args.working_tree)
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
     if args.jobs > 1 and args.working_tree:
@@ -123,7 +136,9 @@ def main():
     deferred = [t["id"] for t in REGISTRY if t.get("optional") and t not in tests]
     if deferred:
         print("Deferred (explicit selection only):", ", ".join(deferred))
-    print("Not selected:", ", ".join(name for name in TESTS if name not in {t["id"] for t in tests}) or "none")
+    selected_ids = {t["id"] for t in tests}
+    print("Not selected:", ", ".join(t["id"] for t in REGISTRY
+                                    if t["id"] not in selected_ids and not t.get("optional")) or "none")
     cases = pdf_cases(tests)
     if cases is not None:
         print("Shared tagged PDF build:", ", ".join(cases) if cases else "all cases")

@@ -67,7 +67,7 @@ and the exit is nonzero. Multiple custom files may be added later if desired.
 This first checkpoint deduplicates suite names and unions tagged PDF cases in one
 build (full selection supersedes subsets). It also reuses identical standalone book-child preparation within the
 option matrix. Other overlapping functional compilations are under review. Timings are per step, not per TeX invocation.
-No persistent cache. Opt-in parallel execution is available for audited
+No persistent cache. Bounded parallel execution is available for audited
 functional suites (see below). Existing assertions are preserved.
 The full profile includes all routine registered tests, but is not a green
 master-compatible gate. The optional answer collector is deferred and excluded
@@ -199,7 +199,7 @@ runs, with a mismatching fixture, or when running just one suite. Set
 XM_TEST_REUSE_REVIEW_CONTROL=0 for independent compilation and diagnosis.
 The shared default was adopted after the real-toolchain parity check below.
 
-## Experimental suite-level parallelism
+## Suite-level parallelism
 
 The functional baseline took 709.68 s; the seven longest suites accounted
 for roughly 66% of that wall time. These suites and the two CSS bake suites
@@ -212,15 +212,17 @@ their inputs or assertions:
 tests/scripts/test-all.sh --checkout /path/to/source --jobs 2
 ```
 
-Default is --jobs 1. Larger values are opt-in, not a claim of safety or speed
-on all installations; start with 2. Only the integration contract and committed
-source snapshots are eligible. Other suites (including accessibility builds,
+Default is up to two jobs for a committed integration snapshot (one on a
+single-CPU system). Working-tree and master-contract runs default to one.
+Use --jobs 1 for serial execution or troubleshooting. Values above two are
+opt-in and have not been verified on the maintainer's toolchain. Only the
+integration contract and committed source snapshots are eligible. Other suites (including accessibility builds,
 browser inspectors, optional collector and historical master variants) stay
 serial. The paired HTML review suites run sequentially inside one batch when
 control reuse is enabled, so there is no race for the control cache.
 Each suite retains separate logs and results; every exit code is collected.
-Compiler subprocesses may still share system TeX caches; real-toolchain
-verification is required before increasing concurrency or changing defaults.
+Compiler subprocesses may still share system TeX caches; additional
+real-toolchain verification is required before increasing concurrency.
 Parallel execution reduces wall time if the machine has spare CPU capacity,
 but does not itself eliminate compiler invocations.
 
@@ -290,6 +292,36 @@ Harness 339fa3851733734f2657ceaa7654877de28968e6; integration contract;
 - Evidence: /tmp/ximera-regression-zs5e0gem and baseline
   /tmp/ximera-regression-5hgzam_z on the maintainer's system.
 - Enable review-control reuse by default for eligible paired runs, retaining
-  the independent mode. Keep --jobs 1 as default until all nine eligible
-  functional suites have been exercised together at --jobs 2.
+  the independent mode. The two-job schedule was subsequently validated for
+  all nine eligible suites (see below).
 - No new production-code changes; optional collector still deferred.
+
+## Maintainer verification: complete optimized functional suite (2026-12-14)
+
+Harness d93eab43e38fa06c4a9f51c32acab61c8b70a30b; implementation
+e49b49858fee2ce62131e99416ac557b7dfa1732; integration contract; --jobs 2.
+The maintainer reported all 30 non-optional functional suites PASS and
+runner exit 0, including all nine parallel-eligible suites. Real 449.30 s,
+user 576.28 s, sys 47.92 s. The original serial baseline (harness a5705ee,
+same implementation) was 709.68 s wall time. Difference 260.38 s (36.69%).
+Both measurements already include shared book-child preparation. The
+new measurement combines the review-control reuse and parallel schedule;
+it does not separately quantify each. Retained evidence on the maintainer's
+machine: /tmp/ximera-regression-x7axpd9a.
+This establishes suite-level pass parity for the complete functional run,
+not a fresh byte-for-byte output comparison of every fixture or a benchmark
+of the accessibility suite. Enable the verified two-job schedule by default
+for eligible snapshots while retaining --jobs 1.
+
+The new functional profile selects exactly the 30 non-optional functional
+suites used in this benchmark, excluding the deferred collector, runner
+self-tests and accessibility checks. Its selection comes from the registry
+rather than a second maintained list. Example:
+
+```sh
+tests/scripts/test-functional.sh --checkout /path/to/source --branch development
+tests/scripts/test-functional.sh --checkout /path/to/source --branch development --jobs 1
+```
+
+This is distinct from test-all.sh, which still selects all routine functional,
+runner-unit and accessibility tests.
