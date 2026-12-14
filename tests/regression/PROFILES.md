@@ -85,3 +85,34 @@ comparison now distinguish fixture/harness and source paths. The new runner's Gi
 selection self-tests can be executed with python3 tests/regression/test-regression-runner.py.
 Tagged PDF and HTML accessibility runners require clean source checkouts.
 A failing check or unsupported feature must be inspected, not counted as a pass.
+
+## Experimental matrix preparation reuse
+
+The four book option-matrix cases use identical standalone child sources and
+one-pass preparation commands. Set `XM_MATRIX_REUSE_BOOK_CHILDREN=1` to
+prepare those four children once, then copy their generated inputs and logs
+into each isolated book case before applying the book's own class options.
+The seed is only for this invocation, and a failed seed is propagated as a
+failed PDF and skipped HTML for each dependent case. No cache survives a run.
+
+The default remains independent preparation (`XM_MATRIX_REUSE_BOOK_CHILDREN=0`)
+until strict output comparison on the real target toolchain establishes
+parity. The proposed reduction for a complete matrix is 16 to 4 child
+preparation invocations (12 fewer pdfLaTeX invocations); main book builds
+and all assertions remain unchanged. This is a count, not a measured
+wall-clock improvement.
+
+Run both modes against the same clean implementation and harness; keep the
+fixture sources, toolchain and all other environment variables unchanged:
+
+```sh
+export XM_TEST_CHECKOUT=/path/to/source
+XM_MATRIX_REUSE_BOOK_CHILDREN=0 bash tests/regression/run-option-matrix.sh /tmp/xm-independent
+XM_MATRIX_REUSE_BOOK_CHILDREN=1 bash tests/regression/run-option-matrix.sh /tmp/xm-shared
+python3 tests/regression/compare-matrix.py /tmp/xm-independent /tmp/xm-shared
+```
+
+Use fresh output directories. Compare manifests, PDF raster/text, generated
+HTML and sidecars and inspect any path-sensitive differences. Do not enable
+the optimized default unless all applicable assertions and strict comparisons
+pass. This optimization does not combine the separate smoke and matrix runs.

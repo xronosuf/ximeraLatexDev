@@ -23,12 +23,47 @@ for file in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg; do
 done
 printf 'case\tfixture\toptions\tpdf\thtml\n' > "$out/manifest.tsv"
 status=0
+# Book-only class options never change these standalone child sources.
+# The seed is local to this matrix run, not a persistent cache. Keep the
+# original independent preparation path until real-toolchain parity is checked.
+reuse_book_children="${XM_MATRIX_REUSE_BOOK_CHILDREN:-0}"
+case "$reuse_book_children" in
+  0|1) ;;
+  *) echo "XM_MATRIX_REUSE_BOOK_CHILDREN must be 0 or 1" >&2; exit 2 ;;
+esac
+book_seed="$out/.book-children"
+book_seed_state=unprepared
+prepare_children() (
+  cd "$1" || exit 1
+  for child in chapter activity practice segment; do
+    pdflatex -interaction=nonstopmode -halt-on-error -file-line-error "$child.tex" > "$child.prep.txt" 2>&1 || exit 1
+  done
+)
+prepare_book_seed() {
+  if [ "$book_seed_state" = unprepared ]; then
+    mkdir "$book_seed" || return 1
+    cp "$harness/tests/regression/fixtures/"*.tex "$book_seed/" || return 1
+    if prepare_children "$book_seed"; then
+      book_seed_state=pass
+    else
+      book_seed_state=fail
+    fi
+    printf 'Shared book-child preparation: %s (%s)\n' "$book_seed_state" "$book_seed"
+  fi
+  # A failed seed is retained and propagated to every dependent book case.
+  [ "$book_seed_state" = pass ]
+}
 run_case() {
   local name="$1" doc="$2" options="$3" extra="${4:-}" pdf=PASS html=PASS
   if [[ -n "${XM_MATRIX_CASES:-}" && " ${XM_MATRIX_CASES} " != *" $name "* ]]; then return 0; fi
   local dir="$out/$name"
   mkdir -p "$dir"
-  cp "$harness/tests/regression/fixtures/"*.tex "$dir/"
+  if [ "$doc" = book ] && [ "$reuse_book_children" = 1 ]; then
+    if ! prepare_book_seed; then pdf=FAIL; fi
+    cp -a "$book_seed/." "$dir/"
+  else
+    cp "$harness/tests/regression/fixtures/"*.tex "$dir/"
+  fi
   # Same document filename and title in every case; only options/setup differ.
   python3 - "$dir/$doc.tex" "$options" "$extra" <<'PY'
 import pathlib, re, sys
@@ -43,18 +78,18 @@ if extra:
     s = s.replace(r"\begin{document}", extra + "\n" + r"\begin{document}", 1)
 p.write_text(s)
 PY
-  (
-    cd "$dir"
-    # For book cases produce child outcome/ID buffers as in the smoke runner.
-    if [ "$doc" = book ]; then
-      for child in chapter activity practice segment; do
-        pdflatex -interaction=nonstopmode -halt-on-error -file-line-error "$child.tex" > "$child.prep.txt" 2>&1 || exit 1
+  if [ "$pdf" = PASS ]; then
+    (
+      cd "$dir"
+      # In independent mode produce child outcome/ID buffers for each book.
+      if [ "$doc" = book ] && [ "$reuse_book_children" = 0 ]; then
+        prepare_children "$dir" || exit 1
+      fi
+      for pass in 1 2; do
+        pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "$doc.tex" > "$doc.pdf-pass-$pass.txt" 2>&1 || exit 1
       done
-    fi
-    for pass in 1 2; do
-      pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder "$doc.tex" > "$doc.pdf-pass-$pass.txt" 2>&1 || exit 1
-    done
-  ) || pdf=FAIL
+    ) || pdf=FAIL
+  fi
   if [ "$pdf" = FAIL ]; then
     echo "PDF failure in $name; compiler output follows:"
     for log in "$dir/"*.prep.txt "$dir/"*.pdf-pass-*.txt; do
