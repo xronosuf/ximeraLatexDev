@@ -183,3 +183,16 @@ execution are still separate verification tasks.
 The representative activity's existing HTML build now also checks the theorem
 wrapper CSS tokens and unique IDs; this adds no TeX compilation. See
 [historical coverage review](HISTORICAL_COVERAGE.md).
+
+## Experimental shared review control
+
+The mixed HTML review and standalone online footnote tests have distinct
+substantive fixtures. Their authored no-feature control, however, is exactly
+identical, as are its direct PDF/HTML and LuaXake bake commands. Both now use
+a small common build helper. Set XM_TEST_REUSE_REVIEW_CONTROL=1 when running
+both through the central runner under the integration contract to copy the
+completed control build once into the other suite's isolated work directory.
+The helper compares the authored input before reuse; each original assertion
+still executes against its own retained artifacts. No reuse occurs across
+runs, with a mismatching fixture, or when running just one suite. The default
+remains independent pending real-toolchain parity verification.

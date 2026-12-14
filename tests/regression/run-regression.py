@@ -143,12 +143,20 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
     env = dict(os.environ, XM_TEST_CHECKOUT=str(source), PYTHONDONTWRITEBYTECODE="1")
     env.pop("XM_MATRIX_CASES", None)
     env["XM_MATRIX_KEEP_GOING"] = "1"
+    # Only this run may share the exact no-feature HTML review control.
+    env.pop("XM_TEST_SHARED_REVIEW_CONTROL", None)
+    selected_ids = {t["id"] for t in tests}
+    if (args.contract == "integration"
+            and os.environ.get("XM_TEST_REUSE_REVIEW_CONTROL") == "1"
+            and {"check-html-review", "check-online-footnotes"} <= selected_ids):
+        env["XM_TEST_SHARED_REVIEW_CONTROL"] = str(out / "shared-review-control")
     if args.real_sage:
         env["XM_TEST_REAL_SAGE"] = "1"
     print("Evidence:", out, flush=True)
     provenance = {"requested_source": {"repository": str(repo), "ref": ref},
                   "contract": args.contract,
                   "selection_valid": not invalid,
+                  "shared_review_control": bool(env.get("XM_TEST_SHARED_REVIEW_CONTROL")),
                   "real_sage": env.get("XM_TEST_REAL_SAGE") == "1",
                   "selected_tests": [t["id"] for t in tests]}
     for name, path in (("harness", HARNESS), ("source", source)):

@@ -14,6 +14,7 @@ done
 for file in luaxake-transform-html.lua luaxake-bake.lua; do
   test "$(realpath "$(kpsewhich -progname=luatex -format=lua "$file")")" = "$root/luaxake/$file"
 done
+source "$harness/tests/regression/lib/review-build.sh"
 cd "$out"
 cat > body.tex <<'TEX'
 \title{HTML review fixture}
@@ -55,25 +56,7 @@ for mode in inline popover none; do
       cat body.tex
     } > "$mode/probe.tex"
   fi
-  (
-    cd "$mode"
-    pdflatex -interaction=nonstopmode -halt-on-error -file-line-error probe.tex > pdf.txt 2>&1 || { tail -n 80 pdf.txt; exit 1; }
-    mkdir direct
-    cp probe.tex direct/
-    for file in probe.ids probe.oc; do
-      if [ -f "$file" ]; then cp "$file" direct/; fi
-    done
-    (
-      cd direct
-      make4ht -l -c ximera -f html5+dvisvgm_hashes -s probe.tex 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > html.txt 2>&1 || { tail -n 80 html.txt; exit 1; }
-    )
-    mkdir baked
-    cp probe.tex baked/
-    (
-      cd baked
-      texlua "$root/luaxake/luaxake" bake --compile pdf,html --noclean -j 1 --configfile "$root/ximera.cfg" probe.tex > bake.txt 2>&1 || { tail -n 100 bake.txt; exit 1; }
-    )
-  )
+  xm_build_review_case "$mode"
 done
 python3 - <<'PY'
 from html.parser import HTMLParser
