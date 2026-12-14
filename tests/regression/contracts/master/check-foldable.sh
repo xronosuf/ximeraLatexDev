@@ -5,6 +5,15 @@ root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-foldable.XXXXXXXX)"
 echo "Foldable test outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
+# Resolve from an empty work directory, not from the harness checkout.
+(
+  cd "$out"
+  for file in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg; do
+    test "$(realpath "$(kpsewhich "$file")")" = "$root/$file" || {
+      echo "Wrong package source: $file" >&2; exit 1;
+    }
+  done
+)
 cd "$out"
 cp "$harness/tests/regression/profiles/master/feature-fixtures/foldable.tex" .
 pdflatex -halt-on-error -interaction=nonstopmode foldable.tex > pdf.txt 2>&1 || { tail -n 80 pdf.txt; exit 1; }

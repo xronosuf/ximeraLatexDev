@@ -5,6 +5,15 @@ root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-default-files.XXXXXXXX)"
 echo "Default file outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
+# Resolve from an empty work directory, not from the harness checkout.
+(
+  cd "$out"
+  for file in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg; do
+    test "$(realpath "$(kpsewhich "$file")")" = "$root/$file" || {
+      echo "Wrong package source: $file" >&2; exit 1;
+    }
+  done
+)
 for variant in default absent options shared-off author-css-off custom nearest xourse tikzexport; do
   for backend in pdf html; do
     (

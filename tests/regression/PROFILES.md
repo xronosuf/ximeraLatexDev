@@ -107,8 +107,10 @@ fixture sources, toolchain and all other environment variables unchanged:
 
 ```sh
 export XM_TEST_CHECKOUT=/path/to/source
-XM_MATRIX_REUSE_BOOK_CHILDREN=0 bash tests/regression/run-option-matrix.sh /tmp/xm-independent
-XM_MATRIX_REUSE_BOOK_CHILDREN=1 bash tests/regression/run-option-matrix.sh /tmp/xm-shared
+export XM_MATRIX_CASES="book-default book-notoc book-nonewpage book-handout"
+export XM_MATRIX_KEEP_GOING=1
+/usr/bin/time -p env XM_MATRIX_REUSE_BOOK_CHILDREN=0 bash tests/regression/run-option-matrix.sh /tmp/xm-independent
+/usr/bin/time -p env XM_MATRIX_REUSE_BOOK_CHILDREN=1 bash tests/regression/run-option-matrix.sh /tmp/xm-shared
 python3 tests/regression/compare-matrix.py /tmp/xm-independent /tmp/xm-shared
 ```
 
@@ -116,3 +118,33 @@ Use fresh output directories. Compare manifests, PDF raster/text, generated
 HTML and sidecars and inspect any path-sensitive differences. Do not enable
 the optimized default unless all applicable assertions and strict comparisons
 pass. This optimization does not combine the separate smoke and matrix runs.
+
+## Verification checkpoint (2026-12-14)
+
+- At commit 95f812d, the central runner, checkout helper, test module,
+  registry and custom template were copied into an isolated Linux audit
+  directory and checked against their Git blob hashes. All eight Python
+  unit tests passed (0.162 s). A synthetic Git source checkout also
+  verified default development branch resolution, successful execution of
+  a valid selected test despite an unknown name, overall exit 2, source
+  provenance, and removal of the detached worktree.
+- At 8775939, the option matrix script was checked against blob
+  b0bb97ac1d0bd21c3f3e56909fc99f1baeac3464 and passed bash -n. A synthetic
+  compiler harness verified that the four book cases call child preparation
+  16 times independently or four times with reuse, with eight main book
+  PDF passes and four HTML invocations in either mode. The success manifests
+  were identical. A forced child failure on activity returned nonzero,
+  propagated PDF FAIL / HTML SKIP to all four book cases, and did not
+  attempt HTML. These checks establish control flow, not TeX output parity.
+- The source environment checks in foldable (both contracts), grouped
+  validator, default files and localization now resolve the five primary
+  generated class/adapter/configuration files from an empty build directory
+  and fail on an unexpected source. Full external-source compilation and
+  actual browser tests are still unverified.
+- Do not turn on reuse by default until the real four-case matrix
+  comparison succeeds. The two CSS bake tests have nearly identical
+  contracts, but the broader case additionally authors a YouTube embed.
+  The no-video fixture may expose independent behavior; keep both for now.
+  Similarly, footnote-only and mixed-interactive fixtures should not be
+  treated as identical. These are future consolidation candidates, not
+  removed tests.

@@ -144,6 +144,7 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
     print("Evidence:", out, flush=True)
     provenance = {"requested_source": {"repository": str(repo), "ref": ref},
                   "contract": args.contract,
+                  "selection_valid": not invalid,
                   "real_sage": env.get("XM_TEST_REAL_SAGE") == "1",
                   "selected_tests": [t["id"] for t in tests]}
     for name, path in (("harness", HARNESS), ("source", source)):
@@ -240,6 +241,8 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
     (out / "results.json").write_text(json.dumps(results, indent=2))
     print("Evidence:", out)
     print(f"{sum(r['exit']==0 for r in results)} steps passed; {sum(r['exit']!=0 for r in results)} nonzero")
+    if invalid:
+        print("WARNING: requested selection was incomplete; overall exit 2", file=sys.stderr)
     return 2 if invalid else int(any(r["exit"] for r in results))
 
 

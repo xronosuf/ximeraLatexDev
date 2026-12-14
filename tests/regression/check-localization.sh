@@ -5,6 +5,15 @@ root="$(cd "${XM_TEST_CHECKOUT:-$harness}" && pwd)"
 out="$(mktemp -d -t ximera-localization.XXXXXXXX)"
 echo "Localization outputs: $out"
 export TEXINPUTS="$root:$root/src/localization//:"
+# Resolve from an empty work directory, not from the harness checkout.
+(
+  cd "$out"
+  for file in ximera.cls xourse.cls ximera.4ht xourse.4ht ximera.cfg; do
+    test "$(realpath "$(kpsewhich "$file")")" = "$root/$file" || {
+      echo "Wrong package source: $file" >&2; exit 1;
+    }
+  done
+)
 for doc in localization localization-no-babel; do
   mkdir -p "$out/$doc/pdf" "$out/$doc/html"
   for backend in pdf html; do
