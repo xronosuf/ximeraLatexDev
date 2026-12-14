@@ -325,3 +325,15 @@ tests/scripts/test-functional.sh --checkout /path/to/source --branch development
 
 This is distinct from test-all.sh, which still selects all routine functional,
 runner-unit and accessibility tests.
+
+## CSS bake implementation consolidation
+
+check-cfg-bake.sh and check-course-css-bake.sh now delegate to the same
+lib/cfg-bake.sh implementation, selecting video and no-video respectively.
+The authored documents (including their names), build commands and applicable
+assertions remain unchanged. Both isolated builds are retained: the video
+case verifies the YouTube contract in a CSS-bearing course, while the
+no-video case continues to exercise the CSS-only course. No runtime saving
+is claimed for this change; it eliminates duplicated test implementation.
+Static comparison confirms the original assertion lines are retained;
+real-toolchain execution of the new helper remains to be verified.
