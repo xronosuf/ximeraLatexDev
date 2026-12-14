@@ -228,3 +228,8 @@ of failed results. Compare identical selected suites at --jobs 1 and --jobs 2
 against the same committed source, with reuse settings fixed; inspect results
 and worktree cleanup. Record wall time separately from per-suite durations,
 which may increase under load.
+
+Both HTML review tests now use one output inspector, with mixed-fixture-only
+validator/HaLLMos assertions guarded explicitly. The two substantive authored
+fixtures remain separate; the common inspector retains every original assertion.
+The archived master variant is unchanged.
