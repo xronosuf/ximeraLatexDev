@@ -68,15 +68,17 @@ This first checkpoint deduplicates suite names and unions tagged PDF cases in on
 build (full selection supersedes subsets). It also reuses identical standalone book-child preparation within the
 option matrix. Other overlapping functional compilations are under review. Timings are per step, not per TeX invocation.
 No persistent cache or automatic parallelism. Existing assertions are preserved.
-The full profile currently includes candidate and deferred answer-collector tests:
-it is intentionally not a green master-compatible gate. Browser/MathJax/axe checks are now selected by accessibility and all.
+The full profile includes all routine registered tests, but is not a green
+master-compatible gate. The optional answer collector is deferred and excluded
+from all and category selections; it remains explicitly selectable by ID or
+custom include. The runner reports it as deferred, not passed. Browser/MathJax/axe checks are now selected by accessibility and all.
 They depend on the same four static HTML test entries and consume their
 retained artifacts instead of recompiling. Missing evidence or dependencies
 returns nonzero, not a pass. Install Playwright/Chromium and pinned packages
 as documented in accessibility/README.md; activate the Python environment and
 set XM_TEST_MATHJAX and XM_TEST_AXE to the pinned npm package directories
-(or pass --mathjax and --axe). The all and sage selections require real Sage
-in the optional collector test; --real-sage can enable it for custom runs.
+(or pass --mathjax and --axe). For the deferred optional collector, --real-sage enables actual Sage execution
+when explicitly selected.
 Historical comparisons and authored-document gates remain separate. Existing entry points
 remain available; see accessibility/README.md and regression/README.md.
 The external-source migration and profile execution still need toolchain verification.
@@ -177,3 +179,7 @@ The 30 non-optional functional suites passed against an implementation tree
 with no tests/ directory. See [the timing and verification record](FUNCTIONAL_BASELINE.md).
 The optional collector, alternate master contracts and centralized accessibility
 execution are still separate verification tasks.
+
+The representative activity's existing HTML build now also checks the theorem
+wrapper CSS tokens and unique IDs; this adds no TeX compilation. See
+[historical coverage review](HISTORICAL_COVERAGE.md).

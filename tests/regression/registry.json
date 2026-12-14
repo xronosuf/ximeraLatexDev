@@ -291,7 +291,7 @@
   },
   {
     "id": "run-smoke",
-    "description": "Representative activity and book fixtures",
+    "description": "Representative activity/book fixtures and theorem HTML class contract",
     "tags": [
       "basic",
       "pdf",
@@ -312,7 +312,7 @@
   },
   {
     "id": "check-answer-collection",
-    "description": "Optional answer collector and Sage replay",
+    "description": "Deferred optional answer collector (explicit selection only; real Sage opt-in)",
     "tags": [
       "grading",
       "sage",

@@ -15,6 +15,11 @@ spec = importlib.util.spec_from_file_location(
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
+theorem_spec = importlib.util.spec_from_file_location(
+    "theorem_html", Path(__file__).with_name("check-theorem-html.py"))
+theorem_html = importlib.util.module_from_spec(theorem_spec)
+theorem_spec.loader.exec_module(theorem_html)
+
 
 class SelectionTests(unittest.TestCase):
     def test_styling_is_union(self):
@@ -27,7 +32,10 @@ class SelectionTests(unittest.TestCase):
         self.assertNotIn("check-course-css-bake", ids("pdf-styling"))
         self.assertIn("check-course-css-bake", ids("html-styling"))
         self.assertIn("check-pdf-styling-core", ids("pdf-styling"))
-        self.assertEqual(ids("all"), set(runner.TESTS))
+        self.assertEqual(ids("all"), {t["id"] for t in runner.REGISTRY if not t.get("optional")})
+        self.assertNotIn("check-answer-collection", ids("sage"))
+        self.assertNotIn("check-answer-collection", ids("grading"))
+        self.assertIn("check-answer-collection", ids("check-answer-collection"))
 
     def test_unknown_warns_and_preserves_valid(self):
         with contextlib.redirect_stderr(io.StringIO()) as stderr:
@@ -59,6 +67,24 @@ class SelectionTests(unittest.TestCase):
         names = [line.split()[2] for line in lines if line.startswith("# include ")]
         self.assertEqual(names, list(runner.TESTS))
         self.assertEqual(len(names), len(set(names)))
+
+
+class TheoremContractTests(unittest.TestCase):
+    def test_independent_tokens_and_unique_ids(self):
+        theorem_html.check(
+            '<div id="problem1" class="theorem-like problem-environment definition"></div>'
+            '<div id="problem2" class="problem-environment theorem-like"><section></section></div>'
+        )
+
+    def test_fused_class_missing_token_and_duplicate_id_fail(self):
+        for bad in (
+            '<div id="problem1" class="theorem-like-problem-environment"></div>',
+            '<div id="problem1" class="theorem-like"></div>',
+            '<div id="problem1" class="theorem-like problem-environment"></div>'
+            '<span id="problem1"></span>',
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                theorem_html.check(bad, expected=1)
 
 
 class SourceTests(unittest.TestCase):

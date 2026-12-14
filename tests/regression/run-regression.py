@@ -47,11 +47,12 @@ def select(names):
             selected.update(t["id"] for t in REGISTRY
                             if {"pdf-styling", "html-styling"} & set(t["tags"]))
         elif name == "all":
-            selected.update(TESTS)
+            selected.update(t["id"] for t in REGISTRY if not t.get("optional"))
         elif name in TESTS:
             selected.add(name)
         else:
-            matches = [t["id"] for t in REGISTRY if name in t["tags"]]
+            matches = [t["id"] for t in REGISTRY
+                       if name in t["tags"] and not t.get("optional")]
             if matches:
                 selected.update(matches)
             else:
@@ -112,6 +113,9 @@ def main():
         print("WARNING: no tests selected", file=sys.stderr)
         return 2
     print("Selected:", ", ".join(t["id"] for t in tests))
+    deferred = [t["id"] for t in REGISTRY if t.get("optional") and t not in tests]
+    if deferred:
+        print("Deferred (explicit selection only):", ", ".join(deferred))
     print("Not selected:", ", ".join(name for name in TESTS if name not in {t["id"] for t in tests}) or "none")
     cases = pdf_cases(tests)
     if cases is not None:
@@ -139,7 +143,7 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
     env = dict(os.environ, XM_TEST_CHECKOUT=str(source), PYTHONDONTWRITEBYTECODE="1")
     env.pop("XM_MATRIX_CASES", None)
     env["XM_MATRIX_KEEP_GOING"] = "1"
-    if args.real_sage or "all" in args.selection or "sage" in args.selection:
+    if args.real_sage:
         env["XM_TEST_REAL_SAGE"] = "1"
     print("Evidence:", out, flush=True)
     provenance = {"requested_source": {"repository": str(repo), "ref": ref},

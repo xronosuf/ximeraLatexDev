@@ -56,6 +56,9 @@ for doc in video outcomes author-none author-present author-empty author-noautho
     status=1
   fi
 done
+if ! python3 "$harness/tests/regression/check-theorem-html.py" activity.html; then
+  status=1
+fi
 if ! python3 - video.html <<'PY'
 from html.parser import HTMLParser
 from pathlib import Path
