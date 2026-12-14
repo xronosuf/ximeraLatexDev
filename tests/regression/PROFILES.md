@@ -414,5 +414,35 @@ The standalone reporter can also read evidence from older runner versions:
 python3 tests/regression/report_accessibility.py /tmp/ximera-regression-qwk1f77u
 ```
 
-It never recompiles. The reporter and new unit tests still require
-execution verification.
+It never recompiles. The original reporter and its 16-test runner suite
+were subsequently verified by the maintainer.
+
+## Maintainer verification: static accessibility case report
+
+On 2026-12-14 the maintainer ran the standalone reporter at harness
+5172dcbdc4ea01984f1c33787c4c1b5c7ba193b1 over the retained targeted
+evidence from 09820e1 / e49b498. All 16 unit tests passed in 0.130 s.
+
+- HTML image-label inspector: both direct and baked fail only the
+  modern_image_label assertion. The fixture puts xmalt inside image,
+  alongside a separate legacy alt control. This is a specific failed
+  compiler-label contract, not a complete accessibility assessment.
+- HTML math-response inspection: both backends pass.
+- PDF build/validation: 11 pass, one expected nonconformant control,
+  three first-pass LuaLaTeX compilation errors (ximera-core,
+  ximera-theorem, ximera-theorem-styled).
+- PDF semantic inspection: 11 pass, three unavailable due to those
+  compilation errors.
+- MathML: 11 passing observations, three failing observations (two
+  traditional nested-problem cases and their pair comparison), four
+  unavailable observations (the three failed builds and one pair).
+  Pair failures are derived observations, not extra failed documents.
+  Root cause is not established by these counts.
+- The original report did not print nested per-formula errors or pair
+  comparison details. The reporter now includes a bounded subset of
+  those and any recorded paragraph-hook imbalance; its new unit test
+  still needs execution verification.
+
+Keep the implementation unchanged during harness consolidation.
+Inspect retained first-pass logs and native MathML diagnostics before
+assigning causes. No rerun is necessary to retrieve these details.

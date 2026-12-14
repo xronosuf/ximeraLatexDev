@@ -32,6 +32,22 @@ def details(item):
         reasons.extend(str(e) for e in errors[:2])
         if len(errors) > 2:
             reasons.append(f"{len(errors) - 2} more errors in report")
+    formulas = item.get("formulas", [])
+    if isinstance(formulas, list):
+        issues = [f"formula {f.get('index', '?')}: {error}"
+                  for f in formulas if isinstance(f, dict)
+                  for error in f.get("errors", [])]
+        reasons.extend(issues[:3])
+        if len(issues) > 3:
+            reasons.append(f"{len(issues) - 3} more formula issues in report")
+    if "left_status" in item and "right_status" in item:
+        reasons.append(f"left={item['left_status']}, right={item['right_status']}")
+        if "style_ignored_topology_equal" in item:
+            reasons.append(f"style-ignored topology equal={item['style_ignored_topology_equal']}")
+        if item.get("different_formula_indices"):
+            reasons.append(f"different formulas: {item['different_formula_indices']}")
+    if item.get("paragraph_hook_imbalance"):
+        reasons.append(f"paragraph hooks: {item['paragraph_hook_imbalance']}")
     return "; ".join(reasons)
 
 

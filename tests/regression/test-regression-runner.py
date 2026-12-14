@@ -11,7 +11,7 @@ import unittest
 
 from source_checkout import resolve_branch, source_checkout
 from parallel_suites import batches, run_batches
-from report_accessibility import summarize
+from report_accessibility import summarize, details
 
 spec = importlib.util.spec_from_file_location(
     "runner", Path(__file__).with_name("run-regression.py"))
@@ -138,6 +138,18 @@ class ParallelTests(unittest.TestCase):
 
 
 class AccessibilityReportingTests(unittest.TestCase):
+    def test_formula_and_pair_details(self):
+        message = details({"formulas": [{"index": 2, "errors": ["missing root"]}]})
+        self.assertIn("formula 2: missing root", message)
+        pair = details({"left_status": "fail", "right_status": "fail",
+                        "style_ignored_topology_equal": True,
+                        "different_formula_indices": []})
+        self.assertIn("left=fail, right=fail", pair)
+        self.assertIn("style-ignored topology equal=True", pair)
+        self.assertIn("paragraph hooks:", details({
+            "paragraph_hook_imbalance": {"begin": 2, "end": 1, "difference": 1}}))
+
+
     def test_expected_defects_and_missing_reports_are_visible(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
