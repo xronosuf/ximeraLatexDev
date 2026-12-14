@@ -10,6 +10,7 @@ import tempfile
 import time
 
 from source_checkout import repository, source_checkout
+from parallel_suites import PARALLEL_ORDER, run_batches
 
 HERE = Path(__file__).resolve().parent
 HARNESS = HERE.parents[1]
@@ -95,9 +96,15 @@ def main():
                         help="pinned axe-core npm directory (or XM_TEST_AXE)")
     parser.add_argument("--real-sage", action="store_true",
                         help="require actual Sage execution in the answer collector test")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="maximum independent functional suites in parallel (experimental; default 1)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be at least 1")
+    if args.jobs > 1 and args.working_tree:
+        parser.error("parallel testing requires a committed branch snapshot")
     if args.list:
         for test in REGISTRY:
             print(f'{test["id"]:34} {test["description"]}')
@@ -122,6 +129,7 @@ def main():
         print("Shared tagged PDF build:", ", ".join(cases) if cases else "all cases")
     branch = args.branch or os.environ.get("XM_TEST_BRANCH") or "development"
     print("Expected contract:", args.contract)
+    print("Functional parallel jobs:", args.jobs)
     print("Requested source:", args.checkout,
           "(current working tree)" if args.working_tree else f"(branch: {branch})")
     if args.dry_run:
@@ -156,6 +164,7 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
     provenance = {"requested_source": {"repository": str(repo), "ref": ref},
                   "contract": args.contract,
                   "selection_valid": not invalid,
+                  "jobs": args.jobs,
                   "shared_review_control": bool(env.get("XM_TEST_SHARED_REVIEW_CONTROL")),
                   "real_sage": env.get("XM_TEST_REAL_SAGE") == "1",
                   "selected_tests": [t["id"] for t in tests]}
@@ -170,7 +179,7 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
     (out / "provenance.json").write_text(json.dumps(provenance, indent=2))
     results = []
 
-    def run(name, command):
+    def run_step(name, command):
         start = time.monotonic()
         log = out / (name + ".log")
         print(f"Running {name} ...", flush=True)
@@ -181,15 +190,22 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
             except OSError as exc:
                 print(exc, file=stream)
                 code = 2
-        results.append({"test": name, "exit": code, "seconds": round(time.monotonic()-start, 2), "log": str(log)})
-        print(f"{name}: {'PASS' if code == 0 else 'NONZERO'} ({results[-1]['seconds']}s)")
-        return code
+        result = {"test": name, "exit": code,
+                  "seconds": round(time.monotonic()-start, 2), "log": str(log)}
+        print(f"{name}: {'PASS' if code == 0 else 'NONZERO'} ({result['seconds']}s)", flush=True)
+        return result
+
+    def run(name, command):
+        result = run_step(name, command)
+        results.append(result)
+        return result["exit"]
 
     def unavailable(name, reason):
         print(f"{name}: UNAVAILABLE ({reason})", file=sys.stderr)
         results.append({"test": name, "exit": 2, "status": "unavailable", "reason": reason})
 
     py = sys.executable
+    parallel_commands = []
     for test in tests:
         name, kind = test["id"], test["kind"]
         if kind == "functional":
@@ -202,7 +218,10 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
                 cmd = ["bash", script]
                 if name == "run-option-matrix":
                     cmd.append(out / "matrix")
-            run(name, cmd)
+            if args.jobs > 1 and name in PARALLEL_ORDER and args.contract == "integration":
+                parallel_commands.append((name, cmd))
+            else:
+                run(name, cmd)
         elif kind == "runner-unit":
             run(name, [py, HERE / "test-regression-runner.py"])
         elif kind == "unit":
@@ -215,6 +234,11 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
                 run(name + "-inspect", [py, A11Y / "check-html-semantics.py", target, "--profile", profile])
             else:
                 unavailable(name + "-inspect", "missing HTML build manifest")
+    if parallel_commands:
+        print(f"Running {len(parallel_commands)} audited suites with up to {args.jobs} jobs", flush=True)
+        results.extend(run_batches(parallel_commands,
+                                   bool(env.get("XM_TEST_SHARED_REVIEW_CONTROL")),
+                                   args.jobs, run_step))
     for test in tests:
         if test["kind"] != "runtime":
             continue

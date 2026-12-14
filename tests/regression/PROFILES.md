@@ -67,7 +67,8 @@ and the exit is nonzero. Multiple custom files may be added later if desired.
 This first checkpoint deduplicates suite names and unions tagged PDF cases in one
 build (full selection supersedes subsets). It also reuses identical standalone book-child preparation within the
 option matrix. Other overlapping functional compilations are under review. Timings are per step, not per TeX invocation.
-No persistent cache or automatic parallelism. Existing assertions are preserved.
+No persistent cache. Opt-in parallel execution is available for audited
+functional suites (see below). Existing assertions are preserved.
 The full profile includes all routine registered tests, but is not a green
 master-compatible gate. The optional answer collector is deferred and excluded
 from all and category selections; it remains explicitly selectable by ID or
@@ -196,3 +197,34 @@ The helper compares the authored input before reuse; each original assertion
 still executes against its own retained artifacts. No reuse occurs across
 runs, with a mismatching fixture, or when running just one suite. The default
 remains independent pending real-toolchain parity verification.
+
+## Experimental suite-level parallelism
+
+The functional baseline took 709.68 s; the seven longest suites accounted
+for roughly 66% of that wall time. These suites and the two CSS bake suites
+build in separate disposable directories. They are an explicit allowlist in
+parallel_suites.py, ordered longest-first for scheduling. The central runner
+can run them in parallel after serial checks complete, without changing
+their inputs or assertions:
+
+```sh
+tests/scripts/test-all.sh --checkout /path/to/source --jobs 2
+```
+
+Default is --jobs 1. Larger values are opt-in, not a claim of safety or speed
+on all installations; start with 2. Only the integration contract and committed
+source snapshots are eligible. Other suites (including accessibility builds,
+browser inspectors, optional collector and historical master variants) stay
+serial. The paired HTML review suites run sequentially inside one batch when
+control reuse is enabled, so there is no race for the control cache.
+Each suite retains separate logs and results; every exit code is collected.
+Compiler subprocesses may still share system TeX caches; real-toolchain
+verification is required before increasing concurrency or changing defaults.
+Parallel execution reduces wall time if the machine has spare CPU capacity,
+but does not itself eliminate compiler invocations.
+
+The scheduler has synthetic unit tests for selection, grouping and retention
+of failed results. Compare identical selected suites at --jobs 1 and --jobs 2
+against the same committed source, with reuse settings fixed; inspect results
+and worktree cleanup. Record wall time separately from per-suite durations,
+which may increase under load.

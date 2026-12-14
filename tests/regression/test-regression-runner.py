@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from source_checkout import resolve_branch, source_checkout
+from parallel_suites import batches, run_batches
 
 spec = importlib.util.spec_from_file_location(
     "runner", Path(__file__).with_name("run-regression.py"))
@@ -85,6 +86,36 @@ class TheoremContractTests(unittest.TestCase):
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 theorem_html.check(bad, expected=1)
+
+
+class ParallelTests(unittest.TestCase):
+    def test_only_identical_control_pair_is_grouped(self):
+        commands = [(name, [name]) for name in (
+            "check-online-footnotes", "run-smoke", "check-html-review",
+            "run-option-matrix")]
+        grouped = batches(commands, True)
+        self.assertEqual([[name for name, _ in g] for g in grouped], [
+            ["run-option-matrix"], ["run-smoke"],
+            ["check-html-review", "check-online-footnotes"]])
+        self.assertEqual(len(batches(commands, False)), 4)
+        with self.assertRaisesRegex(ValueError, "Unaudited"):
+            batches([("unknown", [])], False)
+
+    def test_parallel_results_retain_failures_and_run_pair_in_order(self):
+        import threading
+        lock = threading.Lock()
+        seen = []
+        def execute(name, command):
+            with lock:
+                seen.append(name)
+            return {"test": name, "exit": int(name == "check-html-review")}
+        commands = [(name, [name]) for name in (
+            "check-html-review", "check-online-footnotes", "run-smoke")]
+        results = run_batches(commands, True, 2, execute)
+        self.assertCountEqual(seen, [name for name, _ in commands])
+        self.assertLess(seen.index("check-html-review"),
+                        seen.index("check-online-footnotes"))
+        self.assertEqual([r["exit"] for r in results], [0, 1, 0])
 
 
 class SourceTests(unittest.TestCase):
