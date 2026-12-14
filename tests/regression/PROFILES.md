@@ -233,3 +233,31 @@ Both HTML review tests now use one output inspector, with mixed-fixture-only
 validator/HaLLMos assertions guarded explicitly. The two substantive authored
 fixtures remain separate; the common inspector retains every original assertion.
 The archived master variant is unchanged.
+
+## Review reuse and parallel validation checkpoint
+
+The scheduler at 371f958 (parallel_suites.py blob
+8fdf08e6176aaa69216941291583d69a1f9b6339) was reconstructed locally, hash
+verified and exercised with synthetic jobs. Independent jobs overlapped,
+the review pair ran in order, unknown suites were rejected, and failed
+exit codes were retained. The shared review-build.sh helper (blob
+7f4f6d0378b598913cdbfd0197d6bd7de75a083e) passed bash -n and synthetic
+compiler checks: identical control reused, mismatched input rebuilt, other
+modes compiled independently, failed build did not create a reusable cache.
+These are control-flow checks, not real TeX output verification.
+
+For real-toolchain validation, run both review suites with reuse disabled,
+then with reuse enabled against the same clean committed source snapshot.
+Use compare-review.py with the two retained runner evidence directories:
+
+```sh
+python3 tests/regression/compare-review.py /tmp/ximera-regression-independent /tmp/ximera-regression-shared
+```
+
+The comparison requires matching source commits and passing suites, then
+checks six cases: authored probe, PDF raster/text, direct and baked HTML
+tokens, retained backend PDFs if present, and generated sidecars/assets.
+PDF binary metadata is not compared. No differences are silently waived.
+The combined verification can also select run-smoke and use --jobs 2
+on the second run to exercise parallel scheduling. Compare wall time;
+this combined measurement does not isolate the individual speedups.
