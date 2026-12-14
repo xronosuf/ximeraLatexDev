@@ -1,5 +1,14 @@
 [
   {
+    "id": "test-regression-runner",
+    "description": "Runner profile selection and isolated Git worktree self-tests",
+    "tags": [
+      "basic",
+      "build"
+    ],
+    "kind": "runner-unit"
+  },
+  {
     "id": "test-compare-matrix",
     "description": "Comparator self-tests",
     "tags": [
@@ -11,7 +20,7 @@
     "id": "check-baseline-smoke",
     "description": "Common PDF and HTML smoke",
     "tags": [
-      "smoke",
+      "basic",
       "pdf",
       "html"
     ],
@@ -32,7 +41,7 @@
     "description": "Exact docstrip generation",
     "tags": [
       "build",
-      "smoke"
+      "basic"
     ],
     "kind": "functional"
   },
@@ -60,8 +69,8 @@
     "id": "check-review-presentation",
     "description": "Presentation corrections",
     "tags": [
-      "styling",
-      "pdf"
+      "pdf",
+      "pdf-styling"
     ],
     "kind": "functional"
   },
@@ -71,9 +80,9 @@
     "tags": [
       "grading",
       "problems",
-      "styling",
       "pdf",
-      "html"
+      "html",
+      "pdf-styling"
     ],
     "kind": "functional"
   },
@@ -81,10 +90,10 @@
     "id": "check-presentation-switches",
     "description": "Presentation presets and metadata",
     "tags": [
-      "styling",
       "features",
       "pdf",
-      "html"
+      "html",
+      "pdf-styling"
     ],
     "kind": "functional"
   },
@@ -117,10 +126,10 @@
     "description": "Links decoration review and numbering",
     "tags": [
       "features",
-      "styling",
       "structure",
       "pdf",
-      "html"
+      "html",
+      "pdf-styling"
     ],
     "kind": "functional"
   },
@@ -130,9 +139,9 @@
     "tags": [
       "structure",
       "problems",
-      "styling",
       "pdf",
-      "html"
+      "html",
+      "pdf-styling"
     ],
     "kind": "functional"
   },
@@ -143,9 +152,9 @@
       "structure",
       "problems",
       "theorems",
-      "styling",
       "pdf",
-      "html"
+      "html",
+      "pdf-styling"
     ],
     "kind": "functional"
   },
@@ -153,9 +162,9 @@
     "id": "check-styling-hooks",
     "description": "Printstyle hooks and HTML independence",
     "tags": [
-      "styling",
       "pdf",
-      "html"
+      "html",
+      "pdf-styling"
     ],
     "kind": "functional"
   },
@@ -163,9 +172,9 @@
     "id": "check-pdf-styling-core",
     "description": "Core styling contracts",
     "tags": [
-      "styling",
       "pdf",
-      "html"
+      "html",
+      "pdf-styling"
     ],
     "kind": "functional"
   },
@@ -196,9 +205,10 @@
     "description": "Shared course defaults and lookup",
     "tags": [
       "build",
-      "styling",
       "pdf",
-      "html"
+      "html",
+      "pdf-styling",
+      "html-styling"
     ],
     "kind": "functional"
   },
@@ -207,8 +217,8 @@
     "description": "Course CSS through LuaXake",
     "tags": [
       "build",
-      "styling",
-      "html"
+      "html",
+      "html-styling"
     ],
     "kind": "functional"
   },
@@ -274,8 +284,8 @@
     "id": "check-mathjax-rgb",
     "description": "MathJax RGB transformation",
     "tags": [
-      "styling",
-      "html"
+      "html",
+      "html-styling"
     ],
     "kind": "functional"
   },
@@ -283,7 +293,7 @@
     "id": "run-smoke",
     "description": "Representative activity and book fixtures",
     "tags": [
-      "smoke",
+      "basic",
       "pdf",
       "html",
       "theorems"
@@ -317,7 +327,8 @@
     "description": "Actual configuration bake",
     "tags": [
       "build",
-      "html"
+      "html",
+      "html-styling"
     ],
     "kind": "functional"
   },
@@ -381,8 +392,8 @@
     "description": "Tagged theorem controls and default/styled theorem pairs",
     "tags": [
       "theorems",
-      "styling",
-      "accessibility"
+      "accessibility",
+      "pdf-styling"
     ],
     "kind": "pdf",
     "cases": [
@@ -424,8 +435,7 @@
     "profile": "image-labels",
     "tags": [
       "accessibility",
-      "html",
-      "styling"
+      "html"
     ]
   },
   {

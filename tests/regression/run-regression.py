@@ -9,6 +9,8 @@ import sys
 import tempfile
 import time
 
+from source_checkout import repository, source_checkout
+
 HERE = Path(__file__).resolve().parent
 HARNESS = HERE.parents[1]
 A11Y = HARNESS / "tests/accessibility"
@@ -39,7 +41,12 @@ def select(names):
     selected = set()
     invalid = False
     for name in names:
-        if name == "all":
+        if name == "smoke":  # Compatibility with the original profile name.
+            name = "basic"
+        if name == "styling":
+            selected.update(t["id"] for t in REGISTRY
+                            if {"pdf-styling", "html-styling"} & set(t["tags"]))
+        elif name == "all":
             selected.update(TESTS)
         elif name in TESTS:
             selected.add(name)
@@ -65,7 +72,13 @@ def pdf_cases(tests):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("selection", nargs="*", help="test names or profile names")
-    parser.add_argument("--checkout", type=Path, default=Path.cwd())
+    parser.add_argument("--checkout", type=Path,
+                        default=Path(os.environ.get("XM_TEST_REPO", str(Path.cwd()))),
+                        help="local source repository or worktree (default: current directory)")
+    branch_options = parser.add_mutually_exclusive_group()
+    branch_options.add_argument("--branch", help="source branch (default: XM_TEST_BRANCH or development)")
+    branch_options.add_argument("--working-tree", action="store_true",
+                                help="test current source files, including uncommitted changes")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
@@ -88,17 +101,30 @@ def main():
     cases = pdf_cases(tests)
     if cases is not None:
         print("Shared tagged PDF build:", ", ".join(cases) if cases else "all cases")
+    branch = args.branch or os.environ.get("XM_TEST_BRANCH") or "development"
+    print("Requested source:", args.checkout,
+          "(current working tree)" if args.working_tree else f"(branch: {branch})")
     if args.dry_run:
         return 2 if invalid else 0
-    source = args.checkout.resolve()
-    if not (source / "ximera.cls").is_file():
-        parser.error(f"not a Ximera source checkout: {source}")
-    out = Path(tempfile.mkdtemp(prefix="ximera-regression-"))
+    try:
+        repo = repository(args.checkout.resolve())
+        out = Path(tempfile.mkdtemp(prefix="ximera-regression-"))
+        print("Evidence:", out, flush=True)
+        with source_checkout(repo, branch, args.working_tree, out) as (source, ref):
+            if not (source / "ximera.cls").is_file():
+                raise ValueError(f"Not a Ximera source checkout: {source}")
+            return execute(source, out, tests, cases, invalid, ref, repo)
+    except (OSError, ValueError) as exc:
+        print(f"WARNING: {exc}", file=sys.stderr)
+        return 2
+
+
+def execute(source, out, tests, cases, invalid, ref, repo):
     env = dict(os.environ, XM_TEST_CHECKOUT=str(source), PYTHONDONTWRITEBYTECODE="1")
     env.pop("XM_MATRIX_CASES", None)
     env["XM_MATRIX_KEEP_GOING"] = "1"
     print("Evidence:", out, flush=True)
-    provenance = {}
+    provenance = {"requested_source": {"repository": str(repo), "ref": ref}}
     for name, path in (("harness", HARNESS), ("source", source)):
         provenance[name] = {"path": str(path)}
         for key, command in (("commit", ["rev-parse", "HEAD"]), ("status", ["status", "--porcelain"])):
@@ -136,6 +162,8 @@ def main():
                 if name == "run-option-matrix":
                     cmd.append(out / "matrix")
             run(name, cmd)
+        elif kind == "runner-unit":
+            run(name, [py, HERE / "test-regression-runner.py"])
         elif kind == "unit":
             run(name, [py, A11Y / test["file"]])
         elif kind == "html":

@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Small, standard-library tests; no TeX installation required."""
+import contextlib
+import importlib.util
+import io
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+from source_checkout import resolve_branch, source_checkout
+
+spec = importlib.util.spec_from_file_location(
+    "runner", Path(__file__).with_name("run-regression.py"))
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
+
+
+class SelectionTests(unittest.TestCase):
+    def test_styling_is_union(self):
+        def ids(*names):
+            tests, invalid = runner.select(names)
+            self.assertFalse(invalid)
+            return {t["id"] for t in tests}
+        self.assertEqual(ids("styling"), ids("pdf-styling", "html-styling"))
+        self.assertEqual(ids("basic"), ids("smoke"))
+        self.assertNotIn("check-course-css-bake", ids("pdf-styling"))
+        self.assertIn("check-course-css-bake", ids("html-styling"))
+        self.assertIn("check-pdf-styling-core", ids("pdf-styling"))
+        self.assertEqual(ids("all"), set(runner.TESTS))
+
+    def test_unknown_warns_and_preserves_valid(self):
+        with contextlib.redirect_stderr(io.StringIO()) as stderr:
+            tests, invalid = runner.select(["check-generated", "bad-name", "check-generated"])
+        self.assertTrue(invalid)
+        self.assertIn("WARNING", stderr.getvalue())
+        self.assertEqual([t["id"] for t in tests], ["check-generated"])
+
+    def test_template_matches_registry(self):
+        lines = (runner.HERE / "custom-tests.example.conf").read_text().splitlines()
+        names = [line.split()[2] for line in lines if line.startswith("# include ")]
+        self.assertEqual(names, list(runner.TESTS))
+        self.assertEqual(len(names), len(set(names)))
+
+
+class SourceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = Path(self.tmp.name) / "repo"
+        self.repo.mkdir()
+        self.git("init", "-q", "-b", "development")
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@example.invalid")
+        (self.repo / "ximera.cls").write_text("development version\n")
+        self.git("add", "ximera.cls")
+        self.git("commit", "-qm", "Initial")
+        self.initial = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-qb", "feature")
+        (self.repo / "ximera.cls").write_text("feature version\n")
+        self.git("commit", "-qam", "Feature")
+        (self.repo / "ximera.cls").write_text("uncommitted version\n")
+        self.out = Path(self.tmp.name) / "evidence"
+        self.out.mkdir()
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", str(self.repo), *args],
+                                       text=True, stderr=subprocess.PIPE).strip()
+
+    def test_local_branch_snapshot_does_not_change_dirty_checkout(self):
+        with source_checkout(self.repo, "development", False, self.out) as (source, ref):
+            self.assertEqual(ref, "refs/heads/development")
+            self.assertEqual((source / "ximera.cls").read_text(), "development version\n")
+            self.assertEqual(self.git("branch", "--show-current"), "feature")
+            self.assertEqual((self.repo / "ximera.cls").read_text(), "uncommitted version\n")
+        self.assertFalse(source.exists())
+        self.assertEqual(self.git("branch", "--show-current"), "feature")
+
+    def test_remote_fallback_and_unknown(self):
+        self.git("update-ref", "refs/remotes/origin/other", self.initial)
+        self.assertEqual(resolve_branch(self.repo, "other"),
+                         ("refs/remotes/origin/other", self.initial))
+        self.assertEqual(resolve_branch(self.repo, "origin/other"),
+                         ("refs/remotes/origin/other", self.initial))
+        with self.assertRaisesRegex(ValueError, "not found"):
+            resolve_branch(self.repo, "not-a-branch")
+
+    def test_working_tree_opt_in(self):
+        with source_checkout(self.repo, "development", True, self.out) as (source, ref):
+            self.assertEqual(source, self.repo)
+            self.assertEqual(ref, "working-tree")
+            self.assertEqual((source / "ximera.cls").read_text(), "uncommitted version\n")
+
+
+if __name__ == "__main__":
+    unittest.main()
