@@ -61,7 +61,8 @@ PY
       if ! make4ht -l -c ximera -f html5+dvisvgm_hashes -s styling-activity.tex 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > html.txt 2>&1; then
         tail -n 100 html.txt; exit 1
       fi
-      if grep -q STYLING-PRINTSTYLE-LOADED html.txt; then
+      test -f styling-activity.log
+      if grep -q STYLING-PRINTSTYLE-LOADED html.txt styling-activity.log; then
         echo "PDF printstyle loaded in HTML"; exit 1
       fi
     )

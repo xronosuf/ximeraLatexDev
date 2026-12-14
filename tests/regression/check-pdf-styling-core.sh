@@ -69,8 +69,15 @@ PY
     done
     cd html
     make4ht -l -c ximera -f html5+dvisvgm_hashes -s probe.tex 'svg,htex4ht,mathjax,-css,info,tikz+' '' '' '--interaction=nonstopmode -file-line-error' > html.txt 2>&1 || { tail -n 100 html.txt; exit 1; }
-    ! grep -q STYLE-CORE-LOADED html.txt
-    ! grep -q 'StyledProblemMarker\|StyledHintMarker\|StyledTheoremMarker' probe.html
+    # An inverted command (! grep) is exempt from Bash errexit. Explicit
+    # failures are required, even when another assertion follows.
+    test -f probe.log
+    if grep -q STYLE-CORE-LOADED html.txt probe.log; then
+      echo "PDF printstyle loaded in HTML"; exit 1
+    fi
+    if grep -Eq 'StyledProblemMarker|StyledHintMarker|StyledTheoremMarker' probe.html; then
+      echo "PDF style marker leaked into HTML"; exit 1
+    fi
   )
 done
 python3 - "$harness/tests/regression/compare-matrix.py" "$out" <<'PY'

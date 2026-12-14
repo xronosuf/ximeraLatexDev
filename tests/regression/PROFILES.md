@@ -335,5 +335,52 @@ assertions remain unchanged. Both isolated builds are retained: the video
 case verifies the YouTube contract in a CSS-bearing course, while the
 no-video case continues to exercise the CSS-only course. No runtime saving
 is claimed for this change; it eliminates duplicated test implementation.
-Static comparison confirms the original assertion lines are retained;
-real-toolchain execution of the new helper remains to be verified.
+Static comparison confirms the original assertion lines are retained.
+The maintainer subsequently verified both variants on the real toolchain
+(see below).
+
+## Maintainer verification: CSS bake consolidation (2026-12-14)
+
+Harness 57bbac579e19e7eefe3fc95d93616ba1c8335407; implementation
+e49b49858fee2ce62131e99416ac557b7dfa1732; integration contract.
+All 14 runner unit tests passed (0.131 s). Without an explicit --jobs
+argument, the runner selected two jobs, and both CSS bake variants passed
+(check-course-css-bake 24.19 s; check-cfg-bake 24.65 s).
+Evidence /tmp/ximera-regression-wjalvxhi on the maintainer's machine.
+No new total wall-time measurement or strict output comparison was reported.
+This verifies the common helper and the new default job selection.
+
+## Remaining functional consolidation audit
+
+- run-smoke and run-option-matrix share some authored source filenames,
+  but not build context. The former prepares a populated workspace with
+  two-pass standalone child builds and a series of HTML compilations;
+  the latter isolates each option configuration and prepares one-pass
+  child inputs for book builds. Reuse across these suites would erase an
+  independent build-order/context check. Retain both. Book-only preparation
+  reuse within the matrix remains verified and enabled.
+- check-styling-hooks and check-pdf-styling-core use different fixtures and
+  printstyle definitions. The first exercises counters, images, choices,
+  resources, listings and hook begin/end balance; the second directly
+  probes problem, hint, theorem, proof, free response and instructor-note
+  hooks in a compact document. Keep the independent fixtures.
+  Both compare default and styled HTML/sidecars. Avoid introducing a
+  generic build/inspection abstraction just to remove a few repeated lines.
+- check-block-visibility tests distinct class option precedence, nested
+  and backend-specific content. Do not remove cases just because some
+  visible markers match. Default-file cases likewise exercise different
+  lookup and disable mechanisms.
+- The PDF styling core negative check formerly used ! grep under set -e,
+  which is exempt from errexit and may let a failed assertion be followed
+  by a successful command. It now explicitly exits on the style-load
+  sentinel or leaked markers and checks the actual TeX log. The broader
+  styling suite checks the actual TeX log as well. This preserves and
+  strengthens the existing intent, not a new authored fixture.
+  These two changes still require real-toolchain execution.
+
+With the 30 functional suites passing in 449.30 s (36.69% below the
+serial baseline) and the common CSS/review helpers verified, no further
+large functional build consolidation is currently justified by this
+audit. Revisit if later profiling identifies identical build contexts.
+The central accessibility run, alternate contracts, and any additional
+historical regression coverage remain distinct work.
