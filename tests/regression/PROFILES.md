@@ -65,8 +65,8 @@ uncomment individual include lines. Unknown names warn, valid selections continu
 and the exit is nonzero. Multiple custom files may be added later if desired.
 
 This first checkpoint deduplicates suite names and unions tagged PDF cases in one
-build (full selection supersedes subsets). It does not yet merge overlapping
-functional fixture compilations. Timings are per step, not per TeX invocation.
+build (full selection supersedes subsets). It also reuses identical standalone book-child preparation within the
+option matrix. Other overlapping functional compilations are under review. Timings are per step, not per TeX invocation.
 No persistent cache or automatic parallelism. Existing assertions are preserved.
 The full profile currently includes candidate and deferred answer-collector tests:
 it is intentionally not a green master-compatible gate. Browser/MathJax/axe checks are now selected by accessibility and all.
@@ -86,21 +86,24 @@ selection self-tests can be executed with python3 tests/regression/test-regressi
 Tagged PDF and HTML accessibility runners require clean source checkouts.
 A failing check or unsupported feature must be inspected, not counted as a pass.
 
-## Experimental matrix preparation reuse
+## Matrix preparation reuse
 
 The four book option-matrix cases use identical standalone child sources and
-one-pass preparation commands. Set `XM_MATRIX_REUSE_BOOK_CHILDREN=1` to
+one-pass preparation commands. By default (`XM_MATRIX_REUSE_BOOK_CHILDREN=1`) we
 prepare those four children once, then copy their generated inputs and logs
 into each isolated book case before applying the book's own class options.
 The seed is only for this invocation, and a failed seed is propagated as a
 failed PDF and skipped HTML for each dependent case. No cache survives a run.
 
-The default remains independent preparation (`XM_MATRIX_REUSE_BOOK_CHILDREN=0`)
-until strict output comparison on the real target toolchain establishes
-parity. The proposed reduction for a complete matrix is 16 to 4 child
-preparation invocations (12 fewer pdfLaTeX invocations); main book builds
-and all assertions remain unchanged. This is a count, not a measured
-wall-clock improvement.
+Independent preparation remains available (`XM_MATRIX_REUSE_BOOK_CHILDREN=0`)
+for diagnosis and future parity checks. The reduction for a complete matrix
+is 16 to 4 child preparation invocations (12 fewer pdfLaTeX invocations);
+main book builds and all assertions remain unchanged. On 2026-12-14, the
+maintainer's real toolchain comparison against Comprehensive-Integration
+6fe102b48d36f3a63808d0fdb9548ff737273472 verified all four cases and measured
+35.52 s independently versus 27.19 s shared (8.33 s, 23.45% less wall time).
+This single sequential comparison is not a full-suite benchmark or a claim
+of identical output on every possible branch/toolchain.
 
 Run both modes against the same clean implementation and harness; keep the
 fixture sources, toolchain and all other environment variables unchanged:
@@ -115,9 +118,9 @@ python3 tests/regression/compare-matrix.py /tmp/xm-independent /tmp/xm-shared
 ```
 
 Use fresh output directories. Compare manifests, PDF raster/text, generated
-HTML and sidecars and inspect any path-sensitive differences. Do not enable
-the optimized default unless all applicable assertions and strict comparisons
-pass. This optimization does not combine the separate smoke and matrix runs.
+HTML and sidecars and inspect any path-sensitive differences. If a future
+branch or toolchain changes preparation behavior, use independent mode to
+isolate the issue and reconsider reuse. This optimization does not combine the separate smoke and matrix runs.
 
 ## Verification checkpoint (2026-12-14)
 
@@ -141,10 +144,29 @@ pass. This optimization does not combine the separate smoke and matrix runs.
   generated class/adapter/configuration files from an empty build directory
   and fail on an unexpected source. Full external-source compilation and
   actual browser tests are still unverified.
-- Do not turn on reuse by default until the real four-case matrix
-  comparison succeeds. The two CSS bake tests have nearly identical
+- The real four-case comparison has now passed (see next section). The two
+  CSS bake tests have nearly identical
   contracts, but the broader case additionally authors a YouTube embed.
   The no-video fixture may expose independent behavior; keep both for now.
   Similarly, footnote-only and mixed-interactive fixtures should not be
   treated as identical. These are future consolidation candidates, not
   removed tests.
+
+## Maintainer verification: 2026-12-14
+
+Harness commit 7f9914e397b3193b88128e4a6f2d60eebaf79990; separate
+implementation checkout 6fe102b48d36f3a63808d0fdb9548ff737273472
+(Comprehensive-Integration). Results reported by Jason from his Linux
+workstation, not rerun by the connector:
+
+- All eight runner unit tests passed (0.131 s).
+- Styling dry-run selected the combined profile and one shared tagged PDF
+  case group; no compilation was attempted by this command.
+- Both independent and shared four-book runs: 4/4 PDF PASS, 4/4 HTML PASS,
+  identical case manifests, exit 0.
+- Strict compare-matrix.py: 4/4 MATCH, 0 require review, exit 0.
+- Independent timing: real 35.52 s, user 32.64 s, sys 2.67 s.
+  Shared timing: real 27.19 s, user 25.05 s, sys 2.12 s.
+- This establishes real-toolchain parity for the tested cases and justifies
+  enabling the shared default. Other profiles, including central-runner
+  compilation in a temporary worktree, still need verification.

@@ -25,8 +25,8 @@ printf 'case\tfixture\toptions\tpdf\thtml\n' > "$out/manifest.tsv"
 status=0
 # Book-only class options never change these standalone child sources.
 # The seed is local to this matrix run, not a persistent cache. Keep the
-# original independent preparation path until real-toolchain parity is checked.
-reuse_book_children="${XM_MATRIX_REUSE_BOOK_CHILDREN:-0}"
+# original independent preparation path for diagnostic comparisons.
+reuse_book_children="${XM_MATRIX_REUSE_BOOK_CHILDREN:-1}"
 case "$reuse_book_children" in
   0|1) ;;
   *) echo "XM_MATRIX_REUSE_BOOK_CHILDREN must be 0 or 1" >&2; exit 2 ;;
