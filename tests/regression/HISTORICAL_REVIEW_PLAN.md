@@ -1,6 +1,7 @@
 # Historical regression expansion — approved discovery framework
 
-Status: Phase 1 started; no new candidate tests authorized by this inventory.
+Status: Initial discovery and targeted relevance audit complete for maintainer
+review; no new candidate tests authorized yet. See HISTORICAL_TEST_REVIEW.md.
 Cutoff: 2024-07-26 (First Steps VS Code compile/bake/serve commit
 [f86fac4dc](https://github.com/XimeraProject/ximeraFirstSteps/commit/f86fac4dc)).
 End: 2026-12-15 for this snapshot. The date is the requested migration marker,
@@ -59,8 +60,8 @@ verified integration work and existing accessibility regression coverage.
 ## Discovery records
 
 [Issue and PR metadata index](HISTORICAL_ISSUE_INDEX.md): initial listing
-complete for the returned updated-since pages; discussion/content triage
-pending. Existing [historical coverage notes](HISTORICAL_COVERAGE.md) are
+complete for the returned updated-since pages; the indexed issue/PR
+conversation-comment review is complete. Existing [historical coverage notes](HISTORICAL_COVERAGE.md) are
 preliminary, not the approved final candidate list.
 
 Illustrative source clusters to investigate (not accepted tests):
