@@ -1,7 +1,7 @@
 # Historical regression expansion — approved discovery framework
 
 Status: Initial discovery and targeted relevance audit complete for maintainer
-review; no new candidate tests authorized yet. See HISTORICAL_TEST_REVIEW.md.
+review; maintainer approved 30 candidate groups with scope adjustments. See HISTORICAL_IMPLEMENTATION.md for the staged implementation and outstanding decisions.
 Cutoff: 2024-07-26 (First Steps VS Code compile/bake/serve commit
 [f86fac4dc](https://github.com/XimeraProject/ximeraFirstSteps/commit/f86fac4dc)).
 End: 2026-12-15 for this snapshot. The date is the requested migration marker,

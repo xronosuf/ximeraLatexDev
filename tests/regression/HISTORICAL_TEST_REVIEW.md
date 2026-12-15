@@ -139,3 +139,7 @@ hold items are not approved by approving the proposed list. After the
 decision, design fixture/configuration/assertion/profile groups and
 measure real compilation cost. No test suite needs to run to review this
 document. Keep excluded items and reasons in the ledger. 
+
+## Maintainer review outcome
+
+See the updated candidate ledger and [implementation plan](HISTORICAL_IMPLEMENTATION.md). This review packet preserves the original proposed list; it is not the current approved scope. Approved 30 IDs, four awaiting a decision, four excluded in this review, and Beamer deferred within H46. H45 is a known issue, not a passing gate.
