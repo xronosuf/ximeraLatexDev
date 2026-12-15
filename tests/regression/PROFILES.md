@@ -440,9 +440,34 @@ evidence from 09820e1 / e49b498. All 16 unit tests passed in 0.130 s.
   Root cause is not established by these counts.
 - The original report did not print nested per-formula errors or pair
   comparison details. The reporter now includes a bounded subset of
-  those and any recorded paragraph-hook imbalance; its new unit test
-  still needs execution verification.
+  those and any recorded paragraph-hook imbalance; the maintainer has now
+  verified the 17-test runner suite.
 
 Keep the implementation unchanged during harness consolidation.
 Inspect retained first-pass logs and native MathML diagnostics before
 assigning causes. No rerun is necessary to retrieve these details.
+
+## Maintainer verification: detailed retained diagnostics (2026-12-15)
+
+Harness ed40112e3aa2134c1fc5dd4083f6220719264af0; retained source
+e49b49858fee2ce62131e99416ac557b7dfa1732; all 17 runner unit tests
+passed (0.142 s). The retained reporter output and first-pass LuaLaTeX
+logs establish the following specific findings:
+
+- ximera-core: fatal tagpdf paragraph-hook imbalance at end document,
+  14 automatic begins vs 12 ends.
+- ximera-theorem and ximera-theorem-styled: fatal tagpdf paragraph-hook
+  imbalance at end document, 13 begins vs 11 ends in both. The styled
+  fixture logged successful custom printstyle loading. Custom styling is
+  therefore not necessary to reproduce the failure. The underlying
+  source of the imbalance is not established.
+- Both traditional nested-problem math fixtures fail on formula 4:
+  expected one direct MathML math root, got 10. The pair has equal
+  style-ignored topology; the failing mathematical structure is present
+  even without the answer wrapper. Both cases compiled and passed UA-2
+  validation. This is a separate fixture-specific structural finding.
+- Both HTML image-label backends still fail modern_image_label;
+  both math-response backends pass.
+- The reporter reproduces the observed diagnostics without recompilation.
+  No production code changes or expected-failure exemptions were made.
+  Investigate the findings separately from harness consolidation.

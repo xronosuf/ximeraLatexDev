@@ -87,6 +87,7 @@ class Probe(HTMLParser):
     def __init__(self):
         super().__init__()
         self.video = 0
+        self.doenet = 0
         self.choice = 0
         self.images = 0
     def handle_starttag(self, tag, attrs):
@@ -100,14 +101,20 @@ class Probe(HTMLParser):
             assert attrs.get("src") == "https://www.youtube-nocookie.com/embed/fixture-video?enablejsapi=1", attrs
             assert "allowfullscreen" in attrs, attrs
             self.video += 1
+        if "doenet-frame" in classes:
+            assert tag == "iframe", (tag, attrs)
+            assert attrs.get("src") == "https://beta.doenet.org/embed/fixture-doenet", attrs
+            assert attrs.get("width") == "500px", attrs
+            assert attrs.get("height") == "300px", attrs
+            self.doenet += 1
         if {"choice", "correct"}.issubset(classes):
             self.choice += 1
         if "image-environment" in classes and attrs.get("aria-labelledby"):
             self.images += 1
 p = Probe()
 p.feed((b/"styling-activity.html").read_text(encoding="utf-8"))
-if (p.video, p.choice, p.images) != (1,3,2):
-    raise SystemExit(f"Unexpected HTML contracts: video={p.video}, correct choices={p.choice}, images={p.images}")
+if (p.video, p.choice, p.images, p.doenet) != (1,3,2,1):
+    raise SystemExit(f"Unexpected HTML contracts: video={p.video}, correct choices={p.choice}, images={p.images}, doenet={p.doenet}")
 print("PASS: PDF printstyle does not affect direct HTML, sidecars or tested online contracts")
 PY
 echo "Styling-hook fixtures passed: $out"
