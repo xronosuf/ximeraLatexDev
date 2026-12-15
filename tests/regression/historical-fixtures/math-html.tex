@@ -1,0 +1,38 @@
+\documentclass{ximera}
+\usepackage[english,french,main=english]{babel}
+\title{Historical mathematics and HTML transformation}
+\newcommand{\historicalLess}[2]{#1<#2}
+\newcommand{\historicalGreater}[2]{#1>#2}
+\newcommand{\historicalTwice}[1]{2#1}
+\DeclareMathOperator{\historicalRank}{rank}
+% This is a valid TeX macro, but its label command should not be exported
+% into the MathJax preamble. It is deliberately unused.
+\newcommand{\historicalLabelOnly}{\label{historical:unused}}
+\begin{document}
+\begin{abstract}Offline compiler regression fixture.\end{abstract}
+\maketitle
+HistoricalMathBeforeMarker.
+\[
+\historicalLess{1}{2},\qquad
+\historicalGreater{4}{3},\qquad
+\historicalRank(A)=\historicalTwice{2}.
+\]
+\begin{align}
+\mathrm{AlignFirstMarker}+x &= 5 \label{historicalAlign}\\
+\mathrm{AlignSecondMarker}+x &= 6
+\end{align}
+HistoricalAlignmentAfterMarker.
+\begin{javascript}
+function historicalValidator(student, instructor) {
+  const message = "a'b";
+  return message.length < 5 && student === instructor;
+}
+\end{javascript}
+\begin{problem}
+HistoricalValidatorPromptMarker: $\answer[validator=historicalValidator]{7}$.
+\begin{feedback}[3<4]
+HistoricalFeedbackMarker.
+\end{feedback}
+\end{problem}
+HistoricalMathAfterMarker.
+\end{document}

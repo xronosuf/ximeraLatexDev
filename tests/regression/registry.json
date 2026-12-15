@@ -290,6 +290,19 @@
     "kind": "functional"
   },
   {
+    "id": "check-math-html",
+    "description": "Historical MathJax exports and math/HTML script preservation",
+    "tags": [
+      "html",
+      "grading",
+      "interactives",
+      "localization",
+      "build",
+      "historical"
+    ],
+    "kind": "functional"
+  },
+  {
     "id": "run-smoke",
     "description": "Representative activity/book fixtures and theorem HTML class contract",
     "tags": [

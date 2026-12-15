@@ -143,3 +143,5 @@ document. Keep excluded items and reasons in the ledger.
 ## Maintainer review outcome
 
 See the updated candidate ledger and [implementation plan](HISTORICAL_IMPLEMENTATION.md). This review packet preserves the original proposed list; it is not the current approved scope. Approved 30 IDs, four awaiting a decision, four excluded in this review, and Beamer deferred within H46. H45 is a known issue, not a passing gate.
+
+Final clarification: H05 and H24 approved, H60 excluded, H44 retained as part of the approved remaining coverage. See the current ledger and implementation plan (33 approved groups). The earlier review packet remains historical.

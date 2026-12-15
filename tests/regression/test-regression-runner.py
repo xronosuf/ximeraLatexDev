@@ -107,6 +107,53 @@ class TheoremContractTests(unittest.TestCase):
                 theorem_html.check(bad, expected=1)
 
 
+class HistoricalMathInspectorTests(unittest.TestCase):
+    def test_exports_preserve_literals_and_reject_escaped_comparisons(self):
+        spec = importlib.util.spec_from_file_location(
+            "math_html", runner.HERE / "lib/inspect-math-html.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        expected = r"""
+\newcommand {\historicalLess}[2]{#1<#2}
+\newcommand {\historicalGreater}[2]{#1>#2}
+\newcommand {\historicalTwice}[1]{2#1}
+\DeclareMathOperator{\historicalRank}{rank}
+\newenvironment{prompt}{}{}
+"""
+        source = expected.replace("#", "##") + r"\newcommand{\historicalLabelOnly}{\label{historical:unused}}"
+        mod.check_exports(source, expected)
+        for bad in (expected.replace("<", "&lt;"),
+                    expected.replace("#1", "##1"),
+                    expected + r"\newcommand{\historicalLabelOnly}{\label{x}}"):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                mod.check_exports(source, bad)
+
+    def test_page_rejects_lost_content_or_corrupted_script(self):
+        spec = importlib.util.spec_from_file_location(
+            "math_html", runner.HERE / "lib/inspect-math-html.py")
+        mod = importlib.util.module_from_spec(spec)
+        raw = r"""<html><body>HistoricalMathBeforeMarker
+<script type="math/tex">\historicalLess{1}{2}\historicalGreater{4}{3}
+\historicalRank(A)\historicalTwice{2}
+\mathrm{AlignFirstMarker}\mathrm{AlignSecondMarker}</script>
+HistoricalAlignmentAfterMarker
+<script>function historicalValidator(student, instructor) {
+const message = "a'b"; return message.length < 5 && student === instructor;
+}</script>
+HistoricalValidatorPromptMarker
+<script type="math/tex">\answer[validator=historicalValidator]{7}</script>
+<div data-feedback="script" id="feedback2">
+<script>function feedback2() { return 3<4; }</script>
+HistoricalFeedbackMarker</div>HistoricalMathAfterMarker</body></html>"""
+        mod.check_page(raw)
+        for bad in (raw.replace("AlignSecondMarker", ""),
+                    raw.replace("3<4", "3&lt;4"),
+                    raw.replace("validator=historicalValidator", "validator=wrong"),
+                    raw.replace("a'b", "ab")):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                mod.check_page(bad)
+
+
 class ParallelTests(unittest.TestCase):
     def test_only_identical_control_pair_is_grouped(self):
         commands = [(name, [name]) for name in (
