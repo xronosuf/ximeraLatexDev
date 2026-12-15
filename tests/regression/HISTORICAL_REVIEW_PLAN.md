@@ -6,6 +6,13 @@ Cutoff: 2024-07-26 (First Steps VS Code compile/bake/serve commit
 End: 2026-12-15 for this snapshot. The date is the requested migration marker,
 not a claim that all legacy Xake workflows ceased on that day.
 
+**Maintainer scope clarification (2026-12-15):** historical coverage ends
+before the unfinished Jeff PR #272 deliverable; exclude it and the
+same incoming theorem-heading work in #265 until the complete change
+is available. Preserve those references for later review, but do not
+write tests requiring its advertised or partial behavior. Keep unrelated
+verified integration work and existing accessibility regression coverage.
+
 ## Scope and source priorities
 
 - Primary implementation: ximeraLatex, including class/DTX, TeX4ht adapters,
@@ -15,7 +22,7 @@ not a claim that all legacy Xake workflows ceased on that day.
 - Review commits/diffs, PR descriptions, issues and comments, release notes,
   migration/developer documentation. Include features and changed defaults
   as well as bug fixes.
-- Pay particular attention to Wim (wiobber), Jim (kisonecat), Bart (bartsnapp),
+- Pay particular attention to Wim (wiobber; older commit author Wim3000), Jim (kisonecat), Bart (bartsnapp),
   Jeff (Jeffrey-Kuan), Jason (xronosuf; personal account Zengez if encountered).
   Prioritize their reports and clarifying comments, without dismissing
   reproducible reports from other authors. Treat feature requests and vague
@@ -26,6 +33,12 @@ not a claim that all legacy Xake workflows ceased on that day.
   013d09f1a6e1ae2fcaf15fb66c2ac655f6101c39, and Comprehensive-Integration
   e49b49858fee2ce62131e99416ac557b7dfa1732 as distinct reference snapshots.
   The integration contract has the verified functional baseline.
+  For historical comparison before the deferred deliverable, master
+  first parent acd360a935dd1af5b74f51c296d0c6a5fb89026c and development
+  first parent 4517cdbd452b1f35f62f0e9450770c08dea6a766 are recorded.
+  Both #265 and #272 merged incoming head
+  24daf31fbd6d5c28180fc5d2d391625407ec804b. The later minor class
+  correction does not establish completion of the deliverable.
 
 ## Phases and decision gates
 
