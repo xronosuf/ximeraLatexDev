@@ -59,3 +59,33 @@ unit tests exercise positive and deliberately corrupted inspector inputs.
 The real toolchain has not been executed. Keep the new suite serial until
 its isolation and runtime are verified; register it for functional and
 historical selection. H24 approved but not implemented in this batch.
+
+## Batch 3 — repeated inclusion without cover (H24)
+
+The existing structural-role suite already includes the same child six
+times in a collection with a cover and nonempty abstract. Keep that
+control unchanged. Add the historical issue #255 minimal reproducer as
+a single isolated two-pass PDF case: five inclusions, explicit .tex
+extension, optional short title, empty abstract, no collection title
+rendering, no chapterstyle and no notoc workaround. Count all five body
+executions and all five title records in the auxiliary file; do not
+require a .toc file when the collection has not opened it, or impose
+a duplicate-anchor policy. Two additional PDF compiler passes; no extra
+HTML compilation for this PDF-specific failure. Pending real toolchain
+verification.
+
+### First combined implementation verification
+
+From the existing maintainer working directory, after updating harness:
+
+    python3 harness/tests/regression/test-regression-runner.py
+    python3 harness/tests/regression/run-regression.py \
+      check-course-css-bake check-cfg-bake check-math-html \
+      check-structural-roles check-styling-hooks \
+      --checkout "$PWD/source" --branch Comprehensive-Integration
+
+The last suite also verifies the previously staged Doenet smoke assertion.
+New assertions may reveal existing implementation defects. The reporter
+does not claim successful compilation or passing baselines until observed.
+Remaining modules and incomplete subcases are tracked in the table above
+and earlier batch notes. No production changes.

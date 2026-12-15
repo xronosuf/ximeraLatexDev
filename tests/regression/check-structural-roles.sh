@@ -230,4 +230,33 @@ print("PASS: xourse HTML cards preserve nonempty options and exclude child input
 PY
   )
 )
+# H24: preserve the actual five-inclusion reproducer from issue #255.
+# The ordinary structural-book above already covers repeated inclusions
+# WITH a cover; this deliberately omits both cover and chapterstyle.
+mkdir "$out/repeated-no-cover"
+(
+  cd "$out/repeated-no-cover"
+  cp "$harness/tests/regression/historical-fixtures/repeated-book.tex" .
+  cp "$harness/tests/regression/historical-fixtures/repeated-child.tex" .
+  for pass in 1 2; do
+    if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error repeated-book.tex > "pdf-$pass.txt" 2>&1; then
+      tail -n 100 "pdf-$pass.txt"; exit 1
+    fi
+    grep -q '^H24-COLLECTION-COMPLETE
+ repeated-book.log
+    test "$(grep -c '^H24-CHILD-INCLUDED
+ repeated-book.log)" = 5
+  done
+  # Without \maketitle the collection does not open a .toc file. Its
+  # title records must nevertheless reach the auxiliary file. Do not
+  # require a printed ToC or a new policy for duplicate link anchors.
+  python3 - <<'PY'
+from pathlib import Path
+aux = Path("repeated-book.aux").read_text(encoding="utf-8")
+entries = [line for line in aux.splitlines()
+           if line.startswith(r"\@writefile{toc}") and "HistoricalRepeatedTitle" in line]
+assert len(entries) == 5, (entries, aux)
+print("PASS: H24 five repeated short-title/empty-abstract inclusions without cover")
+PY
+)
 echo "Structural-role fixtures passed: $out"
