@@ -169,6 +169,20 @@ class HistoricalCSSInspectorTests(unittest.TestCase):
         self.assertEqual(p.minipages, ["minipage0", "minipage1"])
 
 
+    def test_pdf_accents_distinguish_composite_and_lost_accent(self):
+        spec = importlib.util.spec_from_file_location(
+            "cfg_bake", runner.HERE / "lib/inspect-cfg-bake.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertIsNone(mod.check_pdf_accents("Café naïve Résumé"))
+        diagnostic = mod.check_pdf_accents("Café na\u0131\u0308ve Résumé")
+        self.assertIn("not Unicode-equivalent", diagnostic)
+        for bad in ("Café naive Résumé", "Café na\u0131ve Résumé",
+                    "Cafe naïve Résumé", "Café naïve Resume"):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                mod.check_pdf_accents(bad)
+
+
 class ParallelTests(unittest.TestCase):
     def test_only_identical_control_pair_is_grouped(self):
         commands = [(name, [name]) for name in (

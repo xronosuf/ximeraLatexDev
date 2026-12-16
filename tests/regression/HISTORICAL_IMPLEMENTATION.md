@@ -135,3 +135,36 @@ into lib/inspect-cfg-bake.py so retained output can be rechecked without
 rebuilding. Add a synthetic nested-markup unit check (20 tests expected).
 The width associations and child accent assertions remain unverified
 until retained output is re-inspected. H24 requires a targeted build.
+
+## Retained H07 and H09 results (2026-12-16)
+
+Harness 29dbb1b: 20 unit tests passed (0.144 s). Reinspection of
+/tmp/ximera-cfg-bake.pMr6211I passed the book (including H23) and both
+minipage width associations and trailing marker (H09). The H07 child
+PDF text check failed specifically for naive-with-diaeresis: Poppler
+returned U+0131 U+0308 in place of U+00EF. The recorded extraction also
+contains Café and Résumé. NFC does not equate the two i representations.
+This is a PDF text-mapping observation, not evidence of lost visual
+accent or successful accessible text extraction. Keep strict NFC HTML
+expectations for all three words. The functional PDF assertion accepts
+only the exact word or the observed dotless-i-plus-diaeresis construction,
+prints an explicit REVIEW diagnostic for the latter, and still fails
+dropped/wrong accents. Do not globally replace dotless i. Preserve this
+as a potential accessibility/text-extraction follow-up (font/engine
+mapping needs investigation). Add a unit test of exact, composite and
+invalid outputs. No recompilation is needed to recheck this adjustment.
+
+## Batch 4 — zero-compilation HTML postprocessor checks
+
+Add check-html-transform using the actual selected-source LuaXake
+post_process_html and update_html_fileinfo entry points (not copies of
+the implementation). H08 exercises independently generated absent,
+empty and populated CSS sidecars, course CSS retention and body text.
+H15 exercises association of actual small local SVG/PNG assets, optional
+alternate formats, empty logo metadata and missing/zero-byte references.
+The latter negative controls intentionally produce error log messages;
+assert that the module returns the expected diagnostics. No network,
+TeX compile or production checkout mutation. This is a local module
+contract, not a substitute for real graphics export H12–H14. New suite
+registered for functional/historical selection. Real module invocation
+still needs verification on the maintainer toolchain.

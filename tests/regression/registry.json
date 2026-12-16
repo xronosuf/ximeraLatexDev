@@ -303,6 +303,17 @@
     "kind": "functional"
   },
   {
+    "id": "check-html-transform",
+    "description": "Historical CSS sidecar and asset association transformation",
+    "tags": [
+      "html",
+      "html-styling",
+      "build",
+      "historical"
+    ],
+    "kind": "functional"
+  },
+  {
     "id": "run-smoke",
     "description": "Representative activity/book fixtures and theorem HTML class contract",
     "tags": [
