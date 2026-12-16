@@ -471,3 +471,14 @@ logs establish the following specific findings:
 - The reporter reproduces the observed diagnostics without recompilation.
   No production code changes or expected-failure exemptions were made.
   Investigate the findings separately from harness consolidation.
+
+## Failure log excerpts
+
+After all selected steps finish, the runner prints the last 40 lines
+of every nonzero step's retained log, along with its test ID, exit code
+and full log path. Long individual lines are bounded to their last
+2000 characters (with a truncation marker). This avoids interleaving
+parallel diagnostics and keeps successful step logs quiet. Complete
+logs and results.json remain unchanged; unavailable steps without a
+log retain their existing diagnostic. Excerpts are only a convenience:
+inspect the full retained log when the cause is earlier in the output.

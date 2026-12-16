@@ -89,6 +89,50 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
 
 
+class FailureLogTests(unittest.TestCase):
+    def test_failed_tails_are_bounded_and_passes_are_quiet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            failed = Path(tmp) / "failed.log"
+            passed = Path(tmp) / "passed.log"
+            failed.write_text("".join(f"line {i:03d}\n" for i in range(50))
+                              + "x" * 3000 + "END\n")
+            passed.write_text("SUCCESS LOG MUST STAY QUIET\n")
+            results = [
+                {"test": "passed", "exit": 0, "log": str(passed)},
+                {"test": "failed", "exit": 1, "log": str(failed)},
+                {"test": "unavailable", "exit": 2, "reason": "no build"},
+            ]
+            excerpts = runner.failure_log_excerpts(results)
+            self.assertEqual(len(excerpts), 1)
+            output = excerpts[0]
+            self.assertIn("failed (exit 1)", output)
+            self.assertIn(str(failed), output)
+            self.assertIn("last 40 of 51 lines", output)
+            self.assertNotIn("line 010", output)
+            self.assertIn("line 011", output)
+            self.assertIn("line 049", output)
+            self.assertIn("long line truncated", output)
+            self.assertTrue(output.endswith("END"))
+            self.assertNotIn("x" * 2001, output)
+            self.assertNotIn("SUCCESS LOG MUST STAY QUIET", output)
+
+    def test_short_empty_and_missing_logs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            short = Path(tmp) / "short.log"
+            empty = Path(tmp) / "empty.log"
+            missing = Path(tmp) / "missing.log"
+            short.write_bytes(b"first\nlast\xff\n")
+            empty.touch()
+            results = [{"test": p.stem, "exit": 2, "log": str(p)}
+                       for p in (short, empty, missing)]
+            excerpts = runner.failure_log_excerpts(results)
+            self.assertEqual(len(excerpts), 3)
+            self.assertIn("first\nlast\ufffd", excerpts[0])
+            self.assertNotIn("Showing last", excerpts[0])
+            self.assertIn("[Empty log]", excerpts[1])
+            self.assertIn("[Log unavailable:", excerpts[2])
+
+
 class TheoremContractTests(unittest.TestCase):
     def test_independent_tokens_and_unique_ids(self):
         theorem_html.check(

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Select and run existing Ximera tests; share tagged PDF builds per invocation."""
 import argparse
+from collections import deque
 import json
 import os
 from pathlib import Path
@@ -163,6 +164,34 @@ def main():
         return 2
 
 
+def failure_log_excerpts(results, max_lines=40, max_chars=2000):
+    """Return bounded tails of nonzero step logs; never change test status."""
+    excerpts = []
+    for result in results:
+        if result["exit"] == 0 or not result.get("log"):
+            continue
+        path = Path(result["log"])
+        lines = [f"--- {result['test']} (exit {result['exit']}) ---",
+                 f"Full log: {path}"]
+        try:
+            tail = deque(maxlen=max_lines)
+            count = 0
+            with path.open(encoding="utf-8", errors="replace") as stream:
+                for line in stream:
+                    count += 1
+                    line = line.rstrip("\r\n")
+                    if len(line) > max_chars:
+                        line = "[... long line truncated ...] " + line[-max_chars:]
+                    tail.append(line)
+            if count > max_lines:
+                lines.append(f"[Showing last {max_lines} of {count} lines]")
+            lines.extend(tail or ["[Empty log]"])
+        except OSError as exc:
+            lines.append(f"[Log unavailable: {exc}]")
+        excerpts.append("\n".join(lines))
+    return excerpts
+
+
 def execute(source, out, tests, cases, invalid, ref, repo, args):
     env = dict(os.environ, XM_TEST_CHECKOUT=str(source), PYTHONDONTWRITEBYTECODE="1")
     env.pop("XM_MATRIX_CASES", None)
@@ -297,6 +326,12 @@ def execute(source, out, tests, cases, invalid, ref, repo, args):
     if diagnostics:
         print("Static accessibility evidence (native case statuses):")
         print("\n".join(diagnostics))
+    # Emit complete, grouped excerpts after all parallel workers finish.
+    # Keep successful logs quiet and preserve all original logs on disk.
+    excerpts = failure_log_excerpts(results)
+    if excerpts:
+        print("\nFailure log excerpts:")
+        print("\n\n".join(excerpts))
     print("Evidence:", out)
     print(f"{sum(r['exit']==0 for r in results)} zero-exit steps; {sum(r['exit']!=0 for r in results)} nonzero")
     if invalid:

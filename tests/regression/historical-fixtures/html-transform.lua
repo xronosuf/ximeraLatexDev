@@ -63,8 +63,11 @@ for _, variant in ipairs({"absent", "empty", "populated"}) do
          variant .. ": course CSS lost")
   assert(dom:query_selector("#localProbe")[1]:get_text() == "CSSBodyMarker",
          variant .. ": body lost")
-  assert(path.exists(sidecar) == (variant == "populated"),
-         variant .. ": incorrect sidecar lifecycle")
+  -- Penlight may return an existing path rather than boolean true.
+  -- Compare existence by Lua truthiness, not by return-value identity.
+  local exists = not not path.exists(sidecar)
+  assert(exists == (variant == "populated"),
+         variant .. ": incorrect sidecar lifecycle (exists=" .. tostring(exists) .. ")")
   if expected == 1 then
     assert(styles[1]:get_text() == css, "activity CSS changed")
     assert(file.read(sidecar) == css, "nonempty sidecar changed")

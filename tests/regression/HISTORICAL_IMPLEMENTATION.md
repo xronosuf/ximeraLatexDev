@@ -201,3 +201,24 @@ H24 historical reproducer ran successfully; no immediate recompile
 needed. Verify the corrected full suite in the next combined real
 compilation batch. Re-run only check-html-transform now because it
 requires no LaTeX build.
+
+## HTML transformation follow-up (2026-12-16)
+
+Harness 6bffe79, source e49b49858fee2ce62131e99416ac557b7dfa1732,
+evidence /tmp/ximera-regression-5locw214. The Kpathsea initialization
+resolved the require error. In 0.45 s the real postprocessor passed H08
+absent and empty CSS cases, and the populated case passed CSS count,
+course CSS and body assertions before failing the lifecycle comparison.
+The inspector compared path.exists directly to boolean true; Penlight
+can return a path string when a file exists. Normalize to boolean using
+not not before comparing. Still require actual sidecar contents and
+injected CSS to match; H15 has not been reached yet. The correction
+requires verification, not a production change.
+
+At the maintainer's request, the runner now prints the last 40 lines of
+each nonzero step log (long lines bounded), grouped after all steps
+finish. Successful logs remain quiet; full logs remain available.
+Missing logs are reported without altering original statuses. Two
+standard-library tests cover truncation, successful steps, missing,
+empty and non-UTF-8 logs. Expect 23 runner unit tests. No new TeX
+compilation is required to verify this change.
