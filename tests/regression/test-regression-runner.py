@@ -155,6 +155,20 @@ HistoricalFeedbackMarker</div>HistoricalMathAfterMarker</body></html>"""
                 mod.check_page(bad)
 
 
+class HistoricalCSSInspectorTests(unittest.TestCase):
+    def test_minipage_css_wrappers_not_native_inner_elements(self):
+        spec = importlib.util.spec_from_file_location(
+            "cfg_bake", runner.HERE / "lib/inspect-cfg-bake.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        p = mod.Styles(False)
+        p.feed('<div class="minipage" id="minipage0">'
+               '<div class="minipage">First</div></div>'
+               '<div class="minipage" id="minipage1">'
+               '<div class="minipage">Second</div></div>')
+        self.assertEqual(p.minipages, ["minipage0", "minipage1"])
+
+
 class ParallelTests(unittest.TestCase):
     def test_only_identical_control_pair_is_grouped(self):
         commands = [(name, [name]) for name in (

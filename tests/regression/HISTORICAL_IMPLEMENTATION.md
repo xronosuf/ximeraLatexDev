@@ -115,3 +115,23 @@ e49b49858fee2ce62131e99416ac557b7dfa1732. Retained runner evidence
 The two harness corrections require verification. Do not rerun the entire
 suite; retrieve failure details first, then verify targeted corrections
 together with subsequent additions.
+
+## Retained evidence follow-up (2026-12-16)
+
+All 19 runner unit tests now pass (0.141 s) at harness 91934fb.
+Original structural log confirmed all previous structural assertions
+passed, followed by the shell syntax error before the H24 case. H24
+remains unexecuted; corrected quoting is committed.
+
+The no-video bake completed and book.html passed all original and H23
+assertions (normalized child path and accented title in collection).
+The child inspector reported minipage identifiers
+['minipage0', None, 'minipage1', None]. Current css.dtx emits ID-bearing
+div.minipage wrappers, so only those wrappers are relevant to width-to-ID
+association. Ignore additional unnumbered TeX4ht markup, preserving
+the exact two-ID, uniqueness and respective-width checks. This is an
+inspector correction, not a production change. Extract the same inspector
+into lib/inspect-cfg-bake.py so retained output can be rechecked without
+rebuilding. Add a synthetic nested-markup unit check (20 tests expected).
+The width associations and child accent assertions remain unverified
+until retained output is re-inspected. H24 requires a targeted build.
