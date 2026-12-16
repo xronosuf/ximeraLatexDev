@@ -1,8 +1,11 @@
 -- Exercise the real LuaXake postprocessor with small deterministic input
 -- artifacts. This supplements, not replaces, the real compilation suites.
-local path = require("pl.path")
+-- Match the real luaxake executable: initialize Kpathsea before require,
+-- so texlua can resolve the TeX-distributed Lua modules via LUAINPUTS.
+kpse.set_program_name "luatex"
+local pl = require "penlight"
+local path = pl.path
 local file = require("pl.file")
-local dir = require("pl.dir")
 logging = require("luaxake-logging")
 logging.use_colors = false
 logging.set_level("warning")

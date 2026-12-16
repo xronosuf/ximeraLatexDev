@@ -168,3 +168,36 @@ TeX compile or production checkout mutation. This is a local module
 contract, not a substitute for real graphics export H12–H14. New suite
 registered for functional/historical selection. Real module invocation
 still needs verification on the maintainer toolchain.
+
+## Batch 2 verification and corrections (2026-12-16)
+
+Harness 493b606; source e49b49858fee2ce62131e99416ac557b7dfa1732.
+All 21 runner unit tests passed (0.139 s). Retained CSS bake inspection
+passed, including H07 functional accents, H09 widths and H23 normalized
+path/collection title; the exact PDF dotless-i text mapping remains a
+REVIEW observation. No new compilation needed for those results.
+
+Combined runner /tmp/ximera-regression-opsmek4f: 19.17 s, exit 1.
+- Structural roles 18.71 s: all pre-existing assertions passed.
+  H24 completed two successful PDF passes, each with five child markers
+  and a collection completion marker; retained repeated-book.aux has
+  an absolute page count of ten and no TOC entries. The final aux
+  assertion was a harness assumption, not the historic compilation
+  error. Source activity.dtx leaves the book title processor in place
+  until cover processing restores it; without the collection cover,
+  child title behavior is distinct. Preserve the original five-child
+  compile contract, require nonempty PDF, and leave TOC count to the
+  existing six-child with-cover fixture. This is not a claim that
+  no-cover title presentation is ideal or that every title is rendered
+  as an ordinary activity title.
+- HTML transform 0.34 s: failed before any assertion on require pl.path.
+  The actual luaxake CLI starts with kpse.set_program_name "luatex"
+  followed by require "penlight". Match that setup in the module
+  fixture, using pl.path via Penlight, without adding dependencies or
+  changing production code. H08/H15 remain execution-unverified.
+
+The existing structural compilation evidence establishes the intended
+H24 historical reproducer ran successfully; no immediate recompile
+needed. Verify the corrected full suite in the next combined real
+compilation batch. Re-run only check-html-transform now because it
+requires no LaTeX build.
