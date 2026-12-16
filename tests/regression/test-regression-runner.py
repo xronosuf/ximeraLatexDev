@@ -132,6 +132,7 @@ class HistoricalMathInspectorTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location(
             "math_html", runner.HERE / "lib/inspect-math-html.py")
         mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
         raw = r"""<html><body>HistoricalMathBeforeMarker
 <script type="math/tex">\historicalLess{1}{2}\historicalGreater{4}{3}
 \historicalRank(A)\historicalTwice{2}

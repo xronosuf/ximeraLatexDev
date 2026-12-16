@@ -89,3 +89,29 @@ New assertions may reveal existing implementation defects. The reporter
 does not claim successful compilation or passing baselines until observed.
 Remaining modules and incomplete subcases are tracked in the table above
 and earlier batch notes. No production changes.
+
+## First combined verification (2026-12-15)
+
+Harness 91ad12c16a3a61b51e136a70238aeac03b874785; source
+e49b49858fee2ce62131e99416ac557b7dfa1732. Retained runner evidence
+/tmp/ximera-regression-i3rxuc9u; wall 67.08 s, exit 1.
+
+- 18 of 19 runner unit tests passed; test_page_rejects_lost_content_or_corrupted_script
+  failed because the dynamically created module was not executed before
+  calling its inspector. Add the missing exec_module call.
+- check-math-html PASS (12.79 s); initial static H01–H06 assertions
+  passed on real direct and baked HTML. This does not verify browser rendering.
+- check-styling-hooks PASS (12.09 s); existing Doenet assertion verified.
+- check-cfg-bake PASS (24.62 s); unchanged video control.
+- check-structural-roles NONZERO (17.46 s); inspection of the committed
+  script found malformed quoting in the added H24 log assertions.
+  Replace with exact fixed-string full-line grep checks. The retained
+  log is still necessary to establish whether the compiler reached H24
+  and whether the intended reproducer compiled. No production fix made.
+- check-course-css-bake NONZERO (24.18 s); obtain the retained suite log
+  to identify which assertion or build failed before changing the test.
+  H07/H09/H23 are not yet verified.
+
+The two harness corrections require verification. Do not rerun the entire
+suite; retrieve failure details first, then verify targeted corrections
+together with subsequent additions.

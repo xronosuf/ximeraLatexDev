@@ -242,10 +242,8 @@ mkdir "$out/repeated-no-cover"
     if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error repeated-book.tex > "pdf-$pass.txt" 2>&1; then
       tail -n 100 "pdf-$pass.txt"; exit 1
     fi
-    grep -q '^H24-COLLECTION-COMPLETE
- repeated-book.log
-    test "$(grep -c '^H24-CHILD-INCLUDED
- repeated-book.log)" = 5
+    grep -Fxq H24-COLLECTION-COMPLETE repeated-book.log
+    test "$(grep -Fxc H24-CHILD-INCLUDED repeated-book.log)" = 5
   done
   # Without \maketitle the collection does not open a .toc file. Its
   # title records must nevertheless reach the auxiliary file. Do not
