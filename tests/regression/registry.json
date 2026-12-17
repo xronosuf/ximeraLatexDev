@@ -357,6 +357,17 @@
     "kind": "functional"
   },
   {
+    "id": "check-luaxake-targets",
+    "description": "Historical real LuaXake compiler target selection, incremental output and PDF companions",
+    "tags": [
+      "build",
+      "pdf",
+      "html",
+      "historical"
+    ],
+    "kind": "functional"
+  },
+  {
     "id": "run-smoke",
     "description": "Representative activity/book fixtures and theorem HTML class contract",
     "tags": [

@@ -619,5 +619,51 @@ class HistoricalLuaxakeSchedulingTests(unittest.TestCase):
             mod.check_events(records, expected, 1, 1, deps)
 
 
+
+class HistoricalLuaxakeTargetTests(unittest.TestCase):
+    def test_target_manifest_and_content(self):
+        spec = importlib.util.spec_from_file_location(
+            "targets", runner.HERE / "lib/check-luaxake-targets.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in mod.TARGET_FILES["pdf"]:
+                p = folder / name
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"synthetic PDF")
+            mod.verify_artifacts(folder, {"pdf"})
+            (folder / "probe.handout.pdf").write_bytes(b"unexpected handout")
+            with self.assertRaises(AssertionError):
+                mod.verify_artifacts(folder, {"pdf"})
+            (folder / "probe.handout.pdf").unlink()
+            (folder / mod.TARGET_FILES["pdf"][1]).write_bytes(b"corrupted download")
+            with self.assertRaises(AssertionError):
+                mod.verify_artifacts(folder, {"pdf"})
+            marker = mod.ORIGINAL + ". Target response marker. "
+            mod.verify_pdf_text(marker + mod.ANSWER, mod.ORIGINAL, True)
+            mod.verify_pdf_text(marker, mod.ORIGINAL, False)
+            for text, visible in ((marker, True), (marker + mod.ANSWER, False),
+                                  ("Target response marker.", False)):
+                with self.assertRaises(AssertionError):
+                    mod.verify_pdf_text(text, mod.ORIGINAL, visible)
+            html = folder / "test.html"
+            good = '<html><head></head><body><p>' + marker + r'$x=\answer{76431}$</p></body></html>'
+            html.write_text(good)
+            mod.verify_html(html, (mod.ORIGINAL,), answer=True)
+            for bad in (good.replace(mod.ORIGINAL, "LostMarker"),
+                        good.replace(r"\answer{76431}", "76431"),
+                        good.replace("<body>", "<head>").replace("</body>", "</head>")):
+                html.write_text(bad)
+                with self.assertRaises(AssertionError):
+                    mod.verify_html(html, (mod.ORIGINAL,), answer=True)
+            svg = folder / "test.svg"
+            svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0 L1 1"/></svg>')
+            mod.verify_svg(svg)
+            svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+            with self.assertRaises(AssertionError):
+                mod.verify_svg(svg)
+
+
 if __name__ == "__main__":
     unittest.main()

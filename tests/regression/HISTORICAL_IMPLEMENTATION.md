@@ -474,3 +474,41 @@ retained. No production edits or network publishing.
 
 Local shell syntax, Python compilation, instrumented worker smoke and
 all 31 runner unit tests passed. Full LuaXake integration remains pending.
+
+## Batch 8b verification — confirmed missing-source defect (2026-12-17)
+
+Harness df1fca9bc5b55f0cb52ad5db1078ba25b8e908e7, source
+e49b49858fee2ce62131e99416ac557b7dfa1732; evidence
+/tmp/ximera-regression-w9ue_c_x, fixture /tmp/ximera-luaxake-scheduling.htEFCYzL,
+results/historical-luaxake-scheduling.log. All 31 runner units passed;
+suite exit 1 (18.80 s, wall time 18.91 s). H42 actual parallel retry,
+prerequisite ordering and failure skip PASS; H50 actual concurrency peak
+2 and peak 1, invalid configuration fallback and CLI bounds PASS;
+H47 automatic infix-specific cleanup, dry-run/manual cleanup, failed
+compiler output handling PASS. H47 explicit missing source FAIL:
+`get_files nonexistent.tex: no such file or directory`, then `No files
+need compiling`, `Nothing to be baked`, exit 0. Confirmed production
+failure propagation bug, not a fixture defect; keep strict assertion.
+No production changes; separate fix required.
+
+## Batch 8c — actual compiler targets and PDF companions (H46/H64; H43 follow-up)
+
+check-luaxake-targets uses the unmodified LuaXake CLI for four disposable
+copies of one simple Ximera activity: pdf, handout.pdf, html, and all three
+together. Check actual requested output, absence of unrequested primary and
+download variants, byte-identical PDF downloads, visible ordinary answer
+in ordinary PDF and hidden in handout, exact interactive answer in HTML.
+A real PDF no-op rerun must retain timestamps and bytes; changing its input
+fragment must regenerate the PDF and download with changed content. This
+complements the transitive/unrelated planner checks in Batch 8a.
+H46 selects an ordinary article explicitly and its literal dependsonpdf
+companion (local no-op macro expresses the scanner convention); verify the
+generic xhtml route, PDF-only compiler skip, real companion PDF and SVG
+with drawing elements. Allow only the empty HTML cache sentinel documented
+by the actual compiler code, never meaningful HTML or an online intermediate
+for the PDF-only companion. Requires pdf2svg and Poppler pdftotext; no
+Beamer or network publishing. This tests companion selection and generation,
+not inclusion of the SVG into the parent article. All calls retain logs.
+
+Local shell syntax, Python compilation and all 32 runner unit tests
+passed. Actual TeX/LuaXake verification remains pending.
