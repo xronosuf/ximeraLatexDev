@@ -16,4 +16,4 @@ done
 for file in luaxake-bake.lua luaxake-files.lua luaxake-transform-html.lua; do
   test "$(realpath "$(kpsewhich -progname=luatex -format=lua "$file")")" = "$root/luaxake/$file"
 done
-python3 "$harness/tests/regression/lib/check-luaxake-targets.py" "$root" "$out"
+python3 "$harness/tests/regression/lib/check-luaxake-targets.py" "$root" "$out" "$@"

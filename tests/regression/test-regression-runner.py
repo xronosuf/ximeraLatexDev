@@ -39,6 +39,10 @@ class SelectionTests(unittest.TestCase):
         self.assertNotIn("check-answer-collection", ids("sage"))
         self.assertNotIn("check-answer-collection", ids("grading"))
         self.assertIn("check-answer-collection", ids("check-answer-collection"))
+        self.assertNotIn("check-developer-manual", ids("all"))
+        self.assertNotIn("check-developer-manual", ids("build"))
+        self.assertIn("check-developer-manual", ids("check-developer-manual"))
+        self.assertIn("check-luaxake-companion", ids("build"))
 
     def test_functional_profile_excludes_deferred_and_accessibility(self):
         tests, invalid = runner.select(["functional"])
@@ -663,6 +667,57 @@ class HistoricalLuaxakeTargetTests(unittest.TestCase):
             svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
             with self.assertRaises(AssertionError):
                 mod.verify_svg(svg)
+
+
+
+class HistoricalAccessibilityMarkupTests(unittest.TestCase):
+    def test_localized_hints_native_lists_and_bibliography(self):
+        spec = importlib.util.spec_from_file_location(
+            "historical_html", runner.A11Y / "check-html-semantics.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        hidden = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(1px)'
+        raw = f"""<html><body>
+<div class="accordion"><h3 class="xmhint"><span style="{hidden}">Hint</span></h3>
+<div class="accordion-item xmhint-content" id="accordion-item1">EnglishHintBodyMarker.</div></div>
+<div class="accordion"><h3 class="xmhint"><span style="{hidden}">Indice</span></h3>
+<div class="accordion-item xmhint-content" id="accordion-item2">FrenchHintBodyMarker.</div></div>
+<ol><li>OuterListAlphaMarker.<ol><li>NestedOrderedOneMarker.</li><li>NestedOrderedTwoMarker.</li></ol></li>
+<li>OuterListBetaMarker.<ul><li>NestedBulletOneMarker.</li><li>NestedBulletTwoMarker.</li></ul></li></ol>
+<ul><li>OrdinaryBulletAlphaMarker.</li><li>OrdinaryBulletBetaMarker.</li></ul>
+<section role="doc-bibliography" class="thebibliography"><dl>
+<dt>[AlphaLabelMarker]</dt><dd>AlphaBibliographyEntryMarker.</dd>
+<dt>[BetaLabelMarker]</dt><dd>BetaBibliographyEntryMarker.</dd></dl></section>
+</body></html>"""
+
+        def checks(raw):
+            from collections import Counter
+            t = mod.Tree()
+            t.feed(raw)
+            t.close()
+            ids = Counter(n.attrs["id"] for n in t.nodes if n.attrs.get("id"))
+            return mod.assess_historical_markup(t, ids)["checks"]
+
+        self.assertTrue(all(checks(raw).values()), checks(raw))
+        variants = [
+            (raw.replace(">Indice<", ">Hint<"), "historical_h53_localized_hint_pairs"),
+            (raw.replace("accordion-item2", "accordion-item1"), "historical_h53_localized_hint_pairs"),
+            (raw.replace(hidden, "display:none"), "historical_h53_localized_hint_pairs"),
+            (raw.replace("FrenchHintBodyMarker.", "EnglishHintBodyMarker."), "historical_h53_localized_hint_pairs"),
+            (raw.replace("OuterListAlphaMarker.<ol>", "OuterListAlphaMarker.</li><ol>"),
+             "historical_h54_nested_ordered_items"),
+            (raw.replace("<li>NestedBulletTwoMarker.</li>", "NestedBulletTwoMarker."),
+             "historical_h54_nested_unordered_items"),
+            (raw.replace("<li>OrdinaryBulletBetaMarker.</li>", "OrdinaryBulletBetaMarker."),
+             "historical_h54_ordinary_unordered_items"),
+            (raw.replace("role=\"doc-bibliography\"", "role=\"region\""),
+             "historical_h54_bibliography_pairs"),
+            (raw.replace("AlphaBibliographyEntryMarker.", "BetaBibliographyEntryMarker."),
+             "historical_h54_bibliography_pairs"),
+        ]
+        for bad, check in variants:
+            with self.subTest(check=check, bad=bad):
+                self.assertFalse(checks(bad)[check])
 
 
 if __name__ == "__main__":

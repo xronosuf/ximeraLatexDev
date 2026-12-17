@@ -72,7 +72,12 @@ functional suites (see below). Existing assertions are preserved.
 The full profile includes all routine registered tests, but is not a green
 master-compatible gate. The optional answer collector is deferred and excluded
 from all and category selections; it remains explicitly selectable by ID or
-custom include. The runner reports it as deferred, not passed. Browser/MathJax/axe checks are now selected by accessibility and all.
+custom include. The full developer documentation `check-developer-manual`
+(maintained `make all` target, H51) is also explicit-only; select its ID or
+custom include. The runner reports these as deferred, not passed.
+`check-luaxake-companion` (H46) is a routine build test requiring `pdf2svg`;
+its separate entry allows testing the generic/PDF-companion route without
+rebuilding the compiler target matrix. Browser/MathJax/axe checks are now selected by accessibility and all.
 They depend on the same four static HTML test entries and consume their
 retained artifacts instead of recompiling. Missing evidence or dependencies
 returns nonzero, not a pass. Install Playwright/Chromium and pinned packages

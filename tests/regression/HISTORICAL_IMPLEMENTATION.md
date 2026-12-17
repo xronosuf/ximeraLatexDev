@@ -512,3 +512,41 @@ not inclusion of the SVG into the parent article. All calls retain logs.
 
 Local shell syntax, Python compilation and all 32 runner unit tests
 passed. Actual TeX/LuaXake verification remains pending.
+
+## Batch 8c verification (2026-12-17)
+
+Harness 0536f926826f6081fe78855a6dbfa6f96c2b66d8, source
+e49b49858fee2ce62131e99416ac557b7dfa1732; evidence
+/tmp/ximera-regression-hzwakw8u, fixture /tmp/ximera-luaxake-targets.kRuyYetd,
+results/historical-luaxake-targets.log. All 32 runner units passed.
+H64 all four real target variants PASS; H43 actual cache hit and changed
+fragment regeneration PASS. H46 blocked before compilation because pdf2svg
+was not installed. Suite exit 1 (41.21 s, wall time 41.33 s). This is an
+environment prerequisite, not a source-code regression. Register
+check-luaxake-companion separately (same implementation, targeted case) for
+independent rerun; check-luaxake-targets continues to cover H64 and H43.
+
+## Batch 9 — developer build and existing accessibility (H51/H53/H54)
+
+H51 check-developer-manual invokes actual `make -j1 all` in a clean copy of
+Makefile, root DTX/INS, and src tree, without importing prebuilt outputs.
+Verify generated five class/adapter/config files against selected source
+snapshots, generated README, readable manual PDF and representative manual
+content. Explicit-only registry entry to avoid slowing routine profiles;
+never install or publish and never modify source. Retain make and TeX logs.
+
+H53 and H54 extend the existing `online-semantics` direct and baked HTML
+fixture and static inspector, not new builds or a new #272 contract. Use
+existing expandable hint markup in English and French; check localized
+hidden heading text, corresponding body in its own accordion wrapper,
+unique content ID and visually-hidden CSS without aria-hidden/display:none.
+H54 checks native ordered and unordered list items including nested lists
+in their correct parent items, and the adopted bibliography section role
+with two correctly paired definition-list labels and entries. Existing
+functional foldable/footnote and runtime accessibility assertions unchanged.
+Report the added checks with per-backend data; no claim of runtime/screen
+reader accessibility or complete HTML validation. No production edits.
+
+Local syntax and Python compilation passed, and all 33 runner unit tests
+passed (including negative semantic controls). Actual TeX/LuaXake and full
+manual verification pending.

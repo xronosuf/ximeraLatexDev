@@ -1,4 +1,6 @@
 \documentclass{ximera}
+\usepackage[english,french,main=english]{babel}
+\xmUseExpandableHintstrue
 \title{Online accessibility probe}
 \author{Accessibility fixture}
 \begin{document}
@@ -29,4 +31,38 @@ DisclosureBodyMarker.
 A note\footnote{\mbox{FootnoteBodyMarker}.}.
 \subsection{Second topic}
 \mbox{AfterOnlineMarker}.
+
+% Historical H53: two locally named existing expandable hints.
+\begin{problem}
+English hint prompt.
+\begin{hint}EnglishHintBodyMarker.\end{hint}
+\end{problem}
+{\selectlanguage{french}
+\begin{problem}
+French hint prompt.
+\begin{hint}FrenchHintBodyMarker.\end{hint}
+\end{problem}
+}
+
+% Historical H54: preserve native nesting and bibliography pairings.
+\begin{enumerate}
+\item OuterListAlphaMarker.
+  \begin{enumerate}
+  \item NestedOrderedOneMarker.
+  \item NestedOrderedTwoMarker.
+  \end{enumerate}
+\item OuterListBetaMarker.
+  \begin{itemize}
+  \item NestedBulletOneMarker.
+  \item NestedBulletTwoMarker.
+  \end{itemize}
+\end{enumerate}
+\begin{itemize}
+\item OrdinaryBulletAlphaMarker.
+\item OrdinaryBulletBetaMarker.
+\end{itemize}
+\begin{thebibliography}{9}
+\bibitem[AlphaLabelMarker]{history-alpha} AlphaBibliographyEntryMarker.
+\bibitem[BetaLabelMarker]{history-beta} BetaBibliographyEntryMarker.
+\end{thebibliography}
 \end{document}

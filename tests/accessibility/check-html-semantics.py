@@ -49,6 +49,142 @@ class Tree(HTMLParser):
     def handle_data(self, data):
         self.stack[-1].children.append(data)
 
+
+def assess_historical_markup(t, ids):
+    """H53/H54: localized existing hint adapters and native list ownership."""
+    def has_class(n, name):
+        return name in n.attrs.get("class", "").split()
+
+    def children(n, tag=None):
+        return [c for c in n.children if isinstance(c, Node)
+                and (tag is None or c.tag == tag)]
+
+    def descendants(n):
+        for child in children(n):
+            yield child
+            yield from descendants(child)
+
+    def compact(n):
+        return "".join(n.text().split())
+
+    def hidden_style(n):
+        declarations = {k.strip().lower(): "".join(v.lower().split())
+                        for part in n.attrs.get("style", "").split(";")
+                        if ":" in part for k, v in [part.split(":", 1)]}
+        return (declarations.get("position") == "absolute"
+                and declarations.get("width") == "1px"
+                and declarations.get("height") == "1px"
+                and declarations.get("overflow") == "hidden"
+                and (declarations.get("clip-path", "").startswith("inset(")
+                     or declarations.get("clip", "").startswith("rect("))
+                and declarations.get("display") != "none"
+                and declarations.get("visibility") != "hidden"
+                and n.attrs.get("aria-hidden") != "true"
+                and "hidden" not in n.attrs)
+
+    # No new author-facing hint or browser/runtime contract: verify the
+    # independently adopted existing header/content structure in the DOM.
+    hint_records = []
+    groups = [n for n in t.nodes if n.tag == "div" and has_class(n, "accordion")
+              and any(has_class(c, "xmhint") for c in children(n))]
+    for group in groups:
+        direct = children(group)
+        headers = [n for n in direct if n.tag == "h3" and has_class(n, "xmhint")]
+        bodies = [n for n in direct if n.tag == "div" and has_class(n, "xmhint-content")
+                  and has_class(n, "accordion-item")]
+        header = headers[0] if len(headers) == 1 else None
+        body = bodies[0] if len(bodies) == 1 else None
+        spans = children(header, "span") if header else []
+        identifier = body.attrs.get("id") if body else None
+        markers = [m for m in ("EnglishHintBodyMarker", "FrenchHintBodyMarker")
+                   if body and m in compact(body)]
+        hint_records.append({
+            "name": header.text() if header else None,
+            "body_id": identifier,
+            "body_markers": markers,
+            "hidden_name": (len(spans) == 1 and hidden_style(spans[0])
+                            and spans[0].text() == header.text()
+                            and header.attrs.get("aria-hidden") != "true"
+                            and "hidden" not in header.attrs
+                            and group.attrs.get("aria-hidden") != "true"
+                            and "hidden" not in group.attrs),
+            "paired": header is not None and body is not None
+                      and direct.index(header) < direct.index(body),
+            "unique_id": bool(identifier) and ids[identifier] == 1,
+        })
+    want = [("Hint", ["EnglishHintBodyMarker"]), ("Indice", ["FrenchHintBodyMarker"])]
+    hints_ok = (
+        len(hint_records) == 2
+        and [(r["name"], r["body_markers"]) for r in hint_records] == want
+        and all(r["hidden_name"] and r["paired"] and r["unique_id"] for r in hint_records)
+    )
+
+    def contains(n, marker):
+        return marker in compact(n)
+
+    def find_list(tag, marker, within=None):
+        candidates = t.nodes if within is None else list(descendants(within))
+        return [n for n in candidates if n.tag == tag and contains(n, marker)]
+
+    def matching_items(n, markers):
+        items = children(n, "li")
+        return (len(items) == len(markers)
+                and all(contains(item, marker)
+                        and not any(contains(item, other) for other in markers if other != marker)
+                        for item, marker in zip(items, markers)))
+
+    outer = find_list("ol", "OuterListAlphaMarker")
+    bullet = find_list("ul", "OrdinaryBulletAlphaMarker")
+    ordered_ok = len(outer) == 1 and matching_items(
+        outer[0], ("OuterListAlphaMarker", "OuterListBetaMarker"))
+    nested_ordered_ok = nested_bullet_ok = False
+    if ordered_ok:
+        first, second = children(outer[0], "li")
+        ordered_children = find_list("ol", "NestedOrderedOneMarker", first)
+        unordered_children = find_list("ul", "NestedBulletOneMarker", second)
+        nested_ordered_ok = (len(ordered_children) == 1
+                             and matching_items(ordered_children[0],
+                                                ("NestedOrderedOneMarker", "NestedOrderedTwoMarker"))
+                             and not contains(second, "NestedOrderedOneMarker")
+                             and not contains(second, "NestedOrderedTwoMarker"))
+        nested_bullet_ok = (len(unordered_children) == 1
+                            and matching_items(unordered_children[0],
+                                               ("NestedBulletOneMarker", "NestedBulletTwoMarker"))
+                            and not contains(first, "NestedBulletOneMarker")
+                            and not contains(first, "NestedBulletTwoMarker"))
+    ordinary_bullet_ok = (len(bullet) == 1
+                          and matching_items(bullet[0], ("OrdinaryBulletAlphaMarker",
+                                                        "OrdinaryBulletBetaMarker"))
+                          and (not outer or bullet[0] not in list(descendants(outer[0]))))
+
+    sections = [n for n in t.nodes if n.tag == "section"
+                and n.attrs.get("role") == "doc-bibliography"
+                and has_class(n, "thebibliography")]
+    definitions = [n for section in sections for n in descendants(section) if n.tag == "dl"]
+    pairs = []
+    if len(definitions) == 1:
+        pairs = [(n.tag, compact(n)) for n in children(definitions[0])]
+    wanted_pairs = [("dt", "AlphaLabelMarker"), ("dd", "AlphaBibliographyEntryMarker"),
+                    ("dt", "BetaLabelMarker"), ("dd", "BetaBibliographyEntryMarker")]
+    bibliography_ok = (len(sections) == 1 and len(definitions) == 1
+                       and len(pairs) == 4 and all(
+                           tag == expected_tag and marker in value
+                           and not any(other in value for _, other in wanted_pairs if other != marker)
+                           for (tag, value), (expected_tag, marker) in zip(pairs, wanted_pairs)))
+    return {
+        "checks": {
+            "historical_h53_localized_hint_pairs": hints_ok,
+            "historical_h54_ordered_items": ordered_ok,
+            "historical_h54_nested_ordered_items": nested_ordered_ok,
+            "historical_h54_nested_unordered_items": nested_bullet_ok,
+            "historical_h54_ordinary_unordered_items": ordinary_bullet_ok,
+            "historical_h54_bibliography_pairs": bibliography_ok,
+        },
+        "hint_blocks": hint_records,
+        "bibliography_pairs": pairs,
+    }
+
+
 def assess(raw, profile="online-semantics"):
     if profile == "math-responses":
         return assess_math_responses(raw)
@@ -105,8 +241,12 @@ def assess(raw, profile="online-semantics"):
     if profile == "image-labels":
         checks = {k: checks[k] for k in ("body_markers", "unique_ids", "legacy_image_label", "modern_image_label")}
         checks["two_image_wrappers"] = len(images) == 2
+    historical = {}
+    if profile == "online-semantics":
+        historical = assess_historical_markup(t, ids)
+        checks.update(historical.pop("checks"))
     return {"status": "pass" if all(checks.values()) else "fail",
-            "checks": checks, "headings": headings, "image_wrappers": images,
+            "checks": checks, **historical, "headings": headings, "image_wrappers": images,
             "disclosures": disclosures, "footnote_buttons": buttons,
             "duplicate_ids": [k for k, v in ids.items() if v != 1]}
 

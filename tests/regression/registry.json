@@ -358,7 +358,7 @@
   },
   {
     "id": "check-luaxake-targets",
-    "description": "Historical real LuaXake compiler target selection, incremental output and PDF companions",
+    "description": "Historical real LuaXake compiler target selection and incremental output",
     "tags": [
       "build",
       "pdf",
@@ -366,6 +366,28 @@
       "historical"
     ],
     "kind": "functional"
+  },
+  {
+    "id": "check-luaxake-companion",
+    "description": "Historical generic article and PDF-only companion conversion (requires pdf2svg)",
+    "tags": [
+      "build",
+      "pdf",
+      "html",
+      "historical"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-developer-manual",
+    "description": "Historical developer manual make build (explicit selection only)",
+    "tags": [
+      "build",
+      "historical",
+      "developer"
+    ],
+    "kind": "functional",
+    "optional": true
   },
   {
     "id": "run-smoke",

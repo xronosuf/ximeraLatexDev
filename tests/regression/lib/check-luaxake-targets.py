@@ -92,7 +92,7 @@ def snapshot(folder, targets):
             for target in targets for name in TARGET_FILES[target]}
 
 
-def inspect(source, output):
+def inspect(source, output, case="targets"):
     fixture = Path(__file__).resolve().parents[1] / "historical-fixtures/luaxake-target.tex"
     errors = []
 
@@ -189,10 +189,12 @@ CompanionPDFMarker. \rule{2cm}{1cm}
         assert not (folder / "sheet_pdf.online.html").exists(), "PDF-only invoked HTML compiler"
         return "generic article HTML, discovered PDF companion, nonempty SVG and no real companion HTML"
 
-    for sequence in ("pdf", "handout.pdf", "html", "pdf,handout.pdf,html"):
-        run("H64 actual targets " + sequence, lambda sequence=sequence: str(variant(sequence)))
-    run("H43 actual incremental PDF regeneration", incremental_pdf)
-    run("H46 article and PDF-only companion routes", article_companion)
+    if case in ("targets", "all"):
+        for sequence in ("pdf", "handout.pdf", "html", "pdf,handout.pdf,html"):
+            run("H64 actual targets " + sequence, lambda sequence=sequence: str(variant(sequence)))
+        run("H43 actual incremental PDF regeneration", incremental_pdf)
+    if case in ("companion", "all"):
+        run("H46 article and PDF-only companion routes", article_companion)
     if errors:
         raise SystemExit("Failed historical assertions: " + ", ".join(errors))
 
@@ -201,5 +203,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--case", choices=("targets", "companion", "all"), default="targets")
     args = parser.parse_args()
-    inspect(args.source.resolve(), args.output.resolve())
+    inspect(args.source.resolve(), args.output.resolve(), args.case)
