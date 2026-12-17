@@ -308,3 +308,54 @@ the video control and graphics cases need no recompilation.
 Local harness verification: 26 Python runner unit tests pass (0.206 s);
 Bash syntax and Python compilation pass. Real toolchain verification
 of the enlarged no-video fixture remains pending.
+
+## Batch 6 verification and outcome declaration timing (2026-12-17)
+
+Harness f76cc0904a99ddda9b8c25732491bb298ac09124; source
+e49b49858fee2ce62131e99416ac557b7dfa1732. 26 runner unit tests pass
+(0.150 s). check-course-css-bake NONZERO (47.75 s); total 47.87 s,
+evidence /tmp/ximera-regression-_55y4oaa and retained compiler outputs
+/tmp/ximera-cfg-bake.45qxbKng. H25 exact card headings and normalized
+hrefs, H07 functional accents (same REVIEW diagnostic), H09 minipage
+associations, and H23 path test passed. The inspector stopped at the
+primary HTML outcome list, which had its introduction and closing
+but no list entries. It did not reach the remaining inspected output
+assertions.
+
+Retained evidence establishes both local PDF sidecars had the expected
+ordered outcomes, the root fallback was the decoy, and book.pdf plus
+both standalone PDFs displayed the correct lists in the correct body
+regions. The book log actually inputs ./route/../child/probe.oc and
+./absent/probe.oc. Both .online.oc files were empty, and both HTML
+logs input their activity-local probe.online.oc. The HTML body
+contains the intended outcome text in learning-outcome spans, but
+not in the displayed outcomeContent list.
+
+The historical author example in XimeraProject/ximeraExamples,
+dtxTests/outcomes/outcomes.tex, explicitly places declarations in
+the preamble; styling.tex does so as well. The original fixture
+instead placed them after maketitle. The maintainer's targeted real
+HTML bake (6.1 s), at the same source commit, retained at
+/tmp/ximera-outcome-probe.0EVmvhh4/activity, confirms the timing
+distinction: probe.online.oc contains both preamble outcomes in order,
+and the HTML outcomeContent contains both list items. The body
+outcome is a learning-outcome span, not a displayed list item. This
+matches the class write path and the cfg's later outcome replacement.
+It explains why the maintainer's ordinary publishing can display
+outcome lists correctly; no claim about an independently inspected
+published course. Preserve this exact reproduction in
+historical-fixtures/outcome-declaration-timing.tex (diagnostic only).
+
+Correct the main H29 fixture to declare outcomes in the preamble.
+Do not relax any of the actual PDF/HTML outcome-list assertions.
+The observed body-versus-preamble difference remains a separate
+review item: clarify whether body declarations should contribute to
+the displayed list, and assess PDF/HTML parity before proposing any
+production change. The missing/stale sidecar diagnostic also remains
+separate. No production edits. Re-run only check-course-css-bake
+to verify the corrected full fixture, including H25 PDF isolation.
+
+Local verification: unchanged 26 runner units pass (0.158 s), shell
+syntax passes, and executing the primary fixture-generation Python
+snippet confirms both authored activities have two preamble
+outcome declarations and a single body display call.

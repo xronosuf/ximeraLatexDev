@@ -45,11 +45,13 @@ if [ "$mode" = no-video ]; then
 from pathlib import Path
 p = Path("child/probe.tex")
 s = p.read_text(encoding="utf-8")
-s = s.replace(r"\title{CFG bake title}", r"\title{CFG bake title Café}")
+# Declare outcomes in the preamble, as in the existing author examples.
+# TeX4ht's body-time \outcome adapter emits spans rather than sidecar entries.
+s = s.replace(r"\title{CFG bake title}", r"""\title{CFG bake title Café}
+\outcome{Primary outcome alpha.}
+\outcome{Primary outcome beta.}""")
 s = s.replace("CFG bake body.", r"""CFG bake body. Café naïve. R\'esum\'e.
 
-\outcome{Primary outcome alpha.}
-\outcome{Primary outcome beta.}
 Primary outcome list begins.
 \displayOutcomes
 Primary outcome list ends.
@@ -81,11 +83,11 @@ if [ "$mode" = no-video ]; then
   cat > absent/probe.tex <<'TEX'
 \documentclass{ximera}
 \title{Absent abstract activity}
+\outcome{Secondary outcome gamma.}
+\outcome{Secondary outcome delta.}
 \begin{document}
 \maketitle
 Absent abstract body marker.
-\outcome{Secondary outcome gamma.}
-\outcome{Secondary outcome delta.}
 Secondary outcome list begins.
 \displayOutcomes
 Secondary outcome list ends.

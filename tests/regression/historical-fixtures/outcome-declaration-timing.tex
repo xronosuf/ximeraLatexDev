@@ -1,0 +1,11 @@
+% Diagnostic only: compare the preamble and document-body outcome paths.
+% Preamble declarations are the documented outcome-list usage.
+\documentclass{ximera}
+\title{Outcome declaration timing}
+\outcome{Preamble outcome alpha.}
+\outcome{Preamble outcome beta.}
+\begin{document}
+\maketitle
+\outcome{Body outcome gamma.}
+\displayOutcomes
+\end{document}
