@@ -1,0 +1,77 @@
+\documentclass{ximera}
+\title{Historical authoring semantics}
+\begin{document}
+\begin{abstract}Ordinary PDF links and authored blocks.\end{abstract}
+\maketitle
+
+\hyperlink{historical-link-target}{Historical internal link}.
+\link[Historical external link]{https://example.invalid/h30}.
+
+\newpage
+\hypertarget{historical-link-target}{Historical link destination}.
+
+\begin{example}
+Example start marker.
+\begin{idea}
+Nested idea marker.
+\end{idea}
+Example end marker.
+\end{example}
+After example marker.
+
+\begin{problem}
+Outer problem start marker. $a=\answer{317}$.
+\begin{question}
+Inner question marker. $b=\answer{419}$.
+\end{question}
+Outer problem end marker.
+\end{problem}
+After problem marker.
+
+Before proof marker.
+\begin{proof}
+Proof content marker.
+\end{proof}
+After proof marker.
+
+\begin{verbatim}
+NativeVerbatimMarker <tag>&
+\end{verbatim}
+After verbatim marker.
+
+\begin{lstlisting}
+NativeListingMarker <tag>&
+\end{lstlisting}
+After listing marker.
+
+\begin{code}
+FancyCodeMarker <tag>&
+\end{code}
+After code marker.
+
+\begin{freeResponse}
+Free response content marker.
+\end{freeResponse}
+After response marker.
+
+\begin{javascript}
+function historicalCheck(student,instructor) { return student === instructor; }
+\end{javascript}
+
+% The real PDF renderers are still called; log which one was selected.
+% An ordinary answer must not inherit given/id from the previous call.
+\pdfOnly{%
+  \xmShowAnswersfalse
+  \xmDecorateGivenAnswerstrue
+  \let\fixtureGivenFormat\givenAnswerFormat
+  \let\fixtureHandoutFormat\handoutAnswerFormat
+  \renewcommand{\givenAnswerFormat}[1]{\typeout{H33-GIVEN-#1}\fixtureGivenFormat{#1}}%
+  \renewcommand{\handoutAnswerFormat}[1]{\typeout{H33-BLANK-#1}\fixtureHandoutFormat{#1}}%
+}
+\begin{problem}
+Isolation answer marker.
+$ \answer[given=true,id=historicalAnswer,tolerance=0.001,validator=historicalCheck]{713}
++ \answer{829} + \answer[given=false,id=]{941} $.
+\end{problem}
+Final authoring marker.
+\end{document}

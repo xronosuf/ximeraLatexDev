@@ -319,6 +319,100 @@ class HistoricalGraphicsInspectorTests(unittest.TestCase):
                 mod.inspect_html(root, "north")
 
 
+
+class HistoricalAuthoringInspectorTests(unittest.TestCase):
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location(
+            "authoring", runner.HERE / "lib/inspect-authoring-semantics.py")
+        self.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.mod)
+
+    def test_ordinary_pdf_link_targets(self):
+        def obj(value):
+            return {"value": value}
+        objects = {
+            "trailer": obj({"/Root": "1 0 R"}),
+            "obj:1 0 R": obj({"/Pages": "2 0 R",
+                "/Names": {"/Dests": {"/Kids": ["5 0 R"]}}}),
+            "obj:2 0 R": obj({"/Type": "/Pages", "/Kids": ["3 0 R", "4 0 R"]}),
+            "obj:3 0 R": obj({"/Type": "/Page", "/Annots": ["6 0 R", "7 0 R"]}),
+            "obj:4 0 R": obj({"/Type": "/Page"}),
+            "obj:5 0 R": obj({"/Names": ["u:historical-link-target", ["4 0 R", "/Fit"]]}),
+            "obj:6 0 R": obj({"/Subtype": "/Link", "/A": {
+                "/S": "/GoTo", "/D": "u:historical-link-target"}}),
+            "obj:7 0 R": obj({"/Subtype": "/Link", "/A": {
+                "/S": "/URI", "/URI": "u:https://example.invalid/h30"}}),
+        }
+        data = {"qpdf": [{"jsonversion": 2}, objects]}
+        self.assertEqual(self.mod.check_links(data), 2)
+        objects["obj:6 0 R"]["value"]["/A"]["/D"] = "u:wrong"
+        with self.assertRaises(AssertionError):
+            self.mod.check_links(data)
+        objects["obj:6 0 R"]["value"]["/A"]["/D"] = "u:historical-link-target"
+        objects["obj:5 0 R"]["value"]["/Names"][1][0] = "3 0 R"
+        with self.assertRaises(AssertionError):
+            self.mod.check_links(data)
+        objects["obj:5 0 R"]["value"]["/Names"][1][0] = "4 0 R"
+        objects["obj:7 0 R"]["value"]["/A"]["/URI"] = "u:https://example.invalid/wrong"
+        with self.assertRaises(AssertionError):
+            self.mod.check_links(data)
+
+    def test_nested_blocks_and_boundaries(self):
+        raw = r"""<html><body>
+<div class="theorem-like problem-environment example" id="problem1">
+Example start marker.<div class="theorem-like problem-environment idea" id="problem2">
+Nested idea marker.</div>Example end marker.</div>After example marker.
+<div class="problem-environment problem" id="problem3">Outer problem start marker. \answer{317}
+<div class="problem-environment question" id="problem4">Inner question marker. \answer{419}</div>
+Outer problem end marker.</div>After problem marker.
+Before proof marker.<div class="proof">Proof content marker.</div>After proof marker.
+<pre>NativeVerbatimMarker &lt;tag&gt;&amp;</pre>After verbatim marker.
+<div class="lstlisting">NativeListingMarker &lt;tag&gt;&amp;</div>After listing marker.
+<div class="fancyvrb">FancyCodeMarker &lt;tag&gt;&amp;</div>After code marker.
+<div class="free-response">Free response content marker.</div>After response marker.
+Final authoring marker.</body></html>"""
+        self.mod.check_nesting(self.mod.Page(raw))
+        self.mod.check_boundaries(self.mod.Page(raw))
+        for bad in (
+            raw.replace('id="problem4"', 'id="problem3"'),
+            raw.replace(r"\answer{419}", ""),
+            raw.replace("Nested idea marker.</div>Example end marker.</div>",
+                        "Nested idea marker.</div>Example end marker."),
+            raw.replace("Example start marker.<div", "Example start marker.</div><div"),
+        ):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                self.mod.check_nesting(self.mod.Page(bad))
+        for bad in (
+            raw.replace("Proof content marker.</div>After proof marker.",
+                        "Proof content marker.After proof marker.</div>"),
+            raw.replace("NativeVerbatimMarker &lt;tag&gt;&amp;",
+                        "NativeVerbatimMarker <tag>&"),
+            raw.replace("<pre>", "<div>").replace("</pre>", "</div>"),
+            raw.replace("After response marker.", ""),
+        ):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                self.mod.check_boundaries(self.mod.Page(bad))
+
+    def test_answer_option_leak_is_a_failure(self):
+        log = "H33-GIVEN-713\nH33-BLANK-829\nH33-BLANK-941\n"
+        ids = "var historicalAnswer;\n"
+        self.mod.check_answer_pdf(log, ids, "Visible answer 713")
+        for bad in (
+            (log.replace("BLANK-829", "GIVEN-829"), ids, "713"),
+            (log, ids * 2, "713"),
+            (log, ids, "713 829"),
+        ):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                self.mod.check_answer_pdf(*bad)
+        html = r"""<body>\answer[given=true,id=historicalAnswer,tolerance=0.001,validator=historicalCheck]{713}
+\answer{829}</body>"""
+        self.mod.check_answer_html(self.mod.Page(html))
+        with self.assertRaises(AssertionError):
+            self.mod.check_answer_html(self.mod.Page(html.replace("tolerance=0.001", "tolerance=0.1")))
+        with self.assertRaises(AssertionError):
+            self.mod.check_answer_html(self.mod.Page(html.replace(r"\answer{829}", r"\answer[given=true]{829}")))
+
+
 class ParallelTests(unittest.TestCase):
     def test_only_identical_control_pair_is_grouped(self):
         commands = [(name, [name]) for name in (

@@ -325,6 +325,20 @@
     "kind": "functional"
   },
   {
+    "id": "check-authoring-semantics",
+    "description": "Historical PDF links, nested authoring, block boundaries and answer option isolation",
+    "tags": [
+      "pdf",
+      "html",
+      "structure",
+      "problems",
+      "grading",
+      "theorems",
+      "historical"
+    ],
+    "kind": "functional"
+  },
+  {
     "id": "run-smoke",
     "description": "Representative activity/book fixtures and theorem HTML class contract",
     "tags": [
