@@ -269,3 +269,42 @@ Local harness verification: all 24 Python runner unit tests pass; shell
 syntax, Python compilation and Lua chunk loading pass. This environment
 lacks make4ht and the complete Ximera/TeX dependencies, so the new real
 compilation and Lua postprocessor assertions are not execution-verified.
+
+## Batch 5 verification (2026-12-17)
+
+Harness 8a2262c3363b4bfebc780c9c77ff6b0dbdbb4941, source
+e49b49858fee2ce62131e99416ac557b7dfa1732, retained evidence
+/tmp/ximera-regression-6c9zs_vu, results/historical-graphics.log.
+24 runner units pass (0.145 s); check-html-transform PASS (0.46 s);
+check-graphics-assets PASS (24.92 s); total 25.49 s, exit 0.
+H12–H15 initial contracts verified with the previously stated bounds.
+Restore executable mode on test-regression-runner.py (inadvertently
+changed in the graphics commit); no change to execution semantics.
+
+## Batch 6 — collection abstracts and outcome sidecars (H25/H29)
+
+Extend only the no-video check-course-css-bake fixture, retaining the
+earlier H07/H09/H23 and course-CSS assertions and the unchanged video
+control. Add genuinely absent and explicitly blank abstracts immediately
+after the populated child, each with a distinct title and body marker.
+One existing bake invocation, two extra activities (PDF/HTML).
+Inspect exact per-card title/abstract headings and normalized links,
+no body leakage or inheritance, source activity abstract containers,
+and one occurrence of the populated abstract in the collection PDF.
+
+For H29, two child activities share basename probe but have distinct
+ordered authored outcome lists and seeded local .oc files. The root
+probe.oc is a valid but deliberately incorrect basename fallback. The
+collection PDF must display each list once within its own marked body
+region, in order, without fallback or cross-activity contamination.
+Each baked activity must contain its own ordered outcomeContent region.
+This checks preference for an existing local sidecar, not prohibition
+of the documented fallback when local data is missing. A separate
+missing/stale local sidecar diagnostic remains follow-up; do not
+classify fallback alone as a defect. Two runner units exercise positive
+and deliberately corrupted checks. Run check-course-css-bake only;
+the video control and graphics cases need no recompilation.
+
+Local harness verification: 26 Python runner unit tests pass (0.206 s);
+Bash syntax and Python compilation pass. Real toolchain verification
+of the enlarged no-video fixture remains pending.

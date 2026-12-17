@@ -46,7 +46,14 @@ from pathlib import Path
 p = Path("child/probe.tex")
 s = p.read_text(encoding="utf-8")
 s = s.replace(r"\title{CFG bake title}", r"\title{CFG bake title Café}")
-s = s.replace("CFG bake body.", r"CFG bake body. Café naïve. R\'esum\'e.")
+s = s.replace("CFG bake body.", r"""CFG bake body. Café naïve. R\'esum\'e.
+
+\outcome{Primary outcome alpha.}
+\outcome{Primary outcome beta.}
+Primary outcome list begins.
+\displayOutcomes
+Primary outcome list ends.
+""")
 s = s.replace(r"\end{document}", r"""
 \begin{minipage}{0.25\textwidth}
 Second minipage marker.
@@ -65,11 +72,62 @@ cat > book.tex <<'TEX'
 \activity{child/probe}
 \end{document}
 TEX
+targets=(book.tex child/probe.tex)
 if [ "$mode" = no-video ]; then
-  mkdir route
+  mkdir route absent empty
   sed -i 's|\\activity{child/probe}|\\activity{./route/../child/probe.tex}|' book.tex
+  # H25: the two extra cards exercise genuinely absent and explicitly
+  # empty abstracts immediately after the existing populated abstract.
+  cat > absent/probe.tex <<'TEX'
+\documentclass{ximera}
+\title{Absent abstract activity}
+\begin{document}
+\maketitle
+Absent abstract body marker.
+\outcome{Secondary outcome gamma.}
+\outcome{Secondary outcome delta.}
+Secondary outcome list begins.
+\displayOutcomes
+Secondary outcome list ends.
+\end{document}
+TEX
+  cat > empty/blank.tex <<'TEX'
+\documentclass{ximera}
+\title{Empty abstract activity}
+\begin{document}
+\begin{abstract}
+\end{abstract}
+\maketitle
+Empty abstract body marker.
+\end{document}
+TEX
+  python3 - <<'PY'
+from pathlib import Path
+p = Path("book.tex")
+s = p.read_text(encoding="utf-8")
+s = s.replace(r"\end{document}", r"""\activity{absent/probe}
+\activity{empty/blank}
+\end{document}""")
+p.write_text(s, encoding="utf-8")
+PY
+  # H29: seed the local sidecars before any book PDF compile; the two
+  # standalone PDFs regenerate their respective authored lists as well.
+  # The basename fallback is deliberately valid, but must not override
+  # either existing activity-local sidecar.
+  cat > child/probe.oc <<'TEX'
+\item Primary outcome alpha.
+\item Primary outcome beta.
+TEX
+  cat > absent/probe.oc <<'TEX'
+\item Secondary outcome gamma.
+\item Secondary outcome delta.
+TEX
+  cat > probe.oc <<'TEX'
+\item Fallback decoy outcome.
+TEX
+  targets+=(absent/probe.tex empty/blank.tex)
 fi
-if ! texlua "$root/luaxake/luaxake" bake --compile pdf,html --noclean -j 1 --configfile "$root/ximera.cfg" book.tex child/probe.tex > bake.txt 2>&1; then
+if ! texlua "$root/luaxake/luaxake" bake --compile pdf,html --noclean -j 1 --configfile "$root/ximera.cfg" "${targets[@]}" > bake.txt 2>&1; then
   tail -n 100 bake.txt
   exit 1
 fi

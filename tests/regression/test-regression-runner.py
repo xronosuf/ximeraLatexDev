@@ -227,6 +227,62 @@ class HistoricalCSSInspectorTests(unittest.TestCase):
                 mod.check_pdf_accents(bad)
 
 
+    def test_card_metadata_rejects_wrong_title_abstract_and_body(self):
+        spec = importlib.util.spec_from_file_location(
+            "cfg_bake", runner.HERE / "lib/inspect-cfg-bake.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        raw = """<a class="activity card" href="child/probe">
+<h3>CFG bake abstract.</h3><h2>CFG bake title Café</h2>child/probe</a>
+<a class="activity card" href="absent/probe"><h2>Absent abstract activity</h2></a>
+<a class="activity card" href="empty/blank"><h2>Empty abstract activity</h2></a>"""
+        mod.check_cards(raw)
+        for bad in (
+            raw.replace("Absent abstract activity", "Empty abstract activity"),
+            raw.replace("<h2>Absent", "<h3>CFG bake abstract.</h3><h2>Absent"),
+            raw.replace("<h2>Empty", "<h3></h3><h2>Empty"),
+            raw.replace("child/probe", "absent/probe"),
+            raw.replace("<h3>CFG bake abstract.</h3>", ""),
+            raw + "<div>CFG bake abstract.</div>",
+            raw + "<div>Absent abstract body marker.</div>",
+        ):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                mod.check_cards(bad)
+
+    def test_outcomes_rejects_wrong_order_leak_and_fallback(self):
+        spec = importlib.util.spec_from_file_location(
+            "cfg_bake", runner.HERE / "lib/inspect-cfg-bake.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        raw = """CFG bake abstract.
+Primary outcome list begins.
+Primary outcome alpha. Primary outcome beta.
+Primary outcome list ends.
+Absent abstract body marker.
+Secondary outcome list begins.
+Secondary outcome gamma. Secondary outcome delta.
+Secondary outcome list ends.
+Empty abstract body marker."""
+        mod.check_collection_pdf(raw)
+        for bad in (
+            raw.replace("Primary outcome alpha. Primary outcome beta.",
+                        "Primary outcome beta. Primary outcome alpha."),
+            raw.replace("Secondary outcome gamma.", "Primary outcome alpha."),
+            raw.replace("Secondary outcome gamma.", "Fallback decoy outcome."),
+            raw.replace("Primary outcome list ends.", ""),
+            raw.replace("CFG bake abstract.", "CFG bake abstract. CFG bake abstract."),
+        ):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                mod.check_collection_pdf(bad)
+        page = mod.CollectionMarkup(
+            '<div class="outcomeContent"><div><p>Primary outcome alpha.</p></div>'
+            '<ul><li>Primary outcome beta.</li></ul></div>'
+            '<div>Secondary outcome gamma.</div>')
+        lists = page.region_text("outcomeContent")
+        self.assertEqual(len(lists), 1)
+        mod.check_outcome_list(lists[0], "Primary")
+
+
 
 class HistoricalGraphicsInspectorTests(unittest.TestCase):
     def test_image_identity_order_and_missing_assets(self):
