@@ -18,5 +18,8 @@ for name in ("image.svg", "only.svg"):
     Path(name).write_text(svg, encoding="utf-8")
 Path("image.png").write_bytes(base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kvfQAAAAASUVORK5CYII="))
+Path("tikz").mkdir()
+for ext in ("svg", "png"):
+    Path("tikz/export-figure1." + ext).write_bytes(Path("image." + ext).read_bytes())
 PY
 texlua "$harness/tests/regression/historical-fixtures/html-transform.lua"

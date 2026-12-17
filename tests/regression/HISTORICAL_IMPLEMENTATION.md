@@ -222,3 +222,50 @@ Missing logs are reported without altering original statuses. Two
 standard-library tests cover truncation, successful steps, missing,
 empty and non-UTF-8 logs. Expect 23 runner unit tests. No new TeX
 compilation is required to verify this change.
+
+## First four batches verified (2026-12-17)
+
+Harness 9ac32f110abde3279334395c1cfe6d4c0e5ad234; all executions below
+use source e49b49858fee2ce62131e99416ac557b7dfa1732 (integration).
+All 23 runner unit tests passed (0.152 s).
+check-html-transform PASS (0.49 s), evidence
+/tmp/ximera-regression-wblakyet: H08 sidecar lifecycle and H15 asset
+association now verified on the actual module.
+The final combined rerun (/tmp/ximera-regression-wh7w4mcw,
+results/historical-batch-verification.log) exited 0 in 43.78 s:
+check-structural-roles 18.98 s, check-course-css-bake 24.22 s,
+check-cfg-bake 24.69 s. This verifies the corrected H24 fixture and
+initial H07/H09/H23 assertions, including the retained explicit H07
+PDF extraction REVIEW diagnostic. The already-passing math and styling
+suites were not recompiled. No browser runtime verification claimed.
+
+## Batch 5 — graphics and asset integrity (H12–H15)
+
+Add check-graphics-assets: two same-basename nested activities using
+the same fixture, with distinct local PNGs, a shared root xmPictures
+PNG and a same-name decoy there. Generate valid RGB raster fixtures
+with the Python standard library. Use one real LuaXake bake invocation
+for the two activities (ordinary PDF and modern HTML for each).
+Inspect embedded PDF raster dimensions using Poppler; inspect actual
+HTML image references for nonempty local files and the correct raster
+bytes, nonempty parseable SVG graphical content, and ordered display
+equations before/after the TikZ picture with a trailing text marker.
+No dependency on obsolete externalizer or old driver. Covers H12,
+H13, ordinary TeX4ht H14; no assertion about visual equivalence or
+alternate-format generation by a removed renderer.
+
+Extend the already-verified zero-compilation check-html-transform to
+exercise H14's retained legacy generated-name mapping in SVG and PNG
+configurations against actual local assets, unchanged ordinary SVG,
+and a missing-selected-PNG control with an available SVG. This verifies
+the selection/association behavior of the real module, not historical
+externalization itself. The H15 assertions remain in that suite.
+The additional inspector unit test rejects swapped/cross-activity and
+decoy references, missing SVG and lost/reordered math and empty SVG.
+The four new real compiler outputs and extended Lua module check
+require the maintainer toolchain to verify; no production changes.
+
+Local harness verification: all 24 Python runner unit tests pass; shell
+syntax, Python compilation and Lua chunk loading pass. This environment
+lacks make4ht and the complete Ximera/TeX dependencies, so the new real
+compilation and Lua postprocessor assertions are not execution-verified.

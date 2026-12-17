@@ -120,3 +120,38 @@ assert(ret and message:find("missing.svg does not exist", 1, true)
            and message:find("zero.svg has size zero", 1, true),
        tostring(message))
 print("PASS: H15 associated assets, missing/empty references and optional alternate formats")
+
+-- H14: the format option controls the legacy generated-name rewrite.
+-- The modern TeX4ht SVG path is exercised by check-graphics-assets;
+-- the old externalizer itself is no longer a required compiler path.
+local name = "export.html"
+local source = html('<img src="export1x.svg"/><img src="only.svg"/>')
+for _, format in ipairs({"svg", "png"}) do
+  config.img_format = format
+  write(name, source)
+  local dom = post(name)
+  local images = dom:query_selector("img")
+  local expected = "tikz/export-figure1." .. format
+  assert(#images == 2, "H14: lost image")
+  assert(images[1]:get_attribute("src") == expected, "H14: wrong exported format " .. format)
+  assert(images[2]:get_attribute("src") == "only.svg", "H14: unrelated SVG altered")
+  assert(path.isfile(expected) and path.getsize(expected) > 0, "H14: selected asset missing or empty")
+  local meta = info(name)
+  local err, msg = transform.update_html_fileinfo(meta)
+  assert(not err, tostring(msg))
+  require_assets(meta.associated_files, {"tikz/export-figure1.svg", "tikz/export-figure1.png", "only.svg"})
+  print("PASS: H14 " .. format .. " format rewrite and actual associated assets")
+end
+
+-- A present alternate must not hide a missing selected asset.
+assert(os.remove("tikz/export-figure1.png"))
+write(name, source)
+local meta = info(name)
+local cmd = transform.post_process_html({
+  file = meta, output_file = meta.absolute_path,
+  command_metadata = {extension = "html"},
+})
+assert(cmd.status_post_command ~= "OK" and cmd.error
+       and cmd.error:find("tikz/export-figure1.png does not exist", 1, true),
+       "H14: missing selected PNG was not diagnosed: " .. tostring(cmd.error))
+print("PASS: H14 missing selected PNG reported despite present SVG")

@@ -1,0 +1,24 @@
+\documentclass{ximera}
+\title{Historical graphics fixture}
+\begin{document}
+\begin{abstract}Local and shared raster images and a TikZ picture.\end{abstract}
+\maketitle
+Local raster:
+\includegraphics[width=1in]{local.png}
+
+Shared raster:
+\includegraphics[width=1in]{shared.png}
+
+\[
+\mathrm{GraphicsBeforeMarker}+x=17
+\]
+\begin{image}
+\begin{tikzpicture}
+  \draw[thick,blue] (0,0) -- (1,1) -- (2,0) -- cycle;
+\end{tikzpicture}
+\end{image}
+\[
+\mathrm{GraphicsAfterMarker}+y=29
+\]
+Graphics tail marker.
+\end{document}

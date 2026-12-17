@@ -304,10 +304,21 @@
   },
   {
     "id": "check-html-transform",
-    "description": "Historical CSS sidecar and asset association transformation",
+    "description": "Historical CSS sidecar, graphics format and asset association transformation",
     "tags": [
       "html",
       "html-styling",
+      "build",
+      "historical"
+    ],
+    "kind": "functional"
+  },
+  {
+    "id": "check-graphics-assets",
+    "description": "Historical nested image resolution and display math around TikZ",
+    "tags": [
+      "pdf",
+      "html",
       "build",
       "historical"
     ],

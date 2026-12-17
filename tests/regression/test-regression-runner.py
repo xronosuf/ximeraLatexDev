@@ -227,6 +227,42 @@ class HistoricalCSSInspectorTests(unittest.TestCase):
                 mod.check_pdf_accents(bad)
 
 
+
+class HistoricalGraphicsInspectorTests(unittest.TestCase):
+    def test_image_identity_order_and_missing_assets(self):
+        spec = importlib.util.spec_from_file_location(
+            "graphics", runner.HERE / "lib/inspect-graphics-assets.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mod.prepare(root)
+            activity = root / "north/unit"
+            picture = activity / "picture.svg"
+            picture.write_text('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0 L1 1"/></svg>')
+            html = activity / "probe.html"
+            raw = r"""<html><body><img src="local.png"><img src="../../xmPictures/shared.png">
+\[\mathrm{GraphicsBeforeMarker}+x=17\]<img src="picture.svg">
+\[\mathrm{GraphicsAfterMarker}+y=29\]Graphics tail marker.</body></html>"""
+            html.write_text(raw)
+            mod.inspect_html(root, "north")
+            for bad in (
+                raw.replace('src="local.png"', 'src="../../south/unit/local.png"'),
+                raw.replace('src="local.png"', 'src="../../xmPictures/local.png"'),
+                raw.replace('src="picture.svg"', 'src="missing.svg"'),
+                raw.replace("GraphicsAfterMarker", "WrongMarker"),
+                raw.replace(r"\mathrm{GraphicsBeforeMarker}+x=17", "missing"),
+                raw.replace('<img src="picture.svg">', "") + '<img src="picture.svg">',
+            ):
+                with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                    html.write_text(bad)
+                    mod.inspect_html(root, "north")
+            html.write_text(raw)
+            picture.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+            with self.assertRaises(AssertionError):
+                mod.inspect_html(root, "north")
+
+
 class ParallelTests(unittest.TestCase):
     def test_only_identical_control_pair_is_grouped(self):
         commands = [(name, [name]) for name in (
