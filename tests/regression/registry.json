@@ -339,6 +339,15 @@
     "kind": "functional"
   },
   {
+    "id": "check-luaxake-planning",
+    "description": "Historical LuaXake source classification, dependency planning and incremental invalidation",
+    "tags": [
+      "build",
+      "historical"
+    ],
+    "kind": "functional"
+  },
+  {
     "id": "run-smoke",
     "description": "Representative activity/book fixtures and theorem HTML class contract",
     "tags": [

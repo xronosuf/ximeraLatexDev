@@ -540,5 +540,46 @@ class SourceTests(unittest.TestCase):
             self.assertEqual((source / "ximera.cls").read_text(), "uncommitted version\n")
 
 
+
+class HistoricalLuaxakePlanningTests(unittest.TestCase):
+    def test_plan_and_involved_manifest(self):
+        spec = importlib.util.spec_from_file_location(
+            "planning", runner.HERE / "lib/check-luaxake-planning.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        raw = """\x1b[34m[DEBUG  ] \x1b[0mfiles: parent.tex has documentclass xourse
+[DEBUG  ] files: parent.tex has title Parent
+[STATUS ] main : 2 files need compiling
+[INFO   ] main :   1 child/first.tex
+[INFO   ] main :   2 parent.tex
+[INFO   ] main : Got 3 tex files:
+parent.tex
+child/first.tex
+fragment.tex
+"""
+        plan, involved, classes, titled = mod.parse_info(raw)
+        self.assertEqual(involved, {"parent.tex", "child/first.tex", "fragment.tex"})
+        self.assertEqual(classes, {"parent.tex": "xourse"})
+        self.assertEqual(titled, {"parent.tex"})
+        mod.check_plan(plan, {"parent.tex", "child/first.tex"},
+                       (("child/first.tex", "parent.tex"),))
+        with self.assertRaises(AssertionError):
+            mod.check_plan(plan[::-1], set(plan), (("child/first.tex", "parent.tex"),))
+        with self.assertRaises(AssertionError):
+            mod.check_plan(plan, {"parent.tex"})
+        for bad in (
+                raw.replace("2 files need compiling", "3 files need compiling"),
+                raw.replace("Got 3 tex files", "Got 4 tex files"),
+                raw.replace("   2 parent.tex", "   2 child/first.tex"),
+                raw.replace("child/first.tex\nfragment.tex", "other.tex\nfragment.tex")):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                mod.parse_info(bad)
+        for header, expected in (
+                ("[STATUS ] main : 1 file needs compiling: parent.tex", ["parent.tex"]),
+                ("[INFO   ] main : No files need compiling", [])):
+            actual, _, _, _ = mod.parse_info(header + "\n[INFO   ] main : Got 1 tex files:\nparent.tex\n")
+            self.assertEqual(actual, expected)
+
+
 if __name__ == "__main__":
     unittest.main()

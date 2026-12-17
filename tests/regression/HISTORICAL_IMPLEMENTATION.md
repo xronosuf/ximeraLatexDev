@@ -424,3 +424,20 @@ not a fixture failure. Leave the assertion strict; the production fix
 requires separate review and is outside this harness-only branch. The
 original implementation notes were inadvertently overwritten in 82ce199;
 restored verbatim from 07afeae here, with subsequent notes appended.
+
+## Batch 8a — LuaXake discovery and planning (H40/H41/H43/H44)
+
+check-luaxake-planning drives the selected checkout's actual `luaxake info`
+CLI in a disposable project, checking its compile plan, involved-file
+manifest and class/title classification (including options/newlines,
+comment/verbatim decoys and ordinary article). It verifies literal activity,
+input and two-argument exerciseCollection dependencies, ignores macro
+placeholders, and checks ordering of prerequisite documents. The explicit
+`--nodependencies` run must select only the requested document. H43 has
+controlled file timestamps and synthetic fresh HTML outputs to test no-op,
+missing output, direct source change and transitive leaf invalidation without
+multiple compilations. This is a planner test, not a claim that real output
+files were regenerated correctly: a later bake fixture covers actual output
+and scheduling. No production edits, no network, no third-party compiler
+invocation in this suite. All seven CLI transcripts retained. Shell syntax, Python compilation and all 30 runner unit tests passed.
+Actual CLI verification remains pending.
