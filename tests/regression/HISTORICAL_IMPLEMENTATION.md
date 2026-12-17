@@ -550,3 +550,50 @@ reader accessibility or complete HTML validation. No production edits.
 Local syntax and Python compilation passed, and all 33 runner unit tests
 passed (including negative semantic controls). Actual TeX/LuaXake and full
 manual verification pending.
+
+## Batch 9 and H46 verification (2026-12-17)
+
+Harness 2f134fa67b2bde39c3e61f0e7917c772ad8ad880; source
+e49b49858fee2ce62131e99416ac557b7dfa1732; runner evidence
+/tmp/ximera-regression-h6913zw6, results/historical-final-batch.log.
+All 33 runner unit tests passed (0.171 s). Final batch wall 28.49 s,
+exit 1, two zero-exit and two nonzero steps.
+
+- check-luaxake-companion PASS (7.87 s). H46 verified after obtaining
+  pdf2svg; generic article HTML route, explicit PDF companion discovery,
+  PDF/SVG creation and no meaningful companion HTML.
+- check-developer-manual NONZERO (0.63 s). H51 actual make invocation
+  attempted the full documentation PDF build, but TeX aborted while
+  reading/after src/interactives/video.dtx, reporting Emergency stop,
+  no legal end found, no output PDF. The generated-file parity and
+  manual-content checks after make were not reached. Full manual
+  build failure, not a demonstrated mismatch of generated classes.
+  Preserve strict assertion. The first TeX error is needed to isolate
+  cause. Source inspection finds unescaped COURSE_CHECKS in the prose
+  documentation of video.dtx (not the macrocode block); this is a
+  plausible TeX documentation error, not yet confirmed as root cause.
+  Retain the entire make.txt and ximera.log; investigate separately.
+- a11y-html-online-semantics-build EXIT 0 (19.82 s) and inspect
+  NONZERO (0.06 s). Both direct and baked HTML passed every new H53
+  and H54 assertion. The two hint headings are Hint/Indice, paired
+  with their own English/French markers and distinct IDs
+  accordion-item3 and accordion-item5. Both nested list variants,
+  ordinary unordered lists and ordered bibliography dt/dd pairs pass.
+  The sole failing pre-existing check in each backend is
+  modern_image_label: the modern wrapper refers to image-alt-2,
+  which does not resolve. The selected source's image.dtx creates
+  aria-labelledby=image-alt-N in the image environment, but its xmalt
+  adapter only creates details/summary and description text without
+  the corresponding ID; the legacy alt adapter emits that ID and
+  passes. This is the already-known independent image-label defect,
+  not a new H53/H54 failure. No accessibility gate was weakened.
+
+All 33 approved logical groups now have executed assertions against
+this fixed source commit. 30 meet their bounded initial asserted
+contracts (with the documented H07/H29 diagnostics and other scope
+limits); H33 and H47 have confirmed functional source defects, and H51
+has a real manual build failure with root cause pending. The separate
+existing modern_image_label check failed as described above. No
+production changes were made during historical coverage expansion.
+See HISTORICAL_COVERAGE.md for the consolidated final matrix rather than
+interpreting intermediate implementation notes as current status.

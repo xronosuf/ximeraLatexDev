@@ -221,3 +221,14 @@ contract (not arbitrary TeX execution in MathJax). H24 approved. H60 excluded
 as low recurrence risk. H44 retained within dependency-management coverage
 on the interpretation that the maintainer approved remaining items after
 clarification. 33 approved groups total. No #272 requirements.
+
+## Implementation and verification closeout (2026-12-17)
+
+All 33 approved logical groups listed in the final clarification were
+implemented and exercised on the fixed Comprehensive-Integration
+reference. See [HISTORICAL_COVERAGE.md](HISTORICAL_COVERAGE.md) for the
+consolidated executed coverage/status matrix and
+[HISTORICAL_IMPLEMENTATION.md](HISTORICAL_IMPLEMENTATION.md) for exact
+batch evidence, harness corrections, limitations and unresolved source
+behavior. Historical candidate decisions, exclusions and source/issue
+references above remain unchanged.
