@@ -441,3 +441,36 @@ files were regenerated correctly: a later bake fixture covers actual output
 and scheduling. No production edits, no network, no third-party compiler
 invocation in this suite. All seven CLI transcripts retained. Shell syntax, Python compilation and all 30 runner unit tests passed.
 Actual CLI verification remains pending.
+
+## Batch 8a verification (2026-12-17)
+
+Harness 30f62bed5f5ff083130bd196f7e32d880fe8e541, source
+e49b49858fee2ce62131e99416ac557b7dfa1732; evidence
+/tmp/ximera-regression-1izfm692, results/historical-luaxake-planning.log.
+All 30 runner units passed. check-luaxake-planning PASS (1.17 s,
+wall time 1.30 s, exit 0). H40/H41/H43 planner and H44 verified;
+no actual TeX regeneration claimed.
+
+## Batch 8b — LuaXake scheduling and failure handling (H42/H47/H50)
+
+check-luaxake-scheduling invokes real LuaXake bake with a configurable
+local instrumented compiler command, retaining the actual production HTML
+postprocessor. The first retry document deliberately emits titleless HTML;
+its second attempt emits the title. Parent worker requires the final
+published prerequisite; independent jobs overlap. Process start/end events
+check exact attempts, peak concurrent workers and prerequisite order. A
+second run uses one worker with a failing child whose partial output must
+be renamed .failed, checks dependent skipped, independent output preserved,
+nonzero exit and per-infix automatic cleaning. An invalid configured jobs
+value must fall back to two actual concurrent workers; explicit CLI bounds
+1/1000 and rejection of 0/1001 checked without spawning 1000 jobs.
+Dry-run clean must preserve files; live HTML clean must remove only that
+infix's temporary, preserving authored and other-variant outputs. Explicit
+missing source must report the problem and propagate nonzero to scripts.
+The current top-level CLI may log missing source but return zero; preserve
+strict failure detection. Real TeX/compiler selection/companion graphics
+covered separately in the following batch. All Python fixture and CLI logs
+retained. No production edits or network publishing.
+
+Local shell syntax, Python compilation, instrumented worker smoke and
+all 31 runner unit tests passed. Full LuaXake integration remains pending.

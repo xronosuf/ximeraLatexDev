@@ -581,5 +581,43 @@ fragment.tex
             self.assertEqual(actual, expected)
 
 
+
+class HistoricalLuaxakeSchedulingTests(unittest.TestCase):
+    def test_worker_intervals_and_dependency_order(self):
+        spec = importlib.util.spec_from_file_location(
+            "scheduling", runner.HERE / "lib/check-luaxake-scheduling.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        def event(job, attempt, kind, when, status=None):
+            return {"job": job, "attempt": attempt, "event": kind,
+                    "time_ns": when, "status": status}
+
+        records = [
+            event("retry", 1, "start", 1), event("other", 1, "start", 2),
+            event("retry", 1, "end", 3, 0), event("retry", 2, "start", 4),
+            event("other", 1, "end", 5, 0), event("retry", 2, "end", 6, 0),
+            event("dependent", 1, "start", 7), event("dependent", 1, "end", 8, 0)]
+        expected = {("retry", 1): 0, ("retry", 2): 0, ("other", 1): 0,
+                    ("dependent", 1): 0}
+        deps = [(("retry", 1), ("retry", 2)), (("retry", 2), ("dependent", 1))]
+        self.assertEqual(mod.check_events(records, expected, 2, 2, deps), 2)
+        for bad in (
+                records[:-1], records + [event("unexpected", 1, "start", 9)],
+                records[:3] + [dict(records[3], time_ns=0)] + records[4:],
+                records[:5] + [dict(records[5], status=7)] + records[6:],
+                records[:6] + [dict(records[6], time_ns=5)] + records[7:],
+        ):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                mod.check_events(bad, expected, 2, 2, deps)
+        # Dependency can start too early even within permitted concurrency.
+        early = [dict(ev, time_ns=ev["time_ns"] * 10) for ev in records]
+        early[6]["time_ns"] = 55
+        with self.assertRaises(AssertionError):
+            mod.check_events(early, expected, 2, 2, deps)
+        with self.assertRaises(AssertionError):
+            mod.check_events(records, expected, 1, 1, deps)
+
+
 if __name__ == "__main__":
     unittest.main()

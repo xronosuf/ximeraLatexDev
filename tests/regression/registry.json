@@ -348,6 +348,15 @@
     "kind": "functional"
   },
   {
+    "id": "check-luaxake-scheduling",
+    "description": "Historical LuaXake concurrency, retry, failure propagation and cleanup",
+    "tags": [
+      "build",
+      "historical"
+    ],
+    "kind": "functional"
+  },
+  {
     "id": "run-smoke",
     "description": "Representative activity/book fixtures and theorem HTML class contract",
     "tags": [
